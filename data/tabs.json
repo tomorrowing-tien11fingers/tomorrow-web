@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "defaultLang": "vi",
+  "supportedLangs": ["vi", "en", "zh-CN"],
+  "tabs": [
+    {
+      "id": "home",
+      "path": "/",
+      "enabled": true,
+      "labels": {
+        "vi": "Trang chủ",
+        "en": "Home",
+        "zh-CN": "首页"
+      }
+    },
+    {
+      "id": "sanctuary",
+      "path": "/sanctuary/",
+      "enabled": true,
+      "labels": {
+        "vi": "An trú",
+        "en": "Sanctuary",
+        "zh-CN": "静修"
+      }
+    },
+    {
+      "id": "countdown",
+      "path": "/countdown/",
+      "enabled": true,
+      "labels": {
+        "vi": "Đếm ngược",
+        "en": "Countdown",
+        "zh-CN": "倒计时"
+      }
+    },
+    {
+      "id": "let-it-go",
+      "path": "/let-it-go/",
+      "enabled": true,
+      "labels": {
+        "vi": "Buông bỏ",
+        "en": "Let It Go",
+        "zh-CN": "释怀"
+      }
+    },
+    {
+      "id": "clock",
+      "path": "/clock/",
+      "enabled": true,
+      "labels": {
+        "vi": "Đồng hồ",
+        "en": "Clock",
+        "zh-CN": "时钟"
+      }
+    },
+    {
+      "id": "christmas",
+      "path": "/christmas/",
+      "enabled": true,
+      "labels": {
+        "vi": "Giáng sinh",
+        "en": "Christmas",
+        "zh-CN": "圣诞"
+      }
+    },
+    {
+      "id": "focusing",
+      "path": "/focusing/",
+      "enabled": true,
+      "labels": {
+        "vi": "Tập trung",
+        "en": "Focusing",
+        "zh-CN": "专注"
+      }
+    },
+    {
+      "id": "contact",
+      "path": "/contact/",
+      "enabled": true,
+      "labels": {
+        "vi": "Liên hệ",
+        "en": "Contact",
+        "zh-CN": "联系"
+      }
+    }
+  ]
+}
