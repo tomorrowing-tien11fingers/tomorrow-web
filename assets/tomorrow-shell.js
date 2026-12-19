@@ -128,6 +128,35 @@
     document.currentScript ||
     document.querySelector('script[src*="tomorrow-shell.js"]');
 
+  function playShellTap(freq = 640) {
+    try {
+      const soundBtn = document.getElementById('sound-toggle-btn');
+      if (soundBtn && soundBtn.classList.contains('muted')) return;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!playShellTap.ctx) {
+        playShellTap.ctx = new AC();
+      }
+      const ctx = playShellTap.ctx;
+      if (ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(240, freq * 0.72), now + 0.022);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.018, now + 0.004);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.026);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.03);
+    } catch (_) {}
+  }
+
   function safeStorageGet(key) {
     try {
       return window.localStorage.getItem(key);
@@ -1083,26 +1112,31 @@
         }
       }
 
-      /* Desktop & Tablet Glass Side Drawer; Mobile Bottom Sheet */
+      /* Compact Floating Popover Card (PC/Tablet) & Clear-Backdrop Bottom Sheet (Mobile); Zero Outer Blur */
       .sheet-backdrop {
         position: fixed;
         inset: 0;
         z-index: 980;
         display: flex;
-        align-items: stretch;
+        align-items: flex-start;
         justify-content: flex-start;
         padding: max(14px, env(safe-area-inset-top, 0px)) 14px max(14px, env(safe-area-inset-bottom, 0px));
-        background: rgba(15, 23, 42, 0.24);
-        backdrop-filter: blur(10px);
-        -webkit-backdrop-filter: blur(10px);
+        background: transparent;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
         opacity: 0;
         visibility: hidden;
         pointer-events: none;
-        transition: opacity 0.22s ease, visibility 0.22s ease;
+        transition: opacity 0.2s ease, visibility 0.2s ease;
+      }
+
+      :host([data-fullscreen="true"]) .sheet-backdrop {
+        align-items: flex-end;
+        justify-content: flex-start;
       }
 
       :host([data-theme="dark"]) .sheet-backdrop {
-        background: rgba(0, 0, 0, 0.5);
+        background: transparent;
       }
 
       .sheet-backdrop.open {
@@ -1112,33 +1146,39 @@
       }
 
       .sheet-panel {
-        width: 100%;
-        max-width: 420px;
-        max-height: 100%;
+        width: min(326px, calc(100vw - 28px));
+        height: auto;
+        max-height: calc(100dvh - 36px);
         overflow-y: auto;
-        border-radius: 26px;
-        padding: 18px;
+        border-radius: 22px;
+        padding: 14px;
         background: rgba(255, 255, 255, 0.94);
-        backdrop-filter: blur(22px) saturate(180%);
-        -webkit-backdrop-filter: blur(22px) saturate(180%);
-        border: 1px solid var(--rgb-border, var(--dyn-border, rgba(15, 23, 42, 0.1)));
+        backdrop-filter: blur(18px) saturate(175%);
+        -webkit-backdrop-filter: blur(18px) saturate(175%);
+        border: 1px solid var(--rgb-border, var(--dyn-border, rgba(15, 23, 42, 0.12)));
         box-shadow:
-          0 24px 64px rgba(15, 23, 42, 0.18),
+          0 18px 46px rgba(15, 23, 42, 0.16),
           inset 0 1px 1px rgba(255, 255, 255, 0.95);
-        transform: translateX(-20px) scale(0.98);
-        transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+        transform: translate3d(0, -6px, 0) scale(0.96);
+        transform-origin: top left;
+        transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      :host([data-fullscreen="true"]) .sheet-panel {
+        transform-origin: bottom left;
+        transform: translate3d(0, 8px, 0) scale(0.96);
       }
 
       :host([data-theme="dark"]) .sheet-panel {
         background: rgba(20, 21, 27, 0.94);
         border-color: var(--rgb-border, var(--dyn-border, rgba(255, 255, 255, 0.14)));
         box-shadow:
-          0 28px 72px rgba(0, 0, 0, 0.58),
+          0 20px 52px rgba(0, 0, 0, 0.46),
           inset 0 1px 1px rgba(255, 255, 255, 0.08);
       }
 
       .sheet-backdrop.open .sheet-panel {
-        transform: translateX(0) scale(1);
+        transform: translate3d(0, 0, 0) scale(1);
       }
 
       .sheet-grabber {
@@ -1154,16 +1194,16 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 10px;
-        margin-bottom: 12px;
+        gap: 8px;
+        margin-bottom: 10px;
         padding: 0 2px;
       }
 
       .sheet-title {
         font-family: 'Playfair Display', Georgia, serif;
-        font-size: 16px;
+        font-size: 14.5px;
         font-weight: 800;
-        letter-spacing: 0.04em;
+        letter-spacing: 0.06em;
         color: var(--title-color, var(--digit-color, #1d1d1f));
       }
 
@@ -1240,19 +1280,19 @@
       }
 
       .sheet-section-label {
-        font-size: 10.5px;
+        font-size: 10px;
         font-weight: 800;
         letter-spacing: 0.08em;
         text-transform: uppercase;
         color: var(--muted-color, #86868b);
-        margin: 4px 2px 8px;
+        margin: 2px 2px 6px;
       }
 
       .sheet-subtabs-wrap {
         display: none;
         flex-wrap: wrap;
-        gap: 6px;
-        margin-bottom: 14px;
+        gap: 5px;
+        margin-bottom: 10px;
       }
 
       .sheet-subtabs-wrap.has-items {
@@ -1260,17 +1300,21 @@
       }
 
       .sheet-subtab-btn {
-        min-height: 38px;
-        padding: 6px 13px;
+        min-height: 32px;
+        padding: 5px 11px;
         border-radius: 999px;
         border: 1px solid rgba(120, 120, 128, 0.16);
         background: rgba(120, 120, 128, 0.07);
         color: var(--desc-color, #48484a);
         font-family: inherit;
-        font-size: 12px;
+        font-size: 11.5px;
         font-weight: 600;
         cursor: pointer;
-        transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+        transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+      }
+
+      .sheet-subtab-btn:active {
+        transform: scale(0.96);
       }
 
       :host([data-theme="dark"]) .sheet-subtab-btn {
@@ -1289,16 +1333,16 @@
       .sheet-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
+        gap: 6px;
       }
 
       .sheet-item {
         display: flex;
         align-items: center;
-        gap: 10px;
-        min-height: 52px;
-        padding: 10px 12px;
-        border-radius: 16px;
+        gap: 8px;
+        min-height: 44px;
+        padding: 7px 10px;
+        border-radius: 14px;
         text-decoration: none;
         background: rgba(120, 120, 128, 0.06);
         border: 1px solid rgba(15, 23, 42, 0.06);
@@ -1323,7 +1367,7 @@
       }
 
       .sheet-item:active {
-        transform: scale(0.98);
+        transform: scale(0.97);
       }
 
       .sheet-item.is-active {
@@ -1332,9 +1376,9 @@
       }
 
       .sheet-icon {
-        width: 32px;
-        height: 32px;
-        border-radius: 10px;
+        width: 28px;
+        height: 28px;
+        border-radius: 9px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -1357,19 +1401,14 @@
       }
 
       .sheet-icon svg {
-        width: 16px;
-        height: 16px;
-      }
-
-      .sheet-item-text {
-        display: flex;
-        flex-direction: column;
-        min-width: 0;
-        flex: 1;
+        width: 14px;
+        height: 14px;
       }
 
       .sheet-item-label {
-        font-size: 13px;
+        flex: 1;
+        min-width: 0;
+        font-size: 12.5px;
         font-weight: 700;
         line-height: 1.25;
         white-space: nowrap;
@@ -1377,28 +1416,37 @@
         text-overflow: ellipsis;
       }
 
-      .sheet-item-path {
-        font-size: 10.5px;
-        color: var(--muted-color, #86868b);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
+      .sheet-item-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        background: var(--rgb-accent, var(--dyn-accent, #007aff));
+        box-shadow: 0 0 8px var(--rgb-accent, var(--dyn-accent, rgba(0, 122, 255, 0.7)));
       }
 
       @media (max-width: 767px) {
         .sheet-backdrop {
           align-items: flex-end;
+          justify-content: center;
           padding: 0;
+          background: rgba(15, 23, 42, 0.14);
+        }
+
+        :host([data-theme="dark"]) .sheet-backdrop {
+          background: rgba(0, 0, 0, 0.18);
         }
 
         .sheet-panel {
-          max-width: 100%;
-          max-height: min(86dvh, 100dvh);
-          border-radius: 26px 26px 0 0;
-          padding: 10px 14px calc(18px + env(safe-area-inset-bottom, 0px));
-          backdrop-filter: blur(12px) saturate(165%);
-          -webkit-backdrop-filter: blur(12px) saturate(165%);
-          transform: translateY(24px);
+          width: 100%;
+          max-width: 460px;
+          max-height: min(76dvh, 100dvh);
+          border-radius: 24px 24px 0 0;
+          padding: 10px 14px calc(16px + env(safe-area-inset-bottom, 0px));
+          backdrop-filter: blur(14px) saturate(165%);
+          -webkit-backdrop-filter: blur(14px) saturate(165%);
+          transform-origin: bottom center;
+          transform: translate3d(0, 20px, 0);
         }
 
         .sheet-grabber {
@@ -1406,8 +1454,8 @@
         }
 
         .sheet-item {
-          min-height: 50px;
-          padding: 9px 11px;
+          min-height: 48px;
+          padding: 8px 11px;
         }
       }
 
@@ -1630,10 +1678,7 @@
     const sheetTitle = document.createElement('div');
     sheetTitle.className = 'sheet-title';
     sheetTitle.id = 'tomorrow-sheet-title';
-    const sheetSub = document.createElement('div');
-    sheetSub.className = 'sheet-subtitle';
     sheetHeadingWrap.appendChild(sheetTitle);
-    sheetHeadingWrap.appendChild(sheetSub);
 
     const sheetHeaderActions = document.createElement('div');
     sheetHeaderActions.className = 'sheet-header-actions';
@@ -1647,6 +1692,7 @@
       opt.dataset.lang = code;
       opt.textContent = code === 'zh-CN' ? '中文' : code.toUpperCase();
       opt.addEventListener('click', () => {
+        playShellTap(700);
         setGlobalLanguage(code, { notifyPage: true });
       });
       sheetLangPills.appendChild(opt);
@@ -1699,7 +1745,7 @@
         currentTabs.find((tab) => normalizeRoutePath(tab.path, '') === activeRoute) ||
         currentTabs[0];
       const activeLabel = getTabLabel(activeTab, currentLang);
-      const expectedTitle = 'TOMORROW — ' + activeLabel;
+      const expectedTitle = 'TOMORROW - ' + activeLabel;
       if (document.title !== expectedTitle) {
         document.title = expectedTitle;
       }
@@ -1779,9 +1825,11 @@
         basePrefix
       );
       if (targetRoute === currentRoute) {
+        playShellTap(560);
         closeSheet();
         return;
       }
+      playShellTap(740);
 
       if (targetTabEl && dockTrack.contains(targetTabEl)) {
         moveDockIndicator(targetTabEl);
@@ -1881,6 +1929,7 @@
           : 'sheet-subtab-btn';
         btn.textContent = item.label;
         btn.addEventListener('click', () => {
+          playShellTap(660);
           item.el.click();
           closeSheet();
         });
@@ -1992,7 +2041,6 @@
       }
 
       sheetTitle.textContent = t.sheetTitle;
-      sheetSub.textContent = t.sheetSub;
       mainTabsLabel.textContent = t.mainTabsLabel;
       sheetCloseBtn.setAttribute('aria-label', t.closeLabel);
 
@@ -2016,21 +2064,18 @@
         iconBox.setAttribute('aria-hidden', 'true');
         iconBox.innerHTML = getRouteIcon(tab);
 
-        const textWrap = document.createElement('div');
-        textWrap.className = 'sheet-item-text';
-
         const lbl = document.createElement('span');
         lbl.className = 'sheet-item-label';
         lbl.textContent = getTabLabel(tab, currentLang);
 
-        const pathHint = document.createElement('span');
-        pathHint.className = 'sheet-item-path';
-        pathHint.textContent = isActive ? t.activeTag : tabRoute;
-
-        textWrap.appendChild(lbl);
-        textWrap.appendChild(pathHint);
         item.appendChild(iconBox);
-        item.appendChild(textWrap);
+        item.appendChild(lbl);
+        if (isActive) {
+          const activeDot = document.createElement('span');
+          activeDot.className = 'sheet-item-dot';
+          activeDot.setAttribute('aria-hidden', 'true');
+          item.appendChild(activeDot);
+        }
 
         attachLinkBehavior(item);
         sheetGrid.appendChild(item);
@@ -2046,6 +2091,7 @@
     }
 
     langBtn.addEventListener('click', () => {
+      playShellTap(700);
       const idx = SUPPORTED_LANGS.indexOf(currentLang);
       const next = SUPPORTED_LANGS[(idx + 1) % SUPPORTED_LANGS.length];
       setGlobalLanguage(next, { notifyPage: true });
@@ -2053,6 +2099,7 @@
 
     if (themeBtn) {
       themeBtn.addEventListener('click', () => {
+        playShellTap(600);
         const next = resolveDarkTheme() === 'dark' ? 'light' : 'dark';
         document.documentElement.setAttribute('data-theme', next);
         safeStorageSet(THEME_STORAGE_KEY, next);
@@ -2062,16 +2109,21 @@
 
     [mobileRouteBtn, tabletMoreBtn, floatMenuBtn].forEach((btn) => {
       btn.addEventListener('click', () => {
+        playShellTap(isSheetOpen ? 520 : 660);
         if (isSheetOpen) closeSheet();
         else openSheet();
       });
     });
 
     floatTopBtn.addEventListener('click', () => {
+      playShellTap(680);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
-    sheetCloseBtn.addEventListener('click', closeSheet);
+    sheetCloseBtn.addEventListener('click', () => {
+      playShellTap(520);
+      closeSheet();
+    });
     backdrop.addEventListener('click', (e) => {
       if (e.target === backdrop) closeSheet();
     });
