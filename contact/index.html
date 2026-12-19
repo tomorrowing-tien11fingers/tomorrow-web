@@ -119,6 +119,13 @@
             align-items: center;
             padding: 0 4px;
         }
+        #tomorrow-shell-host ~ .glass-wrapper .top-meta-bar {
+            justify-content: flex-end;
+            margin-bottom: -4px;
+        }
+        #tomorrow-shell-host ~ .glass-wrapper .top-meta-bar .status-pill {
+            display: none;
+        }
 
         .status-pill {
             display: inline-flex;
@@ -570,10 +577,12 @@
             .glass-wrapper { max-width: 520px; }
         }
 
-        @media (max-width: 480px) {
+        @media (max-width: 767px) {
             body { padding: 10px 12px 24px; }
-            .glass-card { padding: 26px 18px 22px; border-radius: 24px; }
-            input, textarea { padding: 13px 14px; font-size: 14px; }
+            .glass-card { padding: 24px 16px 22px; border-radius: 22px; }
+            input, textarea { padding: 13px 14px; font-size: 16px; }
+            #contact-input { padding-right: 92px; }
+            .smart-detect-badge { right: 8px; padding: 3px 7px; font-size: 10px; }
         }
     </style>
 </head>

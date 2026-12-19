@@ -266,6 +266,15 @@
             line-height: 1.6;
             margin-bottom: 10px;
         }
+        .brand-desc:empty { display: none; }
+
+        #tomorrow-shell-host ~ .landing-wrapper .top-meta-bar {
+            justify-content: flex-end;
+            margin-bottom: -8px;
+        }
+        #tomorrow-shell-host ~ .landing-wrapper .top-meta-bar .status-pill {
+            display: none;
+        }
 
         /* HỆ THỐNG THẺ GIÁ TRỊ CỐT LÕI T-O-M-O-R-R-O-W */
         .acronym-grid {
@@ -348,7 +357,8 @@
 
         @media (max-width: 767px) {
             body { padding: 10px 12px 28px; }
-            .hero-glass-card { padding: 28px 18px 24px; border-radius: 24px; }
+            .landing-wrapper { gap: 12px; }
+            .hero-glass-card { padding: 26px 16px 22px; border-radius: 22px; }
             .acronym-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
             .acronym-card { padding: 14px 12px; border-radius: 16px; }
         }

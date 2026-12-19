@@ -635,8 +635,15 @@
             .centerpiece-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
         }
 
-        @media (max-width: 768px) {
-            body { padding: max(12px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(30px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }
+        @media (min-width: 768px) {
+            #tomorrow-shell-host ~ .toast-pill,
+            #tomorrow-shell-host ~ * .toast-pill {
+                top: 72px;
+            }
+        }
+
+        @media (max-width: 767px) {
+            body { padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(30px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }
             .studio-body { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 100%; min-width: 0; }
             .studio-preview-col { order: -1; width: 100%; max-width: 100%; min-width: 0; gap: 10px; }
             .studio-canvas-stage { background: var(--chip-bg); border: 1px solid var(--chip-border); border-radius: 18px; padding: 10px; }
@@ -657,22 +664,29 @@
             .studio-names-row { grid-template-columns: 1fr; }
         }
 
-        @media (max-width: 720px) {
+        @media (max-width: 767px) {
             /* Mobile 60fps GPU optimization: lower blur radius and lighter shadows */
             .glass-card, .nav-bar, .dynamic-island, .icon-pill-btn, .zen-top-bar {
                 backdrop-filter: blur(14px) saturate(145%);
                 -webkit-backdrop-filter: blur(14px) saturate(145%);
             }
+            .dynamic-island {
+                padding: 6px 10px;
+                border-radius: 18px;
+                font-size: 11px;
+                row-gap: 4px;
+                column-gap: 6px;
+            }
             .glass-card {
-                padding: 18px 14px 16px; gap: 13px; border-radius: 24px;
+                padding: 18px 14px 16px; gap: 13px; border-radius: 22px;
                 box-shadow: 0 6px 20px var(--dyn-glow), var(--card-inner-shine);
             }
             .zen-top-bar { border-radius: 20px; padding: 8px 10px; justify-content: center; }
             .zen-pill-btn, .zen-exit-btn { min-height: 40px; }
-            .top-bar-container { flex-direction: column; gap: 8px; }
+            .top-bar-container { flex-direction: column; gap: 7px; }
             .nav-bar { width: 100%; padding: 4px; }
-            .controls-cluster { width: 100%; justify-content: center; gap: 8px; }
-            .icon-pill-btn { min-width: 40px; height: 40px; }
+            .controls-cluster { width: 100%; justify-content: center; gap: 7px; }
+            .icon-pill-btn { min-width: 38px; height: 38px; }
             .preset-chip, .pulse-toggle-btn { min-height: 40px; }
 
             .card-header { gap: 10px; }

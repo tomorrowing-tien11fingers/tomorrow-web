@@ -537,13 +537,26 @@
 
         @media (max-width: 767px) {
             body { padding: 10px 12px 28px; }
+            .glass-card { border-radius: 22px; }
+        }
+
+        @media (max-width: 520px) {
+            .mode-pills {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 6px;
+                margin-bottom: 20px;
+            }
+            .mode-pill {
+                padding: 9px 6px;
+                font-size: 12px;
+            }
         }
 
         @media (max-width: 420px) {
-            .glass-card { padding: 24px 18px 22px; }
-            .dial-container { width: 220px; height: 220px; }
-            .digit-cell { font-size: 52px; }
-            .digit-col { width: 34px; }
+            .glass-card { padding: 22px 16px 20px; }
+            .dial-container { width: 214px; height: 214px; }
+            .digit-cell { font-size: 50px; }
+            .digit-col { width: 32px; }
         }
     </style>
 </head>

@@ -1249,19 +1249,32 @@
             }
         }
 
-        @media (max-width: 680px) {
-            body { padding: 8px 10px 20px; }
+        @media (max-width: 767px) {
+            body { padding: 10px 12px 24px; }
             .wrapper { gap: 12px; }
             .nav-bar { border-radius: 24px; padding: 4px; }
             .nav-btn { padding: 10px 4px; font-size: 12px; border-radius: 20px; }
             .nav-indicator { border-radius: 20px; top: 4px; left: 4px; height: calc(100% - 8px); width: calc((100% - 8px) / 3); }
             .icon-toggle { width: 40px; height: 40px; }
 
-            .glass-card { padding: 20px 15px 18px; gap: 15px; border-radius: 24px; }
+            .glass-card { padding: 18px 14px 16px; gap: 14px; border-radius: 22px; }
             .card-header { align-items: center; gap: 12px; }
             .graphic-container { width: 50px; height: 50px; }
 
-            .note-textarea { min-height: 144px; padding: 16px 16px 42px; font-size: 14px; border-radius: 20px; }
+            .category-row, .ritual-pills {
+                display: flex;
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                scroll-snap-type: x mandatory;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+                padding-bottom: 2px;
+            }
+            .category-row::-webkit-scrollbar,
+            .ritual-pills::-webkit-scrollbar { display: none; }
+            .tag-btn, .ritual-pill { flex: 0 0 auto; scroll-snap-align: center; white-space: nowrap; }
+
+            .note-textarea { min-height: 140px; padding: 16px 16px 42px; font-size: 16px; border-radius: 18px; }
             .textarea-meta { left: 16px; right: 16px; bottom: 12px; }
 
             .ritual-panel { flex-direction: column; align-items: stretch; }
@@ -1269,13 +1282,14 @@
             .hold-btn { width: 100%; }
             .hold-hint { text-align: center; max-width: none; }
 
-            .sky-viewport { height: 260px; border-radius: 20px; }
-            .sky-whisper-bar { padding: 16px 16px; border-radius: 20px; }
+            .sky-viewport { height: 260px; border-radius: 18px; }
+            .sky-hud-top { flex-wrap: wrap; gap: 6px; top: 10px; left: 10px; right: 10px; }
+            .sky-whisper-bar { padding: 16px; border-radius: 18px; }
 
-            .reflection-box { padding: 20px 16px 16px; border-radius: 20px; }
+            .reflection-box { padding: 18px 15px 16px; border-radius: 18px; }
             .reflection-actions { flex-direction: column; align-items: stretch; }
             .action-group { justify-content: space-between; }
-            .action-btn { justify-content: center; flex: 1; padding: 10px 10px; font-size: 12px; }
+            .action-btn { justify-content: center; flex: 1; padding: 10px; font-size: 12px; }
 
             .mixer-grid { grid-template-columns: 1fr; gap: 10px; }
         }

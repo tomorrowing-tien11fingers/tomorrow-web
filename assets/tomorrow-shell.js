@@ -75,27 +75,33 @@
       navAria: 'Điều hướng TOMORROW',
       brandAria: 'TOMORROW Trang chủ',
       moreBtn: 'Thêm',
-      openMenuAria: 'Mở menu điều hướng',
+      openMenuAria: 'Mở menu chuyển trang',
       sheetTitle: 'TOMORROW',
-      sheetSub: 'Chọn không gian bạn muốn ghé thăm',
+      sheetSub: 'Chuyển nhanh giữa các không gian',
+      subTabsLabel: 'Mục trong trang này',
+      mainTabsLabel: 'Không gian chính',
       closeLabel: 'Đóng menu',
       themeToggle: 'Chuyển sáng / tối',
       langBadge: 'VI',
       langTitle: 'Ngôn ngữ: Tiếng Việt (nhấn để đổi)',
-      activeTag: 'Đang mở'
+      activeTag: 'Đang mở',
+      menuPill: 'Menu'
     },
     en: {
       navAria: 'TOMORROW Navigation',
       brandAria: 'TOMORROW Home',
       moreBtn: 'More',
-      openMenuAria: 'Open navigation menu',
+      openMenuAria: 'Open navigation switcher',
       sheetTitle: 'TOMORROW',
-      sheetSub: 'Choose a destination',
+      sheetSub: 'Switch across spaces',
+      subTabsLabel: 'Sections on this page',
+      mainTabsLabel: 'Main spaces',
       closeLabel: 'Close menu',
       themeToggle: 'Toggle light / dark theme',
       langBadge: 'EN',
       langTitle: 'Language: English (click to switch)',
-      activeTag: 'Active'
+      activeTag: 'Active',
+      menuPill: 'Menu'
     },
     'zh-CN': {
       navAria: 'TOMORROW 导航',
@@ -103,12 +109,15 @@
       moreBtn: '更多',
       openMenuAria: '打开导航菜单',
       sheetTitle: 'TOMORROW',
-      sheetSub: '选择要前往的空间',
+      sheetSub: '快速切换各个空间',
+      subTabsLabel: '本页分区',
+      mainTabsLabel: '主要空间',
       closeLabel: '关闭菜单',
       themeToggle: '切换浅色 / 深色模式',
       langBadge: '中文',
       langTitle: '语言：简体中文（点击切换）',
-      activeTag: '当前'
+      activeTag: '当前',
+      menuPill: '菜单'
     }
   };
 
@@ -242,6 +251,29 @@
       }
     }
     return null;
+  }
+
+  function collectLocalSubTabs() {
+    const btns = Array.from(document.querySelectorAll('.nav-bar .nav-btn'));
+    if (!btns.length) return [];
+    return btns
+      .map((btn, index) => {
+        const shortEl = btn.querySelector('.tab-short');
+        const fullEl = btn.querySelector('.tab-full');
+        const label = (
+          (fullEl && fullEl.textContent) ||
+          (shortEl && shortEl.textContent) ||
+          btn.textContent ||
+          ''
+        ).trim();
+        return {
+          index,
+          label,
+          active: btn.classList.contains('active'),
+          el: btn
+        };
+      })
+      .filter((item) => Boolean(item.label));
   }
 
   function detectInitialLang(pageOwnsLang) {
@@ -411,7 +443,7 @@
         align-self: center;
         width: auto;
         max-width: 100%;
-        margin: 0 auto 12px;
+        margin: 0 auto 14px;
         font-family: 'Plus Jakarta Sans', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
@@ -424,14 +456,12 @@
         top: max(14px, env(safe-area-inset-top, 0px));
         left: 50%;
         transform: translateX(-50%);
-        max-width: calc(100% - 20px);
+        max-width: calc(100% - 24px);
         margin: 0;
       }
 
-      @media (max-width: 1199px) {
-        :host([data-fullscreen="true"]) {
-          top: calc(58px + env(safe-area-inset-top, 0px));
-        }
+      :host([data-zen-active="true"]) {
+        display: none !important;
       }
 
       *, *::before, *::after {
@@ -479,7 +509,7 @@
         animation: none;
       }
 
-      /* Floating Liquid Glass Capsule */
+      /* Floating Liquid Glass Capsule (Desktop & Tablet: 90% opaque frosted so scrolled text never bleeds through) */
       .dock-capsule {
         pointer-events: auto;
         position: relative;
@@ -489,13 +519,13 @@
         padding: 5px 7px;
         max-width: 100%;
         border-radius: 999px;
-        background: var(--nav-bg, rgba(255, 255, 255, 0.78));
-        backdrop-filter: blur(22px) saturate(180%);
-        -webkit-backdrop-filter: blur(22px) saturate(180%);
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(20px) saturate(170%);
+        -webkit-backdrop-filter: blur(20px) saturate(170%);
         border: 1px solid var(--rgb-border, var(--dyn-border, rgba(15, 23, 42, 0.1)));
         box-shadow:
           0 10px 30px rgba(15, 23, 42, 0.08),
-          var(--card-inner-shine, inset 0 1px 1px rgba(255, 255, 255, 0.92));
+          inset 0 1px 1px rgba(255, 255, 255, 0.94);
         transition:
           background 0.35s ease,
           border-color 0.35s ease,
@@ -503,11 +533,11 @@
       }
 
       :host([data-theme="dark"]) .dock-capsule {
-        background: var(--nav-bg, rgba(20, 20, 25, 0.78));
-        border-color: var(--rgb-border, var(--dyn-border, rgba(255, 255, 255, 0.13)));
+        background: rgba(18, 19, 24, 0.9);
+        border-color: var(--rgb-border, var(--dyn-border, rgba(255, 255, 255, 0.14)));
         box-shadow:
-          0 14px 36px rgba(0, 0, 0, 0.42),
-          var(--card-inner-shine, inset 0 1px 1px rgba(255, 255, 255, 0.09));
+          0 14px 36px rgba(0, 0, 0, 0.45),
+          inset 0 1px 1px rgba(255, 255, 255, 0.09);
       }
 
       /* Brand Mark */
@@ -583,7 +613,7 @@
         left: 0;
         width: 0;
         border-radius: 999px;
-        background: var(--nav-indicator, rgba(255, 255, 255, 0.94));
+        background: var(--nav-indicator, rgba(255, 255, 255, 0.96));
         border: 1px solid var(--rgb-border, var(--dyn-border, rgba(0, 122, 255, 0.24)));
         box-shadow: var(--nav-indicator-shadow, 0 3px 10px rgba(15, 23, 42, 0.08), inset 0 1px 1px rgba(255, 255, 255, 0.95));
         pointer-events: none;
@@ -598,7 +628,7 @@
       }
 
       :host([data-theme="dark"]) .dock-indicator {
-        background: var(--nav-indicator, rgba(44, 46, 56, 0.95));
+        background: var(--nav-indicator, rgba(44, 46, 56, 0.96));
         border-color: var(--rgb-border, var(--dyn-border, rgba(255, 255, 255, 0.16)));
         box-shadow: var(--nav-indicator-shadow, 0 4px 14px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.1));
       }
@@ -709,7 +739,6 @@
         flex-shrink: 0;
       }
 
-      /* Mobile Active Route Dropdown Trigger (Hidden on Desktop) */
       .mobile-route-btn {
         display: none;
         align-items: center;
@@ -728,7 +757,7 @@
         user-select: none;
         -webkit-tap-highlight-color: transparent;
         touch-action: manipulation;
-        max-width: 155px;
+        max-width: 165px;
         transition: transform 0.16s ease, background 0.2s ease;
       }
 
@@ -767,8 +796,12 @@
         transform: rotate(180deg);
       }
 
-      /* Tablet Overflow Button (Shown only on Tablet 768px-1023px) */
       .tablet-more-btn {
+        display: none;
+      }
+
+      /* Mobile Floating Bottom Thumb Dock (appears when scrolled past top or on fullscreen mobile, hides on keyboard/zen) */
+      .mobile-thumb-dock {
         display: none;
       }
 
@@ -795,18 +828,38 @@
         }
       }
 
+      /* MOBILE: Top capsule is static (never covers text when scrolling); Floating thumb pill appears cleanly at bottom */
       @media (max-width: 767px) {
         :host {
-          top: calc(8px + env(safe-area-inset-top, 0px));
+          position: relative;
+          top: auto;
           max-width: 100%;
-          margin-bottom: 10px;
+          margin: 0 auto 10px;
+        }
+
+        /* On Christmas fullscreen mobile, hide top capsule so Christmas corner HUD stays 100% unobstructed, use bottom thumb dock instead */
+        :host([data-fullscreen="true"]) {
+          position: fixed;
+          top: auto;
+          bottom: 0;
+          left: 0;
+          right: 0;
+          transform: none;
+          max-width: 100%;
+          width: 100%;
+          height: 0;
+          overflow: visible;
+        }
+
+        :host([data-fullscreen="true"]) .dock-capsule {
+          display: none;
         }
 
         .dock-capsule {
           padding: 4px 5px;
           gap: 5px;
-          backdrop-filter: blur(12px) saturate(165%);
-          -webkit-backdrop-filter: blur(12px) saturate(165%);
+          backdrop-filter: blur(12px) saturate(160%);
+          -webkit-backdrop-filter: blur(12px) saturate(160%);
         }
 
         .brand-link {
@@ -833,6 +886,110 @@
         .pill-btn.icon-only {
           width: 30px;
         }
+
+        .mobile-thumb-dock {
+          pointer-events: auto;
+          position: fixed;
+          bottom: max(12px, env(safe-area-inset-bottom, 0px));
+          left: 50%;
+          transform: translate3d(-50%, 16px, 0) scale(0.95);
+          z-index: 940;
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          padding: 5px 8px;
+          border-radius: 999px;
+          background: rgba(255, 255, 255, 0.92);
+          backdrop-filter: blur(12px) saturate(165%);
+          -webkit-backdrop-filter: blur(12px) saturate(165%);
+          border: 1px solid var(--rgb-border, var(--dyn-border, rgba(15, 23, 42, 0.14)));
+          box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16), inset 0 1px 1px rgba(255, 255, 255, 0.95);
+          opacity: 0;
+          visibility: hidden;
+          transition:
+            opacity 0.22s ease,
+            transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+            visibility 0.22s ease;
+        }
+
+        :host([data-theme="dark"]) .mobile-thumb-dock {
+          background: rgba(20, 22, 28, 0.92);
+          border-color: var(--rgb-border, var(--dyn-border, rgba(255, 255, 255, 0.16)));
+          box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.1);
+        }
+
+        :host([data-fullscreen="true"]) .mobile-thumb-dock {
+          bottom: max(42px, calc(env(safe-area-inset-bottom, 0px) + 38px));
+        }
+
+        .mobile-thumb-dock.visible {
+          opacity: 1;
+          visibility: visible;
+          transform: translate3d(-50%, 0, 0) scale(1);
+        }
+
+        :host([data-keyboard-open="true"]) .mobile-thumb-dock {
+          opacity: 0 !important;
+          visibility: hidden !important;
+          pointer-events: none !important;
+        }
+
+        .thumb-trigger-btn {
+          display: inline-flex;
+          align-items: center;
+          gap: 7px;
+          height: 36px;
+          padding: 0 12px;
+          border-radius: 999px;
+          border: none;
+          background: transparent;
+          color: var(--title-color, var(--digit-color, var(--text-color, #1d1d1f)));
+          font-family: inherit;
+          font-size: 12.5px;
+          font-weight: 700;
+          white-space: nowrap;
+          cursor: pointer;
+          user-select: none;
+          -webkit-tap-highlight-color: transparent;
+          touch-action: manipulation;
+        }
+
+        :host([data-theme="dark"]) .thumb-trigger-btn {
+          color: var(--title-color, var(--digit-color, var(--text-color, #f5f5f7)));
+        }
+
+        .thumb-trigger-btn svg {
+          width: 15px;
+          height: 15px;
+          color: var(--rgb-accent, var(--dyn-accent, #007aff));
+          flex-shrink: 0;
+        }
+
+        .thumb-top-btn {
+          width: 34px;
+          height: 34px;
+          border-radius: 50%;
+          border: 1px solid rgba(120, 120, 128, 0.16);
+          background: rgba(120, 120, 128, 0.08);
+          color: var(--desc-color, #48484a);
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          -webkit-tap-highlight-color: transparent;
+          touch-action: manipulation;
+        }
+
+        :host([data-theme="dark"]) .thumb-top-btn {
+          background: rgba(255, 255, 255, 0.08);
+          border-color: rgba(255, 255, 255, 0.12);
+          color: #cbd5e1;
+        }
+
+        .thumb-top-btn svg {
+          width: 14px;
+          height: 14px;
+        }
       }
 
       /* Popover (Tablet) & Bottom Sheet (Mobile) */
@@ -854,7 +1011,7 @@
       }
 
       :host([data-theme="dark"]) .sheet-backdrop {
-        background: rgba(0, 0, 0, 0.48);
+        background: rgba(0, 0, 0, 0.5);
       }
 
       .sheet-backdrop.open {
@@ -865,14 +1022,14 @@
 
       .sheet-panel {
         width: 100%;
-        max-width: 500px;
+        max-width: 520px;
         max-height: calc(100dvh - 88px);
         overflow-y: auto;
         border-radius: 26px;
         padding: 16px;
-        background: rgba(255, 255, 255, 0.88);
-        backdrop-filter: blur(24px) saturate(180%);
-        -webkit-backdrop-filter: blur(24px) saturate(180%);
+        background: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(22px) saturate(180%);
+        -webkit-backdrop-filter: blur(22px) saturate(180%);
         border: 1px solid var(--rgb-border, var(--dyn-border, rgba(15, 23, 42, 0.1)));
         box-shadow:
           0 24px 64px rgba(15, 23, 42, 0.18),
@@ -882,8 +1039,8 @@
       }
 
       :host([data-theme="dark"]) .sheet-panel {
-        background: rgba(20, 21, 27, 0.9);
-        border-color: var(--rgb-border, var(--dyn-border, rgba(255, 255, 255, 0.13)));
+        background: rgba(20, 21, 27, 0.94);
+        border-color: var(--rgb-border, var(--dyn-border, rgba(255, 255, 255, 0.14)));
         box-shadow:
           0 28px 72px rgba(0, 0, 0, 0.58),
           inset 0 1px 1px rgba(255, 255, 255, 0.08);
@@ -989,6 +1146,53 @@
 
       .sheet-close-btn:active {
         transform: scale(0.92);
+      }
+
+      .sheet-section-label {
+        font-size: 10.5px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted-color, #86868b);
+        margin: 4px 2px 8px;
+      }
+
+      .sheet-subtabs-wrap {
+        display: none;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 14px;
+      }
+
+      .sheet-subtabs-wrap.has-items {
+        display: flex;
+      }
+
+      .sheet-subtab-btn {
+        min-height: 38px;
+        padding: 6px 13px;
+        border-radius: 999px;
+        border: 1px solid rgba(120, 120, 128, 0.16);
+        background: rgba(120, 120, 128, 0.07);
+        color: var(--desc-color, #48484a);
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+      }
+
+      :host([data-theme="dark"]) .sheet-subtab-btn {
+        background: rgba(255, 255, 255, 0.06);
+        border-color: rgba(255, 255, 255, 0.1);
+        color: #cbd5e1;
+      }
+
+      .sheet-subtab-btn.is-active {
+        background: var(--rgb-accent-soft, var(--dyn-glow, rgba(0, 122, 255, 0.14)));
+        border-color: var(--rgb-border, var(--dyn-border, rgba(0, 122, 255, 0.35)));
+        color: var(--rgb-accent, var(--dyn-accent, #007aff));
+        font-weight: 700;
       }
 
       .sheet-grid {
@@ -1098,7 +1302,7 @@
 
         .sheet-panel {
           max-width: 100%;
-          max-height: min(84dvh, 100dvh);
+          max-height: min(86dvh, 100dvh);
           border-radius: 26px 26px 0 0;
           padding: 10px 14px calc(18px + env(safe-area-inset-bottom, 0px));
           backdrop-filter: blur(12px) saturate(165%);
@@ -1111,8 +1315,8 @@
         }
 
         .sheet-item {
-          min-height: 52px;
-          padding: 10px 11px;
+          min-height: 50px;
+          padding: 9px 11px;
         }
       }
 
@@ -1122,13 +1326,15 @@
         }
       }
 
-      /* Focus Ring */
       .brand-link:focus-visible,
       .dock-tab:focus-visible,
       .pill-btn:focus-visible,
       .mobile-route-btn:focus-visible,
+      .thumb-trigger-btn:focus-visible,
+      .thumb-top-btn:focus-visible,
       .sheet-close-btn:focus-visible,
       .sheet-lang-opt:focus-visible,
+      .sheet-subtab-btn:focus-visible,
       .sheet-item:focus-visible {
         outline: 2px solid var(--rgb-accent, var(--dyn-accent, #007aff));
         outline-offset: 2px;
@@ -1142,6 +1348,7 @@
         .pill-btn,
         .mobile-route-btn,
         .mobile-chevron,
+        .mobile-thumb-dock,
         .sheet-backdrop,
         .sheet-panel,
         .sheet-item,
@@ -1198,7 +1405,16 @@
         body.style.justifyContent = 'flex-start';
       }
 
-      return bodyStyle.overflowY === 'hidden';
+      const isFullscreen = bodyStyle.overflowY === 'hidden';
+      if (!isFullscreen) {
+        if (getViewportMode() === 'mobile') {
+          body.style.paddingBottom = 'max(80px, calc(env(safe-area-inset-bottom, 0px) + 72px))';
+        } else {
+          body.style.paddingBottom = '';
+        }
+      }
+
+      return isFullscreen;
     }
 
     const isFullscreenFixed = syncLayoutCompatibility();
@@ -1216,7 +1432,6 @@
     const styleEl = document.createElement('style');
     styleEl.textContent = createStyles();
 
-    // 2px hairline progress shimmer
     const progressEl = document.createElement('div');
     progressEl.className = 'route-progress';
     progressEl.setAttribute('aria-hidden', 'true');
@@ -1224,7 +1439,6 @@
     progressBar.className = 'route-progress-bar';
     progressEl.appendChild(progressBar);
 
-    // Floating Liquid Glass Dock Capsule
     const capsule = document.createElement('div');
     capsule.className = 'dock-capsule';
 
@@ -1237,7 +1451,6 @@
     leftDivider.className = 'hairline';
     leftDivider.setAttribute('aria-hidden', 'true');
 
-    // Center Segmented Pill Dock (Desktop + Tablet)
     const centerNav = document.createElement('nav');
     centerNav.className = 'center-dock';
 
@@ -1250,7 +1463,6 @@
     dockTrack.appendChild(dockIndicator);
     centerNav.appendChild(dockTrack);
 
-    // Mobile Current Route Pill Trigger (Mobile < 768px)
     const mobileRouteBtn = document.createElement('button');
     mobileRouteBtn.type = 'button';
     mobileRouteBtn.className = 'mobile-route-btn';
@@ -1260,7 +1472,6 @@
     const utilGroup = document.createElement('div');
     utilGroup.className = 'util-group';
 
-    // Tablet Overflow More Button (768px - 1023px)
     const tabletMoreBtn = document.createElement('button');
     tabletMoreBtn.type = 'button';
     tabletMoreBtn.className = 'pill-btn tablet-more-btn';
@@ -1292,7 +1503,29 @@
       capsule.appendChild(utilGroup);
     }
 
-    // Popover / Mobile Bottom Drawer
+    // Mobile Floating Bottom Thumb Dock
+    const mobileThumbDock = document.createElement('div');
+    mobileThumbDock.className = 'mobile-thumb-dock';
+
+    const thumbTriggerBtn = document.createElement('button');
+    thumbTriggerBtn.type = 'button';
+    thumbTriggerBtn.className = 'thumb-trigger-btn';
+    thumbTriggerBtn.setAttribute('aria-haspopup', 'dialog');
+    thumbTriggerBtn.setAttribute('aria-expanded', 'false');
+
+    const thumbTopBtn = document.createElement('button');
+    thumbTopBtn.type = 'button';
+    thumbTopBtn.className = 'thumb-top-btn';
+    thumbTopBtn.setAttribute('aria-label', 'Scroll to top');
+    thumbTopBtn.innerHTML =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>';
+
+    mobileThumbDock.appendChild(thumbTriggerBtn);
+    if (!isFullscreenFixed) {
+      mobileThumbDock.appendChild(thumbTopBtn);
+    }
+
+    // Unified Popover / Bottom Sheet
     const backdrop = document.createElement('div');
     backdrop.className = 'sheet-backdrop';
     backdrop.setAttribute('aria-hidden', 'true');
@@ -1352,20 +1585,54 @@
     sheetHeader.appendChild(sheetHeadingWrap);
     sheetHeader.appendChild(sheetHeaderActions);
 
+    const subTabsLabel = document.createElement('div');
+    subTabsLabel.className = 'sheet-section-label';
+    subTabsLabel.style.display = 'none';
+
+    const subTabsWrap = document.createElement('div');
+    subTabsWrap.className = 'sheet-subtabs-wrap';
+
+    const mainTabsLabel = document.createElement('div');
+    mainTabsLabel.className = 'sheet-section-label';
+
     const sheetGrid = document.createElement('div');
     sheetGrid.className = 'sheet-grid';
 
     sheetPanel.appendChild(grabber);
     sheetPanel.appendChild(sheetHeader);
+    sheetPanel.appendChild(subTabsLabel);
+    sheetPanel.appendChild(subTabsWrap);
+    sheetPanel.appendChild(mainTabsLabel);
     sheetPanel.appendChild(sheetGrid);
     backdrop.appendChild(sheetPanel);
 
     shadow.appendChild(styleEl);
     shadow.appendChild(progressEl);
     shadow.appendChild(capsule);
+    shadow.appendChild(mobileThumbDock);
     shadow.appendChild(backdrop);
 
     document.body.prepend(host);
+
+    function syncZenAndScrollState() {
+      const zenActive =
+        document.body.classList.contains('immersive-zen') ||
+        document.body.classList.contains('zen-mode');
+      host.setAttribute('data-zen-active', zenActive ? 'true' : 'false');
+
+      if (getViewportMode() !== 'mobile' || zenActive) {
+        mobileThumbDock.classList.remove('visible');
+        return;
+      }
+
+      if (isFullscreenFixed) {
+        mobileThumbDock.classList.add('visible');
+        return;
+      }
+
+      const scrolled = (window.scrollY || window.pageYOffset || 0) > 84;
+      mobileThumbDock.classList.toggle('visible', scrolled);
+    }
 
     function prefetchUrl(href) {
       if (!href || window.location.protocol === 'file:') return;
@@ -1466,14 +1733,46 @@
         : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
     }
 
+    function renderSheetSubTabs() {
+      const t = UI_STRINGS[currentLang] || UI_STRINGS.vi;
+      const localTabs = collectLocalSubTabs();
+      subTabsWrap.textContent = '';
+
+      if (!localTabs.length) {
+        subTabsLabel.style.display = 'none';
+        subTabsWrap.classList.remove('has-items');
+        return;
+      }
+
+      subTabsLabel.textContent = t.subTabsLabel;
+      subTabsLabel.style.display = 'block';
+      subTabsWrap.classList.add('has-items');
+
+      localTabs.forEach((item) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = item.active
+          ? 'sheet-subtab-btn is-active'
+          : 'sheet-subtab-btn';
+        btn.textContent = item.label;
+        btn.addEventListener('click', () => {
+          item.el.click();
+          closeSheet();
+        });
+        subTabsWrap.appendChild(btn);
+      });
+    }
+
     function openSheet() {
       if (isSheetOpen) return;
+      renderSheetSubTabs();
       isSheetOpen = true;
       previousFocus = document.activeElement;
       backdrop.classList.add('open');
       backdrop.setAttribute('aria-hidden', 'false');
       mobileRouteBtn.setAttribute('aria-expanded', 'true');
       tabletMoreBtn.setAttribute('aria-expanded', 'true');
+      thumbTriggerBtn.setAttribute('aria-expanded', 'true');
       const focusTarget =
         sheetGrid.querySelector('.sheet-item.is-active') ||
         sheetGrid.querySelector('.sheet-item') ||
@@ -1488,6 +1787,7 @@
       backdrop.setAttribute('aria-hidden', 'true');
       mobileRouteBtn.setAttribute('aria-expanded', 'false');
       tabletMoreBtn.setAttribute('aria-expanded', 'false');
+      thumbTriggerBtn.setAttribute('aria-expanded', 'false');
       if (previousFocus && typeof previousFocus.focus === 'function') {
         previousFocus.focus();
       }
@@ -1504,16 +1804,24 @@
       centerNav.setAttribute('aria-label', t.navAria);
       brandLink.setAttribute('aria-label', t.brandAria);
 
-      // Mobile route selector pill
+      const activeLabel = getTabLabel(activeTab, currentLang);
+
       mobileRouteBtn.setAttribute('aria-label', t.openMenuAria);
       mobileRouteBtn.innerHTML =
         '<span class="mobile-route-icon" aria-hidden="true">' +
         getRouteIcon(activeTab) +
         '</span><span class="mobile-route-label">' +
-        getTabLabel(activeTab, currentLang) +
+        activeLabel +
         '</span><svg class="mobile-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>';
 
-      // Render dock tabs (Tablet shows primary subset + More, Desktop shows all 8)
+      thumbTriggerBtn.setAttribute('aria-label', t.openMenuAria);
+      thumbTriggerBtn.innerHTML =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg><span>' +
+        t.menuPill +
+        ' · ' +
+        activeLabel +
+        '</span>';
+
       const dockTabs =
         mode === 'tablet'
           ? selectTabletPrimaryTabs(currentTabs, activeRoute)
@@ -1555,10 +1863,12 @@
         });
       }
 
-      // Render Command Sheet / Mobile Drawer items
       sheetTitle.textContent = t.sheetTitle;
       sheetSub.textContent = t.sheetSub;
+      mainTabsLabel.textContent = t.mainTabsLabel;
       sheetCloseBtn.setAttribute('aria-label', t.closeLabel);
+
+      renderSheetSubTabs();
 
       sheetGrid.textContent = '';
       currentTabs.forEach((tab, idx) => {
@@ -1599,6 +1909,7 @@
       });
 
       syncThemeIcon();
+      syncZenAndScrollState();
 
       requestAnimationFrame(() => {
         syncLayoutCompatibility();
@@ -1606,7 +1917,6 @@
       });
     }
 
-    // Event bindings
     if (langBtn) {
       langBtn.addEventListener('click', () => {
         const idx = SUPPORTED_LANGS.indexOf(currentLang);
@@ -1625,14 +1935,15 @@
       });
     }
 
-    mobileRouteBtn.addEventListener('click', () => {
-      if (isSheetOpen) closeSheet();
-      else openSheet();
+    [mobileRouteBtn, tabletMoreBtn, thumbTriggerBtn].forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (isSheetOpen) closeSheet();
+        else openSheet();
+      });
     });
 
-    tabletMoreBtn.addEventListener('click', () => {
-      if (isSheetOpen) closeSheet();
-      else openSheet();
+    thumbTopBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
     sheetCloseBtn.addEventListener('click', closeSheet);
@@ -1693,6 +2004,21 @@
       }
     });
 
+    // Hide mobile bottom thumb dock while typing so it never collides with virtual keyboard
+    document.addEventListener('focusin', (e) => {
+      if (isTypingTarget(e.target)) {
+        host.setAttribute('data-keyboard-open', 'true');
+      }
+    });
+    document.addEventListener('focusout', () => {
+      window.setTimeout(() => {
+        if (!isTypingTarget(document.activeElement)) {
+          host.removeAttribute('data-keyboard-open');
+        }
+      }, 120);
+    });
+
+    // Observe theme, lang, and Zen/immersive body state
     const docObserver = new MutationObserver((mutations) => {
       for (const m of mutations) {
         if (m.attributeName === 'data-theme' || m.attributeName === 'class') {
@@ -1712,6 +2038,14 @@
       attributeFilter: ['data-theme', 'class', 'lang']
     });
 
+    const bodyObserver = new MutationObserver(() => {
+      syncZenAndScrollState();
+    });
+    bodyObserver.observe(document.body, {
+      attributes: true,
+      attributeFilter: ['class']
+    });
+
     if (window.matchMedia) {
       const media = window.matchMedia('(prefers-color-scheme: dark)');
       const onMediaChange = () => syncThemeIcon();
@@ -1722,6 +2056,8 @@
     document.addEventListener('visibilitychange', () => {
       host.setAttribute('data-hidden', document.hidden ? 'true' : 'false');
     });
+
+    window.addEventListener('scroll', syncZenAndScrollState, { passive: true });
 
     window.addEventListener('pageshow', () => {
       progressEl.classList.remove('active');
@@ -1741,6 +2077,7 @@
             render();
           } else {
             syncLayoutCompatibility();
+            syncZenAndScrollState();
             const activeEl = dockTrack.querySelector('.dock-tab.is-active');
             moveDockIndicator(activeEl);
           }
