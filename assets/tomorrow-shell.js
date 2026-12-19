@@ -1172,6 +1172,10 @@
 
     const prefetchedUrls = new Set();
 
+    if (window.self !== window.top) {
+      document.documentElement.classList.add('is-embedded');
+    }
+
     ensureStandaloneBackdrop(currentRoute);
 
     function syncLayoutCompatibility() {

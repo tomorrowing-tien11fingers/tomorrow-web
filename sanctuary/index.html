@@ -110,6 +110,27 @@
         }
 
         html, body {
+            background: transparent;
+            background-color: transparent;
+        }
+
+        html {
+            min-height: 100%;
+            background:
+                radial-gradient(ellipse 80% 55% at 18% 0%, rgba(217, 119, 6, 0.08), transparent 60%),
+                radial-gradient(ellipse 75% 55% at 85% 95%, rgba(166, 106, 26, 0.07), transparent 60%),
+                #f6f3ed !important;
+            transition: background 0.45s ease;
+        }
+
+        html[data-theme="dark"] {
+            background:
+                radial-gradient(ellipse 80% 55% at 18% 0%, rgba(217, 119, 6, 0.11), transparent 60%),
+                radial-gradient(ellipse 75% 55% at 85% 95%, rgba(156, 62, 74, 0.09), transparent 60%),
+                #0b0909 !important;
+        }
+
+        html.is-embedded, html.is-embedded body {
             background: transparent !important;
             background-color: transparent !important;
         }
@@ -119,11 +140,12 @@
             min-height: 100vh;
             min-height: 100dvh;
             display: flex;
-            justify-content: center;
-            align-items: flex-start;
-            overflow-x: hidden;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            overflow-x: clip;
             color: var(--text-color);
-            padding: 12px 16px max(28px, env(safe-area-inset-bottom));
+            padding: 14px 24px max(36px, env(safe-area-inset-bottom));
             position: relative;
             text-rendering: optimizeLegibility;
         }
@@ -151,7 +173,7 @@
             position: relative;
             z-index: 10;
             width: 100%;
-            max-width: 920px;
+            max-width: 1160px;
             display: flex;
             flex-direction: column;
             gap: 16px;
@@ -164,7 +186,7 @@
             justify-content: center;
             gap: 8px;
             width: 100%;
-            max-width: 760px;
+            max-width: 860px;
             margin: 0 auto;
         }
 
@@ -3330,6 +3352,65 @@
             }
             #offer-water-btn {
                 grid-column: 1 / -1;
+            }
+        }
+
+        @media (min-width: 1040px) {
+            body:not(.immersive-zen) #card-tab-0.active-card {
+                display: grid;
+                grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+                column-gap: 24px;
+                row-gap: 16px;
+                align-items: start;
+                padding: 32px 34px 30px;
+            }
+            body:not(.immersive-zen) #card-tab-0 > .card-header {
+                grid-column: 1 / -1;
+                grid-row: 1;
+            }
+            body:not(.immersive-zen) #card-tab-0 > .tomorrow-arrival-card {
+                grid-column: 1 / -1;
+                grid-row: 2;
+            }
+            body:not(.immersive-zen) #card-tab-0 > .sanctuary-block {
+                grid-column: 1;
+                grid-row: 3 / span 3;
+                position: sticky;
+                top: 76px;
+            }
+            body:not(.immersive-zen) #card-tab-0 .sanctuary-stage {
+                height: 392px;
+            }
+            body:not(.immersive-zen) #card-tab-0 > .prayer-mode-bar {
+                grid-column: 2;
+                grid-row: 3;
+            }
+            body:not(.immersive-zen) #card-tab-0 > .prayer-stage,
+            body:not(.immersive-zen) #card-tab-0 > .release-stage,
+            body:not(.immersive-zen) #card-tab-0 > .blessing-banner {
+                grid-column: 2;
+                grid-row: 4;
+            }
+            body:not(.immersive-zen) #card-tab-0 .prayer-bottom-bar {
+                flex-wrap: wrap;
+                gap: 12px;
+            }
+            body:not(.immersive-zen) #card-tab-0 .hold-core-wrap {
+                margin-left: 0;
+                align-items: stretch;
+                width: 100%;
+            }
+            body:not(.immersive-zen) #card-tab-0 .hold-btn {
+                width: 100%;
+            }
+            body:not(.immersive-zen) #card-tab-0 .prayer-hint {
+                text-align: center;
+            }
+            body:not(.immersive-zen) #card-tab-1 .pond-viewport {
+                height: clamp(360px, 46vh, 470px);
+            }
+            body:not(.immersive-zen) #card-tab-3 .oracle-result.studio-open {
+                max-width: 1020px;
             }
         }
 

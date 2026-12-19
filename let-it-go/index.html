@@ -97,16 +97,38 @@
             -moz-osx-font-smoothing: grayscale;
         }
 
+        html {
+            min-height: 100%;
+            background:
+                radial-gradient(ellipse 80% 55% at 20% 0%, rgba(79, 70, 229, 0.1), transparent 60%),
+                radial-gradient(ellipse 75% 55% at 85% 95%, rgba(244, 114, 182, 0.08), transparent 60%),
+                #eff4ff;
+            transition: background 0.45s ease;
+        }
+
+        html[data-theme="dark"] {
+            background:
+                radial-gradient(ellipse 80% 55% at 20% 0%, rgba(99, 102, 241, 0.15), transparent 60%),
+                radial-gradient(ellipse 75% 55% at 85% 95%, rgba(168, 85, 247, 0.11), transparent 60%),
+                #060914;
+        }
+
+        html.is-embedded, html.is-embedded body {
+            background: transparent !important;
+        }
+
         body {
-            background-color: transparent !important;
+            background-color: transparent;
             width: 100%;
             min-height: 100vh;
+            min-height: 100dvh;
             display: flex;
-            justify-content: center;
-            align-items: flex-start;
-            overflow-x: hidden;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            overflow-x: clip;
             color: var(--text-color);
-            padding: 12px 16px 28px;
+            padding: 16px 24px 40px;
             position: relative;
             text-rendering: optimizeLegibility;
         }
@@ -134,7 +156,7 @@
             position: relative;
             z-index: 10;
             width: 100%;
-            max-width: 920px;
+            max-width: 1120px;
             display: flex;
             flex-direction: column;
             gap: 16px;
@@ -147,7 +169,7 @@
             justify-content: center;
             gap: 9px;
             width: 100%;
-            max-width: 540px;
+            max-width: 640px;
             margin: 0 auto;
         }
 
@@ -1183,6 +1205,49 @@
         }
 
         .mixer-slider::-webkit-slider-thumb:hover { transform: scale(1.18); }
+
+        @media (min-width: 1024px) {
+            .glass-card { padding: 34px 36px 30px; }
+            #release-stage {
+                display: grid;
+                grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.85fr);
+                gap: 22px;
+                align-items: stretch;
+            }
+            #release-stage .note-box-wrap {
+                display: flex;
+                flex-direction: column;
+            }
+            #release-stage .note-textarea {
+                flex: 1;
+                min-height: 220px;
+            }
+            #release-stage .ritual-panel {
+                flex-direction: column;
+                align-items: stretch;
+                justify-content: space-between;
+                padding: 18px;
+                border-radius: 22px;
+                background: var(--surface-bg);
+                border: 1px solid var(--surface-border);
+            }
+            #release-stage .hold-core-wrap {
+                align-items: stretch;
+            }
+            #release-stage .hold-btn {
+                width: 100%;
+            }
+            #release-stage .hold-hint {
+                text-align: center;
+                max-width: none;
+            }
+            .sky-viewport {
+                height: clamp(340px, 44vh, 440px);
+            }
+            .reflection-quote {
+                max-width: 78ch;
+            }
+        }
 
         @media (max-width: 680px) {
             body { padding: 8px 10px 20px; }
