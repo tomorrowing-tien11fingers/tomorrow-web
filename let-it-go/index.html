@@ -1,0 +1,3259 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-94VT7X0XN3"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-94VT7X0XN3');
+    </script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TOMORROW - Gửi Lại Hôm Qua</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        .icon-toggle, .nav-btn, .tag-btn, .ritual-pill, .hold-btn, .action-btn, .reset-btn, .graphic-container, .dot-btn, .sky-action-btn {
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        :root {
+            --transition-fast: 0.2s cubic-bezier(0.25, 1, 0.5, 1);
+            --transition-normal: 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+            --transition-slow: 0.55s cubic-bezier(0.25, 1, 0.5, 1);
+
+            --dyn-bg-1: rgba(232, 240, 255, 0.78);
+            --dyn-bg-2: rgba(242, 234, 252, 0.72);
+            --dyn-bg-3: rgba(255, 242, 236, 0.76);
+            --dyn-border: rgba(79, 70, 229, 0.35);
+            --dyn-accent: rgb(79, 70, 229);
+            --dyn-accent-2: rgb(147, 51, 234);
+            --dyn-glow: rgba(79, 70, 229, 0.14);
+
+            --nav-bg: rgba(255, 255, 255, 0.65);
+            --nav-indicator: #ffffff;
+            --nav-indicator-shadow: 0 4px 14px var(--dyn-glow);
+            --nav-btn-color: #515154;
+
+            --card-inner-shine: inset 0 1px 2px rgba(255, 255, 255, 0.9);
+            --badge-bg: rgba(255, 255, 255, 0.88);
+
+            --surface-bg: rgba(255, 255, 255, 0.72);
+            --surface-border: rgba(255, 255, 255, 0.95);
+            --surface-shadow: 0 10px 26px rgba(0, 0, 0, 0.045), inset 0 1px 1px rgba(255, 255, 255, 0.95);
+            --surface-focus-bg: rgba(255, 255, 255, 0.92);
+
+            --subtitle-color: #3a3a3c;
+            --label-color: #6e6e73;
+            --text-color: #1d1d1f;
+            --placeholder-color: #8e8e93;
+            --reflection-color: rgba(255, 255, 255, 0.58);
+            --modal-bg: rgba(255, 255, 255, 0.86);
+            --chip-bg: rgba(255, 255, 255, 0.62);
+            --divider-color: rgba(0, 0, 0, 0.08);
+            --aurora-opacity: 0.32;
+            --sky-grad: radial-gradient(ellipse at 50% 0%, #1e1b4b 0%, #0f172a 55%, #020617 100%);
+        }
+
+        [data-theme="dark"] {
+            --nav-bg: rgba(18, 18, 24, 0.76);
+            --nav-indicator: rgba(38, 38, 48, 0.95);
+            --nav-indicator-shadow: 0 4px 16px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.12);
+            --nav-btn-color: #98989f;
+
+            --card-inner-shine: inset 0 1px 1px rgba(255, 255, 255, 0.14);
+            --badge-bg: rgba(26, 26, 34, 0.86);
+
+            --surface-bg: rgba(20, 20, 28, 0.68);
+            --surface-border: rgba(255, 255, 255, 0.09);
+            --surface-shadow: 0 12px 30px rgba(0, 0, 0, 0.38), inset 0 1px 1px rgba(255, 255, 255, 0.08);
+            --surface-focus-bg: rgba(28, 28, 38, 0.88);
+
+            --subtitle-color: #b4b4bc;
+            --label-color: #8e8e93;
+            --text-color: #f5f5f7;
+            --placeholder-color: #6e6e73;
+            --reflection-color: rgba(255, 255, 255, 0.08);
+            --modal-bg: rgba(18, 18, 26, 0.9);
+            --chip-bg: rgba(26, 26, 36, 0.68);
+            --divider-color: rgba(255, 255, 255, 0.1);
+            --aurora-opacity: 0.24;
+            --sky-grad: radial-gradient(ellipse at 50% 0%, #17153b 0%, #090d1f 55%, #02040d 100%);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            background-color: transparent !important;
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            overflow-x: hidden;
+            color: var(--text-color);
+            padding: 12px 16px 28px;
+            position: relative;
+            text-rendering: optimizeLegibility;
+        }
+
+        .focus-vignette {
+            position: fixed;
+            inset: 0;
+            z-index: 5;
+            pointer-events: none;
+            opacity: 0;
+            background: radial-gradient(circle at center, transparent 32%, rgba(8, 10, 22, 0.55) 100%);
+            transition: opacity 0.25s ease;
+        }
+
+        #fx-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 9999;
+            pointer-events: none;
+        }
+
+        .wrapper {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 920px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* TOP BAR */
+        .top-bar-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            width: 100%;
+            max-width: 540px;
+            margin: 0 auto;
+        }
+
+        .nav-bar {
+            background: var(--nav-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1.5px solid var(--dyn-border);
+            padding: 5px;
+            border-radius: 30px;
+            display: flex;
+            position: relative;
+            flex: 1;
+            box-shadow: 0 6px 20px var(--dyn-glow), var(--card-inner-shine);
+            transition: background var(--transition-normal), border-color var(--transition-normal);
+        }
+
+        .nav-indicator {
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            height: calc(100% - 10px);
+            width: calc((100% - 10px) / 3);
+            background: var(--nav-indicator);
+            border-radius: 25px;
+            box-shadow: var(--nav-indicator-shadow);
+            z-index: 1;
+            transition: transform var(--transition-slow), background var(--transition-normal);
+        }
+
+        .nav-btn {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--nav-btn-color);
+            padding: 11px 8px;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 25px;
+            cursor: pointer;
+            position: relative;
+            z-index: 2;
+            transition: color var(--transition-fast);
+            white-space: nowrap;
+        }
+
+        .nav-btn.active { color: var(--dyn-accent); font-weight: 700; }
+
+        .icon-toggle {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--nav-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1.5px solid var(--dyn-border);
+            box-shadow: 0 6px 20px var(--dyn-glow), var(--card-inner-shine);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--dyn-accent);
+            transition: transform var(--transition-fast), background var(--transition-normal), opacity var(--transition-fast);
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        .icon-toggle.muted { opacity: 0.56; }
+
+        .icon-toggle.auto-mode::after {
+            content: '';
+            position: absolute;
+            bottom: 5px;
+            right: 5px;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #34c759;
+            box-shadow: 0 0 6px #34c759;
+        }
+
+        .icon-toggle:hover { transform: scale(1.06); }
+        .icon-toggle:active { transform: scale(0.92); }
+        .icon-toggle svg { width: 19px; height: 19px; transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        [data-theme="dark"] #theme-toggle-btn svg { transform: rotate(360deg); }
+
+        /* MAIN GLASS CARD WITH AURORA MESH */
+        .glass-card {
+            width: 100%;
+            padding: 32px 30px 28px;
+            display: none;
+            flex-direction: column;
+            gap: 18px;
+            position: relative;
+            background: linear-gradient(135deg, var(--dyn-bg-1) 0%, var(--dyn-bg-2) 50%, var(--dyn-bg-3) 100%);
+            border: 1.5px solid var(--dyn-border);
+            backdrop-filter: blur(26px);
+            -webkit-backdrop-filter: blur(26px);
+            border-radius: 32px;
+            box-shadow: 0 22px 50px var(--dyn-glow), var(--card-inner-shine);
+            overflow: hidden;
+            animation: cardFadeIn 0.4s ease-out forwards;
+            transition: box-shadow 0.4s ease, border-color 0.4s ease, transform 0.4s ease;
+        }
+
+        .glass-card.active-card { display: flex; }
+
+        .glass-card.charging {
+            box-shadow: 0 0 58px var(--dyn-glow), 0 0 26px var(--dyn-border), var(--card-inner-shine);
+            border-color: var(--dyn-accent);
+        }
+
+        @keyframes cardFadeIn {
+            from { opacity: 0; transform: translateY(8px) scale(0.99); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .aurora-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+            border-radius: inherit;
+        }
+
+        .aurora-blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(55px);
+            opacity: var(--aurora-opacity);
+            transition: transform 0.6s ease, opacity 0.6s ease;
+        }
+
+        .aurora-blob.ab1 {
+            width: 280px;
+            height: 280px;
+            background: var(--dyn-accent);
+            top: -90px;
+            right: -60px;
+            animation: driftA 11s infinite ease-in-out alternate;
+        }
+
+        .aurora-blob.ab2 {
+            width: 240px;
+            height: 240px;
+            background: var(--dyn-accent-2);
+            bottom: -90px;
+            left: -50px;
+            animation: driftB 13s infinite ease-in-out alternate;
+        }
+
+        @keyframes driftA {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(-40px, 35px) scale(1.15); }
+        }
+        @keyframes driftB {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(45px, -30px) scale(1.18); }
+        }
+
+        .glass-reflection {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            background: radial-gradient(ellipse 360px at var(--mouse-x, 50%) var(--mouse-y, 50%), var(--reflection-color), transparent 75%);
+            opacity: 0;
+            transition: opacity var(--transition-normal);
+            border-radius: inherit;
+        }
+        .glass-card:hover .glass-reflection { opacity: 1; }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            z-index: 5;
+            position: relative;
+            gap: 16px;
+        }
+
+        .text-group { flex: 1; min-width: 0; }
+
+        .date-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.7px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            color: var(--dyn-accent);
+            background: var(--badge-bg);
+            border: 1px solid var(--dyn-border);
+            box-shadow: 0 2px 10px var(--dyn-glow);
+        }
+
+        .badge-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--dyn-accent);
+            box-shadow: 0 0 8px var(--dyn-accent);
+            animation: dotBreath 2.6s infinite ease-in-out;
+        }
+
+        @keyframes dotBreath {
+            0%, 100% { opacity: 0.5; transform: scale(0.9); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        .main-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(26px, 4.2vw, 41px);
+            font-weight: 900;
+            line-height: 1.18;
+            margin-bottom: 6px;
+            padding-bottom: 0.08em;
+            background: linear-gradient(135deg, var(--dyn-accent) 0%, var(--dyn-accent-2) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .sub-title {
+            font-size: clamp(13.5px, 1.8vw, 15.5px);
+            color: var(--subtitle-color);
+            font-weight: 600;
+            line-height: 1.5;
+            max-width: 660px;
+        }
+
+        .graphic-container {
+            width: clamp(58px, 10vw, 76px);
+            height: clamp(58px, 10vw, 76px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+
+        .float-svg {
+            width: 100%;
+            height: 100%;
+            animation: slowFloat 3.8s infinite ease-in-out alternate;
+        }
+
+        @keyframes slowFloat {
+            0% { transform: translateY(3px) rotate(-2deg); }
+            100% { transform: translateY(-4px) rotate(2deg); }
+        }
+
+        /* SCENARIO TAGS & WHISPER PROMPT */
+        .category-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            z-index: 5;
+            position: relative;
+        }
+
+        .tag-btn {
+            background: var(--chip-bg);
+            border: 1.5px solid var(--surface-border);
+            color: var(--subtitle-color);
+            padding: 7px 14px;
+            border-radius: 99px;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), background var(--transition-fast);
+        }
+
+        .tag-btn:hover {
+            border-color: var(--dyn-border);
+            color: var(--dyn-accent);
+            transform: translateY(-1px);
+        }
+
+        .tag-btn.selected {
+            background: var(--badge-bg);
+            border-color: var(--dyn-accent);
+            color: var(--dyn-accent);
+            font-weight: 700;
+            box-shadow: 0 4px 12px var(--dyn-glow);
+        }
+
+        .whisper-prompt {
+            position: relative;
+            z-index: 5;
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: clamp(14px, 1.8vw, 15.5px);
+            line-height: 1.55;
+            color: var(--subtitle-color);
+            padding-left: 14px;
+            border-left: 2.5px solid var(--dyn-accent);
+            opacity: 0.92;
+            transition: opacity 0.2s ease;
+        }
+
+        /* RELEASE STAGE */
+        .release-stage {
+            position: relative;
+            z-index: 5;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .note-box-wrap {
+            position: relative;
+            width: 100%;
+            transition: opacity 0.35s ease, transform 0.35s ease, filter 0.35s ease;
+        }
+
+        .note-box-wrap.vanish-instant {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.16s ease;
+        }
+
+        .note-box-wrap.fold-lantern {
+            opacity: 0;
+            transform: scale(0.18) translateY(-25px);
+            filter: brightness(1.8) blur(6px);
+            transition: all 0.55s cubic-bezier(0.34, 1.2, 0.64, 1);
+            pointer-events: none;
+        }
+
+        .note-box-wrap.wash-ripple {
+            opacity: 0;
+            transform: scale(1.03);
+            filter: blur(18px);
+            transition: all 0.7s ease-out;
+            pointer-events: none;
+        }
+
+        .note-box-wrap.origami-lift {
+            opacity: 0;
+            transform: translate(35px, -35px) rotate(-6deg) scale(0.72);
+            filter: blur(8px);
+            transition: all 0.65s cubic-bezier(0.25, 1, 0.5, 1);
+            pointer-events: none;
+        }
+
+        .note-box-wrap.nova-collapse {
+            opacity: 0;
+            transform: scale(0.06);
+            filter: brightness(2.4) blur(10px);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            pointer-events: none;
+        }
+
+        .note-textarea {
+            width: 100%;
+            min-height: 162px;
+            resize: none;
+            background: var(--surface-bg);
+            border: 1.5px solid var(--surface-border);
+            border-radius: 24px;
+            padding: 20px 22px 44px;
+            font-size: 15px;
+            font-weight: 500;
+            line-height: 1.65;
+            color: var(--text-color);
+            box-shadow: var(--surface-shadow);
+            outline: none;
+            transition: background var(--transition-normal), border-color var(--transition-fast), box-shadow var(--transition-fast);
+        }
+
+        .note-textarea::placeholder { color: var(--placeholder-color); }
+
+        .note-textarea:focus {
+            background: var(--surface-focus-bg);
+            border-color: var(--dyn-border);
+            box-shadow: 0 12px 28px var(--dyn-glow), var(--card-inner-shine);
+        }
+
+        .textarea-meta {
+            position: absolute;
+            bottom: 14px;
+            left: 22px;
+            right: 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--label-color);
+            pointer-events: none;
+            letter-spacing: 0.3px;
+        }
+
+        .depth-indicator {
+            color: var(--dyn-accent);
+            font-weight: 700;
+        }
+
+        /* RITUAL SELECTOR + HOLD CORE */
+        .ritual-panel {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .ritual-selector {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1;
+            min-width: 260px;
+        }
+
+        .ritual-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--label-color);
+        }
+
+        .ritual-pills {
+            display: flex;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+
+        .ritual-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 8px 13px;
+            border-radius: 99px;
+            background: var(--chip-bg);
+            border: 1.5px solid var(--surface-border);
+            color: var(--subtitle-color);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .ritual-pill svg { width: 13px; height: 13px; flex-shrink: 0; }
+
+        .ritual-pill:hover {
+            border-color: var(--dyn-border);
+            color: var(--dyn-accent);
+        }
+
+        .ritual-pill.active {
+            background: var(--badge-bg);
+            border-color: var(--dyn-accent);
+            color: var(--dyn-accent);
+            font-weight: 700;
+            box-shadow: 0 4px 14px var(--dyn-glow);
+        }
+
+        .hold-core-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 7px;
+        }
+
+        .hold-btn {
+            position: relative;
+            overflow: hidden;
+            min-width: 254px;
+            height: 54px;
+            padding: 0 26px;
+            border-radius: 99px;
+            border: 1.5px solid var(--dyn-border);
+            background: var(--surface-bg);
+            color: var(--text-color);
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 10px 26px var(--dyn-glow), var(--card-inner-shine);
+            transition: transform 0.2s ease, opacity 0.2s ease, box-shadow 0.25s ease;
+        }
+
+        .hold-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .hold-btn.holding:not(:disabled) {
+            transform: scale(0.96);
+            box-shadow: 0 0 32px var(--dyn-glow), 0 0 14px var(--dyn-border);
+        }
+
+        .hold-progress-fill {
+            position: absolute;
+            top: 0; left: 0; bottom: 0;
+            width: 0%;
+            background: linear-gradient(90deg, var(--dyn-accent) 0%, var(--dyn-accent-2) 100%);
+            opacity: 0.35;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .hold-ring-svg {
+            width: 22px;
+            height: 22px;
+            position: relative;
+            z-index: 2;
+            transform: rotate(-90deg);
+            flex-shrink: 0;
+        }
+
+        .hold-ring-track {
+            fill: none;
+            stroke: var(--divider-color);
+            stroke-width: 2.6;
+        }
+
+        .hold-ring-progress {
+            fill: none;
+            stroke: var(--dyn-accent);
+            stroke-width: 2.6;
+            stroke-linecap: round;
+            stroke-dasharray: 56.55;
+            stroke-dashoffset: 56.55;
+        }
+
+        .hold-btn-label { position: relative; z-index: 2; }
+
+        .hold-hint {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--label-color);
+            text-align: right;
+            min-height: 17px;
+            max-width: 310px;
+        }
+
+        /* DAWN SANCTUARY */
+        .dawn-banner {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 34px 24px 30px;
+            border-radius: 26px;
+            background: var(--modal-bg);
+            border: 1.5px solid var(--dyn-border);
+            box-shadow: 0 16px 40px var(--dyn-glow);
+            gap: 15px;
+            z-index: 10;
+            animation: popIn 0.72s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+        }
+
+        .dawn-banner.show { display: flex; }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.95) translateY(12px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .breath-orb-stage {
+            position: relative;
+            width: 114px;
+            height: 114px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .breath-halo {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--dyn-accent) 0%, transparent 70%);
+            opacity: 0.28;
+            animation: breathHaloAnim 10s infinite ease-in-out;
+        }
+
+        .breath-sphere {
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--dyn-accent) 0%, var(--dyn-accent-2) 100%);
+            box-shadow: 0 0 28px var(--dyn-glow), inset 0 2px 6px rgba(255, 255, 255, 0.65);
+            animation: breathSphereAnim 10s infinite ease-in-out;
+        }
+
+        @keyframes breathSphereAnim {
+            0%, 100% { transform: scale(0.75); opacity: 0.75; }
+            40% { transform: scale(1.24); opacity: 1; }
+            55% { transform: scale(1.24); opacity: 1; }
+        }
+
+        @keyframes breathHaloAnim {
+            0%, 100% { transform: scale(0.68); opacity: 0.14; }
+            40% { transform: scale(1.34); opacity: 0.42; }
+            55% { transform: scale(1.34); opacity: 0.36; }
+        }
+
+        .breath-phase-text {
+            font-size: 11.5px;
+            font-weight: 800;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            color: var(--dyn-accent);
+            min-height: 18px;
+        }
+
+        .dawn-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(23px, 3.6vw, 31px);
+            font-weight: 900;
+            line-height: 1.25;
+            background: linear-gradient(135deg, var(--dyn-accent) 0%, var(--dyn-accent-2) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .dawn-quote {
+            font-size: 15px;
+            line-height: 1.75;
+            color: var(--subtitle-color);
+            font-weight: 500;
+            max-width: 560px;
+        }
+
+        .dawn-star-note {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--dyn-accent);
+            background: var(--badge-bg);
+            border: 1px solid var(--dyn-border);
+            padding: 6px 14px;
+            border-radius: 99px;
+        }
+
+        .dawn-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 4px;
+        }
+
+        .reset-btn {
+            padding: 10px 22px;
+            border-radius: 99px;
+            border: 1.5px solid var(--dyn-border);
+            background: transparent;
+            color: var(--text-color);
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background var(--transition-fast), transform var(--transition-fast);
+        }
+
+        .reset-btn:hover { background: var(--badge-bg); transform: translateY(-1px); }
+        .reset-btn:active { transform: scale(0.95); }
+
+        .reset-btn.primary {
+            border: none;
+            color: #ffffff;
+            background: linear-gradient(135deg, var(--dyn-accent) 0%, var(--dyn-accent-2) 100%);
+            box-shadow: 0 6px 18px var(--dyn-glow);
+        }
+
+        /* TAB 1: INTERACTIVE COMMUNITY SKY */
+        .sky-viewport {
+            position: relative;
+            z-index: 5;
+            width: 100%;
+            height: 310px;
+            border-radius: 26px;
+            overflow: hidden;
+            background: var(--sky-grad);
+            border: 1.5px solid rgba(255, 255, 255, 0.14);
+            box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.55), 0 12px 30px rgba(0, 0, 0, 0.22);
+            cursor: crosshair;
+        }
+
+        #sky-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .sky-hud-top {
+            position: absolute;
+            top: 14px;
+            left: 16px;
+            right: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        .sky-pill {
+            font-size: 11px;
+            font-weight: 700;
+            color: rgba(248, 250, 252, 0.86);
+            background: rgba(15, 23, 42, 0.56);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            padding: 5px 12px;
+            border-radius: 99px;
+        }
+
+        .sky-whisper-bar {
+            position: relative;
+            z-index: 5;
+            background: var(--surface-bg);
+            border: 1.5px solid var(--surface-border);
+            border-radius: 24px;
+            padding: 20px 22px;
+            box-shadow: var(--surface-shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            min-height: 126px;
+            justify-content: space-between;
+            transition: border-color 0.3s ease;
+        }
+
+        .sky-whisper-bar.highlighted { border-color: var(--dyn-border); }
+
+        .sky-star-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.9px;
+            text-transform: uppercase;
+            color: var(--dyn-accent);
+        }
+
+        .sky-star-text {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(17px, 2.4vw, 21px);
+            font-weight: 700;
+            line-height: 1.5;
+            color: var(--text-color);
+            transition: opacity 0.25s ease;
+        }
+
+        .sky-star-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .sky-hint {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--label-color);
+        }
+
+        .sky-action-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 99px;
+            border: 1.5px solid var(--dyn-border);
+            background: var(--badge-bg);
+            color: var(--dyn-accent);
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+        }
+
+        .sky-action-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 14px var(--dyn-glow); }
+        .sky-action-btn:active { transform: scale(0.95); }
+
+        /* TAB 2: REFLECTIONS + AMBIENT MIXER */
+        .reflection-box {
+            position: relative;
+            z-index: 5;
+            background: var(--surface-bg);
+            border: 1.5px solid var(--surface-border);
+            border-radius: 26px;
+            padding: 28px 26px 22px;
+            box-shadow: var(--surface-shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            min-height: 235px;
+            justify-content: space-between;
+            transition: border-color 0.35s ease, box-shadow 0.35s ease;
+        }
+
+        .reflection-box.resonated {
+            border-color: var(--dyn-border);
+            box-shadow: 0 16px 36px var(--dyn-glow);
+        }
+
+        .reflection-content {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            transition: opacity 0.26s ease, transform 0.26s ease;
+        }
+
+        .reflection-content.fading { opacity: 0; transform: translateY(7px); }
+
+        .reflection-top-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .reflection-tag {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            color: var(--dyn-accent);
+        }
+
+        .reflection-index {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--label-color);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .reflection-quote {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(19px, 2.8vw, 25px);
+            font-weight: 700;
+            line-height: 1.48;
+            color: var(--text-color);
+        }
+
+        .reflection-sub {
+            font-size: 14px;
+            line-height: 1.66;
+            color: var(--subtitle-color);
+            font-weight: 500;
+        }
+
+        .dots-nav {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .dot-btn {
+            width: 7px;
+            height: 7px;
+            border-radius: 99px;
+            border: none;
+            background: var(--divider-color);
+            cursor: pointer;
+            transition: width 0.35s cubic-bezier(0.25, 1, 0.5, 1), background 0.3s ease;
+        }
+
+        .dot-btn.active {
+            width: 24px;
+            background: linear-gradient(90deg, var(--dyn-accent), var(--dyn-accent-2));
+        }
+
+        .reflection-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            padding-top: 12px;
+            border-top: 1px solid var(--divider-color);
+        }
+
+        .action-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 17px;
+            border-radius: 99px;
+            border: 1.5px solid var(--dyn-border);
+            background: transparent;
+            color: var(--text-color);
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform var(--transition-fast), background var(--transition-fast), color var(--transition-fast);
+        }
+
+        .action-btn:hover { background: var(--badge-bg); transform: translateY(-1px); }
+        .action-btn:active { transform: scale(0.95); }
+
+        .action-btn.primary {
+            border: none;
+            color: #ffffff;
+            background: linear-gradient(135deg, var(--dyn-accent) 0%, var(--dyn-accent-2) 100%);
+            box-shadow: 0 6px 18px var(--dyn-glow);
+        }
+
+        .action-btn.active-empathy {
+            background: var(--badge-bg);
+            color: var(--dyn-accent);
+            border-color: var(--dyn-accent);
+        }
+
+        .empathy-toast {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--dyn-accent);
+            min-height: 16px;
+            opacity: 0;
+            transform: translateY(3px);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+        .empathy-toast.show { opacity: 1; transform: translateY(0); }
+
+        /* AMBIENT SOUNDSCAPE MIXER */
+        .mixer-panel {
+            position: relative;
+            z-index: 5;
+            background: var(--surface-bg);
+            border: 1.5px solid var(--surface-border);
+            border-radius: 24px;
+            padding: 18px 22px;
+            box-shadow: var(--surface-shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .mixer-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .mixer-title {
+            font-size: 11.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--dyn-accent);
+        }
+
+        .mixer-sub {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--label-color);
+        }
+
+        .mixer-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .mixer-channel {
+            background: var(--chip-bg);
+            border: 1px solid var(--divider-color);
+            border-radius: 18px;
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .channel-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--text-color);
+        }
+
+        .channel-val {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--dyn-accent);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .mixer-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 5px;
+            border-radius: 99px;
+            background: var(--divider-color);
+            outline: none;
+            cursor: pointer;
+        }
+
+        .mixer-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--dyn-accent);
+            box-shadow: 0 0 10px var(--dyn-glow);
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+
+        .mixer-slider::-webkit-slider-thumb:hover { transform: scale(1.18); }
+
+        @media (max-width: 680px) {
+            body { padding: 8px 10px 20px; }
+            .wrapper { gap: 12px; }
+            .nav-bar { border-radius: 24px; padding: 4px; }
+            .nav-btn { padding: 10px 4px; font-size: 12px; border-radius: 20px; }
+            .nav-indicator { border-radius: 20px; top: 4px; left: 4px; height: calc(100% - 8px); width: calc((100% - 8px) / 3); }
+            .icon-toggle { width: 40px; height: 40px; }
+
+            .glass-card { padding: 20px 15px 18px; gap: 15px; border-radius: 24px; }
+            .card-header { align-items: center; gap: 12px; }
+            .graphic-container { width: 50px; height: 50px; }
+
+            .note-textarea { min-height: 144px; padding: 16px 16px 42px; font-size: 14px; border-radius: 20px; }
+            .textarea-meta { left: 16px; right: 16px; bottom: 12px; }
+
+            .ritual-panel { flex-direction: column; align-items: stretch; }
+            .hold-core-wrap { align-items: stretch; }
+            .hold-btn { width: 100%; }
+            .hold-hint { text-align: center; max-width: none; }
+
+            .sky-viewport { height: 260px; border-radius: 20px; }
+            .sky-whisper-bar { padding: 16px 16px; border-radius: 20px; }
+
+            .reflection-box { padding: 20px 16px 16px; border-radius: 20px; }
+            .reflection-actions { flex-direction: column; align-items: stretch; }
+            .action-group { justify-content: space-between; }
+            .action-btn { justify-content: center; flex: 1; padding: 10px 10px; font-size: 12px; }
+
+            .mixer-grid { grid-template-columns: 1fr; gap: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="focus-vignette" id="focus-vignette"></div>
+    <canvas id="fx-canvas"></canvas>
+
+    <div class="wrapper">
+        <div class="top-bar-container">
+            <nav class="nav-bar" id="nav-bar">
+                <div class="nav-indicator" id="tabs-bg-slider"></div>
+                <button class="nav-btn active" onclick="switchTab(0)">Gửi lại</button>
+                <button class="nav-btn" onclick="switchTab(1)">Bầu trời</button>
+                <button class="nav-btn" onclick="switchTab(2)">Lắng đọng</button>
+            </nav>
+
+            <button class="icon-toggle" id="sound-toggle-btn" aria-label="Bật hoặc tắt âm thanh" title="Âm thanh chữa lành">
+                <svg id="sound-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                </svg>
+            </button>
+
+            <button class="icon-toggle auto-mode" id="theme-toggle-btn" aria-label="Chế độ giao diện" title="Đổi sáng/tối (nhấn đúp để tự động)">
+                <svg id="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+            </button>
+        </div>
+
+        <!-- TAB 0: GỬI LẠI HÔM QUA (6 KỊCH BẢN x 5 NGHI THỨC) -->
+        <div class="glass-card active-card" id="card-tab-0">
+            <div class="aurora-layer">
+                <div class="aurora-blob ab1"></div>
+                <div class="aurora-blob ab2"></div>
+            </div>
+            <div class="glass-reflection"></div>
+
+            <div class="card-header">
+                <div class="text-group">
+                    <span class="date-badge"><span class="badge-dot"></span> <span id="time-badge-text">TOMORROW - KHÔNG GIAN RIÊNG TƯ</span></span>
+                    <h2 class="main-title" id="release-title">Gửi Lại Hôm Qua</h2>
+                    <p class="sub-title" id="release-subtitle">Dành cho những điều đã đến lúc khép lại - một người, một kỳ vọng, hay một nỗi lòng chưa kịp gọi tên.</p>
+                </div>
+                <div class="graphic-container" id="icon-0" title="Chạm nhẹ">
+                    <svg class="float-svg" viewBox="0 0 80 80" fill="none">
+                        <defs>
+                            <linearGradient id="dawnGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#f59e0b"/>
+                                <stop offset="50%" stop-color="#fb7185"/>
+                                <stop offset="100%" stop-color="#fde047"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M16 52 H64" stroke="url(#dawnGrad)" stroke-width="2.2" stroke-linecap="round" opacity="0.8"/>
+                        <path d="M24 52 A16 16 0 0 1 56 52" fill="url(#dawnGrad)" opacity="0.9"/>
+                        <line x1="40" y1="20" x2="40" y2="27" stroke="#fde047" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="23" y1="29" x2="28" y2="34" stroke="#fb7185" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="57" y1="29" x2="52" y2="34" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="category-row" id="category-row">
+                <button class="tag-btn selected" data-scenario="person">Một người cũ</button>
+                <button class="tag-btn" data-scenario="expectation">Một kỳ vọng</button>
+                <button class="tag-btn" data-scenario="regret">Một tiếc nuối</button>
+                <button class="tag-btn" data-scenario="oldself">Phiên bản cũ</button>
+                <button class="tag-btn" data-scenario="unsaid">Lời chưa nói</button>
+                <button class="tag-btn" data-scenario="longday">Ngày quá dài</button>
+            </div>
+
+            <div class="whisper-prompt" id="whisper-prompt">
+                Có những người đi cùng ta đủ lâu để hóa thành ký ức, nhưng không nhất thiết phải đi cùng ta đến cuối đường.
+            </div>
+
+            <div class="release-stage" id="release-stage">
+                <div class="note-box-wrap" id="note-box-wrap">
+                    <textarea
+                        id="note-input"
+                        class="note-textarea"
+                        maxlength="1000"
+                        placeholder="Viết ra điều bạn muốn gửi lại cho một người đã từng đi cùng bạn một đoạn đường..."
+                    ></textarea>
+                    <div class="textarea-meta">
+                        <span id="depth-indicator" class="depth-indicator">100% Ẩn danh - Không lưu trữ</span>
+                        <span id="char-count">0 / 1000</span>
+                    </div>
+                </div>
+
+                <div class="ritual-panel">
+                    <div class="ritual-selector">
+                        <span class="ritual-label">Chọn nghi thức khép lại</span>
+                        <div class="ritual-pills">
+                            <button class="ritual-pill active" data-ritual="stardust">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/></svg>
+                                <span>Bụi sao</span>
+                            </button>
+                            <button class="ritual-pill" data-ritual="lantern">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6h10l2 9a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3l2-9z"/><path d="M9 18v2m6-2v2M10 12h4"/></svg>
+                                <span>Đèn trời</span>
+                            </button>
+                            <button class="ritual-pill" data-ritual="ripple">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7" opacity="0.65"/><circle cx="12" cy="12" r="10" opacity="0.35"/></svg>
+                                <span>Sóng nước</span>
+                            </button>
+                            <button class="ritual-pill" data-ritual="origami">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+                                <span>Cánh gió</span>
+                            </button>
+                            <button class="ritual-pill" data-ritual="star">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg>
+                                <span>Gửi lên sao</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="hold-core-wrap">
+                        <button class="hold-btn" id="hold-btn" disabled>
+                            <div class="hold-progress-fill" id="hold-progress-fill"></div>
+                            <svg class="hold-ring-svg" viewBox="0 0 24 24">
+                                <circle class="hold-ring-track" cx="12" cy="12" r="9"></circle>
+                                <circle class="hold-ring-progress" id="hold-ring-progress" cx="12" cy="12" r="9"></circle>
+                            </svg>
+                            <span class="hold-btn-label" id="hold-btn-label">Nhấn giữ để gửi lại</span>
+                        </button>
+                        <div class="hold-hint" id="hold-hint">Giữ nhẹ 2.8 giây - cảm nhận từng dòng chữ lắng xuống.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dawn-banner" id="dawn-banner">
+                <div class="breath-orb-stage">
+                    <div class="breath-halo"></div>
+                    <div class="breath-sphere"></div>
+                </div>
+                <div class="breath-phase-text" id="breath-phase-text">HÍT VÀO THẬT SÂU</div>
+                <h3 class="dawn-title" id="dawn-title">Đã gửi lại cho ngày hôm qua</h3>
+                <p class="dawn-quote" id="dawn-quote"></p>
+                <div class="dawn-star-note" id="dawn-star-note">✦ Một vì sao mới vừa được thắp lên trên Bầu trời cộng đồng (hoàn toàn ẩn danh)</div>
+                <div class="dawn-actions">
+                    <button class="reset-btn" id="reset-btn">Gửi thêm một điều khác</button>
+                    <button class="reset-btn primary" onclick="switchTab(1)">Ngắm vì sao của bạn →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 1: BẦU TRỜI CHUNG (INTERACTIVE CONSTELLATION) -->
+        <div class="glass-card" id="card-tab-1">
+            <div class="aurora-layer">
+                <div class="aurora-blob ab1"></div>
+                <div class="aurora-blob ab2"></div>
+            </div>
+            <div class="glass-reflection"></div>
+
+            <div class="card-header">
+                <div class="text-group">
+                    <span class="date-badge"><span class="badge-dot"></span> TOMORROW - BẦU TRỜI KHÔNG CÔ ĐƠN</span>
+                    <h2 class="main-title">Bầu Trời Của Những Chương Cũ</h2>
+                    <p class="sub-title">Mỗi vì sao là một điều từng được ai đó nhẹ lòng đặt xuống. Chạm vào một ngôi sao để lắng nghe, hoặc chạm vào khoảng trống để gọi sao băng.</p>
+                </div>
+                <div class="graphic-container" id="icon-1" title="Chạm nhẹ">
+                    <svg class="float-svg" viewBox="0 0 80 80" fill="none">
+                        <defs>
+                            <linearGradient id="skyGradIcon" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#fde047"/>
+                                <stop offset="50%" stop-color="#818cf8"/>
+                                <stop offset="100%" stop-color="#38bdf8"/>
+                            </linearGradient>
+                        </defs>
+                        <circle cx="40" cy="40" r="24" stroke="url(#skyGradIcon)" stroke-width="1.6" stroke-dasharray="3 5" opacity="0.7"/>
+                        <path d="M40 16 L43.5 35 L62 40 L43.5 45 L40 64 L36.5 45 L18 40 L36.5 35 Z" fill="url(#skyGradIcon)" opacity="0.92"/>
+                        <circle cx="23" cy="24" r="2.2" fill="#fde047"/>
+                        <circle cx="58" cy="26" r="1.8" fill="#38bdf8"/>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="sky-viewport" id="sky-viewport">
+                <div class="sky-hud-top">
+                    <span class="sky-pill" id="sky-star-count">✦ 20 vì sao đang sáng</span>
+                    <span class="sky-pill" id="sky-warmth-count">Đã sưởi ấm: 0</span>
+                </div>
+                <canvas id="sky-canvas"></canvas>
+            </div>
+
+            <div class="sky-whisper-bar" id="sky-whisper-bar">
+                <div class="sky-star-meta">
+                    <span id="sky-star-tag">CHẠM VÀO MỘT NGÔI SAO TRÊN BẦU TRỜI</span>
+                    <span id="sky-star-glow-label"></span>
+                </div>
+                <p class="sky-star-text" id="sky-star-text">“Giữa hàng triệu người đang bước qua những ngã rẽ giống bạn, luôn có ai đó ngoài kia cũng vừa học cách mỉm cười khép lại ngày hôm qua.”</p>
+                <div class="sky-star-actions">
+                    <span class="sky-hint" id="sky-hint">Mẹo: Chạm khoảng trời trống để thả một vệt sao băng.</span>
+                    <button class="sky-action-btn" id="send-warmth-btn">✦ Gửi một tia ấm</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: LẮNG ĐỌNG (12 GÓC NHÌN + AMBIENT MIXER) -->
+        <div class="glass-card" id="card-tab-2">
+            <div class="aurora-layer">
+                <div class="aurora-blob ab1"></div>
+                <div class="aurora-blob ab2"></div>
+            </div>
+            <div class="glass-reflection"></div>
+
+            <div class="card-header">
+                <div class="text-group">
+                    <span class="date-badge"><span class="badge-dot"></span> TOMORROW - TRẠM CHỮA LÀNH</span>
+                    <h2 class="main-title">Trạm Lắng Đọng</h2>
+                    <p class="sub-title">Bật một chút tiếng mưa đêm hoặc gió khuya, rồi đọc chậm lại vài dòng dành cho chính mình.</p>
+                </div>
+                <div class="graphic-container" id="icon-2" title="Chạm nhẹ">
+                    <svg class="float-svg" viewBox="0 0 80 80" fill="none">
+                        <defs>
+                            <linearGradient id="sparkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#38bdf8"/>
+                                <stop offset="50%" stop-color="#818cf8"/>
+                                <stop offset="100%" stop-color="#f472b6"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M52 46.5A18 18 0 0 1 31.5 22a18 18 0 1 0 26.5 24.5z" fill="url(#sparkGrad)" opacity="0.9"/>
+                        <circle cx="56" cy="24" r="2.2" fill="#fde047"/>
+                        <circle cx="24" cy="54" r="1.8" fill="#38bdf8"/>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="mixer-panel">
+                <div class="mixer-head">
+                    <span class="mixer-title">✦ Không gian âm thanh nền</span>
+                    <span class="mixer-sub">Kéo thanh trượt để tự phối âm - chạy xuyên suốt các trang</span>
+                </div>
+                <div class="mixer-grid">
+                    <div class="mixer-channel">
+                        <div class="channel-top">
+                            <span>Mưa đêm</span>
+                            <span class="channel-val" id="val-rain">0%</span>
+                        </div>
+                        <input type="range" min="0" max="100" value="0" class="mixer-slider" id="slider-rain">
+                    </div>
+                    <div class="mixer-channel">
+                        <div class="channel-top">
+                            <span>Gió khuya</span>
+                            <span class="channel-val" id="val-wind">0%</span>
+                        </div>
+                        <input type="range" min="0" max="100" value="0" class="mixer-slider" id="slider-wind">
+                    </div>
+                    <div class="mixer-channel">
+                        <div class="channel-top">
+                            <span>Chuông gió</span>
+                            <span class="channel-val" id="val-chime">0%</span>
+                        </div>
+                        <input type="range" min="0" max="100" value="0" class="mixer-slider" id="slider-chime">
+                    </div>
+                </div>
+            </div>
+
+            <div class="reflection-box" id="reflection-box">
+                <div class="reflection-content" id="reflection-content">
+                    <div class="reflection-top-meta">
+                        <span class="reflection-tag" id="reflection-tag"></span>
+                        <span class="reflection-index" id="reflection-index"></span>
+                    </div>
+                    <p class="reflection-quote" id="reflection-quote"></p>
+                    <p class="reflection-sub" id="reflection-sub"></p>
+                </div>
+
+                <div class="dots-nav" id="reflection-dots"></div>
+
+                <div class="reflection-actions">
+                    <div class="action-group">
+                        <button class="action-btn" id="empathy-btn">✦ Chạm đồng cảm</button>
+                        <button class="action-btn" id="copy-btn">Sao chép</button>
+                    </div>
+                    <button class="action-btn primary" id="next-reflection-btn">Đọc góc nhìn khác →</button>
+                </div>
+
+                <div class="empathy-toast" id="empathy-toast"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const CONFIG = {
+            ambientCount: { desktop: 46, mobile: 24 },
+            enableHover: !('ontouchstart' in window),
+            holdDuration: 2800
+        };
+
+        const SCENARIOS = {
+            person: {
+                prompt: "Có những người đi cùng ta đủ lâu để hóa thành ký ức, nhưng không nhất thiết phải đi cùng ta đến cuối đường.",
+                placeholder: "Viết ra điều bạn muốn gửi lại cho một người đã từng đi cùng bạn một đoạn đường...",
+                closing: [
+                    "Không phải điều gì dừng lại cũng là dang dở. Có những hành trình đi cùng nhau đến đây đã là trọn vẹn rồi - mong họ bình yên ở khung trời mới, còn bạn cũng nhẹ lòng bước tiếp.",
+                    "Cất lại một người trong sự tôn trọng là cách trưởng thành đẹp nhất. Những năm tháng tốt đẹp vẫn còn đó, chỉ là từ hôm nay bạn không còn phải mang theo nỗi chờ đợi nữa."
+                ]
+            },
+            expectation: {
+                prompt: "Đôi khi cuộc đời từ chối một kế hoạch ta rất mong, chỉ để dọn đường cho một ngã rẽ hợp với ta hơn.",
+                placeholder: "Một kỳ vọng, một dự định không đi đúng hướng mà bạn muốn nhẹ nhàng đặt xuống...",
+                closing: [
+                    "Đặt xuống một kỳ vọng cũ không phải là bỏ cuộc, mà là cho phép bản thân được tự do nhìn thấy những cơ hội mới phía trước.",
+                    "Cảm ơn bạn vì đã cố gắng hết sức. Mọi nỗ lực chưa bao giờ là vô nghĩa - nó đã rèn nên phiên bản vững vàng hơn của bạn ngày hôm nay."
+                ]
+            },
+            regret: {
+                prompt: "Bạn của ngày hôm đó đã làm điều tốt nhất có thể với những gì bạn biết ở thời điểm đó rồi.",
+                placeholder: "Một chuyện đã qua khiến bạn hay tự hỏi 'giá như'... Hãy để nó nằm yên ở quá khứ...",
+                closing: [
+                    "Đừng trách bản thân quá khắt khe vì những điều đã không thể quay lại. Tha thứ cho chính mình là món quà lớn nhất bạn có thể trao cho ngày mai.",
+                    "Quá khứ là nơi để học hỏi, không phải nơi để ở lại mãi. Hôm nay bạn đã đủ dũng cảm nhìn thẳng vào nó và bước qua rồi."
+                ]
+            },
+            oldself: {
+                prompt: "Giống như một chiếc áo cũ từng giữ ấm cho ta suốt mùa đông, đến lúc gấp gọn lại khi ta đã lớn hơn.",
+                placeholder: "Một thói quen, một nỗi sợ, hay một phiên bản cũ của chính bạn mà bạn muốn nói lời tạm biệt...",
+                closing: [
+                    "Cảm ơn phiên bản cũ vì đã đưa bạn đi qua biết bao chông gai để tới được đây. Từ ngày mai, một chương mới gọn gàng và mạnh mẽ hơn bắt đầu.",
+                    "Lột xác chưa bao giờ là dễ chịu, nhưng khoảnh khắc bạn chọn thay đổi chính là lúc tương lai bắt đầu mở ra."
+                ]
+            },
+            unsaid: {
+                prompt: "Có những câu nói chẳng cần phải gửi tới đúng người nhận - chỉ cần được viết ra là lòng đã nhẹ đi một nửa.",
+                placeholder: "Những lời bạn từng muốn nói, muốn hỏi, hay muốn cảm ơn nhưng không còn cơ hội gửi đi...",
+                closing: [
+                    "Những điều kìm nén lâu nhất cuối cùng cũng đã được cất tiếng rồi. Không cần câu trả lời từ ai nữa - sự thanh thản bây giờ nằm trong tay bạn.",
+                    "Giữ một lời chưa nói trong lòng rất nặng. Từ giờ nó đã tan vào khoảng không thật yên, không còn làm bạn bận tâm nữa."
+                ]
+            },
+            longday: {
+                prompt: "Bạn không cần phải giải quyết tất cả mọi chuyện trong cùng một đêm. Nghỉ ngơi cũng là một phần của tiến bước.",
+                placeholder: "Những áp lực công việc, mệt mỏi, ồn ào của hôm nay... Cứ đổ hết ra đây...",
+                closing: [
+                    "Hôm nay bạn đã làm tốt rồi. Tạm gác mọi danh sách công việc lại, uống một ngụm nước ấm và cho tâm trí được nghỉ ngơi trọn vẹn nhé.",
+                    "Bầu trời có tối đến đâu thì sáng mai vẫn sáng lại. Mọi nút thắt rồi sẽ có cách gỡ khi đầu óc bạn được thảnh thơi."
+                ]
+            }
+        };
+
+        const RITUAL_TITLES = {
+            stardust: "Từng dòng chữ đã tan vào bụi sao",
+            lantern: "Chiếc đèn trời đã mang nỗi lòng bay xa",
+            ripple: "Mặt nước đã lắng xuống thật êm",
+            origami: "Cánh gió đã mang điều cũ đi thật nhẹ",
+            star: "Một vì sao mới vừa sáng lên trên bầu trời"
+        };
+
+        const INITIAL_SKY_WHISPERS = [
+            { tag: "MỘT NGƯỜI CŨ", text: "“Cuối cùng mình cũng đủ bình tĩnh để cất một kỷ vật từng giữ rất kỹ. Mong cậu bình yên ở đoạn đường mới.”" },
+            { tag: "NGÀY QUÁ DÀI", text: "“Hôm nay mọi thứ rối tung lên, nhưng ngồi yên lại vài phút thấy mình vẫn ổn. Mai làm lại từ đầu.”" },
+            { tag: "SỰ TRƯỞNG THÀNH", text: "“Hóa ra quên một người không khó bằng việc chấp nhận rằng mình không còn là ưu tiên của họ nữa. Nhưng mình chấp nhận rồi.”" },
+            { tag: "MỘT KỲ VỌNG", text: "“Kế hoạch ấp ủ cả năm không thành. Buồn một chút thôi, rồi đứng dậy tìm đường khác.”" },
+            { tag: "LỜI CHƯA NÓI", text: "“Cảm ơn vì đã từng là một phần rất đẹp của tuổi trẻ mình. Chỉ thế thôi, không oán trách gì cả.”" },
+            { tag: "PHIÊN BẢN CŨ", text: "“Tạm biệt bản thân hay overthinking vào lúc nửa đêm. Từ tuần này sẽ ngủ sớm và chăm sóc sức khỏe hơn.”" },
+            { tag: "MỘT TIẾC NUỐI", text: "“Giá như hồi đó mình nói dịu dàng hơn một chút. Xin lỗi, và cũng tự tha thứ cho chính mình.”" },
+            { tag: "TÔN TRỌNG", text: "“Thấy người ấy cười bên một khung trời khác, lòng có hơi chùng xuống, nhưng mừng vì họ đang hạnh phúc.”" },
+            { tag: "KHOẢNG LẶNG", text: "“Không phải ai im lặng rời đi cũng là vô tình. Đôi khi đó là cách tử tế duy nhất còn lại.”" },
+            { tag: "NGÀY MAI", text: "“Một năm nhiều biến cố sắp khép lại. Hy vọng năm tới sẽ nhẹ nhàng hơn với tất cả chúng ta.”" },
+            { tag: "KIÊN CƯỜNG", text: "“Tự nhủ phải vững vàng vì phía sau còn gia đình. Mệt một chút rồi lại đi tiếp thôi.”" },
+            { tag: "BUÔNG BỎ", text: "“Mình không chờ tin nhắn từ một cái tên quen thuộc nữa. Hôm nay thấy nhẹ đầu lạ thường.”" },
+            { tag: "BÌNH YÊN", text: "“Pha một ly cà phê, ngồi nhìn mưa rơi và nhận ra cuộc sống đơn giản một mình cũng rất dễ chịu.”" },
+            { tag: "CHÍNH MÌNH", text: "“Lâu lắm rồi mới hỏi bản thân xem hôm nay có vui không. Từ giờ sẽ tử tế với chính mình hơn.”" },
+            { tag: "THỜI GIAN", text: "“Mất vài năm để quen một sự hiện diện, chắc cũng cần vài tháng để quen với khoảng trống. Không vội.”" },
+            { tag: "ĐỂ LẠI HÔM QUA", text: "“Gửi lại toàn bộ áp lực công việc ở đây. Tối nay không nghĩ đến deadline nữa.”" },
+            { tag: "HI VỌNG", text: "“Chúc cho bất kỳ ai đang chạm vào ngôi sao này sẽ có một giấc ngủ thật sâu tối nay.”" },
+            { tag: "CẢM ƠN", text: "“Không còn đi chung đường nữa, nhưng cảm ơn vì đã giúp mình biết cách trân trọng hiện tại.”" },
+            { tag: "TỰ DO", text: "“Khi không còn cố nắm giữ thứ đã muốn bay đi, bàn tay mình cuối cùng cũng được thả lỏng.”" },
+            { tag: "KHỞI ĐẦU MỚI", text: "“Khép lại một chương cũ rất dài. Chào ngày mai nhé.”" }
+        ];
+
+        const SHOOTING_WHISPERS = [
+            "Một vệt sao băng vừa lướt qua - gửi bạn một chút may mắn lặng lẽ cho ngày mai.",
+            "Không ai biết bạn đã cố gắng nhiều thế nào hôm nay, nhưng bầu trời này ghi nhận điều đó.",
+            "Chúc cho những vết xước cũ rồi sẽ hóa thành sự điềm tĩnh của bạn sau này.",
+            "Cứ đi chậm lại một nhịp cũng không sao, miễn là bạn vẫn đang hướng về phía trước."
+        ];
+
+        const REFLECTIONS = [
+            {
+                tag: "01 - VỀ SỰ BUÔNG BỎ",
+                quote: "“Có những thứ từng rất quan trọng, nhưng không có nghĩa ta phải mang theo suốt cả cuộc đời.”",
+                sub: "Đặt xuống đúng lúc không phải là phủ nhận quá khứ, mà là một cách tử tế với chính mình ở hiện tại."
+            },
+            {
+                tag: "02 - VỀ SỰ TÔN TRỌNG",
+                quote: "“Cách khép lại đẹp nhất không phải là quên sạch hay trách móc, mà là lặng lẽ chúc cho hành trình của họ được bình yên.”",
+                sub: "Dù không còn đi cùng một đoạn đường nữa, những điều tốt đẹp từng có vẫn xứng đáng được giữ nguyên vẹn."
+            },
+            {
+                tag: "03 - VỀ NHỮNG KHOẢNG LẶNG",
+                quote: "“Không phải mọi câu chuyện đều cần một lời tạm biệt rõ ràng. Đôi khi, một bước lùi lại trong im lặng đã là câu trả lời trọn vẹn nhất.”",
+                sub: "Hiểu được lúc nào nên dừng lại là một trong những bài học khó nhất, nhưng cũng nhẹ lòng nhất."
+            },
+            {
+                tag: "04 - VỀ THỜI GIAN",
+                quote: "“Có những người xuất hiện để đi cùng ta một chặng rất dài, rồi rẽ sang một ngã khác. Họ đã hoàn thành vai trò của mình trong câu chuyện của ta rồi.”",
+                sub: "Đừng quá buồn khi một chuyến tàu đến ga cuối. Điều quan trọng là bạn đã học được gì trên suốt chặng đi."
+            },
+            {
+                tag: "05 - VỀ SỰ KIÊN CƯỜNG",
+                quote: "“Mất nhiều năm để quen với một sự hiện diện, thì cũng hãy cho phép bản thân có đủ thời gian để tập quen với việc đi tiếp.”",
+                sub: "Không ai bắt bạn phải ổn ngay lập tức. Chỉ cần mỗi ngày trôi qua, lòng nhẹ hơn hôm trước một chút là đủ."
+            },
+            {
+                tag: "06 - VỀ SỰ BÌNH YÊN",
+                quote: "“Lúc lòng thôi không còn muốn hỏi 'giá như' hay 'tại sao' nữa, đó là lúc bạn thực sự bắt đầu được tự do.”",
+                sub: "Chấp nhận sự thật đúng như nó đang diễn ra là cánh cửa ngắn nhất dẫn tới bình an."
+            },
+            {
+                tag: "07 - VỀ NGÀY MAI",
+                quote: "“Đừng để một chương đã đóng chiếm hết ánh sáng của những trang tiếp theo.”",
+                sub: "Hôm nay có thể hơi chênh vênh, nhưng ngày mai vẫn là một trang giấy trắng đang chờ bạn viết tiếp."
+            },
+            {
+                tag: "08 - VỀ CHÍNH MÌNH",
+                quote: "“Sau tất cả những lần hướng ra ngoài, đến lúc quay về chăm sóc thật tốt cho khu vườn bên trong của riêng mình.”",
+                sub: "Sức khỏe, công việc, những niềm vui nhỏ bé mỗi ngày - đó mới là những thứ luôn ở lại cùng bạn."
+            },
+            {
+                tag: "09 - VỀ NGHỊCH LÝ CẢM XÚC",
+                quote: "“Ta thường sợ mất đi một người hơn là sợ mất đi chính sự bình yên của mình - cho tới ngày ta nhận ra sự bình yên mới là thứ nuôi sống ta.”",
+                sub: "Khi bạn vững vàng từ bên trong, mọi cuộc gặp gỡ hay chia xa đều trở nên nhẹ nhàng hơn rất nhiều."
+            },
+            {
+                tag: "10 - VỀ SỰ ĐỔI THAY",
+                quote: "“Mùa thu không cố giữ những chiếc lá đã đổi màu, vì nó biết mùa xuân cần những cành cây trống trải để mọc chồi non.”",
+                sub: "Khoảng trống bạn thấy lúc này không phải là sự thiếu hụt, mà là không gian cho điều mới mẻ nảy mầm."
+            },
+            {
+                tag: "11 - VỀ NHỮNG ĐÊM MUỘN",
+                quote: "“Mọi nỗi buồn đều trông lớn hơn gấp đôi vào lúc nửa đêm. Hãy ngủ một giấc - ánh nắng sáng mai sẽ thu nhỏ nó lại về đúng kích cỡ thật.”",
+                sub: "Đừng đưa ra những kết luận bi quan về cuộc đời khi bạn chỉ đang cần một giấc ngủ sâu."
+            },
+            {
+                tag: "12 - VỀ TRẬT TỰ",
+                quote: "“Trật tự của cuộc sống bắt đầu từ việc biết cái gì nên giữ lại trên bàn, và cái gì nên cất gọn vào ngăn tủ.”",
+                sub: "Khi tâm trí có trật tự, bạn sẽ thấy mình mạnh mẽ và rõ ràng hơn bạn vẫn nghĩ rất nhiều."
+            }
+        ];
+
+        // WEB AUDIO ENGINE
+        class SoundEngine {
+            constructor() {
+                this.ctx = null;
+                this.enabled = true;
+                this.holdNodes = null;
+                this.pentatonic = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
+                this.rainGain = null;
+                this.windGain = null;
+                this.chimeLevel = 0;
+                this.chimeTimer = null;
+                this.ambientBuilt = false;
+            }
+
+            ensureCtx() {
+                if (!this.enabled) return null;
+                try {
+                    if (!this.ctx) {
+                        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                        if (AudioCtx) this.ctx = new AudioCtx();
+                    }
+                    if (this.ctx && this.ctx.state === 'suspended') {
+                        this.ctx.resume();
+                    }
+                    return this.ctx;
+                } catch {
+                    return null;
+                }
+            }
+
+            initAmbientNodes() {
+                const ctx = this.ensureCtx();
+                if (!ctx || this.ambientBuilt) return;
+                this.ambientBuilt = true;
+
+                const bufferSize = ctx.sampleRate * 3;
+                const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+                for (let i = 0; i < bufferSize; i++) {
+                    const white = Math.random() * 2 - 1;
+                    b0 = 0.99886 * b0 + white * 0.0555179;
+                    b1 = 0.99332 * b1 + white * 0.0750759;
+                    b2 = 0.96900 * b2 + white * 0.1538520;
+                    b3 = 0.86650 * b3 + white * 0.3104856;
+                    b4 = 0.55000 * b4 + white * 0.5329522;
+                    b5 = -0.7616 * b5 - white * 0.0168980;
+                    data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.05;
+                    b6 = white * 0.115926;
+                }
+
+                const rainSrc = ctx.createBufferSource();
+                rainSrc.buffer = buffer;
+                rainSrc.loop = true;
+                const rainFilter = ctx.createBiquadFilter();
+                rainFilter.type = 'lowpass';
+                rainFilter.frequency.value = 950;
+                this.rainGain = ctx.createGain();
+                this.rainGain.gain.value = 0;
+                rainSrc.connect(rainFilter);
+                rainFilter.connect(this.rainGain);
+                this.rainGain.connect(ctx.destination);
+                rainSrc.start();
+
+                const windSrc = ctx.createBufferSource();
+                windSrc.buffer = buffer;
+                windSrc.loop = true;
+                const windFilter = ctx.createBiquadFilter();
+                windFilter.type = 'bandpass';
+                windFilter.frequency.value = 340;
+                windFilter.Q.value = 3.2;
+
+                const lfo = ctx.createOscillator();
+                lfo.frequency.value = 0.11;
+                const lfoGain = ctx.createGain();
+                lfoGain.gain.value = 170;
+                lfo.connect(lfoGain);
+                lfoGain.connect(windFilter.frequency);
+                lfo.start();
+
+                this.windGain = ctx.createGain();
+                this.windGain.gain.value = 0;
+                windSrc.connect(windFilter);
+                windFilter.connect(this.windGain);
+                this.windGain.connect(ctx.destination);
+                windSrc.start();
+
+                this.scheduleAmbientChime();
+            }
+
+            scheduleAmbientChime() {
+                clearTimeout(this.chimeTimer);
+                const delay = 2400 + Math.random() * 4200;
+                this.chimeTimer = setTimeout(() => {
+                    if (this.enabled && this.chimeLevel > 0.02 && !document.hidden) {
+                        const freq = this.pentatonic[Math.floor(Math.random() * this.pentatonic.length)];
+                        this.playChime(freq, this.chimeLevel * 0.055);
+                    }
+                    this.scheduleAmbientChime();
+                }, delay);
+            }
+
+            setRainVolume(v) {
+                if (v > 0) this.initAmbientNodes();
+                if (this.rainGain && this.ctx) {
+                    this.rainGain.gain.setTargetAtTime(this.enabled ? v * 0.24 : 0, this.ctx.currentTime, 0.15);
+                }
+            }
+
+            setWindVolume(v) {
+                if (v > 0) this.initAmbientNodes();
+                if (this.windGain && this.ctx) {
+                    this.windGain.gain.setTargetAtTime(this.enabled ? v * 0.35 : 0, this.ctx.currentTime, 0.2);
+                }
+            }
+
+            setChimeVolume(v) {
+                if (v > 0) this.initAmbientNodes();
+                this.chimeLevel = v;
+            }
+
+            muteAll(muted) {
+                this.enabled = !muted;
+                if (muted) {
+                    this.stopHoldSwell(false);
+                    if (this.rainGain && this.ctx) this.rainGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.1);
+                    if (this.windGain && this.ctx) this.windGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.1);
+                } else {
+                    const r = parseFloat(document.getElementById('slider-rain').value) / 100;
+                    const w = parseFloat(document.getElementById('slider-wind').value) / 100;
+                    this.setRainVolume(r);
+                    this.setWindVolume(w);
+                }
+            }
+
+            playChime(freqOverride, volOverride) {
+                const ctx = this.ensureCtx();
+                if (!ctx) return;
+                const now = ctx.currentTime;
+                const freq = freqOverride || this.pentatonic[Math.floor(Math.random() * this.pentatonic.length)];
+                const peak = volOverride || 0.068;
+
+                const osc = ctx.createOscillator();
+                const osc2 = ctx.createOscillator();
+                const gain = ctx.createGain();
+                const subGain = ctx.createGain();
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now);
+                osc2.type = 'triangle';
+                osc2.frequency.setValueAtTime(freq * 2, now);
+                subGain.gain.value = 0.14;
+
+                gain.gain.setValueAtTime(0.0001, now);
+                gain.gain.exponentialRampToValueAtTime(peak, now + 0.03);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.1);
+
+                osc.connect(gain);
+                osc2.connect(subGain);
+                subGain.connect(gain);
+                gain.connect(ctx.destination);
+
+                osc.start(now);
+                osc2.start(now);
+                osc.stop(now + 2.15);
+                osc2.stop(now + 2.15);
+            }
+
+            startHoldSwell() {
+                const ctx = this.ensureCtx();
+                if (!ctx) return;
+                this.stopHoldSwell(false);
+                const now = ctx.currentTime;
+
+                const filter = ctx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(160, now);
+                filter.Q.setValueAtTime(1.6, now);
+
+                const masterGain = ctx.createGain();
+                masterGain.gain.setValueAtTime(0.0001, now);
+                masterGain.gain.linearRampToValueAtTime(0.045, now + 0.38);
+
+                const freqs = [196.00, 246.94, 293.66, 392.00];
+                const oscs = freqs.map((f, i) => {
+                    const osc = ctx.createOscillator();
+                    osc.type = i === 0 ? 'sine' : 'triangle';
+                    osc.frequency.setValueAtTime(f, now);
+                    const g = ctx.createGain();
+                    g.gain.value = i === 0 ? 0.52 : 0.2;
+                    osc.connect(g);
+                    g.connect(filter);
+                    osc.start(now);
+                    return osc;
+                });
+
+                filter.connect(masterGain);
+                masterGain.connect(ctx.destination);
+                this.holdNodes = { oscs, filter, masterGain, baseFreqs: freqs };
+            }
+
+            updateHoldSwell(progress) {
+                if (!this.holdNodes || !this.ctx) return;
+                const now = this.ctx.currentTime;
+                this.holdNodes.filter.frequency.setTargetAtTime(160 + progress * 1550, now, 0.05);
+                this.holdNodes.masterGain.gain.setTargetAtTime(0.045 + progress * 0.068, now, 0.05);
+                const lift = 1 + progress * 0.03;
+                this.holdNodes.oscs.forEach((osc, i) => {
+                    osc.frequency.setTargetAtTime(this.holdNodes.baseFreqs[i] * lift, now, 0.06);
+                });
+            }
+
+            stopHoldSwell(completed, ritualType) {
+                if (!this.holdNodes || !this.ctx) return;
+                const { oscs, masterGain } = this.holdNodes;
+                this.holdNodes = null;
+                const now = this.ctx.currentTime;
+                const fadeTime = completed ? 0.7 : 0.25;
+
+                try {
+                    masterGain.gain.cancelScheduledValues(now);
+                    masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
+                    masterGain.gain.exponentialRampToValueAtTime(0.0001, now + fadeTime);
+                    oscs.forEach(o => o.stop(now + fadeTime + 0.06));
+                } catch {}
+
+                if (completed) this.playReleaseChord(ritualType);
+            }
+
+            playReleaseChord(ritualType) {
+                const ctx = this.ensureCtx();
+                if (!ctx) return;
+                const chords = {
+                    stardust: [261.63, 329.63, 392.00, 493.88, 587.33, 783.99],
+                    lantern:  [293.66, 369.99, 440.00, 554.37, 659.25, 880.00],
+                    ripple:   [220.00, 293.66, 329.63, 440.00, 587.33, 659.25],
+                    origami:  [261.63, 392.00, 440.00, 523.25, 659.25, 783.99],
+                    star:     [329.63, 392.00, 493.88, 587.33, 783.99, 987.77]
+                };
+                const notes = chords[ritualType] || chords.stardust;
+                notes.forEach((freq, idx) => {
+                    setTimeout(() => {
+                        const c = this.ensureCtx();
+                        if (!c) return;
+                        const now = c.currentTime;
+                        const osc = c.createOscillator();
+                        const gain = c.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(freq, now);
+
+                        gain.gain.setValueAtTime(0.0001, now);
+                        gain.gain.exponentialRampToValueAtTime(0.055, now + 0.06);
+                        gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.4);
+
+                        osc.connect(gain);
+                        gain.connect(c.destination);
+                        osc.start(now);
+                        osc.stop(now + 3.5);
+                    }, idx * 90);
+                });
+            }
+        }
+
+        const sound = new SoundEngine();
+
+        // APP STATE
+        let isDarkMode = false;
+        let manualThemeOverride = false;
+        let currentTab = 0;
+        let currentScenario = 'person';
+        let currentRitual = 'stardust';
+        let isDawnMode = false;
+        let globalBaseHue = 228;
+        let currentReflectionIdx = Math.floor(Math.random() * REFLECTIONS.length);
+        const resonatedSet = new Set();
+
+        let gravityActive = false;
+        let gravityTarget = { x: 0, y: 0 };
+        let gravityStrength = 0;
+
+        // DOM REFS
+        const focusVignette = document.getElementById('focus-vignette');
+        const cardTab0 = document.getElementById('card-tab-0');
+        const timeBadgeText = document.getElementById('time-badge-text');
+        const soundToggleBtn = document.getElementById('sound-toggle-btn');
+        const soundIcon = document.getElementById('sound-icon');
+        const themeToggleBtn = document.getElementById('theme-toggle-btn');
+        const themeIcon = document.getElementById('theme-icon');
+
+        const whisperPrompt = document.getElementById('whisper-prompt');
+        const noteInput = document.getElementById('note-input');
+        const charCount = document.getElementById('char-count');
+        const depthIndicator = document.getElementById('depth-indicator');
+        const noteBoxWrap = document.getElementById('note-box-wrap');
+        const categoryRow = document.getElementById('category-row');
+        const releaseStage = document.getElementById('release-stage');
+        const holdBtn = document.getElementById('hold-btn');
+        const holdProgressFill = document.getElementById('hold-progress-fill');
+        const holdRingProgress = document.getElementById('hold-ring-progress');
+        const holdBtnLabel = document.getElementById('hold-btn-label');
+        const holdHint = document.getElementById('hold-hint');
+        const dawnBanner = document.getElementById('dawn-banner');
+        const dawnTitle = document.getElementById('dawn-title');
+        const dawnQuote = document.getElementById('dawn-quote');
+        const breathPhaseText = document.getElementById('breath-phase-text');
+        const resetBtn = document.getElementById('reset-btn');
+
+        const reflectionBox = document.getElementById('reflection-box');
+        const reflectionContent = document.getElementById('reflection-content');
+        const reflectionTag = document.getElementById('reflection-tag');
+        const reflectionIndex = document.getElementById('reflection-index');
+        const reflectionQuote = document.getElementById('reflection-quote');
+        const reflectionSub = document.getElementById('reflection-sub');
+        const reflectionDots = document.getElementById('reflection-dots');
+        const empathyBtn = document.getElementById('empathy-btn');
+        const copyBtn = document.getElementById('copy-btn');
+        const nextReflectionBtn = document.getElementById('next-reflection-btn');
+        const empathyToast = document.getElementById('empathy-toast');
+
+        function updateTimeGreeting() {
+            const h = new Date().getHours();
+            if (h >= 22 || h < 5) {
+                timeBadgeText.textContent = "ĐÊM MUỘN RỒI - ĐẶT BỚT SUY NGHĨ XUỐNG NHÉ";
+            } else if (h >= 5 && h < 11) {
+                timeBadgeText.textContent = "BUỔI SÁNG NHẸ NHÀNG - TOMORROW";
+            } else if (h >= 11 && h < 18) {
+                timeBadgeText.textContent = "DỪNG LẠI MỘT NHỊP - TOMORROW";
+            } else {
+                timeBadgeText.textContent = "KHÉP LẠI MỘT NGÀY - TOMORROW";
+            }
+        }
+
+        // SOUND TOGGLE & MIXER
+        soundToggleBtn.addEventListener('click', () => {
+            const willMute = sound.enabled;
+            sound.muteAll(willMute);
+            soundToggleBtn.classList.toggle('muted', willMute);
+            if (!willMute) {
+                soundIcon.innerHTML = `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>`;
+                sound.playChime(659.25);
+            } else {
+                soundIcon.innerHTML = `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>`;
+            }
+        });
+
+        document.getElementById('slider-rain').addEventListener('input', e => {
+            const v = parseInt(e.target.value, 10);
+            document.getElementById('val-rain').textContent = `${v}%`;
+            sound.setRainVolume(v / 100);
+        });
+        document.getElementById('slider-wind').addEventListener('input', e => {
+            const v = parseInt(e.target.value, 10);
+            document.getElementById('val-wind').textContent = `${v}%`;
+            sound.setWindVolume(v / 100);
+        });
+        document.getElementById('slider-chime').addEventListener('input', e => {
+            const v = parseInt(e.target.value, 10);
+            document.getElementById('val-chime').textContent = `${v}%`;
+            sound.setChimeVolume(v / 100);
+            if (v > 0 && Math.random() < 0.35) sound.playChime(null, (v / 100) * 0.055);
+        });
+
+        // THEME SYSTEM
+        function applyThemeUI(dark) {
+            isDarkMode = dark;
+            document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+            themeIcon.innerHTML = dark
+                ? `<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>`
+                : `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>`;
+            updateDynamicSpectrum(performance.now());
+        }
+
+        function evaluateAutoTheme() {
+            updateTimeGreeting();
+            if (manualThemeOverride) return;
+            const hour = new Date().getHours();
+            const isNightHour = (hour >= 18 || hour < 6);
+            if (isNightHour !== isDarkMode) applyThemeUI(isNightHour);
+        }
+
+        let lastThemeTap = 0;
+        themeToggleBtn.addEventListener('click', () => {
+            const now = Date.now();
+            if (now - lastThemeTap < 350) {
+                manualThemeOverride = false;
+                themeToggleBtn.classList.add('auto-mode');
+                const hour = new Date().getHours();
+                applyThemeUI(hour >= 18 || hour < 6);
+            } else {
+                manualThemeOverride = true;
+                themeToggleBtn.classList.remove('auto-mode');
+                applyThemeUI(!isDarkMode);
+            }
+            lastThemeTap = now;
+        });
+
+        function hslToRgb(h, s, l) {
+            s /= 100; l /= 100;
+            const k = n => (n + h / 30) % 12;
+            const a = s * Math.min(l, 1 - l);
+            const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+            return [Math.round(255 * f(0)), Math.round(255 * f(8)), Math.round(255 * f(4))];
+        }
+
+        function updateDynamicSpectrum(timestamp) {
+            const t = timestamp * 0.001;
+            let h1, h2, h3;
+
+            if (currentTab === 0 && isDawnMode) {
+                if (currentRitual === 'ripple') {
+                    h1 = (188 + Math.sin(t * 0.25) * 14 + 360) % 360;
+                    h2 = (225 + Math.cos(t * 0.2) * 12 + 360) % 360;
+                    h3 = (42 + Math.sin(t * 0.18) * 10 + 360) % 360;
+                } else {
+                    h1 = (32 + Math.sin(t * 0.25) * 14 + 360) % 360;
+                    h2 = (352 + Math.cos(t * 0.2) * 12 + 360) % 360;
+                    h3 = (205 + Math.sin(t * 0.18) * 12 + 360) % 360;
+                }
+            } else {
+                const offsets = [225, 248, 282];
+                const offset = offsets[currentTab] || 225;
+                h1 = (offset + Math.sin(t * 0.2) * 24 + 360) % 360;
+                h2 = (h1 + 42 + Math.cos(t * 0.16) * 15) % 360;
+                h3 = (h1 + 88 + Math.sin(t * 0.14) * 15) % 360;
+            }
+
+            globalBaseHue = h1;
+            const root = document.documentElement.style;
+
+            if (!isDarkMode) {
+                const [r1, g1, b1] = hslToRgb(h1, 80, 88);
+                const [r2, g2, b2] = hslToRgb(h2, 76, 87);
+                const [r3, g3, b3] = hslToRgb(h3, 80, 89);
+                const [ar1, ag1, ab1] = hslToRgb(h1, 80, 44);
+                const [ar2, ag2, ab2] = hslToRgb(h2, 78, 40);
+
+                root.setProperty('--dyn-bg-1', `rgba(${r1}, ${g1}, ${b1}, 0.78)`);
+                root.setProperty('--dyn-bg-2', `rgba(${r2}, ${g2}, ${b2}, 0.70)`);
+                root.setProperty('--dyn-bg-3', `rgba(${r3}, ${g3}, ${b3}, 0.78)`);
+                root.setProperty('--dyn-border', `rgba(${ar1}, ${ag1}, ${ab1}, 0.36)`);
+                root.setProperty('--dyn-accent', `rgb(${ar1}, ${ag1}, ${ab1})`);
+                root.setProperty('--dyn-accent-2', `rgb(${ar2}, ${ag2}, ${ab2})`);
+                root.setProperty('--dyn-glow', `rgba(${ar1}, ${ag1}, ${ab1}, 0.15)`);
+            } else {
+                const [r1, g1, b1] = hslToRgb(h1, 60, 12);
+                const [r2, g2, b2] = hslToRgb(h2, 56, 10);
+                const [r3, g3, b3] = hslToRgb(h3, 60, 13);
+                const [ar1, ag1, ab1] = hslToRgb(h1, 88, 70);
+                const [ar2, ag2, ab2] = hslToRgb(h2, 88, 66);
+
+                root.setProperty('--dyn-bg-1', `rgba(${r1}, ${g1}, ${b1}, 0.88)`);
+                root.setProperty('--dyn-bg-2', `rgba(${r2}, ${g2}, ${b2}, 0.84)`);
+                root.setProperty('--dyn-bg-3', `rgba(${r3}, ${g3}, ${b3}, 0.88)`);
+                root.setProperty('--dyn-border', `rgba(${ar1}, ${ag1}, ${ab1}, 0.42)`);
+                root.setProperty('--dyn-accent', `rgb(${ar1}, ${ag1}, ${ab1})`);
+                root.setProperty('--dyn-accent-2', `rgb(${ar2}, ${ag2}, ${ab2})`);
+                root.setProperty('--dyn-glow', `rgba(${ar1}, ${ag1}, ${ab1}, 0.22)`);
+            }
+        }
+
+        function switchTab(index) {
+            if (currentTab === index) return;
+            currentTab = index;
+            if (navigator.vibrate) navigator.vibrate(7);
+            const tabNotes = [523.25, 659.25, 783.99];
+            sound.playChime(tabNotes[index]);
+
+            document.getElementById('tabs-bg-slider').style.transform = `translateX(${index * 100}%)`;
+            document.querySelectorAll('.nav-btn').forEach((b, i) => b.classList.toggle('active', i === index));
+            document.querySelectorAll('.glass-card').forEach((c, i) => c.classList.toggle('active-card', i === index));
+
+            if (index === 1) {
+                requestAnimationFrame(resizeSkyCanvas);
+            }
+            updateDynamicSpectrum(performance.now());
+        }
+
+        document.querySelectorAll('.tag-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (navigator.vibrate) navigator.vibrate(5);
+                document.querySelectorAll('.tag-btn').forEach(b => b.classList.remove('selected'));
+                btn.classList.add('selected');
+                currentScenario = btn.dataset.scenario;
+                const sc = SCENARIOS[currentScenario];
+                noteInput.placeholder = sc.placeholder;
+                whisperPrompt.style.opacity = '0';
+                setTimeout(() => {
+                    whisperPrompt.textContent = sc.prompt;
+                    whisperPrompt.style.opacity = '0.92';
+                }, 160);
+                noteInput.focus();
+            });
+        });
+
+        document.querySelectorAll('.ritual-pill').forEach(pill => {
+            pill.addEventListener('click', () => {
+                if (navigator.vibrate) navigator.vibrate(5);
+                document.querySelectorAll('.ritual-pill').forEach(p => p.classList.remove('active'));
+                pill.classList.add('active');
+                currentRitual = pill.dataset.ritual;
+                sound.playChime();
+            });
+        });
+
+        function updateInputState() {
+            const val = noteInput.value;
+            const len = val.length;
+            charCount.textContent = `${len} / 1000`;
+            holdBtn.disabled = val.trim().length === 0 || isDawnMode;
+
+            if (len === 0) {
+                depthIndicator.textContent = "100% Ẩn danh - Không lưu trữ";
+            } else if (len < 60) {
+                depthIndicator.textContent = "Vài dòng đầu tiên - cứ viết chậm rãi thôi";
+            } else if (len < 180) {
+                depthIndicator.textContent = "Một nỗi lòng đầy - cứ để nó được trút ra";
+            } else {
+                depthIndicator.textContent = "Rất nhiều điều đã kìm nén - cảm ơn vì đã mở lòng";
+            }
+        }
+        noteInput.addEventListener('input', updateInputState);
+
+        // PRESS & HOLD RITUAL
+        let holdStartTime = 0;
+        let holdRafId = null;
+        let isHolding = false;
+        let hapticStep = 0;
+        const RING_CIRCUMFERENCE = 56.55;
+
+        function startHold(e) {
+            if (holdBtn.disabled || isDawnMode || isHolding) return;
+            e.preventDefault();
+            isHolding = true;
+            hapticStep = 0;
+            holdStartTime = performance.now();
+
+            const boxRect = noteBoxWrap.getBoundingClientRect();
+            gravityActive = true;
+            gravityTarget.x = boxRect.left + boxRect.width / 2;
+            gravityTarget.y = boxRect.top + boxRect.height / 2;
+
+            holdBtn.classList.add('holding');
+            cardTab0.classList.add('charging');
+            holdBtnLabel.textContent = "Đặt tay lên nỗi lòng...";
+            holdHint.textContent = "Hít vào một hơi nhẹ, giữ yên tay nhé...";
+            if (navigator.vibrate) navigator.vibrate(10);
+            sound.startHoldSwell();
+
+            const tickHold = (now) => {
+                if (!isHolding) return;
+                const progress = Math.min(1, (now - holdStartTime) / CONFIG.holdDuration);
+                gravityStrength = progress;
+
+                holdProgressFill.style.width = `${progress * 100}%`;
+                holdRingProgress.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - progress));
+                focusVignette.style.opacity = String(progress * 0.9);
+                sound.updateHoldSwell(progress);
+
+                if (progress > 0.28 && hapticStep < 1) {
+                    hapticStep = 1;
+                    if (navigator.vibrate) navigator.vibrate(8);
+                    holdBtnLabel.textContent = "Gom lại điều đã qua...";
+                    holdHint.textContent = "Thả lỏng đôi vai ra một chút...";
+                } else if (progress > 0.62 && hapticStep < 2) {
+                    hapticStep = 2;
+                    if (navigator.vibrate) navigator.vibrate(10);
+                    holdBtnLabel.textContent = "Cảm ơn vì đã hiện diện...";
+                    holdHint.textContent = "Sắp xong rồi, thêm một nhịp nữa...";
+                } else if (progress > 0.85 && hapticStep < 3) {
+                    hapticStep = 3;
+                    if (navigator.vibrate) navigator.vibrate(14);
+                    holdBtnLabel.textContent = "Thả nhẹ ra nhé...";
+                }
+
+                noteBoxWrap.style.transform = `scale(${1 - progress * 0.03})`;
+                noteBoxWrap.style.filter = `brightness(${1 + progress * 0.16})`;
+
+                if (Math.random() < 0.82) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const radius = Math.max(boxRect.width, boxRect.height) * 0.65 + Math.random() * 90;
+                    particlesArray.push(new Particle(
+                        gravityTarget.x + Math.cos(angle) * radius,
+                        gravityTarget.y + Math.sin(angle) * radius,
+                        'converge',
+                        { tx: gravityTarget.x, ty: gravityTarget.y }
+                    ));
+                }
+
+                if (progress >= 1) {
+                    completeRelease();
+                } else {
+                    holdRafId = requestAnimationFrame(tickHold);
+                }
+            };
+            holdRafId = requestAnimationFrame(tickHold);
+        }
+
+        function cancelHold() {
+            if (!isHolding || isDawnMode) return;
+            isHolding = false;
+            gravityActive = false;
+            gravityStrength = 0;
+            if (holdRafId) cancelAnimationFrame(holdRafId);
+            sound.stopHoldSwell(false);
+            focusVignette.style.opacity = '0';
+
+            holdBtn.classList.remove('holding');
+            cardTab0.classList.remove('charging');
+            holdProgressFill.style.width = '0%';
+            holdRingProgress.style.strokeDashoffset = String(RING_CIRCUMFERENCE);
+            holdBtnLabel.textContent = "Nhấn giữ để gửi lại";
+            holdHint.textContent = "Không sao cả. Nếu vẫn muốn giữ lại thêm chút nữa, cứ ở đây bao lâu tùy thích.";
+
+            noteBoxWrap.style.transform = 'none';
+            noteBoxWrap.style.filter = 'none';
+        }
+
+        function completeRelease() {
+            isHolding = false;
+            isDawnMode = true;
+            gravityActive = false;
+            gravityStrength = 0;
+            if (holdRafId) cancelAnimationFrame(holdRafId);
+            focusVignette.style.opacity = '0';
+
+            cardTab0.classList.remove('charging');
+            holdBtn.disabled = true;
+            if (navigator.vibrate) navigator.vibrate([15, 45, 28]);
+            sound.stopHoldSwell(true, currentRitual);
+
+            const rect = noteBoxWrap.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+
+            if (currentRitual === 'stardust') {
+                spawnTextStardust(noteInput);
+                ripplesArray.push(new Shockwave(cx, cy, 440, 42));
+                noteBoxWrap.classList.add('vanish-instant');
+            } else if (currentRitual === 'lantern') {
+                spawnLanternScene(cx, cy);
+                ripplesArray.push(new Shockwave(cx, cy, 380, 34));
+                noteBoxWrap.classList.add('fold-lantern');
+            } else if (currentRitual === 'ripple') {
+                spawnWaterRippleScene(cx, cy, rect);
+                noteBoxWrap.classList.add('wash-ripple');
+            } else if (currentRitual === 'origami') {
+                spawnOrigamiFlock(cx, cy, rect);
+                ripplesArray.push(new Shockwave(cx, cy, 360, globalBaseHue));
+                noteBoxWrap.classList.add('origami-lift');
+            } else {
+                spawnStarAscension(cx, cy);
+                noteBoxWrap.classList.add('nova-collapse');
+            }
+
+            addUserStarToSky();
+
+            const delay = currentRitual === 'stardust' ? 1150 : 1000;
+            setTimeout(() => {
+                noteInput.value = '';
+                updateInputState();
+
+                categoryRow.style.display = 'none';
+                whisperPrompt.style.display = 'none';
+                releaseStage.style.display = 'none';
+
+                const sc = SCENARIOS[currentScenario];
+                dawnTitle.textContent = RITUAL_TITLES[currentRitual];
+                dawnQuote.textContent = sc.closing[Math.floor(Math.random() * sc.closing.length)];
+                dawnBanner.classList.add('show');
+                startBreathCycle();
+
+                document.getElementById('release-title').textContent = "Ngày Mai Lại Sáng";
+                document.getElementById('release-subtitle').textContent = "Điều cần đặt xuống đã được gửi lại rất gọn gàng.";
+                updateDynamicSpectrum(performance.now());
+            }, delay);
+        }
+
+        holdBtn.addEventListener('pointerdown', startHold);
+        window.addEventListener('pointerup', cancelHold);
+        window.addEventListener('pointercancel', cancelHold);
+        holdBtn.addEventListener('contextmenu', e => e.preventDefault());
+
+        let breathTimerId = null;
+        function startBreathCycle() {
+            stopBreathCycle();
+            const runCycle = () => {
+                breathPhaseText.textContent = "HÍT VÀO THẬT SÂU";
+                setTimeout(() => { if (isDawnMode) breathPhaseText.textContent = "GIỮ NHẸ MỘT NHỊP"; }, 4000);
+                setTimeout(() => { if (isDawnMode) breathPhaseText.textContent = "THỞ RA - THẢ LỎNG ĐÔI VAI"; }, 5500);
+            };
+            runCycle();
+            breathTimerId = setInterval(runCycle, 10000);
+        }
+        function stopBreathCycle() {
+            if (breathTimerId) { clearInterval(breathTimerId); breathTimerId = null; }
+        }
+
+        resetBtn.addEventListener('click', () => {
+            if (navigator.vibrate) navigator.vibrate(6);
+            sound.playChime(587.33);
+            isDawnMode = false;
+            stopBreathCycle();
+            dawnBanner.classList.remove('show');
+
+            noteBoxWrap.classList.remove('vanish-instant', 'fold-lantern', 'wash-ripple', 'origami-lift', 'nova-collapse');
+            noteBoxWrap.style.transform = 'none';
+            noteBoxWrap.style.filter = 'none';
+
+            holdBtn.classList.remove('holding');
+            holdProgressFill.style.width = '0%';
+            holdRingProgress.style.strokeDashoffset = String(RING_CIRCUMFERENCE);
+            holdBtnLabel.textContent = "Nhấn giữ để gửi lại";
+            holdHint.textContent = "Giữ nhẹ 2.8 giây - cảm nhận từng dòng chữ lắng xuống.";
+
+            categoryRow.style.display = 'flex';
+            whisperPrompt.style.display = 'block';
+            releaseStage.style.display = 'flex';
+            document.getElementById('release-title').textContent = "Gửi Lại Hôm Qua";
+            document.getElementById('release-subtitle').textContent = "Dành cho những điều đã đến lúc khép lại - một người, một kỳ vọng, hay một nỗi lòng chưa kịp gọi tên.";
+
+            updateInputState();
+            updateDynamicSpectrum(performance.now());
+            noteInput.focus();
+        });
+
+        // 5 RITUAL SPAWNERS
+        function spawnTextStardust(textareaEl) {
+            const rect = textareaEl.getBoundingClientRect();
+            const style = window.getComputedStyle(textareaEl);
+            const padLeft = parseFloat(style.paddingLeft) || 20;
+            const padTop = parseFloat(style.paddingTop) || 20;
+            const padRight = parseFloat(style.paddingRight) || 20;
+            const fontSize = parseFloat(style.fontSize) || 15;
+            const lineHeight = parseFloat(style.lineHeight) || fontSize * 1.65;
+
+            const off = document.createElement('canvas');
+            const w = Math.max(120, Math.floor(rect.width));
+            const h = Math.max(80, Math.floor(rect.height));
+            off.width = w;
+            off.height = h;
+            const octx = off.getContext('2d');
+
+            octx.font = `600 ${fontSize}px "Plus Jakarta Sans", sans-serif`;
+            octx.fillStyle = '#ffffff';
+            octx.textBaseline = 'top';
+
+            const maxWidth = w - padLeft - padRight;
+            const rawLines = textareaEl.value.split('\n');
+            const wrapped = [];
+
+            for (const raw of rawLines) {
+                const words = raw.split(' ');
+                let line = '';
+                for (const word of words) {
+                    const test = line ? line + ' ' + word : word;
+                    if (octx.measureText(test).width > maxWidth && line) {
+                        wrapped.push(line);
+                        line = word;
+                    } else {
+                        line = test;
+                    }
+                }
+                wrapped.push(line);
+            }
+
+            wrapped.forEach((line, idx) => {
+                const y = padTop + idx * lineHeight;
+                if (y < h - 30) octx.fillText(line, padLeft, y);
+            });
+
+            const imgData = octx.getImageData(0, 0, w, h).data;
+            const pts = [];
+            const step = isTouchDevice ? 4 : 3;
+            for (let y = 0; y < h; y += step) {
+                for (let x = 0; x < w; x += step) {
+                    if (imgData[(y * w + x) * 4 + 3] > 70) {
+                        pts.push({ x: rect.left + x, y: rect.top + y, relX: x / w });
+                    }
+                }
+            }
+
+            if (pts.length < 20) {
+                for (let i = 0; i < 80; i++) {
+                    particlesArray.push(new Particle(rect.left + Math.random() * rect.width, rect.top + Math.random() * rect.height, 'textdust', { delay: Math.random() * 20 }));
+                }
+                return;
+            }
+
+            const maxP = isTouchDevice ? 280 : 540;
+            const stride = pts.length > maxP ? Math.ceil(pts.length / maxP) : 1;
+            for (let i = 0; i < pts.length; i += stride) {
+                const p = pts[i];
+                particlesArray.push(new Particle(p.x, p.y, 'textdust', { delay: p.relX * 28 }));
+            }
+        }
+
+        function spawnLanternScene(cx, cy) {
+            lanternsArray.push(new SkyLantern(cx, cy, 1.18, true));
+            const extra = isTouchDevice ? 4 : 8;
+            for (let i = 0; i < extra; i++) {
+                setTimeout(() => {
+                    const lx = window.innerWidth * (0.1 + Math.random() * 0.8);
+                    const ly = window.innerHeight + 30 + Math.random() * 60;
+                    lanternsArray.push(new SkyLantern(lx, ly, 0.44 + Math.random() * 0.42, false));
+                }, i * 300);
+            }
+            for (let i = 0; i < 45; i++) {
+                particlesArray.push(new Particle(cx + (Math.random() - 0.5) * 80, cy + (Math.random() - 0.5) * 40, 'ember'));
+            }
+        }
+
+        function spawnWaterRippleScene(cx, cy, rect) {
+            for (let i = 0; i < 6; i++) {
+                setTimeout(() => {
+                    ripplesArray.push(new Shockwave(cx, cy, 310 + i * 110, 192 + i * 8));
+                }, i * 195);
+            }
+            const count = isTouchDevice ? 60 : 105;
+            for (let i = 0; i < count; i++) {
+                particlesArray.push(new Particle(rect.left + Math.random() * rect.width, rect.top + Math.random() * rect.height, 'waterdrop'));
+            }
+        }
+
+        function spawnOrigamiFlock(cx, cy, rect) {
+            const count = isTouchDevice ? 9 : 15;
+            for (let i = 0; i < count; i++) {
+                setTimeout(() => {
+                    const sx = rect.left + Math.random() * rect.width;
+                    const sy = rect.top + Math.random() * rect.height;
+                    glidersArray.push(new OrigamiGlider(sx, sy, 0.65 + Math.random() * 0.6));
+                }, i * 65);
+            }
+            for (let i = 0; i < 40; i++) {
+                particlesArray.push(new Particle(cx + (Math.random() - 0.5) * 140, cy + (Math.random() - 0.5) * 60, 'bloom'));
+            }
+        }
+
+        function spawnStarAscension(cx, cy) {
+            ripplesArray.push(new Shockwave(cx, cy, 480, 48));
+            setTimeout(() => ripplesArray.push(new Shockwave(cx, cy, 320, 215)), 180);
+            cometsArray.push(new AscendingStar(cx, cy));
+            for (let i = 0; i < 70; i++) {
+                particlesArray.push(new Particle(cx + (Math.random() - 0.5) * 40, cy + (Math.random() - 0.5) * 40, 'bloom'));
+            }
+        }
+
+        // TAB 1: INTERACTIVE COMMUNITY SKY ENGINE
+        const skyCanvas = document.getElementById('sky-canvas');
+        const skyCtx = skyCanvas.getContext('2d', { alpha: true });
+        const skyViewport = document.getElementById('sky-viewport');
+        const skyStarCountEl = document.getElementById('sky-star-count');
+        const skyWarmthCountEl = document.getElementById('sky-warmth-count');
+        const skyWhisperBar = document.getElementById('sky-whisper-bar');
+        const skyStarTag = document.getElementById('sky-star-tag');
+        const skyStarGlowLabel = document.getElementById('sky-star-glow-label');
+        const skyStarText = document.getElementById('sky-star-text');
+        const sendWarmthBtn = document.getElementById('send-warmth-btn');
+
+        let skyStars = [];
+        let skyShootingStars = [];
+        let skyPulses = [];
+        let selectedStarIdx = 0;
+        let totalWarmthSent = 0;
+
+        function initSkyStars() {
+            skyStars = INITIAL_SKY_WHISPERS.map((item, idx) => ({
+                rx: 0.08 + ((idx * 37 + 13) % 84) / 100,
+                ry: 0.14 + ((idx * 53 + 19) % 72) / 100,
+                r: 2.2 + (idx % 3) * 0.9,
+                twinklePhase: Math.random() * Math.PI * 2,
+                twinkleSpeed: 0.02 + Math.random() * 0.025,
+                tag: item.tag,
+                text: item.text,
+                warmth: 3 + (idx * 7) % 19,
+                isUserStar: false
+            }));
+            updateSkyStats();
+            selectSkyStar(0, false);
+        }
+
+        function addUserStarToSky() {
+            const newStar = {
+                rx: 0.25 + Math.random() * 0.5,
+                ry: 0.18 + Math.random() * 0.35,
+                r: 4.0,
+                twinklePhase: 0,
+                twinkleSpeed: 0.04,
+                tag: "VÌ SAO CỦA BẠN - VỪA THẮP SÁNG",
+                text: "“Một nỗi lòng vừa được đặt xuống thật nhẹ nhàng. Không lưu lại chữ nào - chỉ giữ lại ánh sáng của sự nhẹ lòng.”",
+                warmth: 1,
+                isUserStar: true
+            };
+            skyStars.push(newStar);
+            updateSkyStats();
+            selectSkyStar(skyStars.length - 1, false);
+        }
+
+        function updateSkyStats() {
+            skyStarCountEl.textContent = `✦ ${skyStars.length} vì sao đang sáng`;
+            skyWarmthCountEl.textContent = `Đã sưởi ấm: ${totalWarmthSent}`;
+        }
+
+        function selectSkyStar(idx, playAudio = true) {
+            selectedStarIdx = idx;
+            const s = skyStars[idx];
+            if (!s) return;
+            skyWhisperBar.classList.add('highlighted');
+            skyStarTag.textContent = `✦ ${s.tag}`;
+            skyStarGlowLabel.textContent = `${s.warmth} tia ấm`;
+            skyStarText.style.opacity = '0';
+            setTimeout(() => {
+                skyStarText.textContent = s.text;
+                skyStarText.style.opacity = '1';
+            }, 130);
+            if (playAudio) sound.playChime();
+        }
+
+        function resizeSkyCanvas() {
+            if (!skyViewport.clientWidth) return;
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            skyCanvas.width = skyViewport.clientWidth * dpr;
+            skyCanvas.height = skyViewport.clientHeight * dpr;
+            skyCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function spawnSkyShootingStar(startX, startY) {
+            const w = skyViewport.clientWidth || 600;
+            const x = startX !== undefined ? startX : w * (0.15 + Math.random() * 0.65);
+            const y = startY !== undefined ? startY : 20 + Math.random() * 70;
+            skyShootingStars.push({
+                x, y,
+                vx: 5.5 + Math.random() * 3.5,
+                vy: 2.2 + Math.random() * 1.8,
+                life: 1.0
+            });
+        }
+
+        skyCanvas.addEventListener('click', e => {
+            const rect = skyCanvas.getBoundingClientRect();
+            const mx = e.clientX - rect.left;
+            const my = e.clientY - rect.top;
+            const w = rect.width, h = rect.height;
+
+            let hitIdx = -1;
+            let bestDist = 26;
+            skyStars.forEach((s, i) => {
+                const d = Math.hypot(s.rx * w - mx, s.ry * h - my);
+                if (d < bestDist) {
+                    bestDist = d;
+                    hitIdx = i;
+                }
+            });
+
+            if (hitIdx !== -1) {
+                if (navigator.vibrate) navigator.vibrate(6);
+                selectSkyStar(hitIdx, true);
+                skyPulses.push({ x: skyStars[hitIdx].rx * w, y: skyStars[hitIdx].ry * h, r: 4, maxR: 48, life: 1 });
+            } else {
+                if (navigator.vibrate) navigator.vibrate(5);
+                sound.playChime(880);
+                spawnSkyShootingStar(mx, my);
+                skyPulses.push({ x: mx, y: my, r: 2, maxR: 34, life: 0.8 });
+                skyStarTag.textContent = "✦ SAO BĂNG VỪA LƯỚT QUA";
+                skyStarGlowLabel.textContent = "Điều ước nhỏ";
+                skyStarText.textContent = `“${SHOOTING_WHISPERS[Math.floor(Math.random() * SHOOTING_WHISPERS.length)]}”`;
+            }
+        });
+
+        sendWarmthBtn.addEventListener('click', e => {
+            const s = skyStars[selectedStarIdx];
+            if (!s) return;
+            if (navigator.vibrate) navigator.vibrate(8);
+            sound.playChime();
+            s.warmth++;
+            totalWarmthSent++;
+            updateSkyStats();
+            skyStarGlowLabel.textContent = `${s.warmth} tia ấm`;
+
+            const w = skyViewport.clientWidth;
+            const h = skyViewport.clientHeight;
+            skyPulses.push({ x: s.rx * w, y: s.ry * h, r: 4, maxR: 72, life: 1, warm: true });
+
+            const btnRect = e.currentTarget.getBoundingClientRect();
+            for (let i = 0; i < 16; i++) {
+                particlesArray.push(new Particle(btnRect.left + btnRect.width / 2, btnRect.top + btnRect.height / 2, 'ember'));
+            }
+        });
+
+        function renderSkyFrame() {
+            if (currentTab !== 1 || !skyViewport.clientWidth) return;
+            const w = skyViewport.clientWidth;
+            const h = skyViewport.clientHeight;
+            skyCtx.clearRect(0, 0, w, h);
+
+            skyCtx.lineWidth = 0.7;
+            for (let i = 0; i < skyStars.length; i++) {
+                const a = skyStars[i];
+                const ax = a.rx * w, ay = a.ry * h;
+                for (let j = i + 1; j < skyStars.length; j++) {
+                    const b = skyStars[j];
+                    const bx = b.rx * w, by = b.ry * h;
+                    const dist = Math.hypot(ax - bx, ay - by);
+                    if (dist < 115) {
+                        skyCtx.strokeStyle = `rgba(199, 210, 254, ${(1 - dist / 115) * 0.18})`;
+                        skyCtx.beginPath();
+                        skyCtx.moveTo(ax, ay);
+                        skyCtx.lineTo(bx, by);
+                        skyCtx.stroke();
+                    }
+                }
+            }
+
+            if (Math.random() < 0.004) spawnSkyShootingStar();
+
+            for (let i = skyShootingStars.length - 1; i >= 0; i--) {
+                const st = skyShootingStars[i];
+                st.x += st.vx;
+                st.y += st.vy;
+                st.life -= 0.022;
+                if (st.life <= 0) {
+                    skyShootingStars.splice(i, 1);
+                    continue;
+                }
+                const grad = skyCtx.createLinearGradient(st.x, st.y, st.x - st.vx * 9, st.y - st.vy * 9);
+                grad.addColorStop(0, `rgba(255, 250, 220, ${st.life})`);
+                grad.addColorStop(1, 'rgba(255, 250, 220, 0)');
+                skyCtx.strokeStyle = grad;
+                skyCtx.lineWidth = 2;
+                skyCtx.beginPath();
+                skyCtx.moveTo(st.x, st.y);
+                skyCtx.lineTo(st.x - st.vx * 9, st.y - st.vy * 9);
+                skyCtx.stroke();
+            }
+
+            for (let i = skyPulses.length - 1; i >= 0; i--) {
+                const p = skyPulses[i];
+                p.r += (p.maxR - p.r) * 0.08 + 0.6;
+                p.life -= 0.025;
+                if (p.life <= 0) {
+                    skyPulses.splice(i, 1);
+                    continue;
+                }
+                skyCtx.strokeStyle = p.warm ? `rgba(253, 224, 71, ${p.life * 0.85})` : `rgba(165, 180, 252, ${p.life * 0.7})`;
+                skyCtx.lineWidth = 1.6;
+                skyCtx.beginPath();
+                skyCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                skyCtx.stroke();
+            }
+
+            skyStars.forEach((s, idx) => {
+                s.twinklePhase += s.twinkleSpeed;
+                const tw = 0.62 + Math.sin(s.twinklePhase) * 0.38;
+                const x = s.rx * w;
+                const y = s.ry * h;
+                const isSelected = idx === selectedStarIdx;
+                const glowR = (isSelected ? 22 : (s.isUserStar ? 18 : 11)) * (0.85 + tw * 0.25);
+
+                const aura = skyCtx.createRadialGradient(x, y, 0.5, x, y, glowR);
+                if (s.isUserStar) {
+                    aura.addColorStop(0, 'rgba(254, 240, 138, 0.95)');
+                    aura.addColorStop(0.45, 'rgba(251, 146, 60, 0.35)');
+                    aura.addColorStop(1, 'rgba(251, 146, 60, 0)');
+                } else if (isSelected) {
+                    aura.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+                    aura.addColorStop(0.45, 'rgba(129, 140, 248, 0.45)');
+                    aura.addColorStop(1, 'rgba(129, 140, 248, 0)');
+                } else {
+                    aura.addColorStop(0, `rgba(255, 255, 255, ${0.85 * tw})`);
+                    aura.addColorStop(0.5, `rgba(186, 230, 253, ${0.22 * tw})`);
+                    aura.addColorStop(1, 'rgba(186, 230, 253, 0)');
+                }
+
+                skyCtx.fillStyle = aura;
+                skyCtx.beginPath();
+                skyCtx.arc(x, y, glowR, 0, Math.PI * 2);
+                skyCtx.fill();
+
+                skyCtx.fillStyle = s.isUserStar ? '#fef08a' : '#ffffff';
+                skyCtx.beginPath();
+                skyCtx.arc(x, y, s.r * (isSelected ? 1.25 : 1), 0, Math.PI * 2);
+                skyCtx.fill();
+            });
+        }
+
+        // TAB 2: REFLECTION STATION
+        let toastTimer = null;
+        function showToast(msg) {
+            empathyToast.textContent = msg;
+            empathyToast.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => empathyToast.classList.remove('show'), 2600);
+        }
+
+        function buildReflectionDots() {
+            reflectionDots.innerHTML = '';
+            REFLECTIONS.forEach((_, idx) => {
+                const dot = document.createElement('button');
+                dot.className = 'dot-btn' + (idx === currentReflectionIdx ? ' active' : '');
+                dot.setAttribute('aria-label', `Thẻ ${idx + 1}`);
+                dot.addEventListener('click', () => {
+                    if (idx === currentReflectionIdx) return;
+                    currentReflectionIdx = idx;
+                    sound.playChime();
+                    renderReflection();
+                });
+                reflectionDots.appendChild(dot);
+            });
+        }
+
+        function renderReflection(instant = false) {
+            const item = REFLECTIONS[currentReflectionIdx];
+            const applyData = () => {
+                reflectionTag.textContent = item.tag;
+                reflectionIndex.textContent = `${String(currentReflectionIdx + 1).padStart(2, '0')} / ${String(REFLECTIONS.length).padStart(2, '0')}`;
+                reflectionQuote.textContent = item.quote;
+                reflectionSub.textContent = item.sub;
+
+                const isResonated = resonatedSet.has(currentReflectionIdx);
+                empathyBtn.classList.toggle('active-empathy', isResonated);
+                empathyBtn.textContent = isResonated ? "✦ Đã chạm đồng cảm" : "✦ Chạm đồng cảm";
+                reflectionBox.classList.toggle('resonated', isResonated);
+
+                document.querySelectorAll('#reflection-dots .dot-btn').forEach((d, i) => {
+                    d.classList.toggle('active', i === currentReflectionIdx);
+                });
+            };
+
+            if (instant) { applyData(); return; }
+            reflectionContent.classList.add('fading');
+            setTimeout(() => {
+                applyData();
+                reflectionContent.classList.remove('fading');
+            }, 220);
+        }
+
+        nextReflectionBtn.addEventListener('click', () => {
+            if (navigator.vibrate) navigator.vibrate(6);
+            sound.playChime();
+            currentReflectionIdx = (currentReflectionIdx + 1) % REFLECTIONS.length;
+            renderReflection();
+        });
+
+        empathyBtn.addEventListener('click', e => {
+            if (navigator.vibrate) navigator.vibrate(10);
+            const rect = e.currentTarget.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+
+            if (!resonatedSet.has(currentReflectionIdx)) {
+                resonatedSet.add(currentReflectionIdx);
+                sound.playChime();
+                ripplesArray.push(new Shockwave(cx, cy, 260, globalBaseHue));
+                for (let i = 0; i < 24; i++) particlesArray.push(new Particle(cx, cy, 'bloom'));
+                showToast("Gửi bạn một chút bình yên cho hôm nay.");
+            } else {
+                resonatedSet.delete(currentReflectionIdx);
+            }
+            renderReflection(true);
+        });
+
+        copyBtn.addEventListener('click', () => {
+            if (navigator.vibrate) navigator.vibrate(5);
+            const item = REFLECTIONS[currentReflectionIdx];
+            const textToCopy = `${item.quote}\n- ${item.sub} (TOMORROW)`;
+
+            const fallbackCopy = () => {
+                const ta = document.createElement('textarea');
+                ta.value = textToCopy;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    document.execCommand('copy');
+                    showToast("Đã sao chép lời nhắn.");
+                } catch {
+                    showToast("Không thể sao chép trên trình duyệt này.");
+                }
+                document.body.removeChild(ta);
+            };
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(textToCopy)
+                    .then(() => showToast("Đã sao chép lời nhắn."))
+                    .catch(fallbackCopy);
+            } else {
+                fallbackCopy();
+            }
+        });
+
+        const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+        let touchStartX = 0, touchStartY = 0;
+        if (isTouchDevice) {
+            reflectionBox.addEventListener('touchstart', e => {
+                touchStartX = e.changedTouches[0].screenX;
+                touchStartY = e.changedTouches[0].screenY;
+            }, { passive: true });
+            reflectionBox.addEventListener('touchend', e => {
+                const dx = touchStartX - e.changedTouches[0].screenX;
+                const dy = Math.abs(touchStartY - e.changedTouches[0].screenY);
+                if (Math.abs(dx) > 45 && dy < 40) {
+                    if (dx > 0) currentReflectionIdx = (currentReflectionIdx + 1) % REFLECTIONS.length;
+                    else currentReflectionIdx = (currentReflectionIdx - 1 + REFLECTIONS.length) % REFLECTIONS.length;
+                    sound.playChime();
+                    renderReflection();
+                }
+            }, { passive: true });
+        }
+
+        ['icon-0', 'icon-1', 'icon-2'].forEach(id => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.addEventListener('click', e => {
+                if (navigator.vibrate) navigator.vibrate(6);
+                sound.playChime();
+                const rect = e.currentTarget.getBoundingClientRect();
+                const cx = rect.left + rect.width / 2;
+                const cy = rect.top + rect.height / 2;
+                ripplesArray.push(new Shockwave(cx, cy, 190, globalBaseHue));
+                for (let i = 0; i < 18; i++) particlesArray.push(new Particle(cx, cy, 'bloom'));
+            });
+        });
+
+        if (CONFIG.enableHover) {
+            window.addEventListener('mousemove', e => {
+                document.querySelectorAll('.glass-card.active-card').forEach(card => {
+                    const rect = card.getBoundingClientRect();
+                    card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+                    card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+                });
+            }, { passive: true });
+        }
+
+        // GLOBAL 60FPS CINEMATIC FX CANVAS
+        const canvas = document.getElementById('fx-canvas');
+        const ctx = canvas.getContext('2d', { alpha: true });
+        let particlesArray = [];
+        let lanternsArray = [];
+        let glidersArray = [];
+        let cometsArray = [];
+        let ripplesArray = [];
+        let animationFrameId = null;
+
+        function resizeCanvas() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = window.innerWidth * dpr;
+            canvas.height = window.innerHeight * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            initAmbientParticles();
+            if (currentTab === 1) resizeSkyCanvas();
+        }
+        window.addEventListener('resize', () => {
+            clearTimeout(window.resizeTimer);
+            window.resizeTimer = setTimeout(resizeCanvas, 160);
+        });
+
+        class Shockwave {
+            constructor(x, y, maxR, hue) {
+                this.x = x; this.y = y; this.r = 12; this.maxR = maxR; this.hue = hue; this.life = 1.0;
+            }
+            update() {
+                this.r += (this.maxR - this.r) * 0.055 + 1.8;
+                this.life = Math.max(0, 1 - this.r / this.maxR);
+            }
+            draw() {
+                const [r, g, b] = hslToRgb(this.hue, 88, isDarkMode ? 72 : 55);
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+                ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${this.life * 0.55})`;
+                ctx.lineWidth = 2.2 * this.life + 0.5;
+                ctx.stroke();
+                ctx.restore();
+            }
+        }
+
+        class SkyLantern {
+            constructor(x, y, scale, isHero) {
+                this.x = x; this.y = y; this.scale = scale; this.isHero = isHero;
+                this.vy = -(isHero ? 1.15 : (0.55 + Math.random() * 0.5));
+                this.swayPhase = Math.random() * Math.PI * 2;
+                this.swaySpeed = 0.018 + Math.random() * 0.012;
+                this.alpha = 0; this.alive = true;
+            }
+            update() {
+                this.swayPhase += this.swaySpeed;
+                this.x += Math.sin(this.swayPhase) * (this.isHero ? 0.55 : 0.35);
+                this.y += this.vy;
+                if (this.alpha < 1) this.alpha = Math.min(1, this.alpha + 0.035);
+                if (this.isHero && Math.random() < 0.35) {
+                    particlesArray.push(new Particle(this.x + (Math.random() - 0.5) * 14, this.y + 18 * this.scale, 'ember'));
+                }
+                if (this.y < -120) this.alive = false;
+            }
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.scale(this.scale, this.scale);
+                ctx.globalAlpha = this.alpha * (this.isHero ? 0.96 : 0.72);
+
+                const aura = ctx.createRadialGradient(0, 0, 4, 0, 0, 56);
+                aura.addColorStop(0, 'rgba(255, 220, 120, 0.55)');
+                aura.addColorStop(0.5, 'rgba(251, 146, 60, 0.22)');
+                aura.addColorStop(1, 'rgba(251, 146, 60, 0)');
+                ctx.fillStyle = aura;
+                ctx.beginPath(); ctx.arc(0, 0, 56, 0, Math.PI * 2); ctx.fill();
+
+                const bodyGrad = ctx.createLinearGradient(0, -24, 0, 20);
+                bodyGrad.addColorStop(0, '#fb7185');
+                bodyGrad.addColorStop(0.45, '#f97316');
+                bodyGrad.addColorStop(1, '#fef08a');
+
+                ctx.fillStyle = bodyGrad;
+                ctx.beginPath();
+                ctx.moveTo(-14, -22);
+                ctx.quadraticCurveTo(0, -28, 14, -22);
+                ctx.quadraticCurveTo(22, -2, 11, 18);
+                ctx.lineTo(-11, 18);
+                ctx.quadraticCurveTo(-22, -2, -14, -22);
+                ctx.closePath();
+                ctx.fill();
+
+                const flame = ctx.createRadialGradient(0, 11, 1, 0, 8, 14);
+                flame.addColorStop(0, '#ffffff');
+                flame.addColorStop(0.5, 'rgba(254, 240, 138, 0.85)');
+                flame.addColorStop(1, 'rgba(254, 240, 138, 0)');
+                ctx.fillStyle = flame;
+                ctx.beginPath(); ctx.arc(0, 10, 14, 0, Math.PI * 2); ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        class OrigamiGlider {
+            constructor(x, y, scale) {
+                this.x = x; this.y = y; this.scale = scale;
+                this.vx = 1.6 + Math.random() * 2.2;
+                this.vy = -(0.8 + Math.random() * 1.4);
+                this.phase = Math.random() * Math.PI * 2;
+                this.life = 1.0;
+                this.hue = (globalBaseHue + Math.random() * 65) % 360;
+            }
+            update() {
+                this.phase += 0.08;
+                this.x += this.vx;
+                this.y += this.vy + Math.sin(this.phase) * 0.9;
+                this.vx += 0.02;
+                this.life -= 0.0055;
+                if (Math.random() < 0.35) {
+                    particlesArray.push(new Particle(this.x, this.y, 'textdust', { delay: 0 }));
+                }
+            }
+            draw() {
+                const angle = Math.atan2(this.vy + Math.sin(this.phase) * 0.9, this.vx);
+                const [r, g, b] = hslToRgb(this.hue, 88, isDarkMode ? 76 : 58);
+                const flap = Math.sin(this.phase * 1.6) * 4;
+
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(angle);
+                ctx.scale(this.scale, this.scale);
+                ctx.globalAlpha = Math.max(0, this.life);
+
+                ctx.fillStyle = `rgba(${r}, ${g}, ${b}, 0.85)`;
+                ctx.beginPath();
+                ctx.moveTo(18, 0);
+                ctx.lineTo(-12, -11 + flap);
+                ctx.lineTo(-6, 0);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+                ctx.beginPath();
+                ctx.moveTo(18, 0);
+                ctx.lineTo(-12, 11 - flap);
+                ctx.lineTo(-6, 0);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        class AscendingStar {
+            constructor(x, y) {
+                this.x = x; this.y = y;
+                this.vy = -1.2;
+                this.vx = (Math.random() - 0.5) * 0.5;
+                this.alive = true;
+            }
+            update() {
+                this.vy -= 0.24;
+                this.x += this.vx;
+                this.y += this.vy;
+                for (let i = 0; i < 3; i++) {
+                    particlesArray.push(new Particle(this.x + (Math.random() - 0.5) * 8, this.y + 6, 'ember'));
+                }
+                if (this.y < -80) this.alive = false;
+            }
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                const aura = ctx.createRadialGradient(0, 0, 2, 0, 0, 34);
+                aura.addColorStop(0, '#ffffff');
+                aura.addColorStop(0.35, 'rgba(254, 240, 138, 0.8)');
+                aura.addColorStop(1, 'rgba(254, 240, 138, 0)');
+                ctx.fillStyle = aura;
+                ctx.beginPath(); ctx.arc(0, 0, 34, 0, Math.PI * 2); ctx.fill();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath(); ctx.arc(0, 0, 4.5, 0, Math.PI * 2); ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        class Particle {
+            constructor(x, y, type = 'ambient', opts = {}) {
+                this.type = type;
+                this.x = x !== undefined ? x : Math.random() * window.innerWidth;
+                this.y = y !== undefined ? y : Math.random() * window.innerHeight;
+                this.hueOffset = Math.random() * 60;
+                this.life = 1.0;
+
+                if (type === 'textdust') {
+                    this.delay = opts.delay || 0;
+                    this.size = Math.random() * 2.4 + 1.1;
+                    this.vx = 0.6 + Math.random() * 1.5;
+                    this.vy = -(0.5 + Math.random() * 1.4);
+                    this.decay = 0.0065 + Math.random() * 0.006;
+                    this.hue = 30 + Math.random() * 35;
+                    this.phase = Math.random() * Math.PI * 2;
+                } else if (type === 'converge') {
+                    this.tx = opts.tx; this.ty = opts.ty;
+                    this.size = Math.random() * 2.5 + 1;
+                    this.decay = 0.022;
+                    this.hue = globalBaseHue + Math.random() * 45;
+                } else if (type === 'ember') {
+                    this.size = Math.random() * 2.8 + 1;
+                    this.vx = (Math.random() - 0.5) * 1.3;
+                    this.vy = -(Math.random() * 1.7 + 0.3);
+                    this.decay = 0.014 + Math.random() * 0.012;
+                    this.hue = 24 + Math.random() * 30;
+                } else if (type === 'waterdrop') {
+                    this.size = Math.random() * 3.0 + 1.2;
+                    this.vx = (Math.random() - 0.5) * 1.5;
+                    this.vy = (Math.random() - 0.5) * 1.1;
+                    this.decay = 0.011 + Math.random() * 0.008;
+                    this.hue = 188 + Math.random() * 36;
+                } else if (type === 'bloom') {
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = 1.2 + Math.random() * 2.9;
+                    this.size = Math.random() * 2.8 + 1.2;
+                    this.vx = Math.cos(angle) * speed;
+                    this.vy = Math.sin(angle) * speed - 0.6;
+                    this.decay = 0.016 + Math.random() * 0.012;
+                    this.hue = globalBaseHue + Math.random() * 70;
+                } else {
+                    this.size = Math.random() * 2.1 + 0.8;
+                    this.alpha = Math.random() * 0.24 + 0.14;
+                    this.vx = (Math.random() - 0.5) * 0.25;
+                    this.vy = -(Math.random() * 0.25 + 0.08);
+                }
+            }
+
+            update() {
+                if (this.type === 'textdust') {
+                    if (this.delay > 0) { this.delay -= 1; return; }
+                    this.phase += 0.05;
+                    this.x += this.vx + Math.sin(this.phase) * 0.55;
+                    this.y += this.vy + Math.cos(this.phase * 0.7) * 0.35;
+                    this.vx += 0.018;
+                    this.vy -= 0.008;
+                    this.life -= this.decay;
+                    return;
+                }
+                if (this.type === 'converge') {
+                    this.x += (this.tx - this.x) * 0.085;
+                    this.y += (this.ty - this.y) * 0.085;
+                    this.life -= this.decay;
+                    return;
+                }
+                if (this.type !== 'ambient') {
+                    this.x += this.vx; this.y += this.vy;
+                    if (this.type === 'bloom') { this.vx *= 0.97; this.vy *= 0.97; }
+                    this.life -= this.decay;
+                    return;
+                }
+
+                if (gravityActive) {
+                    const dx = gravityTarget.x - this.x;
+                    const dy = gravityTarget.y - this.y;
+                    const dist = Math.hypot(dx, dy) || 1;
+                    const pull = Math.min(2.4, (170 / dist) * (0.4 + gravityStrength * 1.5));
+                    this.x += (dx / dist) * pull - (dy / dist) * 0.45;
+                    this.y += (dy / dist) * pull + (dx / dist) * 0.45;
+                } else {
+                    this.x += this.vx; this.y += this.vy;
+                }
+
+                const w = window.innerWidth, h = window.innerHeight;
+                if (this.y < -12) { this.y = h + 12; this.x = Math.random() * w; }
+                if (this.y > h + 12) { this.y = -12; this.x = Math.random() * w; }
+                if (this.x < -12) this.x = w + 12;
+                if (this.x > w + 12) this.x = -12;
+            }
+
+            draw() {
+                const opacity = this.type === 'ambient' ? this.alpha : Math.max(0, this.life);
+                if (opacity <= 0.01) return;
+
+                let hue = this.type === 'ambient' ? (globalBaseHue + this.hueOffset) % 360 : this.hue;
+                if (this.type === 'textdust' && this.delay > 0) hue = globalBaseHue;
+
+                const [r, g, b] = hslToRgb(hue, 90, isDarkMode ? 72 : 55);
+                ctx.save();
+                ctx.globalAlpha = opacity;
+                ctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        function initAmbientParticles() {
+            particlesArray = particlesArray.filter(p => p.type !== 'ambient');
+            const count = isTouchDevice ? CONFIG.ambientCount.mobile : CONFIG.ambientCount.desktop;
+            for (let i = 0; i < count; i++) particlesArray.push(new Particle());
+        }
+
+        function animateLoop(timestamp) {
+            updateDynamicSpectrum(timestamp);
+            ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+            for (let i = ripplesArray.length - 1; i >= 0; i--) {
+                ripplesArray[i].update();
+                if (ripplesArray[i].life <= 0.01) ripplesArray.splice(i, 1);
+                else ripplesArray[i].draw();
+            }
+
+            for (let i = lanternsArray.length - 1; i >= 0; i--) {
+                lanternsArray[i].update();
+                if (!lanternsArray[i].alive) lanternsArray.splice(i, 1);
+                else lanternsArray[i].draw();
+            }
+
+            for (let i = glidersArray.length - 1; i >= 0; i--) {
+                glidersArray[i].update();
+                if (glidersArray[i].life <= 0 || glidersArray[i].x > window.innerWidth + 60) glidersArray.splice(i, 1);
+                else glidersArray[i].draw();
+            }
+
+            for (let i = cometsArray.length - 1; i >= 0; i--) {
+                cometsArray[i].update();
+                if (!cometsArray[i].alive) cometsArray.splice(i, 1);
+                else cometsArray[i].draw();
+            }
+
+            for (let i = particlesArray.length - 1; i >= 0; i--) {
+                particlesArray[i].update();
+                if (particlesArray[i].type !== 'ambient' && particlesArray[i].life <= 0) {
+                    particlesArray.splice(i, 1);
+                } else {
+                    particlesArray[i].draw();
+                }
+            }
+
+            renderSkyFrame();
+            animationFrameId = requestAnimationFrame(animateLoop);
+        }
+
+        function init() {
+            resizeCanvas();
+            updateTimeGreeting();
+            const hour = new Date().getHours();
+            applyThemeUI(hour >= 18 || hour < 6);
+            setInterval(evaluateAutoTheme, 60000);
+
+            initSkyStars();
+            updateInputState();
+            buildReflectionDots();
+            renderReflection(true);
+            animateLoop(performance.now());
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && animationFrameId) {
+                cancelAnimationFrame(animationFrameId);
+                animationFrameId = null;
+            } else if (!document.hidden && !animationFrameId) {
+                animateLoop(performance.now());
+            }
+        });
+    </script>
+</body>
+</html>

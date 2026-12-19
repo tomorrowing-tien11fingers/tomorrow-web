@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TOMORROW - Focus Engine</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,600&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+
+    <style>
+        .btn, .mode-pill, .theme-toggle, .time-slider, .session-dot {
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        :root {
+            --transition-fast: 0.2s cubic-bezier(0.25, 1, 0.5, 1);
+            --transition-normal: 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+
+            /* MINIMALIST AMBIENT RGB VARIABLES */
+            --rgb-accent: rgb(0, 122, 255);
+            --rgb-accent-soft: rgba(0, 122, 255, 0.12);
+            --rgb-border: rgba(0, 122, 255, 0.28);
+            --rgb-ambient-1: rgba(0, 122, 255, 0.07);
+            --rgb-ambient-2: rgba(140, 80, 255, 0.05);
+
+            /* CLEAN MINIMAL LIGHT MODE */
+            --card-surface: rgba(255, 255, 255, 0.82);
+            --card-inner-shine: inset 0 1px 1px rgba(255, 255, 255, 0.95);
+            --pill-bg: rgba(255, 255, 255, 0.68);
+            --pill-border: rgba(0, 0, 0, 0.06);
+            --ring-track: rgba(0, 0, 0, 0.05);
+            
+            --title-color: #1d1d1f;
+            --desc-color: #515154;
+            --muted-color: #86868b;
+            --btn-bg: #1d1d1f;
+            --btn-text: #ffffff;
+            --reflection-color: rgba(255, 255, 255, 0.65);
+        }
+
+        /* CLEAN MINIMAL DARK MODE (MATTE OBSIDIAN) */
+        [data-theme="dark"] {
+            --card-surface: rgba(20, 20, 24, 0.86);
+            --card-inner-shine: inset 0 1px 1px rgba(255, 255, 255, 0.08);
+            --pill-bg: rgba(32, 32, 38, 0.78);
+            --pill-border: rgba(255, 255, 255, 0.08);
+            --ring-track: rgba(255, 255, 255, 0.07);
+            
+            --title-color: #f5f5f7;
+            --desc-color: #aeaeb2;
+            --muted-color: #6e6e73;
+            --btn-bg: #f5f5f7;
+            --btn-text: #1d1d1f;
+            --reflection-color: rgba(255, 255, 255, 0.04);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            background-color: transparent !important;
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 12px 16px 28px;
+            color: var(--title-color);
+            overflow-x: hidden;
+        }
+
+        .glass-wrapper {
+            width: 100%;
+            max-width: 430px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* TOP BAR: TOMORROW BRANDING + AUTO/MANUAL THEME */
+        .top-meta-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 4px;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 99px;
+            background: var(--card-surface);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--rgb-border);
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--title-color);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03), var(--card-inner-shine);
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #0a84ff;
+            box-shadow: 0 0 8px #0a84ff;
+            transition: background 0.3s, box-shadow 0.3s;
+        }
+
+        .status-dot.pulsing {
+            animation: pulseDot 2s infinite ease-in-out;
+        }
+
+        @keyframes pulseDot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.82); }
+        }
+
+        .theme-toggle {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: var(--card-surface);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--rgb-border);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03), var(--card-inner-shine);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--rgb-accent);
+            transition: transform var(--transition-fast), background var(--transition-normal);
+            position: relative;
+        }
+
+        .theme-toggle.auto-mode::after {
+            content: '';
+            position: absolute;
+            bottom: 4px;
+            right: 4px;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #34c759;
+            box-shadow: 0 0 5px #34c759;
+        }
+
+        .theme-toggle:hover { transform: scale(1.06); }
+        .theme-toggle:active { transform: scale(0.92); }
+        .theme-toggle svg { width: 17px; height: 17px; transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        [data-theme="dark"] .theme-toggle svg { transform: rotate(360deg); }
+
+        /* MAIN LIQUID GLASS CARD */
+        .glass-card {
+            background: 
+                radial-gradient(circle at 0% 0%, var(--rgb-ambient-1) 0%, transparent 55%),
+                radial-gradient(circle at 100% 100%, var(--rgb-ambient-2) 0%, transparent 55%),
+                var(--card-surface);
+            backdrop-filter: blur(28px);
+            -webkit-backdrop-filter: blur(28px);
+            border: 1px solid var(--rgb-border);
+            border-radius: 32px;
+            padding: 28px 24px 26px;
+            width: 100%;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.05), var(--card-inner-shine);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: background-color var(--transition-normal);
+        }
+
+        .glass-reflection {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            pointer-events: none;
+            z-index: 1;
+            background: radial-gradient(ellipse 280px at var(--mouse-x, 50%) var(--mouse-y, 50%), var(--reflection-color), transparent 75%);
+            opacity: 0;
+            transition: opacity var(--transition-normal);
+            border-radius: inherit;
+        }
+        .glass-card:hover .glass-reflection { opacity: 1; }
+
+        .card-content {
+            position: relative;
+            z-index: 5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* MODE PILLS */
+        .mode-pills {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            width: 100%;
+            background: var(--pill-bg);
+            padding: 5px;
+            border-radius: 20px;
+            border: 1px solid var(--pill-border);
+            margin-bottom: 24px;
+            transition: opacity 0.3s ease;
+        }
+
+        .mode-pills.locked {
+            opacity: 0.45;
+            pointer-events: none;
+        }
+
+        .mode-pill {
+            padding: 8px 4px;
+            border-radius: 15px;
+            color: var(--desc-color);
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.25, 1, 0.5, 1);
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .mode-pill:hover { color: var(--title-color); }
+        .mode-pill:active { transform: scale(0.94); }
+        .mode-pill.active {
+            background: var(--card-surface);
+            color: var(--rgb-accent);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06), var(--card-inner-shine);
+        }
+
+        /* CIRCULAR PROGRESS RING & PLAYFAIR ODOMETER */
+        .dial-container {
+            position: relative;
+            width: 240px;
+            height: 240px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .ring-svg {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+
+        .ring-track {
+            fill: none;
+            stroke: var(--ring-track);
+            stroke-width: 5;
+        }
+
+        .ring-fill {
+            fill: none;
+            stroke: var(--rgb-accent);
+            stroke-width: 5;
+            stroke-linecap: round;
+            stroke-dasharray: 666; /* 2 * PI * 106 */
+            stroke-dashoffset: 0;
+            transition: stroke-dashoffset 0.8s cubic-bezier(0.25, 1, 0.5, 1), stroke 0.3s ease;
+            filter: drop-shadow(0 0 6px var(--rgb-accent-soft));
+        }
+
+        .dial-center {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+        }
+
+        /* TOMORROW PILLAR TAG INSIDE RING */
+        .tomorrow-pillar {
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--rgb-accent);
+            margin-bottom: 6px;
+            min-height: 14px;
+            transition: opacity 0.3s ease;
+        }
+
+        /* PLAYFAIR DISPLAY SCROLLER */
+        .odometer-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 68px;
+            padding: 0 4px;
+            overflow: hidden;
+            font-variant-numeric: tabular-nums lining-nums;
+        }
+
+        .digit-col {
+            width: 38px;
+            height: 68px;
+            transition: transform 0.42s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .digit-cell {
+            font-family: 'Playfair Display', serif;
+            font-size: 58px;
+            font-weight: 800;
+            height: 68px;
+            line-height: 68px;
+            color: var(--title-color);
+            text-align: center;
+            user-select: none;
+        }
+
+        .colon-sep {
+            font-family: 'Playfair Display', serif;
+            font-size: 50px;
+            font-weight: 800;
+            color: var(--rgb-accent);
+            padding: 0 3px;
+            line-height: 60px;
+            height: 68px;
+            transition: opacity 0.3s ease;
+        }
+
+        .colon-sep.blink {
+            animation: blinkColon 1s infinite ease-in-out;
+        }
+
+        @keyframes blinkColon {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.25; }
+        }
+
+        /* 4-SESSION CYCLE DOTS */
+        .session-Cycle {
+            display: flex;
+            gap: 7px;
+            margin-top: 10px;
+        }
+
+        .session-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--ring-track);
+            transition: all 0.3s ease;
+        }
+
+        .session-dot.completed {
+            background: var(--rgb-accent);
+            box-shadow: 0 0 6px var(--rgb-accent);
+            transform: scale(1.15);
+        }
+
+        /* MINIMALIST IOS SLIDER */
+        .slider-wrap {
+            width: 100%;
+            padding: 0 6px;
+            margin-bottom: 24px;
+            transition: opacity 0.3s ease;
+        }
+
+        .slider-wrap.locked {
+            opacity: 0.35;
+            pointer-events: none;
+        }
+
+        .time-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 99px;
+            background: var(--ring-track);
+            outline: none;
+            cursor: pointer;
+        }
+
+        .time-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--rgb-accent);
+            cursor: pointer;
+            border: 2.5px solid var(--card-surface);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+            transition: transform 0.15s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .time-slider::-webkit-slider-thumb:active {
+            transform: scale(1.22);
+        }
+
+        /* ACTION CONTROLS */
+        .controls {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .btn {
+            padding: 15px 20px;
+            border-radius: 18px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.25, 1, 0.5, 1);
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-reset {
+            flex: 0.45;
+            background: var(--pill-bg);
+            color: var(--desc-color);
+            border: 1px solid var(--pill-border);
+        }
+
+        .btn-reset:hover {
+            border-color: var(--rgb-border);
+            color: var(--title-color);
+            transform: translateY(-2px);
+        }
+
+        .btn-primary {
+            flex: 1;
+            background: var(--btn-bg);
+            color: var(--btn-text);
+            border: 1px solid var(--rgb-border);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 26px var(--rgb-accent-soft);
+        }
+
+        .btn:active { transform: scale(0.95); }
+
+        /* APPLE WATER RIPPLE */
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(128, 128, 128, 0.22);
+            transform: scale(0);
+            animation: ripple-anim 0.55s cubic-bezier(0.25, 1, 0.5, 1);
+            pointer-events: none;
+        }
+        .btn-primary .ripple { background: rgba(255, 255, 255, 0.26); }
+        [data-theme="dark"] .btn-primary .ripple { background: rgba(0, 0, 0, 0.26); }
+        @keyframes ripple-anim { to { transform: scale(4); opacity: 0; } }
+
+        @media (max-width: 420px) {
+            .glass-card { padding: 24px 18px 22px; }
+            .dial-container { width: 220px; height: 220px; }
+            .digit-cell { font-size: 52px; }
+            .digit-col { width: 34px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="glass-wrapper">
+        <!-- TOP BAR -->
+        <div class="top-meta-bar">
+            <div class="status-pill">
+                <span class="status-dot" id="status-dot"></span>
+                <span id="status-text">TOMORROW Focus</span>
+            </div>
+            <button type="button" class="theme-toggle auto-mode" id="theme-toggle-btn" aria-label="Theme Mode">
+                <svg id="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+            </button>
+        </div>
+
+        <!-- MAIN CARD -->
+        <div class="glass-card" id="main-card">
+            <div class="glass-reflection"></div>
+            <div class="card-content">
+                
+                <!-- 4 QUICK PRESETS -->
+                <div class="mode-pills" id="mode-pills">
+                    <div class="mode-pill active" data-time="25" data-mode="focus">25m Focus</div>
+                    <div class="mode-pill" data-time="50" data-mode="focus">50m Deep</div>
+                    <div class="mode-pill" data-time="5" data-mode="break">5m Break</div>
+                    <div class="mode-pill" data-time="15" data-mode="break">15m Rest</div>
+                </div>
+
+                <!-- CIRCULAR RING + PLAYFAIR ODOMETER -->
+                <div class="dial-container">
+                    <svg class="ring-svg" viewBox="0 0 240 240">
+                        <circle class="ring-track" cx="120" cy="120" r="106"></circle>
+                        <circle class="ring-fill" id="ring-fill" cx="120" cy="120" r="106"></circle>
+                    </svg>
+
+                    <div class="dial-center">
+                        <div class="tomorrow-pillar" id="pillar-label">MINDSET</div>
+                        
+                        <div class="odometer-wrap">
+                            <div class="digit-col" id="m-hundreds" style="display: none;"></div>
+                            <div class="digit-col" id="m-tens"></div>
+                            <div class="digit-col" id="m-units"></div>
+                            <div class="colon-sep" id="colon-sep">:</div>
+                            <div class="digit-col" id="s-tens"></div>
+                            <div class="digit-col" id="s-units"></div>
+                        </div>
+
+                        <div class="session-Cycle" title="4-Session Focus Cycle">
+                            <span class="session-dot"></span>
+                            <span class="session-dot"></span>
+                            <span class="session-dot"></span>
+                            <span class="session-dot"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CLEAN SLIDER (NO EXTRA TEXT) -->
+                <div class="slider-wrap" id="slider-wrap">
+                    <input type="range" min="1" max="120" value="25" class="time-slider" id="time-slider">
+                </div>
+
+                <!-- CONTROLS -->
+                <div class="controls">
+                    <button class="btn btn-reset" id="reset-btn">Reset</button>
+                    <button class="btn btn-primary" id="start-btn">Start</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // TOMORROW 8 PILLARS (FOR FOCUS) & REST KEYWORDS (FOR BREAK)
+        const FOCUS_PILLARS = ['TRUST', 'ORDER', 'MINDSET', 'OPPORTUNITY', 'RESILIENCE', 'RESPECT', 'OBJECTIVE', 'WINNER'];
+        const BREAK_PILLARS = ['RECHARGE', 'BREATHE', 'BALANCE', 'STILLNESS'];
+        const RING_CIRCUMFERENCE = 2 * Math.PI * 106; // ~666.02
+
+        let isDarkMode = false;
+        let manualThemeOverride = false;
+        let timerInterval = null;
+        let targetEndTime = 0;
+        let totalSeconds = 25 * 60;
+        let remainingSeconds = totalSeconds;
+        let isRunning = false;
+        let currentMode = 'focus';
+        let completedSessions = 0;
+        let pillarIdx = 2; // Start at MINDSET
+        let audioCtx = null;
+
+        const startBtn = document.getElementById('start-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const modePillsWrap = document.getElementById('mode-pills');
+        const pills = document.querySelectorAll('.mode-pill');
+        const sliderWrap = document.getElementById('slider-wrap');
+        const timeSlider = document.getElementById('time-slider');
+        const ringFill = document.getElementById('ring-fill');
+        const statusText = document.getElementById('status-text');
+        const statusDot = document.getElementById('status-dot');
+        const pillarLabel = document.getElementById('pillar-label');
+        const colonSep = document.getElementById('colon-sep');
+        const sessionDots = document.querySelectorAll('.session-dot');
+
+        // 1. BUILD PLAYFAIR ODOMETER COLUMNS
+        function initOdometer() {
+            ['m-hundreds', 'm-tens', 'm-units', 's-tens', 's-units'].forEach(id => {
+                const col = document.getElementById(id);
+                col.innerHTML = '';
+                for (let i = 0; i <= 9; i++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'digit-cell';
+                    cell.textContent = i;
+                    col.appendChild(cell);
+                }
+            });
+        }
+
+        function scrollDigit(id, digitStr) {
+            const el = document.getElementById(id);
+            if (!el || el.dataset.val === digitStr) return;
+            el.dataset.val = digitStr;
+            const num = parseInt(digitStr, 10) || 0;
+            el.style.transform = `translateY(-${num * 68}px)`;
+        }
+
+        // 2. SOUND ENGINE (TICK & TIBETAN SINGING BOWL HARMONIC CHIME)
+        function getAudioContext() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            return audioCtx;
+        }
+
+        function playSoftTick() {
+            try {
+                const ctx = getAudioContext();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(2400, ctx.currentTime);
+                gain.gain.setValueAtTime(0.02, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.04);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.045);
+            } catch (e) {}
+            if (navigator.vibrate) navigator.vibrate(6);
+        }
+
+        function playHarmonicChime() {
+            try {
+                const ctx = getAudioContext();
+                const now = ctx.currentTime;
+                // Harmonic frequencies (528Hz Solfeggio + fifths & octaves)
+                const freqs = [528, 792, 1056];
+
+                freqs.forEach((f, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(f, now);
+
+                    const maxVol = 0.22 / (idx + 1);
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.linearRampToValueAtTime(maxVol, now + 0.04);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.8);
+
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 2.9);
+                });
+            } catch (e) {}
+            if (navigator.vibrate) navigator.vibrate([250, 120, 350]);
+        }
+
+        // 3. WATER RIPPLE EFFECT
+        function createRipple(e, el) {
+            const ripple = document.createElement('span');
+            ripple.className = 'ripple';
+            const d = Math.max(el.clientWidth, el.clientHeight);
+            ripple.style.width = ripple.style.height = `${d}px`;
+            const rect = el.getBoundingClientRect();
+            const cx = e.touches ? e.touches[0].clientX : e.clientX;
+            const cy = e.touches ? e.touches[0].clientY : e.clientY;
+            ripple.style.left = `${cx - rect.left - d / 2}px`;
+            ripple.style.top = `${cy - rect.top - d / 2}px`;
+            el.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 600);
+        }
+
+        document.querySelectorAll('.btn, .mode-pill').forEach(el => {
+            el.addEventListener('pointerdown', e => createRipple(e, el));
+        });
+
+        // 4. UPDATE DISPLAY & RING
+        function updateUI() {
+            const mins = Math.floor(remainingSeconds / 60);
+            const secs = remainingSeconds % 60;
+
+            const hCol = document.getElementById('m-hundreds');
+            if (mins >= 100) {
+                hCol.style.display = 'block';
+                const mStr = String(mins).padStart(3, '0');
+                scrollDigit('m-hundreds', mStr[0]);
+                scrollDigit('m-tens', mStr[1]);
+                scrollDigit('m-units', mStr[2]);
+            } else {
+                hCol.style.display = 'none';
+                const mStr = String(mins).padStart(2, '0');
+                scrollDigit('m-tens', mStr[0]);
+                scrollDigit('m-units', mStr[1]);
+            }
+
+            const sStr = String(secs).padStart(2, '0');
+            scrollDigit('s-tens', sStr[0]);
+            scrollDigit('s-units', sStr[1]);
+
+            // Progress Ring
+            const ratio = totalSeconds > 0 ? (remainingSeconds / totalSeconds) : 0;
+            const offset = RING_CIRCUMFERENCE * (1 - ratio);
+            ringFill.style.strokeDashoffset = offset;
+        }
+
+        function updateSliderFill() {
+            const pct = ((timeSlider.value - timeSlider.min) / (timeSlider.max - timeSlider.min)) * 100;
+            timeSlider.style.background = `linear-gradient(to right, var(--rgb-accent) ${pct}%, var(--ring-track) ${pct}%)`;
+        }
+
+        function cycleTomorrowPillar() {
+            if (currentMode === 'break') {
+                const idx = Math.floor(Math.random() * BREAK_PILLARS.length);
+                pillarLabel.textContent = BREAK_PILLARS[idx];
+            } else {
+                pillarIdx = (pillarIdx + 1) % FOCUS_PILLARS.length;
+                pillarLabel.textContent = FOCUS_PILLARS[pillarIdx];
+            }
+        }
+
+        function updateStatusHeader(state) {
+            statusDot.classList.remove('pulsing');
+            colonSep.classList.remove('blink');
+
+            if (state === 'ready') {
+                statusText.textContent = currentMode === 'break' ? 'Ready to Rest' : 'Ready to Focus';
+                statusDot.style.background = '#0a84ff';
+                statusDot.style.boxShadow = '0 0 8px #0a84ff';
+            } else if (state === 'running') {
+                statusText.textContent = currentMode === 'break' ? 'Resting...' : 'Focusing...';
+                statusDot.style.background = '#34c759';
+                statusDot.style.boxShadow = '0 0 8px #34c759';
+                statusDot.classList.add('pulsing');
+                colonSep.classList.add('blink');
+            } else if (state === 'paused') {
+                statusText.textContent = 'Paused';
+                statusDot.style.background = '#ff9f0a';
+                statusDot.style.boxShadow = '0 0 8px #ff9f0a';
+            } else if (state === 'done') {
+                statusText.textContent = currentMode === 'break' ? 'Rest Complete' : 'Session Complete';
+                statusDot.style.background = '#30d158';
+                statusDot.style.boxShadow = '0 0 10px #30d158';
+            }
+        }
+
+        function setTimer(minutes, mode = 'focus') {
+            clearInterval(timerInterval);
+            isRunning = false;
+            currentMode = mode;
+            totalSeconds = minutes * 60;
+            remainingSeconds = totalSeconds;
+
+            startBtn.textContent = 'Start';
+            modePillsWrap.classList.remove('locked');
+            sliderWrap.classList.remove('locked');
+            timeSlider.value = minutes;
+
+            cycleTomorrowPillar();
+            updateStatusHeader('ready');
+            updateSliderFill();
+            updateUI();
+        }
+
+        // 5. INTERACTIONS (PILLS, SLIDER, BUTTONS)
+        pills.forEach(pill => {
+            pill.addEventListener('click', () => {
+                if (isRunning) return;
+                playSoftTick();
+                pills.forEach(p => p.classList.remove('active'));
+                pill.classList.add('active');
+                setTimer(parseInt(pill.dataset.time, 10), pill.dataset.mode);
+            });
+        });
+
+        timeSlider.addEventListener('input', e => {
+            if (isRunning) return;
+            const mins = parseInt(e.target.value, 10);
+            let matchedMode = 'focus';
+
+            pills.forEach(p => {
+                if (parseInt(p.dataset.time, 10) === mins) {
+                    p.classList.add('active');
+                    matchedMode = p.dataset.mode;
+                } else {
+                    p.classList.remove('active');
+                }
+            });
+
+            currentMode = matchedMode;
+            totalSeconds = mins * 60;
+            remainingSeconds = totalSeconds;
+            updateStatusHeader('ready');
+            updateSliderFill();
+            updateUI();
+        });
+
+        timeSlider.addEventListener('change', playSoftTick);
+
+        startBtn.addEventListener('click', () => {
+            playSoftTick();
+            if (isRunning) {
+                // Pause
+                clearInterval(timerInterval);
+                isRunning = false;
+                startBtn.textContent = 'Resume';
+                modePillsWrap.classList.remove('locked');
+                sliderWrap.classList.remove('locked');
+                updateStatusHeader('paused');
+            } else {
+                // Start / Resume
+                if (remainingSeconds <= 0) remainingSeconds = totalSeconds;
+                isRunning = true;
+                startBtn.textContent = 'Pause';
+                modePillsWrap.classList.add('locked');
+                sliderWrap.classList.add('locked');
+                updateStatusHeader('running');
+
+                targetEndTime = Date.now() + remainingSeconds * 1000;
+
+                timerInterval = setInterval(() => {
+                    const diff = Math.ceil((targetEndTime - Date.now()) / 1000);
+                    remainingSeconds = Math.max(0, diff);
+                    updateUI();
+
+                    // Rotate TOMORROW Pillar every 60 seconds during focus
+                    if (remainingSeconds > 0 && remainingSeconds % 60 === 0) {
+                        cycleTomorrowPillar();
+                    }
+
+                    if (remainingSeconds <= 0) {
+                        clearInterval(timerInterval);
+                        isRunning = false;
+                        startBtn.textContent = 'Start';
+                        modePillsWrap.classList.remove('locked');
+                        sliderWrap.classList.remove('locked');
+                        updateStatusHeader('done');
+                        playHarmonicChime();
+
+                        if (currentMode === 'focus') {
+                            completedSessions = (completedSessions % 4) + 1;
+                            sessionDots.forEach((dot, idx) => {
+                                dot.classList.toggle('completed', idx < completedSessions);
+                            });
+                        }
+                    }
+                }, 250);
+            }
+        });
+
+        resetBtn.addEventListener('click', () => {
+            playSoftTick();
+            setTimer(parseInt(timeSlider.value, 10), currentMode);
+        });
+
+        // 6. THEME & MINIMALIST RGB ENGINE (AUTO/MANUAL)
+        const themeToggleBtn = document.getElementById('theme-toggle-btn');
+        const themeIcon = document.getElementById('theme-icon');
+
+        function applyThemeUI(dark) {
+            isDarkMode = dark;
+            document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+            if (dark) {
+                themeIcon.innerHTML = `<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>`;
+            } else {
+                themeIcon.innerHTML = `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>`;
+            }
+            updateSliderFill();
+            updateMinimalistRGB(performance.now());
+        }
+
+        function evaluateAutoTheme() {
+            if (manualThemeOverride) return;
+            const hour = new Date().getHours();
+            const isNight = (hour >= 18 || hour < 6);
+            if (isNight !== isDarkMode) applyThemeUI(isNight);
+        }
+
+        let lastThemeTap = 0;
+        themeToggleBtn.addEventListener('click', () => {
+            const now = Date.now();
+            playSoftTick();
+            if (now - lastThemeTap < 350) {
+                manualThemeOverride = false;
+                themeToggleBtn.classList.add('auto-mode');
+                evaluateAutoTheme();
+            } else {
+                manualThemeOverride = true;
+                themeToggleBtn.classList.remove('auto-mode');
+                applyThemeUI(!isDarkMode);
+            }
+            lastThemeTap = now;
+        });
+
+        function hslToRgb(h, s, l) {
+            s /= 100; l /= 100;
+            const k = n => (n + h / 30) % 12;
+            const a = s * Math.min(l, 1 - l);
+            const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+            return [Math.round(255 * f(0)), Math.round(255 * f(8)), Math.round(255 * f(4))];
+        }
+
+        function updateMinimalistRGB(timestamp) {
+            const t = timestamp * 0.001;
+            const h1 = (t * 10) % 360;
+            const h2 = (h1 + 90) % 360;
+            const root = document.documentElement.style;
+
+            if (!isDarkMode) {
+                const [r, g, b] = hslToRgb(h1, 78, 44);
+                const [r2, g2, b2] = hslToRgb(h2, 75, 50);
+                root.setProperty('--rgb-accent', `rgb(${r}, ${g}, ${b})`);
+                root.setProperty('--rgb-accent-soft', `rgba(${r}, ${g}, ${b}, 0.12)`);
+                root.setProperty('--rgb-border', `rgba(${r}, ${g}, ${b}, 0.26)`);
+                root.setProperty('--rgb-ambient-1', `rgba(${r}, ${g}, ${b}, 0.07)`);
+                root.setProperty('--rgb-ambient-2', `rgba(${r2}, ${g2}, ${b2}, 0.05)`);
+            } else {
+                const [r, g, b] = hslToRgb(h1, 85, 64);
+                const [r2, g2, b2] = hslToRgb(h2, 80, 60);
+                root.setProperty('--rgb-accent', `rgb(${r}, ${g}, ${b})`);
+                root.setProperty('--rgb-accent-soft', `rgba(${r}, ${g}, ${b}, 0.16)`);
+                root.setProperty('--rgb-border', `rgba(${r}, ${g}, ${b}, 0.34)`);
+                root.setProperty('--rgb-ambient-1', `rgba(${r}, ${g}, ${b}, 0.1)`);
+                root.setProperty('--rgb-ambient-2', `rgba(${r2}, ${g2}, ${b2}, 0.08)`);
+            }
+            requestAnimationFrame(updateMinimalistRGB);
+        }
+
+        if (!('ontouchstart' in window)) {
+            window.addEventListener('mousemove', e => {
+                const card = document.getElementById('main-card');
+                const rect = card.getBoundingClientRect();
+                card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+                card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+            }, { passive: true });
+        }
+
+        // INIT
+        initOdometer();
+        setTimer(25, 'focus');
+        evaluateAutoTheme();
+        setInterval(evaluateAutoTheme, 60000);
+        requestAnimationFrame(updateMinimalistRGB);
+    </script>
+</body>
+</html>

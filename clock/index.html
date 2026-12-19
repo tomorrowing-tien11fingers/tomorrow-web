@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Minimalist Liquid Glass World Clock - TOMORROW</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        .time-box, .tz-trigger, .ctrl-btn, .graphic-container, .debug-option {
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        :root {
+            --transition-fast: 0.2s cubic-bezier(0.25, 1, 0.5, 1);
+            --transition-normal: 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+
+            /* DEFAULT AMBIENT RGB VARIABLES */
+            --rgb-accent: rgb(0, 122, 255);
+            --rgb-accent-soft: rgba(0, 122, 255, 0.12);
+            --rgb-border: rgba(0, 122, 255, 0.28);
+            --rgb-ambient-1: rgba(0, 122, 255, 0.06);
+            --rgb-ambient-2: rgba(140, 80, 255, 0.04);
+
+            /* CLEAN MINIMAL LIGHT MODE */
+            --card-surface: rgba(255, 255, 255, 0.82);
+            --nav-bg: rgba(255, 255, 255, 0.78);
+            --menu-bg: rgba(255, 255, 255, 0.96);
+            --card-inner-shine: inset 0 1px 1px rgba(255, 255, 255, 0.95);
+            --badge-bg: rgba(255, 255, 255, 0.92);
+            
+            --timebox-bg: rgba(255, 255, 255, 0.88);
+            --timebox-border: rgba(0, 0, 0, 0.05);
+            --timebox-shadow: 0 6px 20px rgba(0, 0, 0, 0.025), inset 0 1px 1px rgba(255, 255, 255, 1);
+            --timebox-hover-bg: #ffffff;
+            
+            --title-color: #1d1d1f;
+            --subtitle-color: #6e6e73;
+            --label-color: #86868b;
+            --digit-color: #1d1d1f;
+            --reflection-color: rgba(255, 255, 255, 0.6);
+            --progress-track: rgba(0, 0, 0, 0.05);
+        }
+
+        /* CLEAN MINIMAL DARK MODE (MATTE OBSIDIAN) */
+        [data-theme="dark"] {
+            --card-surface: rgba(20, 20, 24, 0.84);
+            --nav-bg: rgba(24, 24, 28, 0.82);
+            --menu-bg: rgba(26, 26, 32, 0.96);
+            --card-inner-shine: inset 0 1px 1px rgba(255, 255, 255, 0.08);
+            --badge-bg: rgba(32, 32, 38, 0.9);
+            
+            --timebox-bg: rgba(28, 28, 34, 0.78);
+            --timebox-border: rgba(255, 255, 255, 0.06);
+            --timebox-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.05);
+            --timebox-hover-bg: rgba(38, 38, 46, 0.92);
+            
+            --title-color: #f5f5f7;
+            --subtitle-color: #98989d;
+            --label-color: #6e6e73;
+            --digit-color: #f5f5f7;
+            --reflection-color: rgba(255, 255, 255, 0.04);
+            --progress-track: rgba(255, 255, 255, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            background-color: transparent !important;
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            overflow-x: hidden;
+            color: var(--digit-color);
+            padding: 12px 16px 24px;
+            position: relative;
+            text-rendering: optimizeLegibility;
+        }
+
+        .wrapper {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 920px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* TOP CONTROLS */
+        .top-bar-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            max-width: 560px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 100;
+        }
+
+        .custom-tz-selector {
+            position: relative;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .tz-trigger {
+            width: 100%;
+            background: var(--nav-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--rgb-border);
+            padding: 11px 18px;
+            border-radius: 30px;
+            color: var(--digit-color);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            outline: none;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03), var(--card-inner-shine);
+            transition: transform var(--transition-fast), background var(--transition-normal);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tz-trigger:hover, .tz-trigger.active {
+            transform: translateY(-1px);
+        }
+
+        .tz-current {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .tz-arrow {
+            transition: transform 0.3s ease;
+            font-size: 9px;
+            color: var(--rgb-accent);
+            flex-shrink: 0;
+        }
+
+        .tz-trigger.active .tz-arrow {
+            transform: rotate(180deg);
+        }
+
+        /* TIMEZONE DROPDOWN WITH SEARCH */
+        .custom-tz-menu {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            width: 100%;
+            background: var(--menu-bg);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border: 1px solid var(--rgb-border);
+            border-radius: 20px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.14);
+            z-index: 200;
+            max-height: 280px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            visibility: hidden;
+            opacity: 0;
+            transform: translateY(-8px) scale(0.98);
+            transition: all 0.22s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .custom-tz-menu.open {
+            visibility: visible;
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        .tz-search-box {
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--progress-track);
+        }
+
+        .tz-search-input {
+            width: 100%;
+            padding: 8px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--timebox-border);
+            background: var(--timebox-bg);
+            color: var(--digit-color);
+            font-size: 12.5px;
+            font-weight: 500;
+            outline: none;
+        }
+
+        .tz-search-input:focus {
+            border-color: var(--rgb-accent);
+        }
+
+        .tz-list-wrap {
+            overflow-y: auto;
+            max-height: 220px;
+        }
+
+        .tz-list-wrap::-webkit-scrollbar { width: 4px; }
+        .tz-list-wrap::-webkit-scrollbar-thumb { background: var(--rgb-border); border-radius: 99px; }
+
+        .custom-tz-option {
+            padding: 10px 16px;
+            cursor: pointer;
+            color: var(--digit-color);
+            transition: background 0.15s ease;
+            font-size: 12.5px;
+            font-weight: 500;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .custom-tz-option:hover {
+            background: var(--rgb-accent-soft);
+        }
+
+        .custom-tz-option.selected {
+            color: var(--rgb-accent);
+            font-weight: 700;
+            background: var(--rgb-accent-soft);
+        }
+
+        .ctrl-btn {
+            height: 42px;
+            min-width: 42px;
+            padding: 0 12px;
+            border-radius: 25px;
+            background: var(--nav-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--rgb-border);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03), var(--card-inner-shine);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--digit-color);
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            transition: transform var(--transition-fast), background var(--transition-normal);
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        .ctrl-btn.icon-only {
+            width: 42px;
+            padding: 0;
+            border-radius: 50%;
+            color: var(--rgb-accent);
+        }
+
+        .ctrl-btn.auto-mode::after {
+            content: '';
+            position: absolute;
+            bottom: 4px;
+            right: 4px;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #34c759;
+            box-shadow: 0 0 5px #34c759;
+        }
+
+        .ctrl-btn:hover { transform: scale(1.04); }
+        .ctrl-btn:active { transform: scale(0.94); }
+        .ctrl-btn svg { width: 18px; height: 18px; transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        [data-theme="dark"] #theme-toggle-btn svg { transform: rotate(360deg); }
+
+        /* SECRET DEBUG MENU FOR FESTIVALS */
+        .debug-menu {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            width: 220px;
+            background: var(--menu-bg);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border: 1px solid var(--rgb-border);
+            border-radius: 16px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18);
+            z-index: 300;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            visibility: hidden;
+            opacity: 0;
+            transform: translateY(-8px) scale(0.98);
+            transition: all 0.2s cubic-bezier(0.25, 1, 0.5, 1);
+            padding: 6px;
+        }
+        .debug-menu.open {
+            visibility: visible;
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+        .debug-option {
+            padding: 8px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--digit-color);
+            cursor: pointer;
+            border-radius: 10px;
+            transition: background 0.15s;
+        }
+        .debug-option:hover {
+            background: var(--rgb-accent-soft);
+            color: var(--rgb-accent);
+        }
+
+        /* MINIMALIST GLASS CARD WITH SUBTLE AMBIENT RGB AURORA */
+        .glass-card { 
+            width: 100%; 
+            padding: 30px 28px 26px; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: flex-start;
+            gap: 20px; 
+            position: relative;
+            background: 
+                radial-gradient(circle at 0% 0%, var(--rgb-ambient-1) 0%, transparent 55%),
+                radial-gradient(circle at 100% 100%, var(--rgb-ambient-2) 0%, transparent 55%),
+                var(--card-surface);
+            border: 1px solid var(--rgb-border);
+            backdrop-filter: blur(28px);
+            -webkit-backdrop-filter: blur(28px);
+            border-radius: 32px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.04), var(--card-inner-shine);
+            overflow: hidden;
+            z-index: 10;
+            transition: background-color var(--transition-normal);
+        }
+
+        .glass-reflection {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            pointer-events: none;
+            z-index: 1;
+            background: radial-gradient(ellipse 320px at var(--mouse-x, 50%) var(--mouse-y, 50%), var(--reflection-color), transparent 75%);
+            opacity: 0;
+            transition: opacity var(--transition-normal);
+            border-radius: inherit;
+        }
+        .glass-card:hover .glass-reflection { opacity: 1; }
+
+        .card-header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: flex-start; 
+            z-index: 5; 
+            position: relative; 
+            gap: 16px; 
+            width: 100%;
+        }
+
+        .text-group { flex: 1; min-width: 0; }
+
+        .badge-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .date-badge { 
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 13px; 
+            border-radius: 20px; 
+            font-size: 11px; 
+            font-weight: 700; 
+            letter-spacing: 0.6px; 
+            text-transform: uppercase; 
+            color: var(--digit-color);
+            background: var(--badge-bg);
+            border: 1px solid var(--timebox-border);
+            transition: all 0.3s ease;
+        }
+
+        .live-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--rgb-accent);
+            box-shadow: 0 0 8px var(--rgb-accent);
+        }
+
+        .main-title { 
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(24px, 4vw, 38px); 
+            font-weight: 800; 
+            line-height: 1.2; 
+            margin-bottom: 6px; 
+            color: var(--title-color);
+            letter-spacing: -0.3px;
+            transition: color var(--transition-normal);
+        }
+
+        .sub-title { 
+            font-size: clamp(13px, 1.7vw, 14.5px); 
+            color: var(--subtitle-color); 
+            font-weight: 500; 
+            line-height: 1.4; 
+        }
+
+        /* MINIMALIST ANALOG CLOCK */
+        .graphic-container {
+            position: relative; 
+            width: clamp(64px, 11vw, 82px); 
+            height: clamp(64px, 11vw, 82px);
+            display: flex; 
+            align-items: center; 
+            justify-content: center;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+
+        .analog-svg {
+            width: 100%;
+            height: 100%;
+            transition: transform var(--transition-normal);
+        }
+
+        .graphic-container:active .analog-svg { transform: scale(0.92); }
+
+        /* 24H DAY PROGRESS BAR */
+        .day-progress-wrap {
+            z-index: 5;
+            position: relative;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding: 2px 2px 0;
+        }
+
+        .progress-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--label-color);
+        }
+
+        .progress-pct {
+            font-family: 'JetBrains Mono', monospace;
+            font-variant-numeric: tabular-nums;
+            color: var(--rgb-accent);
+            font-weight: 700;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 3px;
+            background: var(--progress-track);
+            border-radius: 99px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 99px;
+            background: var(--rgb-accent);
+            position: relative;
+            transition: width 0.15s linear;
+        }
+
+        /* 4-COLUMN TIME GRID */
+        .time-layout {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+            width: 100%;
+            z-index: 5;
+            position: relative;
+        }
+
+        .time-box {
+            background: var(--timebox-bg);
+            border: 1px solid var(--timebox-border);
+            border-radius: 22px;
+            padding: 18px 6px 15px; 
+            text-align: center;
+            box-shadow: var(--timebox-shadow);
+            position: relative;
+            overflow: hidden;
+            transition: transform var(--transition-normal), background var(--transition-normal), border-color 0.25s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 106px; 
+            width: 100%;
+            cursor: pointer;
+        }
+
+        .time-box:hover { 
+            transform: translateY(-3px); 
+            background: var(--timebox-hover-bg); 
+            border-color: var(--rgb-border);
+        }
+
+        .time-box:active { transform: scale(0.97); }
+
+        .time-box.frozen-ms {
+            border-color: var(--rgb-accent);
+            background: var(--rgb-accent-soft);
+        }
+
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: var(--rgb-accent-soft);
+            transform: scale(0);
+            animation: ripple-anim 0.6s linear;
+            pointer-events: none;
+        }
+        @keyframes ripple-anim { to { transform: scale(4); opacity: 0; } }
+
+        /* NUMBER SCROLLER */
+        .num-wrapper {
+            height: clamp(44px, 7vw, 60px); 
+            overflow: hidden;
+            position: relative;
+            margin-bottom: 5px; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 2px;
+            font-variant-numeric: tabular-nums lining-nums;
+            z-index: 2; 
+            width: 100%;
+        }
+
+        .num-scroller {
+            width: clamp(20px, 3.2vw, 29px);
+            height: 100%;
+            position: relative;
+            transition: transform 0.36s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .num-digit {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(32px, 5vw, 46px); 
+            font-weight: 800;
+            color: var(--digit-color);
+            height: 100%;
+            width: 100%;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: color var(--transition-normal);
+        }
+
+        .ms-wrapper {
+            height: clamp(44px, 7vw, 60px);
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: clamp(21px, 3.4vw, 32px);
+            font-weight: 700;
+            color: var(--rgb-accent);
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -0.5px;
+        }
+
+        .label { 
+            font-size: clamp(9.5px, 1.3vw, 11px); 
+            text-transform: uppercase; 
+            letter-spacing: 1.6px; 
+            color: var(--label-color); 
+            font-weight: 700;
+        }
+
+        /* MOBILE RESPONSIVE */
+        @media (max-width: 680px) {
+            body { padding: 8px 10px 16px; }
+            .wrapper { gap: 12px; }
+            .tz-trigger { padding: 10px 14px; font-size: 12px; border-radius: 24px; }
+            .ctrl-btn { height: 38px; min-width: 38px; font-size: 10.5px; }
+            .ctrl-btn.icon-only { width: 38px; }
+            
+            .glass-card { padding: 20px 16px 18px; gap: 16px; border-radius: 24px; }
+            .card-header { align-items: center; gap: 12px; }
+            .graphic-container { width: 58px; height: 58px; }
+            
+            .time-layout { gap: 8px; }
+            .time-box { border-radius: 18px; padding: 14px 4px 12px; min-height: 88px; }
+            .num-wrapper, .ms-wrapper { height: 36px; margin-bottom: 4px; }
+            .num-scroller { width: 16.5px; }
+            .num-digit { font-size: 26px; }
+            .ms-wrapper { font-size: 18px; }
+            .label { font-size: 9px; letter-spacing: 1px; }
+        }
+
+        @media (max-width: 400px) {
+            .glass-card { padding: 18px 12px 14px; }
+            .time-layout { gap: 6px; }
+            .time-box { padding: 12px 2px 10px; min-height: 80px; border-radius: 16px; }
+            .num-wrapper, .ms-wrapper { height: 32px; }
+            .num-scroller { width: 14.5px; }
+            .num-digit { font-size: 23px; }
+            .ms-wrapper { font-size: 16px; }
+            .label { font-size: 8.5px; letter-spacing: 0.6px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="wrapper">
+        <!-- TOP CONTROLS: TIMEZONE + 12H/24H (WITH 5-TAP SECRET DEBUG) + THEME -->
+        <div class="top-bar-container">
+            <div class="custom-tz-selector" id="tzSelector">
+                <button class="tz-trigger" id="tzTrigger">
+                    <span class="tz-current" id="tzCurrent">📍 Loading timezone...</span>
+                    <span class="tz-arrow">▼</span>
+                </button>
+                <div class="custom-tz-menu" id="tzMenu">
+                    <div class="tz-search-box">
+                        <input type="text" class="tz-search-input" id="tzSearchInput" placeholder="Search city or timezone...">
+                    </div>
+                    <div class="tz-list-wrap" id="tzListWrap"></div>
+                </div>
+            </div>
+
+            <!-- Nút 24H kiêm luôn trạm kích hoạt menu ẩn 5 lần tap -->
+            <div style="position: relative;">
+                <button class="ctrl-btn" id="format-toggle-btn">24H</button>
+                <!-- SECRET FESTIVAL MENU -->
+                <div class="debug-menu" id="debugMenu">
+                    <div class="debug-option" data-fest="auto">🌐 Tự động theo lịch</div>
+                    <div class="debug-option" data-fest="tet">🧧 Tết Nguyên Đán</div>
+                    <div class="debug-option" data-fest="val">💘 Valentine (14/2)</div>
+                    <div class="debug-option" data-fest="women">🌸 Quốc tế Phụ Nữ (8/3)</div>
+                    <div class="debug-option" data-fest="reunite">⭐ Giải phóng miền Nam (30/4)</div>
+                    <div class="debug-option" data-fest="labor">🛠️ Quốc tế Lao Động (1/5)</div>
+                    <div class="debug-option" data-fest="national">🇻🇳 Quốc khánh (2/9)</div>
+                    <div class="debug-option" data-fest="halloween">🎃 Halloween (31/10)</div>
+                    <div class="debug-option" data-fest="noel">🎄 Giáng sinh / Noel (25/12)</div>
+                    <div class="debug-option" data-fest="newyear">🎆 Tết Dương Lịch (1/1)</div>
+                </div>
+            </div>
+
+            <button class="ctrl-btn icon-only auto-mode" id="theme-toggle-btn" aria-label="Theme Mode">
+                <svg id="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+            </button>
+        </div>
+
+        <!-- MAIN MINIMALIST GLASS CARD -->
+        <div class="glass-card" id="main-clock-card">
+            <div class="glass-reflection"></div>
+            
+            <div class="card-header">
+                <div class="text-group">
+                    <div class="badge-row">
+                        <span class="date-badge" id="festival-badge" style="display: none; background: var(--rgb-accent-soft); color: var(--rgb-accent);">✨ Lễ hội</span>
+                        <span class="date-badge">
+                            <span class="live-dot"></span>
+                            <span id="utc-offset-badge">UTC+07:00</span>
+                        </span>
+                        <span class="date-badge" id="ampm-badge" style="display: none;">AM</span>
+                    </div>
+                    <h2 class="main-title" id="solarDate">Loading...</h2>
+                    <p class="sub-title" id="lunarDate">Synchronizing lunar calendar...</p>
+                </div>
+
+                <!-- MINIMALIST ANALOG CLOCK -->
+                <div class="graphic-container" id="analog-clock-box">
+                    <svg class="analog-svg" viewBox="0 0 100 100">
+                        <circle cx="50" cy="50" r="44" stroke="var(--rgb-border)" stroke-width="2" fill="var(--timebox-bg)"/>
+                        <line x1="50" y1="10" x2="50" y2="15" stroke="var(--label-color)" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="90" y1="50" x2="85" y2="50" stroke="var(--label-color)" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="50" y1="90" x2="50" y2="85" stroke="var(--label-color)" stroke-width="2" stroke-linecap="round"/>
+                        <line x1="10" y1="50" x2="15" y2="50" stroke="var(--label-color)" stroke-width="2" stroke-linecap="round"/>
+                        
+                        <line id="analog-hour" x1="50" y1="50" x2="50" y2="27" stroke="var(--digit-color)" stroke-width="3" stroke-linecap="round"/>
+                        <line id="analog-min" x1="50" y1="50" x2="50" y2="18" stroke="var(--digit-color)" stroke-width="2" stroke-linecap="round"/>
+                        <line id="analog-sec" x1="50" y1="56" x2="50" y2="14" stroke="var(--rgb-accent)" stroke-width="1.5" stroke-linecap="round"/>
+                        <circle cx="50" cy="50" r="3" fill="var(--rgb-accent)"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- 24H DAY CYCLE PROGRESS -->
+            <div class="day-progress-wrap">
+                <div class="progress-meta">
+                    <span>Day Progress</span>
+                    <span class="progress-pct" id="day-progress-pct">0.000%</span>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" id="day-progress-fill"></div>
+                </div>
+            </div>
+
+            <!-- 4 TIME BOXES -->
+            <div class="time-layout">
+                <div class="time-box" id="box-hours">
+                    <div class="num-wrapper">
+                        <div class="num-scroller" id="h-tens"></div>
+                        <div class="num-scroller" id="h-units"></div>
+                    </div>
+                    <div class="label">Hours</div>
+                </div>
+                
+                <div class="time-box" id="box-minutes">
+                    <div class="num-wrapper">
+                        <div class="num-scroller" id="m-tens"></div>
+                        <div class="num-scroller" id="m-units"></div>
+                    </div>
+                    <div class="label">Minutes</div>
+                </div>
+
+                <div class="time-box" id="box-seconds">
+                    <div class="num-wrapper">
+                        <div class="num-scroller" id="s-tens"></div>
+                        <div class="num-scroller" id="s-units"></div>
+                    </div>
+                    <div class="label">Seconds</div>
+                </div>
+
+                <div class="time-box" id="box-ms">
+                    <div class="ms-wrapper" id="ms-val">000</div>
+                    <div class="label" id="ms-label-text">ms</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const CONFIG = {
+            enableHover: !('ontouchstart' in window),
+            colorSpeed: 10 
+        };
+
+        let isDarkMode = false;
+        let manualThemeOverride = false;
+        let is12HourFormat = false;
+        let isMsFrozen = false;
+        let audioContext = null;
+        let forcedFestival = 'auto'; // 'auto' hoặc override từ menu ẩn
+
+        // BẢNG MÀU ĐẶC TRƯNG THEO CÁC DỊP LỄ HỘI (HUE VALUES)
+        const FESTIVAL_THEMES = {
+            tet: { name: "🧧 Tết Nguyên Đán", hue1: 0, hue2: 45, badge: "🧧 Tết Nguyên Đán" },       // Đỏ thắm & vàng hoàng kim
+            val: { name: "💘 Valentine", hue1: 330, hue2: 290, badge: "💘 Valentine" },           // Hồng lãng mạn & tím khói
+            women: { name: "🌸 Quốc tế Phụ Nữ", hue1: 340, hue2: 300, badge: "🌸 8/3 & 20/10" },     // Hồng ngọc
+            reunite: { name: "⭐ Giải Phóng Miền Nam", hue1: 3, hue2: 48, badge: "⭐ 30/4 - Hào Hùng" }, // Đỏ cờ sao vàng
+            labor: { name: "🛠️ Quốc Tế Lao Động", hue1: 10, hue2: 35, badge: "🛠️ 1/5 - Lao Động" }, // Đỏ cam năng lượng
+            national: { name: "🇻🇳 Quốc Khánh", hue1: 0, hue2: 50, badge: "🇻🇳 2/9 - Độc Lập" },       // Đỏ vàng trang trọng
+            halloween: { name: "🎃 Halloween", hue1: 25, hue2: 275, badge: "🎃 Halloween" },         // Cam bí ngô & tím ma quái
+            noel: { name: "🎄 Giáng Sinh / Noel", hue1: 355, hue2: 150, badge: "🎄 Giáng Sinh" },    // Đỏ nhung & xanh thông tuyết
+            newyear: { name: "🎆 Tết Dương Lịch", hue1: 210, hue2: 280, badge: "🎆 Chúc Mừng Năm Mới" } // Xanh ngọc & pháo hoa tím
+        };
+
+        // Custom Top Economies + Vietnam Prioritized
+        const timezones = [
+            { id: "local", name: "📍 Local Time (Auto)" },
+            { id: "Asia/Ho_Chi_Minh", name: "🇻🇳 Saigon, Vietnam (UTC+7)" },
+            { id: "America/New_York", name: "🇺🇸 New York, USA (UTC-5)" },
+            { id: "America/Los_Angeles", name: "🇺🇸 Los Angeles, USA (UTC-8)" },
+            { id: "Europe/London", name: "🇬🇧 London, UK (UTC+0)" },
+            { id: "Europe/Paris", name: "🇫🇷 Paris, France (UTC+1)" },
+            { id: "Europe/Berlin", name: "🇩🇪 Berlin, Germany (UTC+1)" },
+            { id: "Asia/Tokyo", name: "🇯🇵 Tokyo, Japan (UTC+9)" },
+            { id: "Asia/Shanghai", name: "🇨🇳 Beijing, China (UTC+8)" },
+            { id: "Asia/Seoul", name: "🇰🇷 Seoul, South Korea (UTC+9)" },
+            { id: "Asia/Kolkata", name: "🇮🇳 New Delhi, India (UTC+5:30)" },
+            { id: "Australia/Sydney", name: "🇦🇺 Sydney, Australia (UTC+10)" },
+            { id: "America/Toronto", name: "🇨🇦 Toronto, Canada (UTC-5)" },
+            { id: "Europe/Rome", name: "🇮🇹 Rome, Italy (UTC+1)" },
+            { id: "America/Sao_Paulo", name: "🇧🇷 Sao Paulo, Brazil (UTC-3)" },
+            { id: "Europe/Moscow", name: "🇷🇺 Moscow, Russia (UTC+3)" },
+            { id: "Asia/Dubai", name: "🇦🇪 Dubai, UAE (UTC+4)" },
+            { id: "Asia/Singapore", name: "🇸🇬 Singapore (UTC+8)" }
+        ];
+
+        const perfStart = performance.now();
+        const epochStart = Date.now();
+        function getExactNowMs() {
+            return epochStart + (performance.now() - perfStart);
+        }
+
+        const STEMS = ['Metal', 'Metal', 'Water', 'Water', 'Wood', 'Wood', 'Fire', 'Fire', 'Earth', 'Earth'];
+        const ANIMALS = ['Monkey', 'Rooster', 'Dog', 'Pig', 'Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Goat'];
+
+        function getEnglishLunarYearName(year) {
+            return `${STEMS[year % 10]} ${ANIMALS[year % 12]}`;
+        }
+
+        function getEnglishLunarHour(hour24) {
+            const animalHours = ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Pig'];
+            const idx = Math.floor(((hour24 + 1) % 24) / 2);
+            return `${animalHours[idx]} Hour`;
+        }
+
+        function playClickSound() {
+            try {
+                if (!audioContext) {
+                    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioContext.state === 'suspended') audioContext.resume();
+                const osc = audioContext.createOscillator();
+                const gain = audioContext.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(2400, audioContext.currentTime);
+                gain.gain.setValueAtTime(0.025, audioContext.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.045);
+                osc.connect(gain);
+                gain.connect(audioContext.destination);
+                osc.start();
+                osc.stop(audioContext.currentTime + 0.055);
+            } catch (err) {}
+            if (navigator.vibrate) navigator.vibrate(6);
+        }
+
+        // HỆ THỐNG NHẬN DIỆN LỄ HỘI THEO NGÀY THÁNG (DƯƠNG LỊCH)
+        function detectActiveFestival(dateObj) {
+            if (forcedFestival !== 'auto' && FESTIVAL_THEMES[forcedFestival]) {
+                return FESTIVAL_THEMES[forcedFestival];
+            }
+
+            const m = dateObj.getMonth() + 1; // 1 - 12
+            const d = dateObj.getDate();
+
+            if (m === 1 && d === 1) return FESTIVAL_THEMES.newyear;
+            if (m === 2 && d === 14) return FESTIVAL_THEMES.val;
+            if (m === 3 && d === 8) return FESTIVAL_THEMES.women;
+            if (m === 4 && d === 30) return FESTIVAL_THEMES.reunite;
+            if (m === 5 && d === 1) return FESTIVAL_THEMES.labor;
+            if (m === 9 && d === 2) return FESTIVAL_THEMES.national;
+            if (m === 10 && d === 31) return FESTIVAL_THEMES.halloween;
+            if (m === 12 && (d === 24 || d === 25)) return FESTIVAL_THEMES.noel;
+            
+            // Xấp xỉ Tết Nguyên Đán (thường rơi vào tháng 1 hoặc tháng 2 dương lịch)
+            if ((m === 1 && d >= 20) || (m === 2 && d <= 15)) return FESTIVAL_THEMES.tet;
+
+            return null; // Ngày thường
+        }
+
+        // TIMEZONE SELECTOR LOGIC
+        const tzTriggerEl = document.getElementById('tzTrigger');
+        const tzCurrentEl = document.getElementById('tzCurrent');
+        const tzMenuEl = document.getElementById('tzMenu');
+        const tzListWrap = document.getElementById('tzListWrap');
+        const tzSearchInput = document.getElementById('tzSearchInput');
+        const systemTZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        let currentSelectedTZ = 'local';
+
+        function renderTimezoneOptions(filterText = '') {
+            tzListWrap.innerHTML = '';
+            const q = filterText.toLowerCase().trim();
+
+            timezones.forEach(tz => {
+                let label = tz.name;
+                
+                if (tz.id === 'local') {
+                    if (systemTZ === 'Asia/Bangkok' || systemTZ === 'Asia/Ho_Chi_Minh' || systemTZ === 'Asia/Saigon') {
+                        label = '📍 Local: 🇻🇳 Saigon, Vietnam';
+                    } else {
+                        let sysDisplayName = systemTZ.replace(/_/g, ' ');
+                        if (sysDisplayName.includes('/')) {
+                            const parts = sysDisplayName.split('/');
+                            sysDisplayName = `${parts[parts.length - 1]} (${parts[0]})`;
+                        }
+                        label = `📍 Local: ${sysDisplayName}`;
+                    }
+                }
+
+                if (q && !label.toLowerCase().includes(q) && !tz.id.toLowerCase().includes(q)) return;
+
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'custom-tz-option' + (tz.id === currentSelectedTZ ? ' selected' : '');
+                optionDiv.dataset.id = tz.id;
+                optionDiv.textContent = label;
+
+                optionDiv.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    selectTimezone(tz.id, label);
+                });
+                
+                tzListWrap.appendChild(optionDiv);
+            });
+        }
+
+        tzTriggerEl.addEventListener('click', (e) => {
+            e.stopPropagation();
+            tzMenuEl.classList.toggle('open');
+            tzTriggerEl.classList.toggle('active');
+            playClickSound();
+            if (tzMenuEl.classList.contains('open')) {
+                tzSearchInput.value = '';
+                renderTimezoneOptions();
+                setTimeout(() => tzSearchInput.focus(), 100);
+            }
+        });
+
+        tzSearchInput.addEventListener('click', e => e.stopPropagation());
+        tzSearchInput.addEventListener('input', e => renderTimezoneOptions(e.target.value));
+
+        document.addEventListener('click', () => {
+            tzMenuEl.classList.remove('open');
+            tzTriggerEl.classList.remove('active');
+        });
+
+        function selectTimezone(tzId, displayName) {
+            currentSelectedTZ = tzId;
+            tzCurrentEl.textContent = displayName.replace('Local: ', '');
+            tzMenuEl.classList.remove('open');
+            tzTriggerEl.classList.remove('active');
+            playClickSound();
+            updateDatesAndTheme();
+        }
+
+        function getActiveTimezone() {
+            return currentSelectedTZ === 'local' ? systemTZ : currentSelectedTZ;
+        }
+
+        // TÍNH NĂNG ẨN 5 LẦN TAP TRÊN NÚT 24H ĐỂ BẬT MENU TEST LỄ HỘI
+        const formatToggleBtn = document.getElementById('format-toggle-btn');
+        const ampmBadge = document.getElementById('ampm-badge');
+        const debugMenu = document.getElementById('debugMenu');
+        let tapCount = 0;
+        let tapTimer = null;
+
+        formatToggleBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            tapCount++;
+            clearTimeout(tapTimer);
+            
+            if (tapCount >= 5) {
+                tapCount = 0;
+                debugMenu.classList.toggle('open');
+                playClickSound();
+                return;
+            }
+
+            tapTimer = setTimeout(() => {
+                tapCount = 0;
+                // Chức năng gốc: Đổi 24H / 12H
+                is12HourFormat = !is12HourFormat;
+                formatToggleBtn.textContent = is12HourFormat ? '12H' : '24H';
+                ampmBadge.style.display = is12HourFormat ? 'inline-flex' : 'none';
+                playClickSound();
+            }, 300);
+        });
+
+        // Xử lý chọn trong menu debug ẩn
+        document.querySelectorAll('.debug-option').forEach(opt => {
+            opt.addEventListener('click', (e) => {
+                e.stopPropagation();
+                forcedFestival = opt.dataset.fest;
+                debugMenu.classList.remove('open');
+                playClickSound();
+                updateDatesAndTheme();
+            });
+        });
+
+        document.addEventListener('click', () => {
+            debugMenu.classList.remove('open');
+        });
+
+        // AUTO DAY/NIGHT BY TIMEZONE + MANUAL OVERRIDE
+        const themeToggleBtn = document.getElementById('theme-toggle-btn');
+        const themeIcon = document.getElementById('theme-icon');
+
+        function applyThemeUI(dark) {
+            isDarkMode = dark;
+            document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+            if (dark) {
+                themeIcon.innerHTML = `<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>`;
+            } else {
+                themeIcon.innerHTML = `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>`;
+            }
+            updateMinimalistRGB(performance.now());
+        }
+
+        function evaluateAutoThemeByHour(tzHour24) {
+            if (manualThemeOverride) return;
+            const isNightHour = (tzHour24 >= 18 || tzHour24 < 6);
+            if (isNightHour !== isDarkMode) {
+                applyThemeUI(isNightHour);
+            }
+        }
+
+        let lastThemeTap = 0;
+        themeToggleBtn.addEventListener('click', () => {
+            const now = Date.now();
+            playClickSound();
+            if (now - lastThemeTap < 350) {
+                manualThemeOverride = false;
+                themeToggleBtn.classList.add('auto-mode');
+                updateDatesAndTheme();
+            } else {
+                manualThemeOverride = true;
+                themeToggleBtn.classList.remove('auto-mode');
+                applyThemeUI(!isDarkMode);
+            }
+            lastThemeTap = now;
+        });
+
+        // CHAMELEON RGB ENGINE (TÍCH HỢP MÀU LỄ HỘI)
+        function hslToRgb(h, s, l) {
+            s /= 100; l /= 100;
+            const k = n => (n + h / 30) % 12;
+            const a = s * Math.min(l, 1 - l);
+            const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+            return [Math.round(255 * f(0)), Math.round(255 * f(8)), Math.round(255 * f(4))];
+        }
+
+        function updateMinimalistRGB(timestamp) {
+            const now = new Date(getExactNowMs());
+            const activeFest = detectActiveFestival(now);
+            const root = document.documentElement.style;
+            const festivalBadge = document.getElementById('festival-badge');
+
+            if (activeFest) {
+                festivalBadge.style.display = 'inline-flex';
+                festivalBadge.textContent = activeFest.badge;
+                
+                // Cố định tone màu theo chủ đề lễ hội cực kỳ sang trọng
+                let r1, g1, b1, r2, g2, b2;
+                if (!isDarkMode) {
+                    [r1, g1, b1] = hslToRgb(activeFest.hue1, 82, 48);
+                    [r2, g2, b2] = hslToRgb(activeFest.hue2, 75, 52);
+                    root.setProperty('--rgb-accent', `rgb(${r1}, ${g1}, ${b1})`);
+                    root.setProperty('--rgb-accent-soft', `rgba(${r1}, ${g1}, ${b1}, 0.12)`);
+                    root.setProperty('--rgb-border', `rgba(${r1}, ${g1}, ${b1}, 0.32)`);
+                    root.setProperty('--rgb-ambient-1', `rgba(${r1}, ${g1}, ${b1}, 0.08)`);
+                    root.setProperty('--rgb-ambient-2', `rgba(${r2}, ${g2}, ${b2}, 0.06)`);
+                } else {
+                    [r1, g1, b1] = hslToRgb(activeFest.hue1, 90, 62);
+                    [r2, g2, b2] = hslToRgb(activeFest.hue2, 85, 58);
+                    root.setProperty('--rgb-accent', `rgb(${r1}, ${g1}, ${b1})`);
+                    root.setProperty('--rgb-accent-soft', `rgba(${r1}, ${g1}, ${b1}, 0.18)`);
+                    root.setProperty('--rgb-border', `rgba(${r1}, ${g1}, ${b1}, 0.4)`);
+                    root.setProperty('--rgb-ambient-1', `rgba(${r1}, ${g1}, ${b1}, 0.12)`);
+                    root.setProperty('--rgb-ambient-2', `rgba(${r2}, ${g2}, ${b2}, 0.09)`);
+                }
+            } else {
+                festivalBadge.style.display = 'none';
+                // Ngày thường chạy Ambient RGB êm dịu gốc
+                const timeInSeconds = timestamp * 0.001;
+                const h1 = (timeInSeconds * CONFIG.colorSpeed) % 360;
+                const h2 = (h1 + 90) % 360;
+
+                if (!isDarkMode) {
+                    const [r, g, b] = hslToRgb(h1, 78, 44);
+                    const [r2, g2, b2] = hslToRgb(h2, 75, 50);
+                    root.setProperty('--rgb-accent', `rgb(${r}, ${g}, ${b})`);
+                    root.setProperty('--rgb-accent-soft', `rgba(${r}, ${g}, ${b}, 0.09)`);
+                    root.setProperty('--rgb-border', `rgba(${r}, ${g}, ${b}, 0.24)`);
+                    root.setProperty('--rgb-ambient-1', `rgba(${r}, ${g}, ${b}, 0.06)`);
+                    root.setProperty('--rgb-ambient-2', `rgba(${r2}, ${g2}, ${b2}, 0.05)`);
+                } else {
+                    const [r, g, b] = hslToRgb(h1, 85, 64);
+                    const [r2, g2, b2] = hslToRgb(h2, 80, 60);
+                    root.setProperty('--rgb-accent', `rgb(${r}, ${g}, ${b})`);
+                    root.setProperty('--rgb-accent-soft', `rgba(${r}, ${g}, ${b}, 0.14)`);
+                    root.setProperty('--rgb-border', `rgba(${r}, ${g}, ${b}, 0.32)`);
+                    root.setProperty('--rgb-ambient-1', `rgba(${r}, ${g}, ${b}, 0.09)`);
+                    root.setProperty('--rgb-ambient-2', `rgba(${r2}, ${g2}, ${b2}, 0.07)`);
+                }
+            }
+        }
+
+        // BUILD NUMBER SCROLLERS
+        function buildScrollerElements() {
+            document.querySelectorAll('.num-scroller').forEach(scroller => {
+                scroller.innerHTML = '';
+                for(let i = 0; i <= 9; i++) {
+                    const div = document.createElement('div');
+                    div.className = 'num-digit';
+                    div.textContent = i;
+                    scroller.appendChild(div);
+                }
+            });
+        }
+
+        function updateSingleScroller(scrollerId, targetDigit) {
+            const scrollerEl = document.getElementById(scrollerId);
+            if (!scrollerEl || scrollerEl.dataset.lastDigit === targetDigit) return;
+            scrollerEl.dataset.lastDigit = targetDigit;
+            const val = parseInt(targetDigit, 10) || 0;
+            scrollerEl.style.transform = `translateY(-${val * 100}%)`;
+        }
+
+        // UPDATE DATES (FULL ENGLISH + CUSTOM 61-DAY OCTOBER)
+        function updateDatesAndTheme() {
+            const now = new Date(getExactNowMs());
+            const tz = getActiveTimezone();
+            
+            try {
+                const offsetParts = new Intl.DateTimeFormat('en-US', { timeZone: tz, timeZoneName: 'shortOffset' }).formatToParts(now);
+                const tzNamePart = offsetParts.find(p => p.type === 'timeZoneName');
+                document.getElementById('utc-offset-badge').textContent = tzNamePart ? tzNamePart.value.replace('GMT', 'UTC') : tz;
+            } catch (e) {
+                document.getElementById('utc-offset-badge').textContent = tz;
+            }
+
+            const solarParts = new Intl.DateTimeFormat('en-US', {
+                weekday: 'long', month: 'numeric', day: 'numeric', year: 'numeric', timeZone: tz
+            }).formatToParts(now);
+            
+            let sWd = '', sM = 0, sD = 0, sY = 0;
+            solarParts.forEach(p => {
+                if (p.type === 'weekday') sWd = p.value;
+                if (p.type === 'month') sM = parseInt(p.value, 10);
+                if (p.type === 'day') sD = parseInt(p.value, 10);
+                if (p.type === 'year') sY = p.value;
+            });
+
+            let displayMonth = '';
+            let displayDay = sD;
+            const monthNames = ["", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+            if (sM === 11) {
+                displayMonth = "October";
+                displayDay = sD + 31; // Tháng 10 có 31 ngày, tháng 11 cộng dồn lên
+            } else {
+                displayMonth = monthNames[sM];
+            }
+
+            const solarFormatted = `${sWd}, ${displayMonth} ${displayDay}, ${sY}`;
+            document.getElementById('solarDate').textContent = solarFormatted;
+
+            const hourStr = new Intl.DateTimeFormat('en-US', { hour: '2-digit', hour12: false, timeZone: tz }).format(now);
+            const hour24 = parseInt(hourStr, 10) % 24;
+            evaluateAutoThemeByHour(hour24);
+
+            try {
+                const lunarFormatter = new Intl.DateTimeFormat('en-US-u-ca-chinese', { year: 'numeric', month: 'short', day: 'numeric', timeZone: tz });
+                const parts = lunarFormatter.formatToParts(now);
+                let ld = '', lm = '', rYear = '';
+                parts.forEach(p => {
+                    if (p.type === 'day') ld = p.value.padStart(2, '0');
+                    if (p.type === 'month') lm = p.value;
+                    if (p.type === 'relatedYear' || p.type === 'year') rYear = p.value;
+                });
+                const numYear = parseInt(rYear, 10) || now.getFullYear();
+                const zodiacYear = getEnglishLunarYearName(numYear);
+                const zodiacHour = getEnglishLunarHour(hour24);
+                document.getElementById('lunarDate').textContent = `Lunar: Month ${lm}, Day ${ld} • Year of the ${zodiacYear} (${zodiacHour})`;
+            } catch (e) {
+                document.getElementById('lunarDate').textContent = "Lunar calendar synced";
+            }
+        }
+
+        if (CONFIG.enableHover) {
+            window.addEventListener('mousemove', (e) => { 
+                const card = document.getElementById('main-clock-card');
+                const rect = card.getBoundingClientRect();
+                card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+                card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+            }, { passive: true });
+        }
+
+        // MAIN LOOP WITH EXACT MILLISECOND PRECISION
+        let prevHour24 = -1;
+        const timeFormatterCache = {};
+
+        function getFormatter(tz) {
+            if (!timeFormatterCache[tz]) {
+                timeFormatterCache[tz] = new Intl.DateTimeFormat('en-US', {
+                    hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false, timeZone: tz
+                });
+            }
+            return timeFormatterCache[tz];
+        }
+
+        function mainLoop(timestamp) {
+            updateMinimalistRGB(timestamp);
+
+            const exactMs = getExactNowMs();
+            const now = new Date(exactMs);
+            const tz = getActiveTimezone();
+            const timeParts = getFormatter(tz).formatToParts(now);
+
+            let h24 = 0, mNum = 0, sNum = 0;
+            timeParts.forEach(p => {
+                if (p.type === 'hour') h24 = parseInt(p.value, 10) % 24;
+                if (p.type === 'minute') mNum = parseInt(p.value, 10);
+                if (p.type === 'second') sNum = parseInt(p.value, 10);
+            });
+
+            const msNum = Math.floor(exactMs % 1000);
+
+            let displayHour = h24;
+            if (is12HourFormat) {
+                ampmBadge.textContent = h24 >= 12 ? 'PM' : 'AM';
+                displayHour = h24 % 12 || 12;
+            }
+
+            const hStr = String(displayHour).padStart(2, '0');
+            const mStr = String(mNum).padStart(2, '0');
+            const sStr = String(sNum).padStart(2, '0');
+
+            updateSingleScroller('h-tens', hStr[0]);
+            updateSingleScroller('h-units', hStr[1]);
+            updateSingleScroller('m-tens', mStr[0]);
+            updateSingleScroller('m-units', mStr[1]);
+            updateSingleScroller('s-tens', sStr[0]);
+            updateSingleScroller('s-units', sStr[1]);
+
+            if (!isMsFrozen) {
+                document.getElementById('ms-val').textContent = String(msNum).padStart(3, '0');
+            }
+
+            const secAngle = (sNum + msNum / 1000) * 6;
+            const minAngle = (mNum + sNum / 60) * 6;
+            const hourAngle = ((h24 % 12) + mNum / 60) * 30;
+
+            document.getElementById('analog-sec').setAttribute('transform', `rotate(${secAngle} 50 50)`);
+            document.getElementById('analog-min').setAttribute('transform', `rotate(${minAngle} 50 50)`);
+            document.getElementById('analog-hour').setAttribute('transform', `rotate(${hourAngle} 50 50)`);
+
+            const totalDayMs = (h24 * 3600000) + (mNum * 60000) + (sNum * 1000) + msNum;
+            const dayPct = (totalDayMs / 86400000) * 100;
+            document.getElementById('day-progress-pct').textContent = `${dayPct.toFixed(3)}%`;
+            document.getElementById('day-progress-fill').style.width = `${dayPct}%`;
+
+            if (h24 !== prevHour24) {
+                prevHour24 = h24;
+                updateDatesAndTheme();
+            }
+
+            requestAnimationFrame(mainLoop);
+        }
+
+        function createRippleOnElement(element) {
+            const ripple = document.createElement('span');
+            ripple.className = 'ripple';
+            const diameter = Math.max(element.clientWidth, element.clientHeight);
+            ripple.style.width = ripple.style.height = diameter + 'px';
+            ripple.style.left = (element.clientWidth / 2 - diameter / 2) + 'px';
+            ripple.style.top = (element.clientHeight / 2 - diameter / 2) + 'px';
+            element.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 600);
+        }
+
+        function attachInteractions() {
+            document.querySelectorAll('.time-box, .graphic-container').forEach(box => {
+                box.addEventListener('click', () => {
+                    playClickSound();
+                    if (box.classList.contains('time-box')) {
+                        createRippleOnElement(box);
+                    }
+                });
+            });
+
+            const msBox = document.getElementById('box-ms');
+            const msLabel = document.getElementById('ms-label-text');
+            msBox.addEventListener('click', () => {
+                isMsFrozen = !isMsFrozen;
+                msBox.classList.toggle('frozen-ms', isMsFrozen);
+                msLabel.textContent = isMsFrozen ? 'Captured' : 'ms';
+            });
+        }
+
+        function init() {
+            if (systemTZ === 'Asia/Bangkok' || systemTZ === 'Asia/Ho_Chi_Minh' || systemTZ === 'Asia/Saigon') {
+                tzCurrentEl.textContent = '📍 🇻🇳 Saigon, Vietnam';
+            } else {
+                let sysDisplayName = systemTZ.replace(/_/g, ' ');
+                if (sysDisplayName.includes('/')) {
+                    const parts = sysDisplayName.split('/');
+                    sysDisplayName = `${parts[parts.length - 1]} (${parts[0]})`;
+                }
+                tzCurrentEl.textContent = `📍 ${sysDisplayName}`;
+            }
+
+            buildScrollerElements();
+            renderTimezoneOptions();
+            updateDatesAndTheme();
+            attachInteractions();
+            requestAnimationFrame(mainLoop);
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+    </script>
+</body>
+</html>
