@@ -3,7 +3,10 @@
 
   const HOST_ID = 'tomorrow-shell-host';
   const BACKDROP_STYLE_ID = 'tomorrow-standalone-backdrop-style';
+  const LANG_COMPAT_STYLE_ID = 'tomorrow-shell-lang-compat-style';
   const LANG_STORAGE_KEY = 'tomorrow_shell_lang_v1';
+  const SANCTUARY_LANG_KEY = 'tomorrow_lang';
+  const COUNTDOWN_LANG_KEY = 'tomorrow_countdown_lang_v1';
   const THEME_STORAGE_KEY = 'tomorrow_shell_theme_v1';
   const FALLBACK_BASE_PREFIX = '/tomorrow-web';
   const SUPPORTED_LANGS = ['vi', 'en', 'zh-CN'];
@@ -276,20 +279,29 @@
       .filter((item) => Boolean(item.label));
   }
 
-  function detectInitialLang(pageOwnsLang) {
+  function syncAllLangStorage(lang) {
+    const normalized = normalizeLang(lang) || 'vi';
+    safeStorageSet(LANG_STORAGE_KEY, normalized);
+    safeStorageSet(COUNTDOWN_LANG_KEY, normalized);
+    safeStorageSet(SANCTUARY_LANG_KEY, normalized === 'zh-CN' ? 'zh' : normalized);
+    return normalized;
+  }
+
+  function detectInitialLang() {
     try {
       const params = new URLSearchParams(window.location.search);
       const fromQuery = normalizeLang(params.get('lang'));
       if (fromQuery) return fromQuery;
     } catch (_) {}
 
-    if (pageOwnsLang) {
-      const fromDoc = normalizeLang(document.documentElement.getAttribute('lang'));
-      if (fromDoc) return fromDoc;
-    }
+    const fromShellStorage = normalizeLang(safeStorageGet(LANG_STORAGE_KEY));
+    if (fromShellStorage) return fromShellStorage;
 
-    const fromStorage = normalizeLang(safeStorageGet(LANG_STORAGE_KEY));
-    if (fromStorage) return fromStorage;
+    const fromCountdownStorage = normalizeLang(safeStorageGet(COUNTDOWN_LANG_KEY));
+    if (fromCountdownStorage) return fromCountdownStorage;
+
+    const fromSanctuaryStorage = normalizeLang(safeStorageGet(SANCTUARY_LANG_KEY));
+    if (fromSanctuaryStorage) return fromSanctuaryStorage;
 
     const fromDoc = normalizeLang(document.documentElement.getAttribute('lang'));
     if (fromDoc) return fromDoc;
@@ -298,6 +310,19 @@
       (navigator.languages && navigator.languages[0]) || navigator.language
     );
     return fromNav || 'vi';
+  }
+
+  function ensureHiddenDuplicateLangControls() {
+    if (document.getElementById(LANG_COMPAT_STYLE_ID)) return;
+    const style = document.createElement('style');
+    style.id = LANG_COMPAT_STYLE_ID;
+    style.textContent = `
+      html.tomorrow-shell-mounted #lang-toggle-btn,
+      html.tomorrow-shell-mounted .lang-switch {
+        display: none !important;
+      }
+    `;
+    document.head.appendChild(style);
   }
 
   function sanitizeTabs(rawData) {
@@ -435,15 +460,15 @@
   function createStyles() {
     return `
       :host {
-        position: sticky;
-        top: calc(10px + env(safe-area-inset-top, 0px));
+        position: relative;
+        top: auto;
         z-index: 950;
         display: flex;
         justify-content: center;
         align-self: center;
         width: auto;
         max-width: 100%;
-        margin: 0 auto 14px;
+        margin: 2px auto 14px;
         font-family: 'Plus Jakarta Sans', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
@@ -453,11 +478,18 @@
 
       :host([data-fullscreen="true"]) {
         position: fixed;
-        top: max(14px, env(safe-area-inset-top, 0px));
-        left: 50%;
-        transform: translateX(-50%);
-        max-width: calc(100% - 24px);
+        top: auto;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        height: 0;
         margin: 0;
+        overflow: visible;
+      }
+
+      :host([data-fullscreen="true"]) .dock-capsule {
+        display: none;
       }
 
       :host([data-zen-active="true"]) {
@@ -800,9 +832,157 @@
         display: none;
       }
 
-      /* Mobile Floating Bottom Thumb Dock (appears when scrolled past top or on fullscreen mobile, hides on keyboard/zen) */
-      .mobile-thumb-dock {
-        display: none;
+      /* Corner Floating Hamburger Trigger (shown cleanly in outer gutter on scroll or fullscreen; zero overlap) */
+      .corner-float-dock {
+        pointer-events: auto;
+        position: fixed;
+        top: max(14px, env(safe-area-inset-top, 0px));
+        left: max(14px, env(safe-area-inset-left, 0px));
+        z-index: 960;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.88);
+        backdrop-filter: blur(18px) saturate(165%);
+        -webkit-backdrop-filter: blur(18px) saturate(165%);
+        border: 1px solid var(--rgb-border, var(--dyn-border, rgba(15, 23, 42, 0.12)));
+        box-shadow:
+          0 10px 28px rgba(15, 23, 42, 0.14),
+          inset 0 1px 1px rgba(255, 255, 255, 0.94);
+        opacity: 0;
+        visibility: hidden;
+        transform: translate3d(-10px, -6px, 0) scale(0.94);
+        transition:
+          opacity 0.22s ease,
+          transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+          visibility 0.22s ease;
+      }
+
+      :host([data-theme="dark"]) .corner-float-dock {
+        background: rgba(18, 20, 26, 0.88);
+        border-color: var(--rgb-border, var(--dyn-border, rgba(255, 255, 255, 0.14)));
+        box-shadow:
+          0 12px 32px rgba(0, 0, 0, 0.48),
+          inset 0 1px 1px rgba(255, 255, 255, 0.08);
+      }
+
+      :host([data-fullscreen="true"]) .corner-float-dock {
+        top: auto;
+        bottom: max(16px, env(safe-area-inset-bottom, 0px));
+        left: max(16px, env(safe-area-inset-left, 0px));
+        transform: translate3d(0, 10px, 0) scale(0.94);
+      }
+
+      .corner-float-dock.visible {
+        opacity: 1;
+        visibility: visible;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+
+      :host([data-fullscreen="true"]) .corner-float-dock.visible {
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+
+      :host([data-keyboard-open="true"]) .corner-float-dock,
+      :host([data-sheet-open="true"]) .corner-float-dock {
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+      }
+
+      .float-menu-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        height: 36px;
+        min-width: 36px;
+        padding: 0 11px;
+        border-radius: 999px;
+        border: none;
+        background: transparent;
+        color: var(--title-color, var(--digit-color, var(--text-color, #1d1d1f)));
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+        cursor: pointer;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+        touch-action: manipulation;
+        transition: background 0.18s ease, transform 0.16s ease;
+      }
+
+      :host([data-theme="dark"]) .float-menu-btn {
+        color: var(--title-color, var(--digit-color, var(--text-color, #f5f5f7)));
+      }
+
+      .float-menu-btn:hover {
+        background: rgba(120, 120, 128, 0.1);
+      }
+
+      .float-menu-btn:active {
+        transform: scale(0.94);
+      }
+
+      .float-menu-btn svg {
+        width: 16px;
+        height: 16px;
+        color: var(--rgb-accent, var(--dyn-accent, #007aff));
+        flex-shrink: 0;
+      }
+
+      .float-menu-route {
+        max-width: 96px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      @media (max-width: 1319px) and (min-width: 768px) {
+        :host(:not([data-fullscreen="true"])) .float-menu-btn {
+          width: 36px;
+          padding: 0;
+        }
+        :host(:not([data-fullscreen="true"])) .float-menu-route {
+          display: none;
+        }
+      }
+
+      .float-top-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 1px solid rgba(120, 120, 128, 0.14);
+        background: rgba(120, 120, 128, 0.08);
+        color: var(--desc-color, #48484a);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        touch-action: manipulation;
+        transition: background 0.18s ease, transform 0.16s ease;
+      }
+
+      :host([data-theme="dark"]) .float-top-btn {
+        background: rgba(255, 255, 255, 0.08);
+        border-color: rgba(255, 255, 255, 0.12);
+        color: #cbd5e1;
+      }
+
+      .float-top-btn:hover {
+        background: rgba(120, 120, 128, 0.16);
+      }
+
+      .float-top-btn:active {
+        transform: scale(0.92);
+      }
+
+      .float-top-btn svg {
+        width: 14px;
+        height: 14px;
       }
 
       @media (min-width: 1200px) {
@@ -828,31 +1008,13 @@
         }
       }
 
-      /* MOBILE: Top capsule is static (never covers text when scrolling); Floating thumb pill appears cleanly at bottom */
+      /* MOBILE: Compact flow header + non-overlapping bottom-right corner thumb controls */
       @media (max-width: 767px) {
         :host {
           position: relative;
           top: auto;
           max-width: 100%;
           margin: 0 auto 10px;
-        }
-
-        /* On Christmas fullscreen mobile, hide top capsule so Christmas corner HUD stays 100% unobstructed, use bottom thumb dock instead */
-        :host([data-fullscreen="true"]) {
-          position: fixed;
-          top: auto;
-          bottom: 0;
-          left: 0;
-          right: 0;
-          transform: none;
-          max-width: 100%;
-          width: 100%;
-          height: 0;
-          overflow: visible;
-        }
-
-        :host([data-fullscreen="true"]) .dock-capsule {
-          display: none;
         }
 
         .dock-capsule {
@@ -887,120 +1049,49 @@
           width: 30px;
         }
 
-        .mobile-thumb-dock {
-          pointer-events: auto;
-          position: fixed;
-          bottom: max(12px, env(safe-area-inset-bottom, 0px));
-          left: 50%;
-          transform: translate3d(-50%, 16px, 0) scale(0.95);
-          z-index: 940;
-          display: inline-flex;
-          align-items: center;
-          gap: 6px;
-          padding: 5px 8px;
-          border-radius: 999px;
-          background: rgba(255, 255, 255, 0.92);
+        .corner-float-dock {
+          top: auto;
+          left: auto;
+          right: max(14px, env(safe-area-inset-right, 0px));
+          bottom: max(14px, env(safe-area-inset-bottom, 0px));
+          padding: 4px;
+          gap: 5px;
           backdrop-filter: blur(12px) saturate(165%);
           -webkit-backdrop-filter: blur(12px) saturate(165%);
-          border: 1px solid var(--rgb-border, var(--dyn-border, rgba(15, 23, 42, 0.14)));
-          box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16), inset 0 1px 1px rgba(255, 255, 255, 0.95);
-          opacity: 0;
-          visibility: hidden;
-          transition:
-            opacity 0.22s ease,
-            transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
-            visibility 0.22s ease;
+          transform: translate3d(0, 14px, 0) scale(0.94);
         }
 
-        :host([data-theme="dark"]) .mobile-thumb-dock {
-          background: rgba(20, 22, 28, 0.92);
-          border-color: var(--rgb-border, var(--dyn-border, rgba(255, 255, 255, 0.16)));
-          box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.1);
+        :host([data-fullscreen="true"]) .corner-float-dock {
+          left: max(14px, env(safe-area-inset-left, 0px));
+          right: auto;
+          bottom: max(14px, env(safe-area-inset-bottom, 0px));
         }
 
-        :host([data-fullscreen="true"]) .mobile-thumb-dock {
-          bottom: max(42px, calc(env(safe-area-inset-bottom, 0px) + 38px));
+        .float-menu-btn {
+          width: 38px;
+          height: 38px;
+          padding: 0;
         }
 
-        .mobile-thumb-dock.visible {
-          opacity: 1;
-          visibility: visible;
-          transform: translate3d(-50%, 0, 0) scale(1);
+        :host(:not([data-fullscreen="true"])) .float-menu-route {
+          display: none;
         }
 
-        :host([data-keyboard-open="true"]) .mobile-thumb-dock {
-          opacity: 0 !important;
-          visibility: hidden !important;
-          pointer-events: none !important;
-        }
-
-        .thumb-trigger-btn {
-          display: inline-flex;
-          align-items: center;
-          gap: 7px;
-          height: 36px;
-          padding: 0 12px;
-          border-radius: 999px;
-          border: none;
-          background: transparent;
-          color: var(--title-color, var(--digit-color, var(--text-color, #1d1d1f)));
-          font-family: inherit;
-          font-size: 12.5px;
-          font-weight: 700;
-          white-space: nowrap;
-          cursor: pointer;
-          user-select: none;
-          -webkit-tap-highlight-color: transparent;
-          touch-action: manipulation;
-        }
-
-        :host([data-theme="dark"]) .thumb-trigger-btn {
-          color: var(--title-color, var(--digit-color, var(--text-color, #f5f5f7)));
-        }
-
-        .thumb-trigger-btn svg {
-          width: 15px;
-          height: 15px;
-          color: var(--rgb-accent, var(--dyn-accent, #007aff));
-          flex-shrink: 0;
-        }
-
-        .thumb-top-btn {
-          width: 34px;
-          height: 34px;
-          border-radius: 50%;
-          border: 1px solid rgba(120, 120, 128, 0.16);
-          background: rgba(120, 120, 128, 0.08);
-          color: var(--desc-color, #48484a);
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          cursor: pointer;
-          -webkit-tap-highlight-color: transparent;
-          touch-action: manipulation;
-        }
-
-        :host([data-theme="dark"]) .thumb-top-btn {
-          background: rgba(255, 255, 255, 0.08);
-          border-color: rgba(255, 255, 255, 0.12);
-          color: #cbd5e1;
-        }
-
-        .thumb-top-btn svg {
-          width: 14px;
-          height: 14px;
+        :host([data-fullscreen="true"]) .float-menu-btn {
+          width: auto;
+          padding: 0 11px;
         }
       }
 
-      /* Popover (Tablet) & Bottom Sheet (Mobile) */
+      /* Desktop & Tablet Glass Side Drawer; Mobile Bottom Sheet */
       .sheet-backdrop {
         position: fixed;
         inset: 0;
         z-index: 980;
         display: flex;
-        align-items: flex-start;
-        justify-content: center;
-        padding: calc(64px + env(safe-area-inset-top, 0px)) 16px 16px;
+        align-items: stretch;
+        justify-content: flex-start;
+        padding: max(14px, env(safe-area-inset-top, 0px)) 14px max(14px, env(safe-area-inset-bottom, 0px));
         background: rgba(15, 23, 42, 0.24);
         backdrop-filter: blur(10px);
         -webkit-backdrop-filter: blur(10px);
@@ -1022,19 +1113,19 @@
 
       .sheet-panel {
         width: 100%;
-        max-width: 520px;
-        max-height: calc(100dvh - 88px);
+        max-width: 420px;
+        max-height: 100%;
         overflow-y: auto;
         border-radius: 26px;
-        padding: 16px;
-        background: rgba(255, 255, 255, 0.92);
+        padding: 18px;
+        background: rgba(255, 255, 255, 0.94);
         backdrop-filter: blur(22px) saturate(180%);
         -webkit-backdrop-filter: blur(22px) saturate(180%);
         border: 1px solid var(--rgb-border, var(--dyn-border, rgba(15, 23, 42, 0.1)));
         box-shadow:
           0 24px 64px rgba(15, 23, 42, 0.18),
           inset 0 1px 1px rgba(255, 255, 255, 0.95);
-        transform: translateY(-8px) scale(0.97);
+        transform: translateX(-20px) scale(0.98);
         transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
       }
 
@@ -1047,7 +1138,7 @@
       }
 
       .sheet-backdrop.open .sheet-panel {
-        transform: translateY(0) scale(1);
+        transform: translateX(0) scale(1);
       }
 
       .sheet-grabber {
@@ -1330,8 +1421,8 @@
       .dock-tab:focus-visible,
       .pill-btn:focus-visible,
       .mobile-route-btn:focus-visible,
-      .thumb-trigger-btn:focus-visible,
-      .thumb-top-btn:focus-visible,
+      .float-menu-btn:focus-visible,
+      .float-top-btn:focus-visible,
       .sheet-close-btn:focus-visible,
       .sheet-lang-opt:focus-visible,
       .sheet-subtab-btn:focus-visible,
@@ -1348,7 +1439,7 @@
         .pill-btn,
         .mobile-route-btn,
         .mobile-chevron,
-        .mobile-thumb-dock,
+        .corner-float-dock,
         .sheet-backdrop,
         .sheet-panel,
         .sheet-item,
@@ -1368,10 +1459,12 @@
 
     const basePrefix = detectBasePrefix();
     const currentRoute = normalizeRoutePath(window.location.pathname, basePrefix);
-    const pageOwnsLang = Boolean(detectPageOwnedLangControl());
     const pageOwnsTheme = Boolean(detectPageOwnedThemeControl());
 
-    let currentLang = detectInitialLang(pageOwnsLang);
+    document.documentElement.classList.add('tomorrow-shell-mounted');
+    ensureHiddenDuplicateLangControls();
+
+    let currentLang = syncAllLangStorage(detectInitialLang());
     let currentTabs = FALLBACK_TABS;
     let isSheetOpen = false;
     let previousFocus = null;
@@ -1407,11 +1500,7 @@
 
       const isFullscreen = bodyStyle.overflowY === 'hidden';
       if (!isFullscreen) {
-        if (getViewportMode() === 'mobile') {
-          body.style.paddingBottom = 'max(80px, calc(env(safe-area-inset-bottom, 0px) + 72px))';
-        } else {
-          body.style.paddingBottom = '';
-        }
+        body.style.paddingBottom = '';
       }
 
       return isFullscreen;
@@ -1479,13 +1568,10 @@
     tabletMoreBtn.setAttribute('aria-expanded', 'false');
     utilGroup.appendChild(tabletMoreBtn);
 
-    let langBtn = null;
-    if (!pageOwnsLang) {
-      langBtn = document.createElement('button');
-      langBtn.type = 'button';
-      langBtn.className = 'pill-btn';
-      utilGroup.appendChild(langBtn);
-    }
+    const langBtn = document.createElement('button');
+    langBtn.type = 'button';
+    langBtn.className = 'pill-btn';
+    utilGroup.appendChild(langBtn);
 
     let themeBtn = null;
     if (!pageOwnsTheme) {
@@ -1499,30 +1585,28 @@
     capsule.appendChild(leftDivider);
     capsule.appendChild(centerNav);
     capsule.appendChild(mobileRouteBtn);
-    if (utilGroup.children.length > 0) {
-      capsule.appendChild(utilGroup);
-    }
+    capsule.appendChild(utilGroup);
 
-    // Mobile Floating Bottom Thumb Dock
-    const mobileThumbDock = document.createElement('div');
-    mobileThumbDock.className = 'mobile-thumb-dock';
+    // Non-overlapping Corner Floating Hamburger Trigger
+    const cornerFloatDock = document.createElement('div');
+    cornerFloatDock.className = 'corner-float-dock';
 
-    const thumbTriggerBtn = document.createElement('button');
-    thumbTriggerBtn.type = 'button';
-    thumbTriggerBtn.className = 'thumb-trigger-btn';
-    thumbTriggerBtn.setAttribute('aria-haspopup', 'dialog');
-    thumbTriggerBtn.setAttribute('aria-expanded', 'false');
+    const floatMenuBtn = document.createElement('button');
+    floatMenuBtn.type = 'button';
+    floatMenuBtn.className = 'float-menu-btn';
+    floatMenuBtn.setAttribute('aria-haspopup', 'dialog');
+    floatMenuBtn.setAttribute('aria-expanded', 'false');
 
-    const thumbTopBtn = document.createElement('button');
-    thumbTopBtn.type = 'button';
-    thumbTopBtn.className = 'thumb-top-btn';
-    thumbTopBtn.setAttribute('aria-label', 'Scroll to top');
-    thumbTopBtn.innerHTML =
+    const floatTopBtn = document.createElement('button');
+    floatTopBtn.type = 'button';
+    floatTopBtn.className = 'float-top-btn';
+    floatTopBtn.setAttribute('aria-label', 'Scroll to top');
+    floatTopBtn.innerHTML =
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>';
 
-    mobileThumbDock.appendChild(thumbTriggerBtn);
+    cornerFloatDock.appendChild(floatMenuBtn);
     if (!isFullscreenFixed) {
-      mobileThumbDock.appendChild(thumbTopBtn);
+      cornerFloatDock.appendChild(floatTopBtn);
     }
 
     // Unified Popover / Bottom Sheet
@@ -1554,25 +1638,20 @@
     const sheetHeaderActions = document.createElement('div');
     sheetHeaderActions.className = 'sheet-header-actions';
 
-    let sheetLangPills = null;
-    if (!pageOwnsLang) {
-      sheetLangPills = document.createElement('div');
-      sheetLangPills.className = 'sheet-lang-pills';
-      SUPPORTED_LANGS.forEach((code) => {
-        const opt = document.createElement('button');
-        opt.type = 'button';
-        opt.className = 'sheet-lang-opt';
-        opt.dataset.lang = code;
-        opt.textContent = code === 'zh-CN' ? '中文' : code.toUpperCase();
-        opt.addEventListener('click', () => {
-          currentLang = code;
-          safeStorageSet(LANG_STORAGE_KEY, currentLang);
-          render();
-        });
-        sheetLangPills.appendChild(opt);
+    const sheetLangPills = document.createElement('div');
+    sheetLangPills.className = 'sheet-lang-pills';
+    SUPPORTED_LANGS.forEach((code) => {
+      const opt = document.createElement('button');
+      opt.type = 'button';
+      opt.className = 'sheet-lang-opt';
+      opt.dataset.lang = code;
+      opt.textContent = code === 'zh-CN' ? '中文' : code.toUpperCase();
+      opt.addEventListener('click', () => {
+        setGlobalLanguage(code, { notifyPage: true });
       });
-      sheetHeaderActions.appendChild(sheetLangPills);
-    }
+      sheetLangPills.appendChild(opt);
+    });
+    sheetHeaderActions.appendChild(sheetLangPills);
 
     const sheetCloseBtn = document.createElement('button');
     sheetCloseBtn.type = 'button';
@@ -1609,10 +1688,56 @@
     shadow.appendChild(styleEl);
     shadow.appendChild(progressEl);
     shadow.appendChild(capsule);
-    shadow.appendChild(mobileThumbDock);
+    shadow.appendChild(cornerFloatDock);
     shadow.appendChild(backdrop);
 
     document.body.prepend(host);
+
+    function syncDocumentMetadata() {
+      const activeRoute = findActiveRoute(currentTabs, currentRoute);
+      const activeTab =
+        currentTabs.find((tab) => normalizeRoutePath(tab.path, '') === activeRoute) ||
+        currentTabs[0];
+      const activeLabel = getTabLabel(activeTab, currentLang);
+      const expectedTitle = 'TOMORROW — ' + activeLabel;
+      if (document.title !== expectedTitle) {
+        document.title = expectedTitle;
+      }
+      if (normalizeLang(document.documentElement.getAttribute('lang')) !== currentLang) {
+        document.documentElement.lang = currentLang;
+      }
+    }
+
+    function setGlobalLanguage(nextLang, options = {}) {
+      const normalized = syncAllLangStorage(nextLang);
+      const notifyPage = options.notifyPage !== false;
+      currentLang = normalized;
+      document.documentElement.lang = normalized;
+
+      if (notifyPage) {
+        const sanctuaryTarget = normalized === 'zh-CN' ? 'zh' : normalized;
+        const sanctuaryBtn = document.querySelector(`.lang-switch .lang-btn[data-lang="${sanctuaryTarget}"]`);
+        if (sanctuaryBtn) {
+          sanctuaryBtn.click();
+        }
+        window.dispatchEvent(
+          new CustomEvent('tomorrow:lang-change', {
+            detail: { lang: normalized }
+          })
+        );
+      }
+
+      render();
+      if (isSheetOpen) {
+        renderSheetSubTabs();
+      }
+    }
+
+    window.tomorrowShell = {
+      getLang: () => currentLang,
+      setLang: (lang) => setGlobalLanguage(lang, { notifyPage: true }),
+      syncTitle: syncDocumentMetadata
+    };
 
     function syncZenAndScrollState() {
       const zenActive =
@@ -1620,18 +1745,18 @@
         document.body.classList.contains('zen-mode');
       host.setAttribute('data-zen-active', zenActive ? 'true' : 'false');
 
-      if (getViewportMode() !== 'mobile' || zenActive) {
-        mobileThumbDock.classList.remove('visible');
+      if (zenActive) {
+        cornerFloatDock.classList.remove('visible');
         return;
       }
 
       if (isFullscreenFixed) {
-        mobileThumbDock.classList.add('visible');
+        cornerFloatDock.classList.add('visible');
         return;
       }
 
       const scrolled = (window.scrollY || window.pageYOffset || 0) > 84;
-      mobileThumbDock.classList.toggle('visible', scrolled);
+      cornerFloatDock.classList.toggle('visible', scrolled);
     }
 
     function prefetchUrl(href) {
@@ -1767,12 +1892,13 @@
       if (isSheetOpen) return;
       renderSheetSubTabs();
       isSheetOpen = true;
+      host.setAttribute('data-sheet-open', 'true');
       previousFocus = document.activeElement;
       backdrop.classList.add('open');
       backdrop.setAttribute('aria-hidden', 'false');
       mobileRouteBtn.setAttribute('aria-expanded', 'true');
       tabletMoreBtn.setAttribute('aria-expanded', 'true');
-      thumbTriggerBtn.setAttribute('aria-expanded', 'true');
+      floatMenuBtn.setAttribute('aria-expanded', 'true');
       const focusTarget =
         sheetGrid.querySelector('.sheet-item.is-active') ||
         sheetGrid.querySelector('.sheet-item') ||
@@ -1783,11 +1909,12 @@
     function closeSheet() {
       if (!isSheetOpen) return;
       isSheetOpen = false;
+      host.removeAttribute('data-sheet-open');
       backdrop.classList.remove('open');
       backdrop.setAttribute('aria-hidden', 'true');
       mobileRouteBtn.setAttribute('aria-expanded', 'false');
       tabletMoreBtn.setAttribute('aria-expanded', 'false');
-      thumbTriggerBtn.setAttribute('aria-expanded', 'false');
+      floatMenuBtn.setAttribute('aria-expanded', 'false');
       if (previousFocus && typeof previousFocus.focus === 'function') {
         previousFocus.focus();
       }
@@ -1814,13 +1941,14 @@
         activeLabel +
         '</span><svg class="mobile-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>';
 
-      thumbTriggerBtn.setAttribute('aria-label', t.openMenuAria);
-      thumbTriggerBtn.innerHTML =
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg><span>' +
-        t.menuPill +
-        ' · ' +
+      floatMenuBtn.setAttribute('aria-label', t.openMenuAria);
+      floatMenuBtn.title = t.openMenuAria + ' (' + activeLabel + ')';
+      floatMenuBtn.innerHTML =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><line x1="4" y1="6.5" x2="20" y2="6.5"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17.5" x2="20" y2="17.5"></line></svg><span class="float-menu-route">' +
         activeLabel +
         '</span>';
+
+      syncDocumentMetadata();
 
       const dockTabs =
         mode === 'tablet'
@@ -1917,14 +2045,11 @@
       });
     }
 
-    if (langBtn) {
-      langBtn.addEventListener('click', () => {
-        const idx = SUPPORTED_LANGS.indexOf(currentLang);
-        currentLang = SUPPORTED_LANGS[(idx + 1) % SUPPORTED_LANGS.length];
-        safeStorageSet(LANG_STORAGE_KEY, currentLang);
-        render();
-      });
-    }
+    langBtn.addEventListener('click', () => {
+      const idx = SUPPORTED_LANGS.indexOf(currentLang);
+      const next = SUPPORTED_LANGS[(idx + 1) % SUPPORTED_LANGS.length];
+      setGlobalLanguage(next, { notifyPage: true });
+    });
 
     if (themeBtn) {
       themeBtn.addEventListener('click', () => {
@@ -1935,14 +2060,14 @@
       });
     }
 
-    [mobileRouteBtn, tabletMoreBtn, thumbTriggerBtn].forEach((btn) => {
+    [mobileRouteBtn, tabletMoreBtn, floatMenuBtn].forEach((btn) => {
       btn.addEventListener('click', () => {
         if (isSheetOpen) closeSheet();
         else openSheet();
       });
     });
 
-    thumbTopBtn.addEventListener('click', () => {
+    floatTopBtn.addEventListener('click', () => {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
@@ -2026,12 +2151,22 @@
         } else if (m.attributeName === 'lang') {
           const docLang = normalizeLang(document.documentElement.getAttribute('lang'));
           if (docLang && docLang !== currentLang) {
-            currentLang = docLang;
+            currentLang = syncAllLangStorage(docLang);
             render();
+          } else {
+            syncDocumentMetadata();
           }
         }
       }
     });
+
+    const titleEl = document.querySelector('title');
+    if (titleEl) {
+      const titleObserver = new MutationObserver(() => {
+        syncDocumentMetadata();
+      });
+      titleObserver.observe(titleEl, { childList: true });
+    }
 
     docObserver.observe(document.documentElement, {
       attributes: true,
@@ -2102,6 +2237,9 @@
     }
 
     render();
+    if (normalizeLang(document.documentElement.getAttribute('lang')) !== currentLang) {
+      setGlobalLanguage(currentLang, { notifyPage: true });
+    }
 
     if (window.location.protocol !== 'file:') {
       const manifestUrl =

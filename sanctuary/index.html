@@ -2607,10 +2607,10 @@
         .immersive-dock {
             display: none;
             position: fixed;
-            top: var(--zen-exit-top, 16px);
+            top: max(12px, var(--zen-exit-top, 14px), env(safe-area-inset-top, 0px));
             left: 50%;
             transform: translateX(-50%);
-            z-index: 10060;
+            z-index: 10080;
             padding: 4px 6px;
             border-radius: 99px;
             border: 1px solid var(--dyn-border);
@@ -2657,15 +2657,16 @@
             gap: 5px;
             padding: 6px 12px;
             border-radius: 99px;
-            border: none;
-            background: transparent;
+            border: 1px solid var(--dyn-border);
+            background: var(--badge-bg);
             color: var(--dyn-accent);
             font-size: 11.5px;
             font-weight: 800;
             cursor: pointer;
             white-space: nowrap;
+            transition: transform var(--transition-fast), background var(--transition-fast);
         }
-        .immersive-exit-bar:hover { background: var(--badge-bg); }
+        .immersive-exit-bar:hover { background: var(--chip-bg); transform: translateY(-1px); }
         body.immersive-zen {
             padding: 0 !important;
             overflow: hidden;
@@ -2673,6 +2674,7 @@
         body.immersive-zen .wrapper {
             max-width: 100%;
             width: 100%;
+            z-index: 10010 !important;
         }
         body.immersive-zen .top-bar-container,
         body.immersive-zen .glass-card > .card-header,
@@ -2688,7 +2690,7 @@
             margin: 0;
             border: none;
             border-radius: 0;
-            padding: 64px 18px 24px;
+            padding: max(68px, env(safe-area-inset-top, 0px) + 56px) clamp(12px, 3vw, 44px) max(20px, env(safe-area-inset-bottom, 0px) + 14px);
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -2707,7 +2709,7 @@
             box-shadow: none;
         }
 
-        /* Tab 0 Immersive Sanctuary */
+        /* Tab 0 Immersive Sanctuary (Responsive Panoramic Scale) */
         body.immersive-zen #card-tab-0 .tomorrow-arrival-card,
         body.immersive-zen #card-tab-0 .prayer-mode-bar,
         body.immersive-zen #card-tab-0 .prayer-stage,
@@ -2715,12 +2717,47 @@
         body.immersive-zen #card-tab-0 #blessing-banner { display: none !important; }
         body.immersive-zen #card-tab-0 .sanctuary-block {
             width: 100%;
-            max-width: 780px;
+            max-width: min(1240px, 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: clamp(10px, 1.8vh, 18px);
             transform: translate3d(0, var(--zen-shift-y, 0px), 0);
             transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
             will-change: transform;
         }
-        body.immersive-zen #card-tab-0 .sanctuary-stage { height: min(56vh, 420px); }
+        body.immersive-zen #card-tab-0 .sanctuary-stage {
+            width: 100%;
+            height: clamp(320px, 66dvh, 700px);
+            border-radius: clamp(18px, 2.4vw, 32px);
+        }
+        body.immersive-zen #card-tab-0 .altar-svg-wrap {
+            width: auto;
+            height: min(88%, 540px);
+            max-width: min(92vw, 660px);
+            aspect-ratio: 390 / 318;
+        }
+        body.immersive-zen #card-tab-0 .altar-table-ledge {
+            height: clamp(44px, 12%, 78px);
+        }
+        body.immersive-zen #card-tab-0 .sanctuary-pillar {
+            width: clamp(22px, 4vw, 66px);
+        }
+        body.immersive-zen #card-tab-0 .hanging-lantern {
+            width: clamp(38px, 4.4vw, 64px);
+            height: auto;
+            aspect-ratio: 60 / 96;
+        }
+        body.immersive-zen #card-tab-0 .lantern-ambient-halo {
+            width: clamp(110px, 16vw, 220px);
+            height: clamp(110px, 16vw, 220px);
+        }
+        body.immersive-zen #card-tab-0 .sanctuary-hud {
+            width: 100%;
+            margin-top: 0;
+            justify-content: center;
+            gap: 10px;
+        }
 
         /* Tab 1 Immersive Pond */
         body.immersive-zen #card-tab-1 .pond-filter-row,
@@ -2728,8 +2765,8 @@
         body.immersive-zen #card-tab-1 #pond-immersive-btn { display: none !important; }
         body.immersive-zen #card-tab-1 .pond-viewport {
             width: 100%;
-            max-width: 980px;
-            height: min(72vh, 560px);
+            max-width: min(1240px, 100%);
+            height: clamp(360px, 72dvh, 720px);
             transform: translate3d(0, var(--zen-shift-y, 0px), 0);
             transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
             will-change: transform;
@@ -2771,7 +2808,7 @@
         body.immersive-zen #card-tab-2[data-zen-focus="breath"] .tab2-zen-audio-stage { display: none !important; }
         body.immersive-zen #card-tab-2[data-zen-focus="instruments"] .breath-panel { display: none !important; }
         body.immersive-zen #card-tab-2 .tab2-zen-audio-stage {
-            max-width: 980px;
+            max-width: min(1160px, 100%);
             max-height: calc(100dvh - 134px);
             overflow-y: auto;
             scrollbar-width: none;
@@ -2806,7 +2843,7 @@
         body.immersive-zen #card-tab-3 .oracle-custom-wrap { display: none !important; }
         body.immersive-zen #card-tab-3 .oracle-stage {
             width: 100%;
-            max-width: 860px;
+            max-width: min(980px, 100%);
             max-height: calc(100dvh - 104px);
             overflow-y: auto;
             transform: translate3d(0, var(--zen-shift-y, 0px), 0);
@@ -3320,7 +3357,10 @@
             .pond-hud-right { flex-wrap: nowrap; gap: 5px; flex-shrink: 0; }
             .pond-pill, .pond-rain-btn { padding: 4px 8px; font-size: 10px; white-space: nowrap; }
             #pond-bless-pill { bottom: 8px; left: 8px; padding: 3px 8px; font-size: 9.5px; opacity: 0.9; }
-            body.immersive-zen .glass-card.active-card { padding: 56px 12px 16px; }
+            body.immersive-zen .glass-card.active-card { padding: max(60px, env(safe-area-inset-top, 0px) + 52px) 12px max(16px, env(safe-area-inset-bottom, 0px) + 12px); }
+            body.immersive-zen #card-tab-0 .sanctuary-stage { height: clamp(250px, 46dvh, 410px); }
+            body.immersive-zen #card-tab-0 .altar-svg-wrap { width: auto; height: min(90%, 330px); max-width: 92%; aspect-ratio: 390 / 318; }
+            body.immersive-zen #card-tab-1 .pond-viewport { height: clamp(300px, 64dvh, 520px); }
             .imm-tab-btn, .immersive-exit-bar { padding: 5px 9px; font-size: 10.5px; }
             .instruments-grid { grid-template-columns: 1fr; }
             .mixer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -5956,6 +5996,12 @@
 
         function detectInitialLang() {
             try {
+                const shellSaved = localStorage.getItem('tomorrow_shell_lang_v1');
+                if (shellSaved) {
+                    const low = shellSaved.trim().toLowerCase();
+                    if (low === 'vi' || low === 'en') return low;
+                    if (low.startsWith('zh')) return 'zh';
+                }
                 const saved = localStorage.getItem('tomorrow_lang');
                 if (saved && ['vi', 'en', 'zh'].includes(saved)) return saved;
             } catch {}
@@ -5973,6 +6019,9 @@
             const d = tUI();
             document.documentElement.lang = currentLang === 'zh' ? 'zh-CN' : currentLang;
             document.title = d.pageTitle;
+            if (window.tomorrowShell && typeof window.tomorrowShell.syncTitle === 'function') {
+                window.tomorrowShell.syncTitle();
+            }
 
             const navBtns = document.querySelectorAll('.nav-btn');
             d.nav.forEach((lbl, i) => { if (navBtns[i]) navBtns[i].textContent = lbl; });
@@ -6197,13 +6246,19 @@
             };
         }
 
-        async function setLanguage(lang) {
+        async function setLanguage(lang, opts = {}) {
             if (!['vi', 'en', 'zh'].includes(lang)) return;
             const seq = ++langLoadSeq;
             currentLang = lang;
-            try { localStorage.setItem('tomorrow_lang', lang); } catch {}
+            try {
+                localStorage.setItem('tomorrow_lang', lang);
+                localStorage.setItem('tomorrow_shell_lang_v1', lang === 'zh' ? 'zh-CN' : lang);
+                localStorage.setItem('tomorrow_countdown_lang_v1', lang === 'zh' ? 'zh-CN' : lang);
+            } catch {}
             localizeStaticUI();
-            audio.playChime(587.33, 0.032);
+            if (!opts.silent) {
+                audio.playChime(587.33, 0.032);
+            }
 
             if (currentOracle && oracleResult.classList.contains('show')) {
                 if (currentOracle.isCustomPure && currentOracle._rawWish) {
@@ -12294,6 +12349,21 @@
         document.querySelectorAll('.lang-btn').forEach(btn => {
             btn.addEventListener('click', () => setLanguage(btn.dataset.lang));
         });
+
+        window.addEventListener('tomorrow:lang-change', (e) => {
+            const raw = e && e.detail && e.detail.lang;
+            const mapped = raw === 'zh-CN' ? 'zh' : raw;
+            if (mapped && mapped !== currentLang) {
+                setLanguage(mapped, { silent: true });
+            }
+        });
+
+        if (typeof ResizeObserver !== 'undefined' && sanctuaryStage) {
+            const stageResizeObserver = new ResizeObserver(() => {
+                resizeSmokeCanvas();
+            });
+            stageResizeObserver.observe(sanctuaryStage);
+        }
 
         function init() {
             currentLang = detectInitialLang();
