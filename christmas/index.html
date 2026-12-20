@@ -11,59 +11,59 @@
   <style id="tomorrow-vt-optin">@view-transition{navigation:auto;}</style>
   <style>
     :root {
-      --bg-grad: linear-gradient(180deg, #3b78b8 0%, #7cb8ea 48%, #cfe8ff 84%, #eef7ff 100%);
+      --bg-grad: linear-gradient(180deg, #2d68ab 0%, #71b2e8 48%, #c9e6ff 84%, #eef7ff 100%);
       --shell-border: rgba(0, 110, 210, 0.16);
-      --btn-bg: rgba(255, 255, 255, 0.8);
-      --btn-border: rgba(255, 255, 255, 0.72);
+      --btn-bg: rgba(255, 255, 255, 0.82);
+      --btn-border: rgba(255, 255, 255, 0.76);
       --btn-color: #142640;
       --btn-hover-shadow: 0 8px 22px rgba(16, 78, 158, 0.24);
-      --btn-active-border: rgba(0, 122, 255, 0.58);
-      --btn-active-glow: 0 0 18px rgba(0, 122, 255, 0.3);
-      --vignette: radial-gradient(ellipse at 50% 42%, transparent 54%, rgba(36, 86, 148, 0.24) 100%);
+      --btn-active-border: rgba(0, 122, 255, 0.62);
+      --btn-active-glow: 0 0 18px rgba(0, 122, 255, 0.34);
+      --vignette: radial-gradient(ellipse at 50% 42%, transparent 52%, rgba(28, 76, 138, 0.26) 100%);
 
       --intro-title: #10233f;
-      --intro-sub: rgba(22, 46, 82, 0.86);
-      --intro-line: rgba(16, 68, 136, 0.38);
-      --intro-glow: rgba(255, 255, 255, 0.82);
-      --intro-orb: radial-gradient(circle, rgba(255, 255, 255, 0.72) 0%, rgba(160, 212, 255, 0.24) 45%, transparent 72%);
+      --intro-sub: rgba(22, 46, 82, 0.88);
+      --intro-line: rgba(16, 68, 136, 0.42);
+      --intro-glow: rgba(255, 255, 255, 0.88);
+      --intro-orb: radial-gradient(circle, rgba(255, 255, 255, 0.78) 0%, rgba(160, 212, 255, 0.26) 45%, transparent 72%);
 
-      --welcome-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.72) 0%, rgba(235, 245, 255, 0.46) 100%);
-      --welcome-border: rgba(255, 255, 255, 0.78);
-      --welcome-shadow: 0 24px 60px rgba(15, 45, 92, 0.18), inset 0 1px 1px rgba(255, 255, 255, 0.92);
+      --welcome-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.74) 0%, rgba(235, 245, 255, 0.48) 100%);
+      --welcome-border: rgba(255, 255, 255, 0.8);
+      --welcome-shadow: 0 24px 60px rgba(15, 45, 92, 0.2), inset 0 1px 1px rgba(255, 255, 255, 0.94);
       --welcome-title: #0f2342;
       --welcome-muted: rgba(20, 44, 78, 0.78);
       --cta-bg: linear-gradient(135deg, #102342 0%, #1d4a84 100%);
       --cta-color: #ffffff;
-      --cta-shadow: 0 14px 30px -6px rgba(16, 35, 66, 0.38);
+      --cta-shadow: 0 14px 30px -6px rgba(16, 35, 66, 0.42);
       --aurora-opacity: 0;
     }
 
     [data-theme="dark"] {
-      --bg-grad: linear-gradient(180deg, #020611 0%, #06142e 48%, #0b2248 84%, #122c56 100%);
+      --bg-grad: linear-gradient(180deg, #01040c 0%, #05122a 46%, #0a1f44 82%, #132d59 100%);
       --shell-border: rgba(255, 224, 160, 0.16);
-      --btn-bg: rgba(12, 21, 40, 0.72);
-      --btn-border: rgba(255, 224, 160, 0.24);
-      --btn-color: rgba(255, 244, 218, 0.95);
-      --btn-hover-shadow: 0 0 20px rgba(255, 200, 105, 0.32);
-      --btn-active-border: rgba(255, 214, 130, 0.68);
-      --btn-active-glow: 0 0 18px rgba(255, 195, 95, 0.38);
-      --vignette: radial-gradient(ellipse at 50% 42%, transparent 50%, rgba(1, 4, 12, 0.62) 100%);
+      --btn-bg: rgba(10, 19, 38, 0.74);
+      --btn-border: rgba(255, 224, 160, 0.26);
+      --btn-color: rgba(255, 244, 218, 0.96);
+      --btn-hover-shadow: 0 0 20px rgba(255, 200, 105, 0.36);
+      --btn-active-border: rgba(255, 214, 130, 0.75);
+      --btn-active-glow: 0 0 20px rgba(255, 195, 95, 0.42);
+      --vignette: radial-gradient(ellipse at 50% 42%, transparent 48%, rgba(1, 3, 10, 0.66) 100%);
 
       --intro-title: #fff6e3;
-      --intro-sub: rgba(226, 236, 252, 0.84);
-      --intro-line: rgba(255, 218, 145, 0.5);
-      --intro-glow: rgba(255, 212, 128, 0.36);
-      --intro-orb: radial-gradient(circle, rgba(255, 206, 115, 0.24) 0%, rgba(92, 164, 255, 0.12) 45%, transparent 72%);
+      --intro-sub: rgba(226, 236, 252, 0.86);
+      --intro-line: rgba(255, 218, 145, 0.55);
+      --intro-glow: rgba(255, 212, 128, 0.45);
+      --intro-orb: radial-gradient(circle, rgba(255, 206, 115, 0.28) 0%, rgba(92, 164, 255, 0.14) 45%, transparent 72%);
 
-      --welcome-bg: linear-gradient(155deg, rgba(13, 25, 48, 0.68) 0%, rgba(7, 15, 32, 0.46) 100%);
-      --welcome-border: rgba(255, 224, 160, 0.28);
-      --welcome-shadow: 0 24px 64px rgba(0, 0, 0, 0.52), inset 0 1px 1px rgba(255, 240, 205, 0.22);
+      --welcome-bg: linear-gradient(155deg, rgba(11, 23, 46, 0.7) 0%, rgba(6, 14, 30, 0.48) 100%);
+      --welcome-border: rgba(255, 224, 160, 0.3);
+      --welcome-shadow: 0 24px 64px rgba(0, 0, 0, 0.56), inset 0 1px 1px rgba(255, 240, 205, 0.24);
       --welcome-title: #fff7e6;
-      --welcome-muted: rgba(218, 232, 252, 0.82);
-      --cta-bg: linear-gradient(135deg, #ffe29a 0%, #f5b951 100%);
+      --welcome-muted: rgba(218, 232, 252, 0.84);
+      --cta-bg: linear-gradient(135deg, #ffe59e 0%, #f5b649 100%);
       --cta-color: #161d2e;
-      --cta-shadow: 0 14px 32px -6px rgba(245, 185, 81, 0.42);
-      --aurora-opacity: 0.64;
+      --cta-shadow: 0 14px 34px -6px rgba(245, 185, 81, 0.46);
+      --aurora-opacity: 0.52;
     }
 
     * {
@@ -132,18 +132,18 @@
       transition: background 0.6s ease;
     }
 
-    /* Flash overlay for Star Ignition Finale */
+    /* Cinema Star-Ignition Flash */
     .flash-layer {
       position: absolute;
       inset: 0;
       pointer-events: none;
       z-index: 6;
-      background: radial-gradient(circle at 50% 34%, rgba(255, 240, 175, 0.72) 0%, rgba(255, 200, 95, 0.22) 38%, transparent 72%);
+      background: radial-gradient(circle at 50% 34%, rgba(255, 246, 195, 0.85) 0%, rgba(255, 204, 98, 0.28) 38%, transparent 72%);
       opacity: 0;
-      transition: opacity 0.18s ease-out;
+      transition: opacity 0.22s ease-out;
     }
 
-    /* NORTHERN LIGHTS AURORA VEIL (Night Mode) */
+    /* Soft Ambient Aurora Veil (complements 3D Shader Aurora) */
     .aurora-layer {
       position: absolute;
       inset: -12% -10% 35% -10%;
@@ -151,7 +151,7 @@
       z-index: 1;
       opacity: var(--aurora-opacity);
       transition: opacity 0.9s ease;
-      filter: blur(42px);
+      filter: blur(44px);
       overflow: hidden;
     }
 
@@ -167,7 +167,7 @@
       left: 8%;
       width: 68%;
       height: 56%;
-      background: radial-gradient(ellipse, rgba(52, 211, 153, 0.44) 0%, rgba(16, 185, 129, 0.14) 45%, transparent 72%);
+      background: radial-gradient(ellipse, rgba(52, 211, 153, 0.38) 0%, rgba(16, 185, 129, 0.12) 45%, transparent 72%);
     }
 
     .aurora-ribbon.r2 {
@@ -175,7 +175,7 @@
       right: 6%;
       width: 62%;
       height: 52%;
-      background: radial-gradient(ellipse, rgba(56, 189, 248, 0.38) 0%, rgba(129, 140, 248, 0.2) 48%, transparent 74%);
+      background: radial-gradient(ellipse, rgba(56, 189, 248, 0.34) 0%, rgba(129, 140, 248, 0.16) 48%, transparent 74%);
       animation-delay: -6s;
       animation-duration: 22s;
     }
@@ -185,7 +185,7 @@
       left: 28%;
       width: 52%;
       height: 44%;
-      background: radial-gradient(ellipse, rgba(167, 139, 250, 0.3) 0%, transparent 68%);
+      background: radial-gradient(ellipse, rgba(167, 139, 250, 0.26) 0%, transparent 68%);
       animation-delay: -11s;
       animation-duration: 26s;
     }
@@ -313,23 +313,15 @@
       left: -120%;
       width: 65%;
       height: 100%;
-      background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.28) 50%, transparent 80%);
+      background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.34) 50%, transparent 80%);
       transform: skewX(-18deg);
       transition: left 0.65s ease;
       pointer-events: none;
     }
 
-    .start-play-btn:hover::after {
-      left: 145%;
-    }
-
-    .start-play-btn:hover {
-      transform: translateY(-2px) scale(1.02);
-    }
-
-    .start-play-btn:active {
-      transform: scale(0.96);
-    }
+    .start-play-btn:hover::after { left: 145%; }
+    .start-play-btn:hover { transform: translateY(-2px) scale(1.02); }
+    .start-play-btn:active { transform: scale(0.96); }
 
     .start-play-btn svg {
       width: 15px;
@@ -353,14 +345,8 @@
       transition: background 0.2s ease, transform 0.2s ease;
     }
 
-    .quiet-enter-btn:hover {
-      background: rgba(255, 255, 255, 0.26);
-      transform: translateY(-1px);
-    }
-
-    .quiet-enter-btn:active {
-      transform: scale(0.96);
-    }
+    .quiet-enter-btn:hover { background: rgba(255, 255, 255, 0.26); transform: translateY(-1px); }
+    .quiet-enter-btn:active { transform: scale(0.96); }
 
     /* KINETIC EDITORIAL INTRO */
     .intro-overlay {
@@ -378,17 +364,17 @@
 
     .intro-overlay.exit {
       opacity: 0;
-      transform: scale(1.06);
+      transform: scale(1.08);
       filter: blur(12px);
     }
 
     .intro-orb {
       position: absolute;
-      width: min(440px, 84vw);
-      height: min(440px, 84vw);
+      width: min(460px, 86vw);
+      height: min(460px, 86vw);
       border-radius: 50%;
       background: var(--intro-orb);
-      filter: blur(26px);
+      filter: blur(28px);
       opacity: 0;
       transform: scale(0.72);
       transition: opacity 1.1s ease, transform 1.4s cubic-bezier(0.16, 1, 0.3, 1);
@@ -409,9 +395,9 @@
     }
 
     .intro-kicker {
-      font-size: clamp(9.5px, 1.5vw, 11px);
+      font-size: clamp(9.5px, 1.5vw, 11.5px);
       font-weight: 700;
-      letter-spacing: 0.42em;
+      letter-spacing: 0.44em;
       text-transform: uppercase;
       color: var(--intro-sub);
       margin-bottom: 12px;
@@ -421,7 +407,7 @@
     }
 
     .intro-overlay.show .intro-kicker {
-      opacity: 0.88;
+      opacity: 0.9;
       transform: translateY(0);
     }
 
@@ -432,13 +418,13 @@
 
     .intro-title {
       font-family: 'Playfair Display', Georgia, serif;
-      font-size: clamp(32px, 6.5vw, 64px);
+      font-size: clamp(32px, 6.8vw, 68px);
       font-weight: 700;
       line-height: 1.08;
       letter-spacing: 0.34em;
       padding-left: 0.34em;
       color: var(--intro-title);
-      text-shadow: 0 4px 28px var(--intro-glow);
+      text-shadow: 0 4px 32px var(--intro-glow);
       opacity: 0;
       transform: translateY(105%);
       filter: blur(6px);
@@ -467,7 +453,7 @@
     }
 
     .intro-overlay.show .intro-divider {
-      width: min(230px, 56vw);
+      width: min(240px, 58vw);
       opacity: 1;
     }
 
@@ -554,7 +540,7 @@
       z-index: 45;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
     }
 
     .icon-btn {
@@ -578,19 +564,9 @@
                   box-shadow 0.3s ease, color 0.35s ease;
     }
 
-    .icon-btn:hover {
-      transform: scale(1.08);
-      box-shadow: var(--btn-hover-shadow);
-    }
-
-    .icon-btn:active {
-      transform: scale(0.92);
-    }
-
-    .icon-btn.playing {
-      border-color: var(--btn-active-border);
-      box-shadow: var(--btn-active-glow);
-    }
+    .icon-btn:hover { transform: scale(1.08); box-shadow: var(--btn-hover-shadow); }
+    .icon-btn:active { transform: scale(0.92); }
+    .icon-btn.playing { border-color: var(--btn-active-border); box-shadow: var(--btn-active-glow); }
 
     .icon-btn svg {
       width: 15px;
@@ -603,19 +579,11 @@
       transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
-    #audioBtn .note-slash {
-      transition: opacity 0.25s ease;
-    }
+    #audioBtn .note-slash { transition: opacity 0.25s ease; }
+    #audioBtn.playing .note-slash { opacity: 0; }
+    [data-theme="dark"] #themeBtn svg { transform: rotate(360deg); }
 
-    #audioBtn.playing .note-slash {
-      opacity: 0;
-    }
-
-    [data-theme="dark"] #themeBtn svg {
-      transform: rotate(360deg);
-    }
-
-    /* Bottom-right Festive Countdown + Hint (clear of bottom-left shell trigger) */
+    /* Bottom-right Countdown & Hint (clear of bottom-left shell trigger) */
     .festive-dock {
       position: absolute;
       right: max(14px, env(safe-area-inset-right));
@@ -649,10 +617,7 @@
       transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), background 0.35s ease, color 0.35s ease;
     }
 
-    .countdown-chip.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
+    .countdown-chip.visible { opacity: 1; transform: translateY(0); }
 
     .hint-pill {
       padding: 5px 12px;
@@ -671,74 +636,42 @@
       transition: opacity 0.8s ease, background 0.35s ease, color 0.35s ease;
     }
 
-    .hint-pill.visible {
-      opacity: 0.85;
-    }
-
-    .hint-pill.fade-out {
-      opacity: 0;
-    }
+    .hint-pill.visible { opacity: 0.86; }
+    .hint-pill.fade-out { opacity: 0; }
 
     @media (max-width: 600px) {
-      .app-shell {
-        border-radius: 0;
-      }
-      .start-overlay {
-        padding: 16px 14px max(78px, calc(env(safe-area-inset-bottom, 0px) + 64px));
-      }
-      .welcome-card {
-        padding: 18px 18px 16px;
-        border-radius: 22px;
-      }
-      .welcome-title {
-        font-size: 24px;
-      }
-      .start-play-btn, .quiet-enter-btn {
-        height: 44px;
-        font-size: 13px;
-        padding: 0 16px;
-      }
+      .app-shell { border-radius: 0; }
+      .start-overlay { padding: 16px 14px max(78px, calc(env(safe-area-inset-bottom, 0px) + 64px)); }
+      .welcome-card { padding: 18px 18px 16px; border-radius: 22px; }
+      .welcome-title { font-size: 24px; }
+      .start-play-btn, .quiet-enter-btn { height: 44px; font-size: 13px; padding: 0 16px; }
       .brand-pill {
         top: max(10px, env(safe-area-inset-top));
         left: 10px;
-        height: 33px;
-        padding: 0 11px;
-        font-size: 10.5px;
-        max-width: calc(100vw - 224px);
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+        height: 32px;
+        padding: 0 10px;
+        font-size: 10px;
       }
+      .brand-pill .sep, #brandHolidayLabel { display: none; }
       .corner-controls {
         top: max(10px, env(safe-area-inset-top));
         right: 10px;
         gap: 5px;
       }
-      .icon-btn {
-        width: 33px;
-        height: 33px;
-      }
+      .icon-btn { width: 32px; height: 32px; }
+      .icon-btn svg { width: 14px; height: 14px; }
       .festive-dock {
         right: 10px;
         bottom: max(14px, env(safe-area-inset-bottom));
-        max-width: calc(100vw - 140px);
+        max-width: calc(100vw - 130px);
       }
-      .countdown-chip {
-        font-size: 10.5px;
-        padding: 5px 10px;
-      }
-      .hint-pill {
-        font-size: 10px;
-      }
+      .countdown-chip { font-size: 10.5px; padding: 5px 10px; }
+      .hint-pill { font-size: 9.8px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .aurora-ribbon, .brand-dot, .welcome-card {
-        animation: none !important;
-      }
-      .start-play-btn, .quiet-enter-btn, .icon-btn, .countdown-chip {
-        transition: none !important;
-      }
+      .aurora-ribbon, .brand-dot, .welcome-card { animation: none !important; }
+      .start-play-btn, .quiet-enter-btn, .icon-btn, .countdown-chip { transition: none !important; }
     }
   </style>
 </head>
@@ -775,7 +708,7 @@
     <div class="intro-overlay" id="introOverlay">
       <div class="intro-orb"></div>
       <div class="intro-content">
-        <div class="intro-kicker" id="introKicker">WINTER WONDERLAND</div>
+        <div class="intro-kicker" id="introKicker">XỨ SỞ MÙA ĐÔNG</div>
         <div class="intro-title-mask">
           <div class="intro-title">TOMORROW</div>
         </div>
@@ -822,6 +755,13 @@
           <path d="M16.24 7.76l2.83-2.83"></path>
         </svg>
       </button>
+      <button id="globeBtn" class="icon-btn" type="button" aria-label="Quả cầu tuyết pha lê 3D" title="Quả cầu tuyết pha lê 3D">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="10.5" r="7.5"></circle>
+          <path d="M7 18.5h10l1 2.5H6l1-2.5z"></path>
+          <path d="M9.5 7.5a3.5 3.5 0 0 1 4.2-1.2"></path>
+        </svg>
+      </button>
       <button id="snowBtn" class="icon-btn playing" type="button" aria-label="Chế độ tuyết rơi" title="Chế độ tuyết rơi">
         <svg viewBox="0 0 24 24">
           <line x1="12" y1="2" x2="12" y2="22"></line>
@@ -845,7 +785,7 @@
 
     <!-- Bottom-right Countdown & Hint -->
     <div class="festive-dock">
-      <div class="hint-pill" id="hintPill">Kéo xoay góc nhìn · Nhấp đúp bắn pháo hoa</div>
+      <div class="hint-pill" id="hintPill">Kéo xoay · Nhấp đúp bắn pháo hoa</div>
       <div class="countdown-chip" id="countdownChip">🎄 ...</div>
     </div>
   </div>
@@ -870,17 +810,11 @@
         const c3 = c1 + 1;
         return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
       }
-
-      function easeOutCubic(t) {
-        return 1 - Math.pow(1 - t, 3);
-      }
-
-      function easeInOutCubic(t) {
-        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-      }
+      function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+      function easeInOutCubic(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
 
       // =========================================================================
-      // 2. VIEWPORT CHO GITHUB PAGES + EMBEDDED + MOBILE
+      // 2. VIEWPORT & SHELL SETUP
       // =========================================================================
       const appShell = document.getElementById('appShell');
       const container = document.getElementById('canvas-container');
@@ -900,7 +834,7 @@
       applyShellHeight();
 
       // =========================================================================
-      // 3. AUDIO CONTROLLER (LAST CHRISTMAS + SMOOTH FADE)
+      // 3. AUDIO CONTROLLER (LAST CHRISTMAS + 107.6 BPM BEAT SYNC)
       // =========================================================================
       const bgMusic = document.getElementById('bgMusic');
       const audioBtn = document.getElementById('audioBtn');
@@ -916,8 +850,7 @@
         let step = 0;
         fadeTimer = setInterval(() => {
           step++;
-          const ratio = step / steps;
-          bgMusic.volume = clamp(startVol + (toVol - startVol) * ratio, 0, 1);
+          bgMusic.volume = clamp(startVol + (toVol - startVol) * (step / steps), 0, 1);
           if (step >= steps) {
             clearInterval(fadeTimer);
             fadeTimer = null;
@@ -929,9 +862,9 @@
       function startMusic() {
         if (isMusicPlaying || userMuted) return;
         bgMusic.volume = 0.01;
-        const playPromise = bgMusic.play();
-        if (playPromise && typeof playPromise.then === 'function') {
-          playPromise.then(() => {
+        const p = bgMusic.play();
+        if (p && typeof p.then === 'function') {
+          p.then(() => {
             isMusicPlaying = true;
             audioBtn.classList.add('playing');
             fadeVolume(TARGET_VOL, 1200);
@@ -959,8 +892,15 @@
         }
       });
 
+      function getMusicBeatPulse(time) {
+        // Locked to 107.6 BPM of Wham! - Last Christmas
+        const clock = (isMusicPlaying && !bgMusic.paused) ? bgMusic.currentTime : time;
+        const beatPhase = (clock * (107.6 / 60)) % 1;
+        return Math.pow(Math.max(0, 1 - beatPhase * 2.1), 2);
+      }
+
       // =========================================================================
-      // 4. DAY / NIGHT THEME ENGINE (AUTO 18:00-06:00 + MANUAL TOGGLE)
+      // 4. DAY / NIGHT THEME ENGINE
       // =========================================================================
       const themeBtn = document.getElementById('themeBtn');
       const themeIcon = document.getElementById('themeIcon');
@@ -971,22 +911,21 @@
         const h = new Date().getHours();
         return h >= 18 || h < 6;
       }
-
       let isDarkMode = isNightHour();
 
       // =========================================================================
-      // 5. THREE.JS SCENE, RENDERER & LIGHTS
+      // 5. THREE.JS SCENE, RENDERER, TEXTURES & LIGHTS
       // =========================================================================
       const scene = new THREE.Scene();
-      const FOV_DEG = 40;
-      const camera = new THREE.PerspectiveCamera(FOV_DEG, 1, 0.5, 240);
+      const FOV_DEG = 41;
+      const camera = new THREE.PerspectiveCamera(FOV_DEG, 1, 0.5, 280);
 
       const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.08;
+      renderer.toneMappingExposure = 1.1;
       container.appendChild(renderer.domElement);
 
       function getOptimalCamRadius() {
@@ -996,31 +935,23 @@
         const vFovHalf = (FOV_DEG * 0.5) * (Math.PI / 180);
         const tanV = Math.tan(vFovHalf);
         const tanH = tanV * aspect;
-
-        const halfHeight = 14.8;
-        const halfWidth = 14.2;
-
-        const distForHeight = halfHeight / tanV;
-        const distForWidth = halfWidth / tanH;
-        return clamp(Math.max(distForHeight, distForWidth), 32, 78);
+        const halfHeight = 16.0;
+        const halfWidth = 15.8;
+        return clamp(Math.max(halfHeight / tanV, halfWidth / tanH), 34, 84);
       }
 
       function createVoxelBevelTexture() {
         const c = document.createElement('canvas');
-        c.width = 32;
-        c.height = 32;
+        c.width = 32; c.height = 32;
         const g = c.getContext('2d');
         g.fillStyle = '#ffffff';
         g.fillRect(0, 0, 32, 32);
-
         g.strokeStyle = 'rgba(0, 0, 0, 0.08)';
         g.lineWidth = 2;
         g.strokeRect(1, 1, 30, 30);
-
         g.fillStyle = 'rgba(255, 255, 255, 0.16)';
         g.fillRect(2, 2, 28, 2);
         g.fillRect(2, 2, 2, 28);
-
         for (let y = 4; y < 28; y += 4) {
           for (let x = 4; x < 28; x += 4) {
             if ((x + y) % 8 === 0) {
@@ -1029,27 +960,55 @@
             }
           }
         }
-
         const tex = new THREE.CanvasTexture(c);
         tex.magFilter = THREE.NearestFilter;
         tex.minFilter = THREE.LinearMipMapLinearFilter;
         return tex;
       }
 
+      function createSoftGlowTexture() {
+        const c = document.createElement('canvas');
+        c.width = 128; c.height = 128;
+        const g = c.getContext('2d');
+        const grad = g.createRadialGradient(64, 64, 2, 64, 64, 64);
+        grad.addColorStop(0.0, 'rgba(255, 255, 255, 1.0)');
+        grad.addColorStop(0.22, 'rgba(255, 246, 210, 0.72)');
+        grad.addColorStop(0.55, 'rgba(255, 215, 130, 0.22)');
+        grad.addColorStop(1.0, 'rgba(255, 200, 100, 0.0)');
+        g.fillStyle = grad;
+        g.fillRect(0, 0, 128, 128);
+        return new THREE.CanvasTexture(c);
+      }
+
       const voxelTex = createVoxelBevelTexture();
+      const glowTex = createSoftGlowTexture();
       const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+
+      function makeGlowSprite(hex, scale, opacity = 0.85) {
+        const mat = new THREE.SpriteMaterial({
+          map: glowTex,
+          color: hex,
+          transparent: true,
+          opacity,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        });
+        const sp = new THREE.Sprite(mat);
+        sp.scale.set(scale, scale, 1);
+        return sp;
+      }
 
       const hemiLight = new THREE.HemisphereLight(0xdff0ff, 0x4b5d73, 0.85);
       scene.add(hemiLight);
 
       const dirLight = new THREE.DirectionalLight(0xfff6e5, 1.25);
-      dirLight.position.set(18, 32, 16);
+      dirLight.position.set(18, 34, 16);
       dirLight.castShadow = true;
       dirLight.shadow.mapSize.width = 2048;
       dirLight.shadow.mapSize.height = 2048;
       dirLight.shadow.camera.near = 6;
-      dirLight.shadow.camera.far = 78;
-      const dCam = 19;
+      dirLight.shadow.camera.far = 85;
+      const dCam = 21;
       dirLight.shadow.camera.left = -dCam;
       dirLight.shadow.camera.right = dCam;
       dirLight.shadow.camera.top = dCam;
@@ -1061,72 +1020,166 @@
       fillLight.position.set(-16, 12, -14);
       scene.add(fillLight);
 
-      const starLight = new THREE.PointLight(0xffcf5c, 0, 32, 1.45);
-      starLight.position.set(0, 18.0, 0);
+      const starLight = new THREE.PointLight(0xffd260, 0, 38, 1.4);
+      starLight.position.set(0, 18.2, 0);
       scene.add(starLight);
 
-      const treeWarmLight = new THREE.PointLight(0xffb44c, 0, 22, 1.55);
-      treeWarmLight.position.set(0, 8.8, 0);
+      const starHalo = makeGlowSprite(0xffe07d, 0.01, 0.92);
+      starHalo.position.set(0, 17.9, 0);
+      scene.add(starHalo);
+
+      const treeWarmLight = new THREE.PointLight(0xffb44c, 0, 24, 1.5);
+      treeWarmLight.position.set(0, 9.0, 0);
       scene.add(treeWarmLight);
 
-      const cabinLight = new THREE.PointLight(0xff9d36, 0, 14, 1.6);
-      cabinLight.position.set(5.6, 2.8, -2.4);
+      const cabinLight = new THREE.PointLight(0xff9d36, 0, 15, 1.6);
+      cabinLight.position.set(8.0, 2.8, -3.5);
       scene.add(cabinLight);
 
-      const lampLight1 = new THREE.PointLight(0xffd275, 0, 11, 1.7);
-      lampLight1.position.set(7.6, 4.6, -1.2);
-      scene.add(lampLight1);
-
-      const lampLight2 = new THREE.PointLight(0xffd275, 0, 11, 1.7);
-      lampLight2.position.set(-4.0, 4.6, 6.5);
-      scene.add(lampLight2);
+      const lampLights = [];
+      const lampHalos = [];
 
       // =========================================================================
-      // 6. PRE-START MAGIC CHRISTMAS CORE & ASSEMBLY SHOCKWAVE RINGS
+      // 6. 3D REAL-TIME SHADER AURORA BOREALIS CURTAINS (NIGHT SKY)
+      // =========================================================================
+      const aurora3DGroup = new THREE.Group();
+      scene.add(aurora3DGroup);
+
+      const auroraUniforms = {
+        uTime: { value: 0 },
+        uIntensity: { value: 0.78 }
+      };
+
+      function createAuroraCurtain(radius, height, yPos, thetaStart, thetaLen, seedShift) {
+        const geo = new THREE.CylinderGeometry(radius, radius * 1.06, height, 72, 10, true, thetaStart, thetaLen);
+        const mat = new THREE.ShaderMaterial({
+          uniforms: {
+            uTime: auroraUniforms.uTime,
+            uIntensity: auroraUniforms.uIntensity,
+            uShift: { value: seedShift }
+          },
+          vertexShader: `
+            uniform float uTime;
+            uniform float uShift;
+            varying vec2 vUv;
+            void main() {
+              vUv = uv;
+              vec3 p = position;
+              float wave = sin(uv.x * 12.0 + uTime * 0.55 + uShift) * 2.8
+                         + cos(uv.x * 7.0 - uTime * 0.35 + uShift * 1.7) * 1.8;
+              p.x += normalize(position.xz).x * wave * (0.4 + uv.y * 0.6);
+              p.z += normalize(position.xz).y * wave * (0.4 + uv.y * 0.6);
+              gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+            }
+          `,
+          fragmentShader: `
+            uniform float uTime;
+            uniform float uIntensity;
+            uniform float uShift;
+            varying vec2 vUv;
+            void main() {
+              float streak1 = sin(vUv.x * 26.0 + uTime * 0.8 + uShift) * 0.5 + 0.5;
+              float streak2 = sin(vUv.x * 48.0 - uTime * 1.15 + vUv.y * 2.0) * 0.5 + 0.5;
+              float curtain = pow(streak1 * 0.65 + streak2 * 0.35, 1.6);
+              float vFade = smoothstep(0.0, 0.25, vUv.y) * smoothstep(1.0, 0.18, vUv.y);
+              float hFade = smoothstep(0.0, 0.14, vUv.x) * smoothstep(1.0, 0.86, vUv.x);
+              vec3 cEmerald = vec3(0.14, 0.92, 0.62);
+              vec3 cCyan    = vec3(0.22, 0.78, 1.0);
+              vec3 cViolet  = vec3(0.62, 0.42, 0.98);
+              vec3 col = mix(cEmerald, cCyan, smoothstep(0.15, 0.65, vUv.y));
+              col = mix(col, cViolet, smoothstep(0.55, 0.98, vUv.y));
+              float alpha = curtain * vFade * hFade * uIntensity * 0.52;
+              gl_FragColor = vec4(col, alpha);
+            }
+          `,
+          transparent: true,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+          side: THREE.DoubleSide
+        });
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.y = yPos;
+        return mesh;
+      }
+
+      aurora3DGroup.add(createAuroraCurtain(58, 22, 32, -Math.PI * 0.85, Math.PI * 1.35, 0.0));
+      aurora3DGroup.add(createAuroraCurtain(70, 26, 36, Math.PI * 0.15, Math.PI * 1.25, 2.4));
+
+      // =========================================================================
+      // 7. MAGIC PRE-START CORE, SKY PILLAR, MAGIC RINGS & WEAVING COMETS
       // =========================================================================
       const magicCoreGroup = new THREE.Group();
-      magicCoreGroup.position.set(0, 8.2, 0);
+      magicCoreGroup.position.set(0, 8.6, 0);
       scene.add(magicCoreGroup);
 
-      const coreMatOuter = new THREE.MeshBasicMaterial({ color: 0xffe48f, transparent: true, opacity: 0.92 });
-      const coreMatInner = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.98 });
-      const coreCrystal = new THREE.Mesh(new THREE.OctahedronGeometry(1.35, 0), coreMatOuter);
-      const coreHeart = new THREE.Mesh(new THREE.OctahedronGeometry(0.75, 0), coreMatInner);
-      magicCoreGroup.add(coreCrystal, coreHeart);
-
-      const coreRingGeo = new THREE.TorusGeometry(2.6, 0.055, 8, 48);
-      const coreRingMat1 = new THREE.MeshBasicMaterial({ color: 0xffd76a, transparent: true, opacity: 0.7 });
-      const coreRingMat2 = new THREE.MeshBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.55 });
-      const coreRing1 = new THREE.Mesh(coreRingGeo, coreRingMat1);
-      const coreRing2 = new THREE.Mesh(new THREE.TorusGeometry(3.3, 0.04, 8, 48), coreRingMat2);
+      const coreCrystal = new THREE.Mesh(
+        new THREE.OctahedronGeometry(1.45, 0),
+        new THREE.MeshBasicMaterial({ color: 0xffe694, transparent: true, opacity: 0.94 })
+      );
+      const coreHeart = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.8, 0),
+        new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.98 })
+      );
+      const coreHalo = makeGlowSprite(0xffe07d, 9.5, 0.8);
+      const coreRing1 = new THREE.Mesh(
+        new THREE.TorusGeometry(2.8, 0.06, 8, 48),
+        new THREE.MeshBasicMaterial({ color: 0xffd76a, transparent: true, opacity: 0.78 })
+      );
+      const coreRing2 = new THREE.Mesh(
+        new THREE.TorusGeometry(3.6, 0.045, 8, 48),
+        new THREE.MeshBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.62 })
+      );
       coreRing1.rotation.x = Math.PI * 0.35;
       coreRing2.rotation.x = -Math.PI * 0.28;
       coreRing2.rotation.y = Math.PI * 0.25;
-      magicCoreGroup.add(coreRing1, coreRing2);
+      const coreLight = new THREE.PointLight(0xffd875, 2.2, 28, 1.45);
+      magicCoreGroup.add(coreCrystal, coreHeart, coreHalo, coreRing1, coreRing2, coreLight);
 
-      const coreLight = new THREE.PointLight(0xffd875, 1.8, 24, 1.5);
-      magicCoreGroup.add(coreLight);
+      // Vertical Celestial Sky Beam (Fires at Assembly Opening & Star Ignition)
+      const skyBeamMat = new THREE.MeshBasicMaterial({
+        color: 0xfff0b0,
+        transparent: true,
+        opacity: 0,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        side: THREE.DoubleSide
+      });
+      const skyBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 2.4, 72, 24, 1, true), skyBeamMat);
+      skyBeam.position.set(0, 34, 0);
+      scene.add(skyBeam);
 
-      // Ground assembly magic rings (expand during Act 1)
-      const groundRingMat1 = new THREE.MeshBasicMaterial({ color: 0xffdf80, transparent: true, opacity: 0, side: THREE.DoubleSide });
-      const groundRingMat2 = new THREE.MeshBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0, side: THREE.DoubleSide });
-      const groundRing1 = new THREE.Mesh(new THREE.RingGeometry(11.4, 11.95, 64), groundRingMat1);
-      const groundRing2 = new THREE.Mesh(new THREE.RingGeometry(13.2, 13.55, 64), groundRingMat2);
+      // Ground Magic Runes / Rings
+      const groundRingMat1 = new THREE.MeshBasicMaterial({ color: 0xffdf80, transparent: true, opacity: 0, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
+      const groundRingMat2 = new THREE.MeshBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
+      const groundRing1 = new THREE.Mesh(new THREE.RingGeometry(12.6, 13.15, 64), groundRingMat1);
+      const groundRing2 = new THREE.Mesh(new THREE.RingGeometry(14.3, 14.7, 64), groundRingMat2);
       groundRing1.rotation.x = -Math.PI / 2;
       groundRing2.rotation.x = -Math.PI / 2;
       groundRing1.position.y = 0.25;
       groundRing2.position.y = 0.15;
       scene.add(groundRing1, groundRing2);
 
-      // Star ignition expanding shockwave ring (Act 4)
-      const shockMat = new THREE.MeshBasicMaterial({ color: 0xffe999, transparent: true, opacity: 0, side: THREE.DoubleSide });
-      const starShockRing = new THREE.Mesh(new THREE.RingGeometry(0.85, 1.35, 48), shockMat);
-      starShockRing.position.set(0, 17.8, 0);
-      starShockRing.rotation.x = Math.PI / 2;
-      scene.add(starShockRing);
+      // Double Expanding Shockwave Rings on Star Ignition
+      const shockMat1 = new THREE.MeshBasicMaterial({ color: 0xffe999, transparent: true, opacity: 0, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
+      const shockMat2 = new THREE.MeshBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
+      const starShock1 = new THREE.Mesh(new THREE.RingGeometry(0.8, 1.35, 48), shockMat1);
+      const starShock2 = new THREE.Mesh(new THREE.RingGeometry(0.7, 1.05, 48), shockMat2);
+      starShock1.position.set(0, 17.8, 0);
+      starShock2.position.set(0, 17.8, 0);
+      starShock1.rotation.x = Math.PI / 2;
+      starShock2.rotation.x = Math.PI / 2.6;
+      scene.add(starShock1, starShock2);
+
+      // 3 Magic Weaving Comets spiraling upward during assembly
+      const weavingComets = [0xffe47a, 0x5ce1ff, 0xff7aa2].map((hex, idx) => {
+        const sp = makeGlowSprite(hex, 2.8, 0.95);
+        sp.visible = false;
+        scene.add(sp);
+        return { sprite: sp, phase: idx * (Math.PI * 2 / 3), emitAccum: 0 };
+      });
 
       // =========================================================================
-      // 7. EPIC VOXEL WONDERLAND BUILDER
+      // 8. GRAND VOXEL WONDERLAND BUILDER (ISLAND + VILLAGE + TREE + TRACK)
       // =========================================================================
       const solidVoxels = [];
       const glossyVoxels = [];
@@ -1135,8 +1188,7 @@
 
       function varyColor(hex, variance = 0.045) {
         const col = new THREE.Color(hex);
-        const shift = (rand() - 0.5) * 2 * variance;
-        col.offsetHSL(0, 0, shift);
+        col.offsetHSL(0, 0, (rand() - 0.5) * 2 * variance);
         return col;
       }
 
@@ -1154,8 +1206,10 @@
           color: col,
           baseColor: col.clone(),
           delay,
-          dropDir: opts.dropDir ?? 1, // 1 = drop from above, -1 = rise from below
-          spin: opts.spin ?? 0.45,
+          flyY: opts.flyY ?? 4.2,
+          swirlRad: opts.swirlRad ?? 1.45,
+          radialFly: opts.radialFly ?? 0.55,
+          spin: opts.spin ?? 0.65,
           twinkle: !!opts.twinkle,
           twinklePhase: rand() * Math.PI * 2,
           twinkleSpeed: randRange(2.4, 4.8),
@@ -1165,6 +1219,8 @@
         });
       }
 
+      const R_TRACK = 6.9;
+
       function buildVoxelWorld() {
         seed = 20261225;
         solidVoxels.length = 0;
@@ -1172,26 +1228,25 @@
         emissiveVoxels.length = 0;
         occupied.clear();
 
-        // A. FLOATING VOXEL SNOWY ISLAND (ACT 1: 0.1s - 1.85s, rising from below)
-        const ISLAND_R = 11.4;
+        // A. FLOATING VOXEL SNOWY ISLAND (ISLAND_R = 12.6)
+        const ISLAND_R = 12.6;
         for (let y = -5; y <= 0; y++) {
           const depth = -y;
-          const maxR = ISLAND_R - depth * 1.42;
-          for (let x = -12; x <= 12; x++) {
-            for (let z = -12; z <= 12; z++) {
+          const maxR = ISLAND_R - depth * 1.52;
+          for (let x = -13; x <= 13; x++) {
+            for (let z = -13; z <= 13; z++) {
               const dist = Math.hypot(x, z);
-              const organicEdge = Math.sin(x * 0.55) * 0.6 + Math.cos(z * 0.55) * 0.6;
+              const organicEdge = Math.sin(x * 0.52) * 0.65 + Math.cos(z * 0.52) * 0.65;
               if (dist > maxR + organicEdge * 0.55) continue;
 
               const isShell = (y === 0) || (dist > maxR - 1.7) || (y === -5);
               if (!isShell) continue;
 
-              // Frozen shimmering ice pond on front-right clearing
-              const inPond = (y === 0) && Math.hypot(x - 1.4, z - 8.2) < 2.25;
-              if (inPond) {
-                const pondDelay = 1.35 + (Math.hypot(x - 1.4, z - 8.2) * 0.1);
-                addVoxel(glossyVoxels, x, 0.04, z, rand() > 0.4 ? 0x8be2ff : 0xaef0ff, pondDelay, {
-                  variance: 0.02, sy: 0.94, dropDir: -1, spin: 0.2
+              // Frozen shimmering ice pond at (1.6, 9.7) — cleanly outside railway
+              const pondDist = Math.hypot(x - 1.6, z - 9.7);
+              if (y === 0 && pondDist < 2.05) {
+                addVoxel(glossyVoxels, x, 0.05, z, rand() > 0.35 ? 0x8be2ff : 0xbef5ff, 1.35 + pondDist * 0.08, {
+                  variance: 0.02, sy: 0.94, flyY: -4.5, swirlRad: 1.2, radialFly: 0.4
                 });
                 continue;
               }
@@ -1207,28 +1262,39 @@
                 color = rand() > 0.4 ? 0x7a8594 : 0x626d7c;
               }
 
-              const delay = 0.08 + (y + 5) * 0.2 + (dist / ISLAND_R) * 0.48 + rand() * 0.1;
-              addVoxel(solidVoxels, x, y, z, color, delay, { variance: 0.03, dropDir: -1, spin: 0.35 });
+              const delay = 0.08 + (y + 5) * 0.19 + (dist / ISLAND_R) * 0.48 + rand() * 0.1;
+              addVoxel(solidVoxels, x, y, z, color, delay, {
+                variance: 0.03, flyY: -5.5, swirlRad: 1.6, radialFly: 0.65
+              });
             }
           }
         }
 
-        // Snow drifts around edges
-        const driftSpots = [
-          [-9, -3], [-8, -4], [-9, -2], [-8, -3],
-          [-2, -9], [-1, -9], [0, -9], [-1, -8],
-          [8, 5], [9, 4], [8, 4], [7, 5],
-          [-6, -7], [-5, -8], [4, 9], [5, 8]
-        ];
-        driftSpots.forEach(([dx, dz]) => {
-          addVoxel(solidVoxels, dx, 1, dz, 0xf4f9ff, 1.65 + rand() * 0.28, { variance: 0.02, dropDir: 1 });
-        });
+        // B. POLAR EXPRESS CIRCULAR RAILWAY TRACK (R = 6.9, Act 1.5 -> 2.4s)
+        const SLEEPER_COUNT = 44;
+        for (let i = 0; i < SLEEPER_COUNT; i++) {
+          const ang = (i / SLEEPER_COUNT) * Math.PI * 2;
+          const sx = Math.cos(ang) * R_TRACK;
+          const sz = Math.sin(ang) * R_TRACK;
+          const d = 1.6 + (i / SLEEPER_COUNT) * 0.85;
+          addVoxel(solidVoxels, sx, 0.56, sz, 0x5d3a1f, d, {
+            allowOverlap: true, sx: 0.72, sy: 0.14, sz: 0.72, flyY: 3.5, swirlRad: 0.8
+          });
+          // Inner & outer metallic rail segments
+          addVoxel(glossyVoxels, Math.cos(ang) * (R_TRACK - 0.34), 0.66, Math.sin(ang) * (R_TRACK - 0.34), 0xd8e2ec, d + 0.06, {
+            allowOverlap: true, exactColor: true, sx: 0.22, sy: 0.12, sz: 0.22, flyY: 3.0, swirlRad: 0.6
+          });
+          addVoxel(glossyVoxels, Math.cos(ang) * (R_TRACK + 0.34), 0.66, Math.sin(ang) * (R_TRACK + 0.34), 0xd8e2ec, d + 0.06, {
+            allowOverlap: true, exactColor: true, sx: 0.22, sy: 0.12, sz: 0.22, flyY: 3.0, swirlRad: 0.6
+          });
+        }
 
-        // B. MINI VOXEL PINE TREES (ACT 2: 2.0s - 2.9s)
+        // C. MINI SNOWY PINE TREES AROUND THE RIM
         const miniPines = [
-          { x: -7.8, z: -4.4, scale: 1.0, delay: 2.05 },
-          { x: -1.6, z: -8.2, scale: 0.9, delay: 2.25 },
-          { x:  8.2, z:  2.4, scale: 0.92, delay: 2.45 }
+          { x: -9.2, z: -4.8, scale: 1.05, delay: 2.0 },
+          { x: -1.8, z: -9.8, scale: 0.95, delay: 2.2 },
+          { x:  9.4, z:  3.6, scale: 0.98, delay: 2.4 },
+          { x: -9.8, z:  0.4, scale: 0.85, delay: 2.55 }
         ];
         miniPines.forEach((mp) => {
           const s = mp.scale;
@@ -1245,11 +1311,11 @@
               for (let dz = -bound; dz <= bound; dz++) {
                 if (Math.hypot(dx, dz) > ly.r + 0.15) continue;
                 const col = idx % 2 === 0 ? 0x1a5f37 : 0x227444;
-                addVoxel(solidVoxels, mp.x + dx * 0.85 * s, ly.dy * s, mp.z + dz * 0.85 * s, col, mp.delay + 0.18 + idx * 0.12, {
-                  allowOverlap: true, sx: 0.88 * s, sy: 0.92 * s, sz: 0.88 * s, variance: 0.04
+                addVoxel(solidVoxels, mp.x + dx * 0.85 * s, ly.dy * s, mp.z + dz * 0.85 * s, col, mp.delay + 0.16 + idx * 0.11, {
+                  allowOverlap: true, sx: 0.88 * s, sy: 0.92 * s, sz: 0.88 * s, variance: 0.04, flyY: 5.0
                 });
-                if (idx >= 1 && Math.hypot(dx, dz) >= ly.r - 0.5 && rand() < 0.45) {
-                  addVoxel(solidVoxels, mp.x + dx * 0.85 * s, (ly.dy + 0.52) * s, mp.z + dz * 0.85 * s, 0xf2f8ff, mp.delay + 0.3 + idx * 0.12, {
+                if (idx >= 1 && Math.hypot(dx, dz) >= ly.r - 0.5 && rand() < 0.48) {
+                  addVoxel(solidVoxels, mp.x + dx * 0.85 * s, (ly.dy + 0.52) * s, mp.z + dz * 0.85 * s, 0xf2f8ff, mp.delay + 0.28 + idx * 0.11, {
                     allowOverlap: true, sx: 0.8 * s, sy: 0.25 * s, sz: 0.8 * s, variance: 0.02
                   });
                 }
@@ -1258,27 +1324,38 @@
           });
         });
 
-        // C. GLOWING VICTORIAN LAMP POSTS (ACT 2: 2.5s - 3.1s)
-        const lamps = [
-          { x: 7.6, z: -1.2, delay: 2.55 },
-          { x: -4.0, z: 6.5, delay: 2.75 }
+        // D. 3 GLOWING VICTORIAN LAMP POSTS (OUTSIDE TRACK)
+        const lampCoords = [
+          { x:  8.5, z:  0.2, delay: 2.45 },
+          { x: -5.0, z:  7.6, delay: 2.65 },
+          { x:  3.8, z: -8.3, delay: 2.85 }
         ];
-        lamps.forEach((lp) => {
+        lampCoords.forEach((lp) => {
           addVoxel(solidVoxels, lp.x, 1.0, lp.z, 0x262d38, lp.delay, { allowOverlap: true, sx: 0.65, sy: 0.45, sz: 0.65 });
           for (let y = 1.6; y <= 3.8; y += 0.7) {
             addVoxel(solidVoxels, lp.x, y, lp.z, 0x1f2630, lp.delay + 0.12, { allowOverlap: true, sx: 0.26, sy: 0.72, sz: 0.26 });
           }
-          addVoxel(emissiveVoxels, lp.x, 4.45, lp.z, 0xffe082, lp.delay + 0.28, {
-            allowOverlap: true, exactColor: true, isWindow: true, sx: 0.62, sy: 0.68, sz: 0.62
+          addVoxel(emissiveVoxels, lp.x, 4.45, lp.z, 0xffe28a, lp.delay + 0.28, {
+            allowOverlap: true, exactColor: true, isWindow: true, sx: 0.64, sy: 0.7, sz: 0.64
           });
-          addVoxel(solidVoxels, lp.x, 4.92, lp.z, 0x1f2630, lp.delay + 0.34, { allowOverlap: true, sx: 0.86, sy: 0.22, sz: 0.86 });
-          addVoxel(solidVoxels, lp.x, 5.1, lp.z, 0xf2f8ff, lp.delay + 0.38, { allowOverlap: true, sx: 0.72, sy: 0.16, sz: 0.72 });
+          addVoxel(solidVoxels, lp.x, 4.94, lp.z, 0x1f2630, lp.delay + 0.34, { allowOverlap: true, sx: 0.86, sy: 0.22, sz: 0.86 });
+          addVoxel(solidVoxels, lp.x, 5.12, lp.z, 0xf2f8ff, lp.delay + 0.38, { allowOverlap: true, sx: 0.72, sy: 0.16, sz: 0.72 });
+
+          const pl = new THREE.PointLight(0xffd275, 0, 12, 1.7);
+          pl.position.set(lp.x, 4.6, lp.z);
+          scene.add(pl);
+          lampLights.push({ light: pl, delay: lp.delay + 0.3 });
+
+          const hl = makeGlowSprite(0xffd875, 0.01, 0.78);
+          hl.position.set(lp.x, 4.5, lp.z);
+          scene.add(hl);
+          lampHalos.push({ sprite: hl, delay: lp.delay + 0.3 });
         });
 
-        // D. FESTIVE CANDY CANES (ACT 2: 2.8s)
+        // E. FESTIVE CANDY CANES
         const canes = [
-          { x: 4.8, z: 5.8, dir: 1, delay: 2.85 },
-          { x: -7.6, z: 1.0, dir: -1, delay: 2.95 }
+          { x:  5.8, z:  7.2, dir: 1, delay: 2.85 },
+          { x: -7.4, z: -7.2, dir: -1, delay: 2.95 }
         ];
         canes.forEach((cn) => {
           for (let i = 0; i < 5; i++) {
@@ -1291,9 +1368,9 @@
           addVoxel(glossyVoxels, cn.x + cn.dir * 0.74, 2.92, cn.z, 0xe5253d, cn.delay + 0.34, { allowOverlap: true, exactColor: true, sx: 0.38, sy: 0.48, sz: 0.38 });
         });
 
-        // E. VOXEL SNOWMAN (ACT 2: 2.1s - 2.9s)
-        const smX = -6.5, smZ = 4.6;
-        const smD = 2.1;
+        // F. VOXEL SNOWMAN AT (-8.0, 5.2)
+        const smX = -8.0, smZ = 5.2;
+        const smD = 2.15;
         for (let dy = 0; dy < 2; dy++) {
           for (let dx = -0.5; dx <= 0.5; dx += 1) {
             for (let dz = -0.5; dz <= 0.5; dz += 1) {
@@ -1316,43 +1393,30 @@
         addVoxel(solidVoxels, smX - 1.15, 3.35, smZ - 0.1, 0x6b4423, smD + 0.48, { allowOverlap: true, exactColor: true, sx: 0.95, sy: 0.2, sz: 0.2 });
         addVoxel(solidVoxels, smX + 1.15, 3.45, smZ + 0.1, 0x6b4423, smD + 0.48, { allowOverlap: true, exactColor: true, sx: 0.95, sy: 0.2, sz: 0.2 });
 
-        // F. MINI VOXEL LOG CABIN (ACT 2: 1.95s - 3.0s)
-        const cbX = 6.2, cbZ = -4.8;
+        // G. COZY LOG CABIN AT (8.4, -5.6)
+        const cbX = 8.4, cbZ = -5.6;
         const cbD = 1.95;
         for (let dy = 0; dy < 3; dy++) {
           for (let dx = -2; dx <= 2; dx++) {
             for (let dz = -2; dz <= 1; dz++) {
               const isEdge = (dx === -2 || dx === 2 || dz === -2 || dz === 1);
               if (!isEdge) continue;
-
-              const vx = cbX + dx;
-              const vy = 1 + dy;
-              const vz = cbZ + dz;
+              const vx = cbX + dx, vy = 1 + dy, vz = cbZ + dz;
               const isFront = (dz === 1);
 
               if (isFront && dx === 1 && dy <= 1) {
                 addVoxel(solidVoxels, vx, vy, vz, 0x4a2c16, cbD + dy * 0.14, { allowOverlap: true, variance: 0.02 });
                 continue;
               }
-              if (isFront && dx === -1 && dy === 1) {
-                addVoxel(emissiveVoxels, vx, vy, vz, 0xffca57, cbD + 0.48, {
-                  allowOverlap: true, exactColor: true, isWindow: true
-                });
+              if ((isFront && dx === -1 && dy === 1) || (dx === -2 && dz === -1 && dy === 1)) {
+                addVoxel(emissiveVoxels, vx, vy, vz, 0xffca57, cbD + 0.48, { allowOverlap: true, exactColor: true, isWindow: true });
                 continue;
               }
-              if (dx === -2 && dz === -1 && dy === 1) {
-                addVoxel(emissiveVoxels, vx, vy, vz, 0xffca57, cbD + 0.48, {
-                  allowOverlap: true, exactColor: true, isWindow: true
-                });
-                continue;
-              }
-
               const logCol = (dy % 2 === 0) ? 0x7d4e2d : 0x693f22;
               addVoxel(solidVoxels, vx, vy, vz, logCol, cbD + dy * 0.14 + Math.abs(dx) * 0.04, { allowOverlap: true, variance: 0.03 });
             }
           }
         }
-
         for (let r = 0; r < 3; r++) {
           const halfW = 2 - r;
           const ry = 4 + r;
@@ -1367,9 +1431,7 @@
           }
         }
         for (let dz = -2.5; dz <= 1.5; dz += 1) {
-          addVoxel(solidVoxels, cbX, 6.8, cbZ + dz, 0xf6fbff, cbD + 0.95, {
-            allowOverlap: true, sy: 0.65, variance: 0.015
-          });
+          addVoxel(solidVoxels, cbX, 6.8, cbZ + dz, 0xf6fbff, cbD + 0.95, { allowOverlap: true, sy: 0.65, variance: 0.015 });
         }
         for (let cy = 5; cy <= 7; cy++) {
           addVoxel(solidVoxels, cbX + 1.6, cy, cbZ - 1.4, 0x7b8694, cbD + 0.85 + (cy - 5) * 0.1, {
@@ -1377,12 +1439,12 @@
           });
         }
 
-        // G. GRAND VOXEL CHRISTMAS TREE (ACT 3: SPIRAL BUILD 2.4s - 6.8s)
+        // H. GRAND VOXEL CHRISTMAS TREE (HELIX VORTEX ASSEMBLY 2.3s -> 6.8s)
         for (let y = 1; y <= 5; y++) {
           for (let x = 0; x <= 1; x++) {
             for (let z = 0; z <= 1; z++) {
               const col = (x + y + z) % 2 === 0 ? 0x6d4525 : 0x5b371b;
-              addVoxel(solidVoxels, x - 0.5, y, z - 0.5, col, 2.15 + (y - 1) * 0.12, { variance: 0.03, dropDir: -1 });
+              addVoxel(solidVoxels, x - 0.5, y, z - 0.5, col, 2.15 + (y - 1) * 0.12, { variance: 0.03, flyY: -3.5, swirlRad: 1.0 });
             }
           }
         }
@@ -1411,7 +1473,7 @@
           const y = tier.y;
           const R = tier.r;
           const bound = Math.ceil(R) + 1;
-          const baseDelay = 2.8 + tIdx * 0.23;
+          const baseDelay = 2.75 + tIdx * 0.23;
 
           for (let x = -bound; x <= bound; x++) {
             for (let z = -bound; z <= bound; z++) {
@@ -1424,23 +1486,24 @@
               const spiralDelay = baseDelay + angleNorm * 0.38 + rand() * 0.08;
 
               const roll = rand();
-              if (isOuter && y >= 5 && y <= 14 && roll < 0.105) {
+              if (isOuter && y >= 5 && y <= 14 && roll < 0.11) {
                 const lCol = lightColors[Math.floor(rand() * lightColors.length)];
                 addVoxel(emissiveVoxels, x, y, z, lCol, spiralDelay + 0.32, {
-                  exactColor: true, twinkle: true, sx: 0.86, sy: 0.86, sz: 0.86, spin: 0.9
+                  exactColor: true, twinkle: true, sx: 0.86, sy: 0.86, sz: 0.86, flyY: 6.5, swirlRad: 2.2, radialFly: 0.9
                 });
-              } else if (isOuter && y >= 4 && y <= 13 && roll < 0.19) {
+              } else if (isOuter && y >= 4 && y <= 13 && roll < 0.195) {
                 const oCol = ornamentColors[Math.floor(rand() * ornamentColors.length)];
                 addVoxel(glossyVoxels, x, y, z, oCol, spiralDelay + 0.28, {
-                  variance: 0.02, sx: 0.94, sy: 0.94, sz: 0.94, spin: 0.8
+                  variance: 0.02, sx: 0.94, sy: 0.94, sz: 0.94, flyY: 6.0, swirlRad: 2.0, radialFly: 0.85
                 });
               } else {
                 const pCol = pineShades[Math.floor(rand() * pineShades.length)];
-                addVoxel(solidVoxels, x, y, z, pCol, spiralDelay, { variance: 0.04, spin: 0.55 });
-
+                addVoxel(solidVoxels, x, y, z, pCol, spiralDelay, {
+                  variance: 0.04, flyY: 5.2, swirlRad: 1.85, radialFly: 0.7
+                });
                 if (isOuter && rand() < tier.snow) {
                   addVoxel(solidVoxels, x, y + 0.65, z, 0xf2f8ff, spiralDelay + 0.16, {
-                    allowOverlap: true, variance: 0.02, sx: 0.92, sy: 0.32, sz: 0.92
+                    allowOverlap: true, variance: 0.02, sx: 0.92, sy: 0.32, sz: 0.92, flyY: 6.0
                   });
                 }
               }
@@ -1448,111 +1511,84 @@
           }
         });
 
-        // SPIRAL GOLDEN FAIRY-LIGHT GARLAND SWEEPING UP THE TREE (5.75s - 6.95s)
-        const GARLAND_STEPS = 72;
+        // SPIRAL GOLDEN FAIRY-LIGHT GARLAND SWEEPING UP THE TREE
+        const GARLAND_STEPS = 84;
         for (let i = 0; i < GARLAND_STEPS; i++) {
           const f = i / (GARLAND_STEPS - 1);
-          const gy = 4.3 + f * 11.4;
-          const gr = (5.25 * (1 - f * 0.84)) + Math.sin(f * Math.PI * 4) * 0.32;
-          const ga = f * Math.PI * 2 * 4.2;
+          const gy = 4.25 + f * 11.55;
+          const gr = (5.3 * (1 - f * 0.85)) + Math.sin(f * Math.PI * 4) * 0.32;
+          const ga = f * Math.PI * 2 * 4.5;
           const gx = Math.cos(ga) * gr;
           const gz = Math.sin(ga) * gr;
-          const gCol = i % 3 === 0 ? 0xfff3b0 : (i % 3 === 1 ? 0xffcb47 : 0xffdf7a);
-          addVoxel(emissiveVoxels, gx, gy, gz, gCol, 5.75 + f * 1.18, {
-            allowOverlap: true,
-            exactColor: true,
-            twinkle: true,
-            isGarland: true,
-            sx: 0.32, sy: 0.32, sz: 0.32,
-            spin: 1.2
+          const gCol = i % 3 === 0 ? 0xfff5bd : (i % 3 === 1 ? 0xffcb47 : 0xffdf7a);
+          addVoxel(emissiveVoxels, gx, gy, gz, gCol, 5.7 + f * 1.25, {
+            allowOverlap: true, exactColor: true, twinkle: true, isGarland: true,
+            sx: 0.33, sy: 0.33, sz: 0.33, flyY: 3.5, swirlRad: 1.5
           });
         }
 
-        // H. WRAPPED GIFTS BOUNCING IN AROUND THE TREE (5.0s - 6.4s)
+        // I. WRAPPED GIFTS (ALL KEPT CLEANLY INSIDE R <= 5.2)
         const giftSpecs = [
-          { x: -3.5, z:  3.0, w: 2, h: 2, d: 2, box: 0xd9263e, rib: 0xffd24c },
-          { x:  3.2, z:  3.2, w: 2, h: 2, d: 2, box: 0x267be0, rib: 0xf4f8ff },
-          { x:  0.0, z:  4.6, w: 2, h: 1, d: 2, box: 0xe6a825, rib: 0xc92238 },
-          { x: -4.2, z: -2.4, w: 2, h: 2, d: 2, box: 0x1e9b64, rib: 0xffdc70 },
-          { x:  2.2, z: -4.4, w: 2, h: 2, d: 2, box: 0x9b3ae0, rib: 0xffe07d },
-          { x: -1.4, z: -4.6, w: 2, h: 1, d: 2, box: 0xe04868, rib: 0xffffff },
-          { x:  5.0, z:  0.8, w: 2, h: 2, d: 2, box: 0x1c9999, rib: 0xffd24c },
-          { x: -5.2, z:  0.6, w: 2, h: 1, d: 2, box: 0xe86c2c, rib: 0xfff0c2 },
-          { x: -3.5, z:  3.0, y0: 3, w: 1, h: 1, d: 1, box: 0x249c68, rib: 0xffe066 }
+          { x: -3.4, z:  2.8, w: 2, h: 2, d: 2, box: 0xd9263e, rib: 0xffd24c },
+          { x:  3.1, z:  3.0, w: 2, h: 2, d: 2, box: 0x267be0, rib: 0xf4f8ff },
+          { x:  0.0, z:  4.2, w: 2, h: 1, d: 2, box: 0xe6a825, rib: 0xc92238 },
+          { x: -3.8, z: -2.4, w: 2, h: 2, d: 2, box: 0x1e9b64, rib: 0xffdc70 },
+          { x:  2.2, z: -4.0, w: 2, h: 2, d: 2, box: 0x9b3ae0, rib: 0xffe07d },
+          { x: -1.4, z: -4.2, w: 2, h: 1, d: 2, box: 0xe04868, rib: 0xffffff },
+          { x:  4.5, z:  0.6, w: 2, h: 2, d: 2, box: 0x1c9999, rib: 0xffd24c },
+          { x: -4.6, z:  0.4, w: 2, h: 1, d: 2, box: 0xe86c2c, rib: 0xfff0c2 },
+          { x: -3.4, z:  2.8, y0: 3, w: 1, h: 1, d: 1, box: 0x249c68, rib: 0xffe066 }
         ];
-
         giftSpecs.forEach((g, gIdx) => {
           const yStart = g.y0 || 1;
-          const baseD = 5.05 + gIdx * 0.14;
+          const baseD = 5.0 + gIdx * 0.14;
           const offX = (g.w - 1) * 0.5;
           const offZ = (g.d - 1) * 0.5;
-
           for (let dy = 0; dy < g.h; dy++) {
             for (let dx = 0; dx < g.w; dx++) {
               for (let dz = 0; dz < g.d; dz++) {
-                const vx = g.x + dx - offX;
-                const vy = yStart + dy;
-                const vz = g.z + dz - offZ;
-                addVoxel(solidVoxels, vx, vy, vz, g.box, baseD + dy * 0.08, { allowOverlap: true, variance: 0.03, spin: 0.65 });
+                addVoxel(solidVoxels, g.x + dx - offX, yStart + dy, g.z + dz - offZ, g.box, baseD + dy * 0.08, {
+                  allowOverlap: true, variance: 0.03, flyY: 6.5, swirlRad: 1.2
+                });
               }
             }
           }
-
           const ribH = g.h + 0.06;
           const ribY = yStart + (g.h - 1) * 0.5;
-          addVoxel(glossyVoxels, g.x, ribY, g.z, g.rib, baseD + 0.16, {
-            allowOverlap: true, exactColor: true, sx: g.w + 0.08, sy: ribH, sz: 0.28
-          });
-          addVoxel(glossyVoxels, g.x, ribY, g.z, g.rib, baseD + 0.16, {
-            allowOverlap: true, exactColor: true, sx: 0.28, sy: ribH, sz: g.d + 0.08
-          });
+          addVoxel(glossyVoxels, g.x, ribY, g.z, g.rib, baseD + 0.16, { allowOverlap: true, exactColor: true, sx: g.w + 0.08, sy: ribH, sz: 0.28 });
+          addVoxel(glossyVoxels, g.x, ribY, g.z, g.rib, baseD + 0.16, { allowOverlap: true, exactColor: true, sx: 0.28, sy: ribH, sz: g.d + 0.08 });
           const bowY = yStart + g.h - 0.35;
-          addVoxel(glossyVoxels, g.x - 0.26, bowY, g.z, g.rib, baseD + 0.22, {
-            allowOverlap: true, exactColor: true, sx: 0.34, sy: 0.28, sz: 0.28
-          });
-          addVoxel(glossyVoxels, g.x + 0.26, bowY, g.z, g.rib, baseD + 0.22, {
-            allowOverlap: true, exactColor: true, sx: 0.34, sy: 0.28, sz: 0.28
-          });
+          addVoxel(glossyVoxels, g.x - 0.26, bowY, g.z, g.rib, baseD + 0.22, { allowOverlap: true, exactColor: true, sx: 0.34, sy: 0.28, sz: 0.28 });
+          addVoxel(glossyVoxels, g.x + 0.26, bowY, g.z, g.rib, baseD + 0.22, { allowOverlap: true, exactColor: true, sx: 0.34, sy: 0.28, sz: 0.28 });
         });
 
-        // I. GRAND PEAK STAR (ACT 4: 7.05s - 7.45s)
+        // J. GRAND PEAK STAR (7.05s -> 7.45s)
         const starDelay = 7.05;
         const starBlocks = [
-          [0, 17.8, 0, 1.12, 1.12, 1.12, 0xfff8c8],
-          [0, 18.85, 0, 0.74, 1.0, 0.74, 0xffdb4d],
-          [0, 16.85, 0, 0.74, 0.88, 0.74, 0xffcf33],
-          [-0.98, 17.8, 0, 0.96, 0.74, 0.74, 0xffdb4d],
-          [ 0.98, 17.8, 0, 0.96, 0.74, 0.74, 0xffdb4d],
-          [0, 17.8, -0.98, 0.74, 0.74, 0.96, 0xffdb4d],
-          [0, 17.8,  0.98, 0.74, 0.74, 0.96, 0xffdb4d],
-          [-0.68, 18.48, 0, 0.48, 0.48, 0.48, 0xffe670],
-          [ 0.68, 18.48, 0, 0.48, 0.48, 0.48, 0xffe670],
-          [-0.68, 17.12, 0, 0.48, 0.48, 0.48, 0xffc830],
-          [ 0.68, 17.12, 0, 0.48, 0.48, 0.48, 0xffc830]
+          [0, 17.85, 0, 1.15, 1.15, 1.15, 0xfff9d0],
+          [0, 18.92, 0, 0.76, 1.05, 0.76, 0xffdb4d],
+          [0, 16.85, 0, 0.76, 0.88, 0.76, 0xffcf33],
+          [-1.02, 17.85, 0, 1.0, 0.76, 0.76, 0xffdb4d],
+          [ 1.02, 17.85, 0, 1.0, 0.76, 0.76, 0xffdb4d],
+          [0, 17.85, -1.02, 0.76, 0.76, 1.0, 0xffdb4d],
+          [0, 17.85,  1.02, 0.76, 0.76, 1.0, 0xffdb4d],
+          [-0.7, 18.55, 0, 0.5, 0.5, 0.5, 0xffe670],
+          [ 0.7, 18.55, 0, 0.5, 0.5, 0.5, 0xffe670],
+          [-0.7, 17.15, 0, 0.5, 0.5, 0.5, 0xffc830],
+          [ 0.7, 17.15, 0, 0.5, 0.5, 0.5, 0xffc830]
         ];
         starBlocks.forEach(([sx, sy, sz, w, h, d, col], idx) => {
           addVoxel(emissiveVoxels, sx, sy, sz, col, starDelay + idx * 0.032, {
-            allowOverlap: true, exactColor: true, isStar: true, sx: w, sy: h, sz: d, spin: 1.5
+            allowOverlap: true, exactColor: true, isStar: true, sx: w, sy: h, sz: d, flyY: 9.0, swirlRad: 3.14
           });
         });
       }
 
       buildVoxelWorld();
 
-      const solidMat = new THREE.MeshStandardMaterial({
-        color: 0xffffff,
-        map: voxelTex,
-        roughness: 0.85,
-        metalness: 0.04
-      });
-      const glossyMat = new THREE.MeshStandardMaterial({
-        color: 0xffffff,
-        roughness: 0.18,
-        metalness: 0.55
-      });
-      const emissiveMat = new THREE.MeshBasicMaterial({
-        color: 0xffffff
-      });
+      const solidMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: voxelTex, roughness: 0.85, metalness: 0.04 });
+      const glossyMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.18, metalness: 0.56 });
+      const emissiveMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
 
       function createInstancedFromList(list, material, castShadow, receiveShadow) {
         const mesh = new THREE.InstancedMesh(boxGeo, material, list.length);
@@ -1578,26 +1614,226 @@
       const glossyMesh = createInstancedFromList(glossyVoxels, glossyMat, true, true);
       const emissiveMesh = createInstancedFromList(emissiveVoxels, emissiveMat, false, false);
 
+      function makeVoxelPart(w, h, d, hex, x, y, z, emissive = false) {
+        const mat = emissive
+          ? new THREE.MeshBasicMaterial({ color: hex })
+          : new THREE.MeshStandardMaterial({ color: hex, roughness: 0.76, metalness: 0.1 });
+        const m = new THREE.Mesh(boxGeo, mat);
+        m.scale.set(w, h, d);
+        m.position.set(x, y, z);
+        if (!emissive) { m.castShadow = true; m.receiveShadow = true; }
+        return m;
+      }
+
       // =========================================================================
-      // 8. 3D VOXEL FIREWORKS ENGINE (INSTANCED, 60FPS)
+      // 9. POLAR EXPRESS 3D VOXEL TRAIN (CHUGGING AROUND TRACK + STEAM!)
       // =========================================================================
-      const FW_COUNT = 260;
+      const trainGroup = new THREE.Group();
+      scene.add(trainGroup);
+
+      function createLocomotive() {
+        const g = new THREE.Group();
+        // Chassis & Wheels
+        g.add(makeVoxelPart(0.86, 0.24, 1.95, 0x1e242c, 0, 0.28, 0));
+        [-0.44, 0.44].forEach((wx) => {
+          [-0.65, 0.0, 0.65].forEach((wz) => {
+            g.add(makeVoxelPart(0.14, 0.34, 0.34, 0xf6c343, wx, 0.2, wz));
+          });
+        });
+        // Boiler (crimson + gold bands)
+        g.add(makeVoxelPart(0.76, 0.72, 1.15, 0xc91e36, 0, 0.76, 0.28));
+        g.add(makeVoxelPart(0.82, 0.76, 0.12, 0xffd24c, 0, 0.76, 0.68));
+        g.add(makeVoxelPart(0.82, 0.76, 0.12, 0xffd24c, 0, 0.76, -0.05));
+        // Cab
+        g.add(makeVoxelPart(0.88, 1.05, 0.72, 0xb0182e, 0, 0.92, -0.58));
+        g.add(makeVoxelPart(0.96, 0.16, 0.84, 0x1e242c, 0, 1.48, -0.58));
+        g.add(makeVoxelPart(0.92, 0.32, 0.38, 0xffe082, 0, 1.06, -0.58, true));
+        // Smokestack + Cowcatcher
+        g.add(makeVoxelPart(0.28, 0.56, 0.28, 0x1e242c, 0, 1.35, 0.62));
+        g.add(makeVoxelPart(0.38, 0.14, 0.38, 0xffd24c, 0, 1.62, 0.62));
+        g.add(makeVoxelPart(0.76, 0.28, 0.34, 0xf6c343, 0, 0.26, 1.08));
+        // Bright Headlight + Glow Halo
+        g.add(makeVoxelPart(0.28, 0.28, 0.18, 0xfff8cc, 0, 0.94, 0.9, true));
+        const hlSprite = makeGlowSprite(0xffe999, 2.2, 0.9);
+        hlSprite.position.set(0, 0.94, 1.05);
+        g.add(hlSprite);
+        return g;
+      }
+
+      function createTrainCar(bodyHex, isGiftCar) {
+        const g = new THREE.Group();
+        g.add(makeVoxelPart(0.82, 0.22, 1.5, 0x1e242c, 0, 0.26, 0));
+        [-0.42, 0.42].forEach((wx) => {
+          [-0.45, 0.45].forEach((wz) => {
+            g.add(makeVoxelPart(0.14, 0.3, 0.3, 0xf6c343, wx, 0.18, wz));
+          });
+        });
+        if (isGiftCar) {
+          g.add(makeVoxelPart(0.82, 0.46, 1.4, bodyHex, 0, 0.6, 0));
+          g.add(makeVoxelPart(0.46, 0.46, 0.46, 0x267be0, -0.14, 1.02, 0.26));
+          g.add(makeVoxelPart(0.42, 0.42, 0.42, 0xffd24c, 0.16, 0.98, -0.28));
+          g.add(makeVoxelPart(0.34, 0.34, 0.34, 0x24a366, 0.04, 1.36, 0.04));
+        } else {
+          g.add(makeVoxelPart(0.84, 0.88, 1.42, bodyHex, 0, 0.82, 0));
+          g.add(makeVoxelPart(0.92, 0.15, 1.54, 0xf2f8ff, 0, 1.3, 0));
+          g.add(makeVoxelPart(0.88, 0.32, 0.3, 0xffdf80, 0, 0.9, 0.34, true));
+          g.add(makeVoxelPart(0.88, 0.32, 0.3, 0xffdf80, 0, 0.9, -0.34, true));
+        }
+        return g;
+      }
+
+      const trainCars = [
+        { mesh: createLocomotive(), arcOffset: 0.0 },
+        { mesh: createTrainCar(0x1b7a46, false), arcOffset: -0.31 },
+        { mesh: createTrainCar(0xd6243a, true),  arcOffset: -0.59 }
+      ];
+      trainCars.forEach((c) => {
+        c.mesh.scale.set(0.001, 0.001, 0.001);
+        trainGroup.add(c.mesh);
+      });
+
+      const trainLight = new THREE.PointLight(0xffe699, 0, 9.5, 1.7);
+      scene.add(trainLight);
+
+      // Train steam puffs
+      const TRAIN_STEAM_COUNT = 12;
+      const trainSteamMat = new THREE.MeshBasicMaterial({ color: 0xf4f9ff, transparent: true, opacity: 0.65 });
+      const trainSteams = Array.from({ length: TRAIN_STEAM_COUNT }, () => {
+        const m = new THREE.Mesh(boxGeo, trainSteamMat);
+        m.visible = false;
+        scene.add(m);
+        return { mesh: m, active: false, life: 0, maxLife: 1.2, x: 0, y: 0, z: 0, vx: 0, vz: 0 };
+      });
+      let trainSteamCursor = 0;
+      let trainSteamAccum = 0;
+
+      // =========================================================================
+      // 10. SKATING VOXEL PENGUIN ON THE FROZEN ICE POND
+      // =========================================================================
+      const penguinGroup = new THREE.Group();
+      penguinGroup.add(makeVoxelPart(0.54, 0.72, 0.48, 0x1b222c, 0, 0.42, 0));
+      penguinGroup.add(makeVoxelPart(0.4, 0.56, 0.14, 0xf7fbff, 0, 0.4, 0.22));
+      penguinGroup.add(makeVoxelPart(0.44, 0.4, 0.42, 0x1b222c, 0, 0.96, 0.02));
+      penguinGroup.add(makeVoxelPart(0.18, 0.12, 0.22, 0xf97316, 0, 0.94, 0.28)); // beak
+      penguinGroup.add(makeVoxelPart(0.46, 0.12, 0.46, 0xe11d48, 0, 0.76, 0.02)); // scarf
+      penguinGroup.add(makeVoxelPart(0.14, 0.42, 0.24, 0x1b222c, -0.32, 0.46, 0));
+      penguinGroup.add(makeVoxelPart(0.14, 0.42, 0.24, 0x1b222c,  0.32, 0.46, 0));
+      penguinGroup.add(makeVoxelPart(0.18, 0.1, 0.28, 0xf97316, -0.14, 0.06, 0.08));
+      penguinGroup.add(makeVoxelPart(0.18, 0.1, 0.28, 0xf97316,  0.14, 0.06, 0.08));
+      penguinGroup.scale.set(0.001, 0.001, 0.001);
+      scene.add(penguinGroup);
+
+      // =========================================================================
+      // 11. 3 FLOATING SATELLITE CRYSTAL MINI-ISLANDS
+      // =========================================================================
+      const satellites = [];
+      const satSpecs = [
+        { r: 19.8, y: 10.5, ang: 0.4, spd: 0.085, crystalCol: 0x67e8f9 },
+        { r: 21.5, y: 5.8,  ang: 2.5, spd: 0.068, crystalCol: 0xffe07d },
+        { r: 20.2, y: 13.8, ang: 4.5, spd: 0.075, crystalCol: 0xc084fc }
+      ];
+      satSpecs.forEach((sp) => {
+        const g = new THREE.Group();
+        g.add(makeVoxelPart(2.2, 0.65, 2.2, 0xf2f8ff, 0, 0, 0));
+        g.add(makeVoxelPart(1.6, 0.7, 1.6, 0x7a5233, 0, -0.65, 0));
+        g.add(makeVoxelPart(0.95, 0.85, 0.95, 0x6b7785, 0, -1.35, 0));
+        // Tiny pine + glowing crystal
+        g.add(makeVoxelPart(0.32, 0.5, 0.32, 0x5c381c, -0.42, 0.55, -0.3));
+        g.add(makeVoxelPart(0.95, 0.7, 0.95, 0x1b663a, -0.42, 1.1, -0.3));
+        g.add(makeVoxelPart(0.6, 0.65, 0.6, 0x227a46, -0.42, 1.65, -0.3));
+        const crys = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.48, 0),
+          new THREE.MeshBasicMaterial({ color: sp.crystalCol })
+        );
+        crys.position.set(0.55, 0.95, 0.35);
+        g.add(crys);
+        const halo = makeGlowSprite(sp.crystalCol, 2.4, 0.65);
+        halo.position.copy(crys.position);
+        g.add(halo);
+        g.scale.set(0.001, 0.001, 0.001);
+        scene.add(g);
+        satellites.push({ group: g, crystal: crys, ...sp });
+      });
+
+      // =========================================================================
+      // 12. 3D CRYSTAL SNOW GLOBE DOME + LUXURY PEDESTAL (TOGGLEABLE)
+      // =========================================================================
+      const globeGroup = new THREE.Group();
+      globeGroup.visible = false;
+      scene.add(globeGroup);
+
+      const globeGlassMat = new THREE.ShaderMaterial({
+        uniforms: {
+          uColor: { value: new THREE.Color(0xc8ecff) },
+          uOpacity: { value: 0.0 }
+        },
+        vertexShader: `
+          varying vec3 vNormal;
+          varying vec3 vViewDir;
+          void main() {
+            vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+            vNormal = normalize(normalMatrix * normal);
+            vViewDir = normalize(-mvPos.xyz);
+            gl_Position = projectionMatrix * mvPos;
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 uColor;
+          uniform float uOpacity;
+          varying vec3 vNormal;
+          varying vec3 vViewDir;
+          void main() {
+            float fresnel = pow(1.0 - abs(dot(vNormal, vViewDir)), 2.6);
+            float spec = pow(max(0.0, dot(reflect(-normalize(vec3(0.4, 0.8, 0.5)), vNormal), vViewDir)), 24.0);
+            vec3 col = uColor * (0.65 + fresnel * 0.85) + vec3(1.0) * spec * 0.9;
+            float alpha = (0.05 + fresnel * 0.52 + spec * 0.45) * uOpacity;
+            gl_FragColor = vec4(col, alpha);
+          }
+        `,
+        transparent: true,
+        depthWrite: false,
+        side: THREE.FrontSide
+      });
+
+      const globeDome = new THREE.Mesh(new THREE.SphereGeometry(17.6, 48, 36), globeGlassMat);
+      globeDome.position.set(0, 7.6, 0);
+      globeGroup.add(globeDome);
+
+      const baseRedMat = new THREE.MeshStandardMaterial({ color: 0x7d1222, roughness: 0.35, metalness: 0.25 });
+      const baseGoldMat = new THREE.MeshStandardMaterial({ color: 0xf4c245, roughness: 0.25, metalness: 0.78 });
+      const pedTop = new THREE.Mesh(new THREE.CylinderGeometry(14.0, 15.6, 2.2, 48), baseRedMat);
+      pedTop.position.set(0, -6.2, 0);
+      const pedGoldRing1 = new THREE.Mesh(new THREE.TorusGeometry(14.1, 0.32, 12, 64), baseGoldMat);
+      pedGoldRing1.rotation.x = Math.PI / 2;
+      pedGoldRing1.position.set(0, -5.1, 0);
+      const pedGoldRing2 = new THREE.Mesh(new THREE.TorusGeometry(15.65, 0.36, 12, 64), baseGoldMat);
+      pedGoldRing2.rotation.x = Math.PI / 2;
+      pedGoldRing2.position.set(0, -7.3, 0);
+      globeGroup.add(pedTop, pedGoldRing1, pedGoldRing2);
+
+      let globeEnabled = false;
+      let globeAnim = 0;
+
+      // =========================================================================
+      // 13. 3D VOXEL FIREWORKS ENGINE (SPHERICAL + WILLOW CASCADES!)
+      // =========================================================================
+      const FW_COUNT = 360;
       const fwMesh = new THREE.InstancedMesh(boxGeo, new THREE.MeshBasicMaterial({ color: 0xffffff }), FW_COUNT);
       fwMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       scene.add(fwMesh);
 
       const fwPool = Array.from({ length: FW_COUNT }, () => ({
         active: false, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0,
-        life: 0, maxLife: 1.5, size: 0.24
+        life: 0, maxLife: 1.6, size: 0.24, gravity: 3.6, drag: 0.28
       }));
       let fwCursor = 0;
       const fwDummy = new THREE.Object3D();
       const fwPalettes = [
-        [0xffe66d, 0xffb703, 0xfff6cc],
-        [0xff4d6d, 0xff8fa3, 0xffe066],
-        [0x38bdf8, 0xa5f3fc, 0xffffff],
-        [0x34d399, 0x6ee7b7, 0xfef08a],
-        [0xc084fc, 0xf472b6, 0xffe8a3]
+        [0xffe66d, 0xffb703, 0xfff8d6], // Golden Royal
+        [0xff4d6d, 0xff8fa3, 0xffe066], // Ruby Gold
+        [0x38bdf8, 0xa5f3fc, 0xffffff], // Frost Cyan
+        [0x34d399, 0x6ee7b7, 0xfef08a], // Aurora Emerald
+        [0xc084fc, 0xf472b6, 0xffe8a3]  // Magic Violet
       ];
 
       for (let i = 0; i < FW_COUNT; i++) {
@@ -1609,98 +1845,95 @@
       fwMesh.instanceMatrix.needsUpdate = true;
       if (fwMesh.instanceColor) fwMesh.instanceColor.needsUpdate = true;
 
-      function spawnFireworkBurst(cx, cy, cz, paletteIdx) {
+      let camShakePower = 0;
+
+      function spawnFireworkBurst(cx, cy, cz, paletteIdx, willow = false) {
         const pal = fwPalettes[paletteIdx % fwPalettes.length];
-        const count = 34;
+        const count = willow ? 44 : 38;
         for (let k = 0; k < count; k++) {
-          const p = fwPool[fwCursor];
+          const idx = fwCursor;
+          const p = fwPool[idx];
           fwCursor = (fwCursor + 1) % FW_COUNT;
 
           const u = Math.random();
           const v = Math.random();
           const theta = 2 * Math.PI * u;
           const phi = Math.acos(2 * v - 1);
-          const speed = 4.2 + Math.random() * 5.2;
+          const speed = willow ? (3.2 + Math.random() * 4.0) : (4.8 + Math.random() * 5.6);
 
           p.active = true;
-          p.x = cx;
-          p.y = cy;
-          p.z = cz;
+          p.x = cx; p.y = cy; p.z = cz;
           p.vx = Math.sin(phi) * Math.cos(theta) * speed;
-          p.vy = Math.cos(phi) * speed + 1.4;
+          p.vy = Math.cos(phi) * speed + (willow ? 2.6 : 1.5);
           p.vz = Math.sin(phi) * Math.sin(theta) * speed;
           p.life = 0;
-          p.maxLife = 1.15 + Math.random() * 0.75;
-          p.size = 0.2 + Math.random() * 0.22;
+          p.maxLife = willow ? (1.8 + Math.random() * 0.9) : (1.15 + Math.random() * 0.75);
+          p.size = willow ? (0.18 + Math.random() * 0.16) : (0.22 + Math.random() * 0.22);
+          p.gravity = willow ? 4.8 : 3.4;
+          p.drag = willow ? 0.36 : 0.26;
 
-          const colHex = pal[Math.floor(Math.random() * pal.length)];
-          fwMesh.setColorAt(fwCursor === 0 ? FW_COUNT - 1 : fwCursor - 1, new THREE.Color(colHex));
+          const colHex = willow ? (k % 2 === 0 ? 0xffe88c : 0xffbd42) : pal[Math.floor(Math.random() * pal.length)];
+          fwMesh.setColorAt(idx, new THREE.Color(colHex));
         }
         if (fwMesh.instanceColor) fwMesh.instanceColor.needsUpdate = true;
+        camShakePower = Math.max(camShakePower, 0.22);
       }
 
       function launchFestiveFireworkSalvo() {
-        const baseAngle = Math.random() * Math.PI * 2;
-        const r = 9.5 + Math.random() * 5.5;
+        const ang = Math.random() * Math.PI * 2;
+        const r = 10.5 + Math.random() * 6.5;
         spawnFireworkBurst(
-          Math.cos(baseAngle) * r,
-          17.5 + Math.random() * 5.5,
-          Math.sin(baseAngle) * r,
-          Math.floor(Math.random() * fwPalettes.length)
+          Math.cos(ang) * r,
+          18.2 + Math.random() * 5.8,
+          Math.sin(ang) * r,
+          Math.floor(Math.random() * fwPalettes.length),
+          Math.random() < 0.35
         );
       }
 
-      function triggerFlash(opacity = 0.75) {
+      function triggerFlash(opacity = 0.78) {
         flashLayer.style.opacity = String(opacity);
-        setTimeout(() => {
-          flashLayer.style.opacity = '0';
-        }, 210);
+        setTimeout(() => { flashLayer.style.opacity = '0'; }, 230);
       }
 
       // =========================================================================
-      // 9. RISING VOXEL CHIMNEY SMOKE
+      // 14. FLOATING WISH LANTERNS (ĐÈN TRỜI ƯỚC NGUYỆN)
+      // =========================================================================
+      const LANTERN_COUNT = 22;
+      const lanternMesh = new THREE.InstancedMesh(boxGeo, new THREE.MeshBasicMaterial({ color: 0xffffff }), LANTERN_COUNT);
+      lanternMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      scene.add(lanternMesh);
+
+      const lanterns = Array.from({ length: LANTERN_COUNT }, (_, i) => {
+        const ang = (i / LANTERN_COUNT) * Math.PI * 2 + randRange(-0.2, 0.2);
+        const rad = randRange(13.5, 25.0);
+        return {
+          ang, rad,
+          y: randRange(-2, 34),
+          vy: randRange(0.7, 1.35),
+          sway: randRange(0.5, 1.2),
+          phase: rand() * Math.PI * 2
+        };
+      });
+      for (let i = 0; i < LANTERN_COUNT; i++) {
+        lanternMesh.setColorAt(i, i % 2 === 0 ? new THREE.Color(0xffca57) : new THREE.Color(0xff9f45));
+      }
+      if (lanternMesh.instanceColor) lanternMesh.instanceColor.needsUpdate = true;
+
+      // =========================================================================
+      // 15. CHIMNEY SMOKE, SANTA SLEIGH & REINDEER, STARDUST, SNOW, SKY
       // =========================================================================
       const SMOKE_COUNT = 14;
-      const smokeMat = new THREE.MeshStandardMaterial({
-        color: 0xdbe6f4,
-        roughness: 1.0,
-        transparent: true,
-        opacity: 0.55
-      });
-      const smokePuffs = [];
-      for (let i = 0; i < SMOKE_COUNT; i++) {
+      const smokeMat = new THREE.MeshStandardMaterial({ color: 0xdbe6f4, roughness: 1.0, transparent: true, opacity: 0.55 });
+      const smokePuffs = Array.from({ length: SMOKE_COUNT }, (_, i) => {
         const m = new THREE.Mesh(boxGeo, smokeMat);
         m.visible = false;
         scene.add(m);
-        smokePuffs.push({
-          mesh: m,
-          age: (i / SMOKE_COUNT) * 3.6,
-          maxAge: 3.6,
-          driftX: randRange(-0.22, 0.32),
-          driftZ: randRange(-0.22, 0.22),
-          rotSpd: randRange(-0.8, 0.8)
-        });
-      }
+        return { mesh: m, age: (i / SMOKE_COUNT) * 3.6, maxAge: 3.6, driftX: randRange(-0.22, 0.32), driftZ: randRange(-0.22, 0.22), rotSpd: randRange(-0.8, 0.8) };
+      });
 
-      // =========================================================================
-      // 10. FLYING VOXEL SANTA SLEIGH & 3 REINDEER + STARDUST TRAIL
-      // =========================================================================
       const santaGroup = new THREE.Group();
       scene.add(santaGroup);
-
-      function makeVoxelPart(w, h, d, hex, x, y, z, emissive = false) {
-        const mat = emissive
-          ? new THREE.MeshBasicMaterial({ color: hex })
-          : new THREE.MeshStandardMaterial({ color: hex, roughness: 0.78, metalness: 0.08 });
-        const m = new THREE.Mesh(boxGeo, mat);
-        m.scale.set(w, h, d);
-        m.position.set(x, y, z);
-        if (!emissive) {
-          m.castShadow = true;
-          m.receiveShadow = true;
-        }
-        return m;
-      }
 
       const sleighGroup = new THREE.Group();
       sleighGroup.add(makeVoxelPart(0.18, 0.16, 2.8, 0xf8c630, -0.75, -0.45, 0.1));
@@ -1728,6 +1961,9 @@
       const santaArm = makeVoxelPart(0.24, 0.62, 0.24, 0xd9263e, 0.54, 1.25, 0.36);
       sleighGroup.add(santaArm);
       sleighGroup.add(makeVoxelPart(0.26, 0.26, 0.26, 0xffe985, 0, 0.92, 1.25, true));
+      const sleighLampHalo = makeGlowSprite(0xffe484, 2.2, 0.85);
+      sleighLampHalo.position.set(0, 0.92, 1.32);
+      sleighGroup.add(sleighLampHalo);
       santaGroup.add(sleighGroup);
 
       const reindeerList = [];
@@ -1740,9 +1976,12 @@
         g.add(makeVoxelPart(0.45, 0.11, 0.11, 0x1a1e24, 0, 1.20, 0.82));
         if (isRudolph) {
           g.add(makeVoxelPart(0.24, 0.24, 0.24, 0xff2244, 0, 1.12, 1.12, true));
-          const rLight = new THREE.PointLight(0xff2848, 1.8, 7.5);
+          const rLight = new THREE.PointLight(0xff2848, 2.0, 8.5);
           rLight.position.set(0, 1.12, 1.25);
           g.add(rLight);
+          const rHalo = makeGlowSprite(0xff3355, 2.2, 0.9);
+          rHalo.position.set(0, 1.12, 1.22);
+          g.add(rHalo);
         } else {
           g.add(makeVoxelPart(0.18, 0.18, 0.18, 0x3b2416, 0, 1.10, 1.08));
         }
@@ -1757,17 +1996,14 @@
         const legBL = makeVoxelPart(0.16, 0.58, 0.16, 0x6e4425, -0.18, -0.06, -0.44);
         const legBR = makeVoxelPart(0.16, 0.58, 0.16, 0x6e4425,  0.18, -0.06, -0.44);
         g.add(legFL, legFR, legBL, legBR);
-
         return { group: g, legs: [legFL, legFR, legBL, legBR] };
       }
 
-      const deerConfigs = [
+      [
         { x:  0.0, y: 0.15, z: 5.4, rudolph: true,  phase: 0.0 },
         { x: -0.9, y: 0.05, z: 3.1, rudolph: false, phase: 1.4 },
         { x:  0.9, y: 0.05, z: 3.1, rudolph: false, phase: 2.8 }
-      ];
-
-      deerConfigs.forEach((cfg) => {
+      ].forEach((cfg) => {
         const deer = createVoxelReindeer(cfg.rudolph);
         deer.group.position.set(cfg.x, cfg.y, cfg.z);
         deer.baseY = cfg.y;
@@ -1775,22 +2011,22 @@
         santaGroup.add(deer.group);
         reindeerList.push(deer);
       });
-
       santaGroup.add(makeVoxelPart(0.06, 0.06, 4.4, 0xf7c948, -0.48, 0.65, 3.0, true));
       santaGroup.add(makeVoxelPart(0.06, 0.06, 4.4, 0xf7c948,  0.48, 0.65, 3.0, true));
       santaGroup.scale.set(0.001, 0.001, 0.001);
 
-      const DUST_COUNT = 110;
+      // Stardust Trail (shared by Santa Sleigh + Weaving Comets)
+      const DUST_COUNT = 160;
       const dustMesh = new THREE.InstancedMesh(boxGeo, new THREE.MeshBasicMaterial({ color: 0xffffff }), DUST_COUNT);
       dustMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       scene.add(dustMesh);
 
       const dustPool = Array.from({ length: DUST_COUNT }, () => ({
-        active: false, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, life: 0, maxLife: 1.3, size: 0.16
+        active: false, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, life: 0, maxLife: 1.3, size: 0.18
       }));
       let dustCursor = 0;
       const dustDummy = new THREE.Object3D();
-      const dustColors = [new THREE.Color(0xffe066), new THREE.Color(0xffc947), new THREE.Color(0x52c4ff), new THREE.Color(0xffffff)];
+      const dustColors = [new THREE.Color(0xffe066), new THREE.Color(0xffc947), new THREE.Color(0x52c4ff), new THREE.Color(0xff8fab), new THREE.Color(0xffffff)];
 
       for (let i = 0; i < DUST_COUNT; i++) {
         dustDummy.scale.set(0.0001, 0.0001, 0.0001);
@@ -1801,66 +2037,59 @@
       dustMesh.instanceMatrix.needsUpdate = true;
       if (dustMesh.instanceColor) dustMesh.instanceColor.needsUpdate = true;
 
-      function spawnStardust(pos) {
+      function spawnStardust(pos, spread = 1.0, sizeBoost = 1.0) {
         const p = dustPool[dustCursor];
         dustCursor = (dustCursor + 1) % DUST_COUNT;
         p.active = true;
-        p.x = pos.x + (Math.random() - 0.5) * 1.1;
-        p.y = pos.y + (Math.random() - 0.5) * 0.45;
-        p.z = pos.z + (Math.random() - 0.5) * 1.1;
-        p.vx = (Math.random() - 0.5) * 0.45;
-        p.vy = -0.52 - Math.random() * 0.68;
-        p.vz = (Math.random() - 0.5) * 0.45;
+        p.x = pos.x + (Math.random() - 0.5) * spread;
+        p.y = pos.y + (Math.random() - 0.5) * spread * 0.45;
+        p.z = pos.z + (Math.random() - 0.5) * spread;
+        p.vx = (Math.random() - 0.5) * 0.5;
+        p.vy = -0.45 - Math.random() * 0.65;
+        p.vz = (Math.random() - 0.5) * 0.5;
         p.life = 0;
-        p.maxLife = 1.15 + Math.random() * 0.9;
-        p.size = 0.14 + Math.random() * 0.16;
+        p.maxLife = 0.95 + Math.random() * 0.85;
+        p.size = (0.14 + Math.random() * 0.16) * sizeBoost;
       }
 
-      // =========================================================================
-      // 11. 3D VOXEL SNOW
-      // =========================================================================
-      const SNOW_COUNT = 240;
-      const snowMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 });
+      // 3D Voxel Snow
+      const SNOW_COUNT = 280;
+      const snowMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.86 });
       const snowMesh = new THREE.InstancedMesh(boxGeo, snowMat, SNOW_COUNT);
       snowMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       scene.add(snowMesh);
 
       const snowFlakes = Array.from({ length: SNOW_COUNT }, () => ({
-        x: randRange(-18, 18),
-        y: randRange(-5, 26),
-        z: randRange(-18, 18),
-        vy: randRange(1.1, 2.25),
-        swayR: randRange(0.3, 0.85),
+        x: randRange(-19, 19),
+        y: randRange(-6, 28),
+        z: randRange(-19, 19),
+        vy: randRange(1.1, 2.3),
+        swayR: randRange(0.3, 0.9),
         swaySpd: randRange(0.7, 1.4),
         phase: rand() * Math.PI * 2,
-        size: randRange(0.08, 0.145)
+        size: randRange(0.08, 0.15)
       }));
 
-      // =========================================================================
-      // 12. DAY & NIGHT SKY PROPS + SHOOTING STARS
-      // =========================================================================
+      // Day & Night Sky Props
       const daySkyGroup = new THREE.Group();
       scene.add(daySkyGroup);
 
       const voxelSun = new THREE.Group();
       voxelSun.add(makeVoxelPart(3.4, 3.4, 3.4, 0xfff08a, 0, 0, 0, true));
-      voxelSun.add(makeVoxelPart(4.3, 4.3, 4.3, 0xffd24c, 0, 0, 0, true));
-      voxelSun.children[1].material.transparent = true;
-      voxelSun.children[1].material.opacity = 0.32;
-      voxelSun.position.set(28, 34, -28);
+      voxelSun.add(makeGlowSprite(0xffe07d, 15, 0.68));
+      voxelSun.position.set(28, 35, -30);
       daySkyGroup.add(voxelSun);
 
       const voxelClouds = [];
       function createVoxelCloud(x, y, z, scale, speed) {
         const g = new THREE.Group();
         const cMat = new THREE.MeshStandardMaterial({ color: 0xf6fbff, roughness: 0.95, metalness: 0.0 });
-        const parts = [
+        [
           [0, 0, 0, 3.8, 1.3, 2.2],
           [-1.6, -0.25, 0.2, 2.1, 0.9, 1.6],
           [1.8, -0.2, -0.1, 2.2, 0.95, 1.7],
           [-0.4, 0.75, 0, 2.0, 0.85, 1.5]
-        ];
-        parts.forEach(([px, py, pz, w, h, d]) => {
+        ].forEach(([px, py, pz, w, h, d]) => {
           const m = new THREE.Mesh(boxGeo, cMat);
           m.position.set(px, py, pz);
           m.scale.set(w, h, d);
@@ -1869,54 +2098,51 @@
         g.position.set(x, y, z);
         g.scale.setScalar(scale);
         daySkyGroup.add(g);
-        voxelClouds.push({ group: g, speed, baseZ: z, baseY: y, phase: rand() * Math.PI * 2 });
+        voxelClouds.push({ group: g, speed, baseY: y, phase: rand() * Math.PI * 2 });
       }
-      createVoxelCloud(-26, 22, -26, 1.15, 0.55);
-      createVoxelCloud(18, 25, -34, 1.3, 0.42);
-      createVoxelCloud(-8, 29, -42, 1.45, 0.36);
-      createVoxelCloud(32, 19, -20, 0.95, 0.62);
+      createVoxelCloud(-28, 23, -28, 1.15, 0.55);
+      createVoxelCloud(18, 26, -36, 1.32, 0.42);
+      createVoxelCloud(-8, 30, -44, 1.48, 0.36);
+      createVoxelCloud(34, 20, -22, 0.95, 0.62);
 
       const nightSkyGroup = new THREE.Group();
       scene.add(nightSkyGroup);
 
       const voxelMoon = new THREE.Group();
       voxelMoon.add(makeVoxelPart(3.4, 3.4, 3.4, 0xeef5ff, 0, 0, 0, true));
-      voxelMoon.add(makeVoxelPart(4.4, 4.4, 4.4, 0xb8d4ff, 0, 0, 0, true));
-      voxelMoon.children[1].material.transparent = true;
-      voxelMoon.children[1].material.opacity = 0.22;
-      voxelMoon.position.set(-28, 32, -28);
+      voxelMoon.add(makeGlowSprite(0xb8d4ff, 14, 0.52));
+      voxelMoon.position.set(-28, 33, -30);
       nightSkyGroup.add(voxelMoon);
 
-      const SKY_STAR_COUNT = 200;
+      const SKY_STAR_COUNT = 220;
       const skyStarMesh = new THREE.InstancedMesh(boxGeo, new THREE.MeshBasicMaterial({ color: 0xffffff }), SKY_STAR_COUNT);
       const skyStars = [];
       const starDummy = new THREE.Object3D();
       for (let i = 0; i < SKY_STAR_COUNT; i++) {
         const theta = rand() * Math.PI * 2;
-        const phi = randRange(0.15, Math.PI * 0.58);
-        const r = randRange(65, 98);
+        const phi = randRange(0.14, Math.PI * 0.58);
+        const r = randRange(72, 108);
         const sx = r * Math.sin(phi) * Math.cos(theta);
         const sy = r * Math.cos(phi) + 4;
         const sz = r * Math.sin(phi) * Math.sin(theta);
-        const size = randRange(0.22, 0.48);
-        skyStars.push({ x: sx, y: sy, z: sz, size, phase: rand() * Math.PI * 2, speed: randRange(1.2, 3.2) });
+        const size = randRange(0.24, 0.52);
+        skyStars.push({ x: sx, y: sy, z: sz, size, phase: rand() * Math.PI * 2, speed: randRange(1.2, 3.4) });
         starDummy.position.set(sx, sy, sz);
         starDummy.scale.set(size, size, size);
         starDummy.updateMatrix();
         skyStarMesh.setMatrixAt(i, starDummy.matrix);
-        skyStarMesh.setColorAt(i, rand() > 0.7 ? new THREE.Color(0xffe8b0) : new THREE.Color(0xd2e6ff));
+        skyStarMesh.setColorAt(i, rand() > 0.68 ? new THREE.Color(0xffe8b0) : new THREE.Color(0xd2e6ff));
       }
       skyStarMesh.instanceMatrix.needsUpdate = true;
       if (skyStarMesh.instanceColor) skyStarMesh.instanceColor.needsUpdate = true;
       nightSkyGroup.add(skyStarMesh);
 
-      // Shooting stars in Night sky
-      const shootingStars = Array.from({ length: 2 }, () => {
-        const mat = new THREE.MeshBasicMaterial({ color: 0xfff5d6, transparent: true, opacity: 0 });
+      const shootingStars = Array.from({ length: 3 }, () => {
+        const mat = new THREE.MeshBasicMaterial({ color: 0xfff6d8, transparent: true, opacity: 0 });
         const m = new THREE.Mesh(boxGeo, mat);
-        m.scale.set(0.14, 0.14, 4.2);
+        m.scale.set(0.15, 0.15, 4.8);
         nightSkyGroup.add(m);
-        return { mesh: m, mat, active: false, cooldown: 2.5 + Math.random() * 5.0, life: 0, maxLife: 0.9, vx: 0, vy: 0, vz: 0 };
+        return { mesh: m, mat, active: false, cooldown: 2.0 + Math.random() * 5.0, life: 0, maxLife: 0.9, vx: 0, vy: 0, vz: 0 };
       });
 
       function applyTheme(dark) {
@@ -1926,35 +2152,31 @@
 
         daySkyGroup.visible = !dark;
         nightSkyGroup.visible = dark;
+        aurora3DGroup.visible = dark;
 
         snowMat.color.setHex(dark ? 0xffffff : 0xd6ebff);
-        snowMat.opacity = dark ? 0.85 : 0.72;
+        snowMat.opacity = dark ? 0.88 : 0.74;
 
         if (dark) {
           hemiLight.color.setHex(0x2d4a7c);
           hemiLight.groundColor.setHex(0x101828);
           hemiLight.intensity = 0.52;
-
           dirLight.color.setHex(0xa8c8ff);
           dirLight.intensity = 0.62;
           dirLight.position.set(-18, 28, -16);
-
           fillLight.color.setHex(0x5278b8);
-          fillLight.intensity = 0.28;
+          fillLight.intensity = 0.3;
         } else {
           hemiLight.color.setHex(0xe8f4ff);
           hemiLight.groundColor.setHex(0x6c8299);
           hemiLight.intensity = 0.92;
-
           dirLight.color.setHex(0xfff5e0);
           dirLight.intensity = 1.28;
-          dirLight.position.set(18, 32, 16);
-
+          dirLight.position.set(18, 34, 16);
           fillLight.color.setHex(0x9ac6ff);
-          fillLight.intensity = 0.38;
+          fillLight.intensity = 0.4;
         }
       }
-
       applyTheme(isDarkMode);
 
       themeBtn.addEventListener('click', (e) => {
@@ -1963,12 +2185,12 @@
       });
 
       // =========================================================================
-      // 13. ORBIT CAMERA + CINEMATIC CHOREOGRAPHY + DOUBLE-TAP FIREWORKS
+      // 16. ORBIT CAMERA + CINEMATIC CRANE SWEEP + INTERACTION
       // =========================================================================
-      const targetCenter = new THREE.Vector3(0, 7.0, 0);
+      const targetCenter = new THREE.Vector3(0, 7.2, 0);
       let camTheta = 0.42;
-      let camPhi = 1.2;
-      let targetPhi = 1.2;
+      let camPhi = 1.18;
+      let targetPhi = 1.18;
       let baseFitRadius = getOptimalCamRadius();
       let camRadius = baseFitRadius;
       let targetRadius = baseFitRadius;
@@ -1986,7 +2208,7 @@
         const newFit = getOptimalCamRadius();
         const zoomRatio = targetRadius / Math.max(1, baseFitRadius);
         baseFitRadius = newFit;
-        targetRadius = clamp(baseFitRadius * zoomRatio, 20, 84);
+        targetRadius = clamp(baseFitRadius * zoomRatio, 22, 92);
       }
 
       syncViewportSize();
@@ -2020,6 +2242,7 @@
         const nowMs = performance.now();
         if (hasStarted && activePointers.size === 0 && (nowMs - lastTapTime) < 320) {
           launchFestiveFireworkSalvo();
+          setTimeout(launchFestiveFireworkSalvo, 180);
           lastTapTime = 0;
         } else {
           lastTapTime = nowMs;
@@ -2029,8 +2252,7 @@
         domEl.setPointerCapture(e.pointerId);
         if (activePointers.size === 1) {
           isDragging = true;
-          lastX = e.clientX;
-          lastY = e.clientY;
+          lastX = e.clientX; lastY = e.clientY;
           thetaVel = 0;
         } else if (activePointers.size === 2) {
           isDragging = false;
@@ -2047,8 +2269,7 @@
           const pts = Array.from(activePointers.values());
           const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
           if (lastPinchDist > 0) {
-            const ratio = lastPinchDist / dist;
-            targetRadius = clamp(targetRadius * ratio, 20, 84);
+            targetRadius = clamp(targetRadius * (lastPinchDist / dist), 22, 92);
           }
           lastPinchDist = dist;
           return;
@@ -2057,12 +2278,11 @@
         if (!isDragging) return;
         const dx = e.clientX - lastX;
         const dy = e.clientY - lastY;
-        lastX = e.clientX;
-        lastY = e.clientY;
+        lastX = e.clientX; lastY = e.clientY;
 
         camTheta -= dx * 0.0072;
         thetaVel = -dx * 0.0072;
-        targetPhi = clamp(targetPhi - dy * 0.0055, 0.36, 1.56);
+        targetPhi = clamp(targetPhi - dy * 0.0055, 0.34, 1.56);
       });
 
       function onPointerUp(e) {
@@ -2070,8 +2290,7 @@
         if (activePointers.size < 2) lastPinchDist = 0;
         if (activePointers.size === 1) {
           const rem = Array.from(activePointers.values())[0];
-          lastX = rem.x;
-          lastY = rem.y;
+          lastX = rem.x; lastY = rem.y;
           isDragging = true;
         } else if (activePointers.size === 0) {
           isDragging = false;
@@ -2085,17 +2304,17 @@
         cinematicActive = false;
         if (hasStarted) startMusic();
         dismissHint();
-        const factor = e.deltaY > 0 ? 1.07 : 0.93;
-        targetRadius = clamp(targetRadius * factor, 20, 84);
+        targetRadius = clamp(targetRadius * (e.deltaY > 0 ? 1.07 : 0.93), 22, 92);
       }, { passive: false });
 
       // =========================================================================
-      // 14. GRAND 5-ACT ASSEMBLY CONTROLLER
+      // 17. GRAND 5-ACT CINEMATIC CONTROLLER
       // =========================================================================
       const startOverlay = document.getElementById('startOverlay');
       const startBtn = document.getElementById('startBtn');
       const quietBtn = document.getElementById('quietBtn');
       const snowBtn = document.getElementById('snowBtn');
+      const globeBtn = document.getElementById('globeBtn');
       const fireworkBtn = document.getElementById('fireworkBtn');
       const countdownChip = document.getElementById('countdownChip');
       const welcomeCountdown = document.getElementById('welcomeCountdown');
@@ -2108,10 +2327,10 @@
       let buildTime = 0;
       let starFinaleFired = false;
       let autoFireworkTimer = 0;
-      let snowMode = 1; // 0 = off, 1 = gentle, 2 = blizzard
+      let snowMode = 1;
       let currentXmasLang = 'vi';
-      const BUILD_POP_DUR = 0.44;
-      const BUILD_DONE_AT = 9.0;
+      const BUILD_POP_DUR = 0.56;
+      const BUILD_DONE_AT = 9.2;
 
       function resetAllVoxelsToHidden() {
         const hideMesh = (mesh, list) => {
@@ -2138,26 +2357,35 @@
         buildTime = 0;
         starFinaleFired = false;
         autoFireworkTimer = 0;
+        camShakePower = 0;
 
         resetAllVoxelsToHidden();
         santaGroup.scale.set(0.001, 0.001, 0.001);
+        penguinGroup.scale.set(0.001, 0.001, 0.001);
+        trainCars.forEach((c) => c.mesh.scale.set(0.001, 0.001, 0.001));
+        satellites.forEach((s) => s.group.scale.set(0.001, 0.001, 0.001));
         for (let i = 0; i < DUST_COUNT; i++) dustPool[i].active = false;
         starLight.intensity = 0;
+        starHalo.scale.set(0.01, 0.01, 1);
         treeWarmLight.intensity = 0;
         cabinLight.intensity = 0;
-        lampLight1.intensity = 0;
-        lampLight2.intensity = 0;
+        trainLight.intensity = 0;
+        lampLights.forEach((l) => { l.light.intensity = 0; });
+        lampHalos.forEach((h) => { h.sprite.scale.set(0.01, 0.01, 1); });
 
         groundRingMat1.opacity = 0;
         groundRingMat2.opacity = 0;
-        shockMat.opacity = 0;
+        shockMat1.opacity = 0;
+        shockMat2.opacity = 0;
+        skyBeamMat.opacity = 0;
+        weavingComets.forEach((c) => { c.sprite.visible = false; });
 
-        // Cinematic starting pose
+        // Epic cinematic camera start
         cinematicActive = true;
-        camTheta = -0.55;
-        camPhi = 1.05;
-        targetPhi = 1.05;
-        targetRadius = clamp(baseFitRadius * 0.78, 22, 76);
+        camTheta = -0.85;
+        camPhi = 1.32;
+        targetPhi = 1.32;
+        targetRadius = clamp(baseFitRadius * 0.72, 24, 78);
 
         brandPill.classList.remove('visible');
         hintPill.classList.remove('visible', 'fade-out');
@@ -2166,14 +2394,13 @@
         introOverlay.classList.remove('show', 'exit');
         void introOverlay.offsetWidth;
 
-        introTimers.push(setTimeout(() => {
-          introOverlay.classList.add('show');
-        }, 80));
+        introTimers.push(setTimeout(() => { introOverlay.classList.add('show'); }, 80));
 
         introTimers.push(setTimeout(() => {
           introOverlay.classList.add('exit');
           isBuilding = true;
-          spawnFireworkBurst(0, 8.2, 0, 0);
+          triggerFlash(isDarkMode ? 0.55 : 0.35);
+          spawnFireworkBurst(0, 8.6, 0, 0, false);
         }, 2150));
 
         introTimers.push(setTimeout(() => {
@@ -2183,11 +2410,9 @@
 
         introTimers.push(setTimeout(() => {
           if (!hintDismissed) hintPill.classList.add('visible');
-        }, 9400));
+        }, 9500));
 
-        introTimers.push(setTimeout(() => {
-          dismissHint();
-        }, 16500));
+        introTimers.push(setTimeout(() => { dismissHint(); }, 16800));
       }
 
       function triggerStart(withMusic) {
@@ -2203,17 +2428,8 @@
         playIntroAndBuild();
       }
 
-      startBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        triggerStart(true);
-      });
-
-      if (quietBtn) {
-        quietBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          triggerStart(false);
-        });
-      }
+      startBtn.addEventListener('click', (e) => { e.stopPropagation(); triggerStart(true); });
+      if (quietBtn) quietBtn.addEventListener('click', (e) => { e.stopPropagation(); triggerStart(false); });
 
       if (snowBtn) {
         snowBtn.addEventListener('click', (e) => {
@@ -2224,11 +2440,28 @@
         });
       }
 
+      if (globeBtn) {
+        globeBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          globeEnabled = !globeEnabled;
+          globeBtn.classList.toggle('playing', globeEnabled);
+          if (globeEnabled) {
+            globeGroup.visible = true;
+            // Swirl snow burst on globe activation
+            for (let i = 0; i < 24; i++) {
+              spawnStardust({ x: (Math.random() - 0.5) * 16, y: 4 + Math.random() * 14, z: (Math.random() - 0.5) * 16 }, 1.2, 1.3);
+            }
+            targetRadius = Math.max(targetRadius, baseFitRadius * 1.08);
+          }
+        });
+      }
+
       if (fireworkBtn) {
         fireworkBtn.addEventListener('click', (e) => {
           e.stopPropagation();
           launchFestiveFireworkSalvo();
-          setTimeout(launchFestiveFireworkSalvo, 260);
+          setTimeout(launchFestiveFireworkSalvo, 220);
+          setTimeout(launchFestiveFireworkSalvo, 460);
         });
       }
 
@@ -2239,8 +2472,7 @@
         }
       });
 
-      const replayBtn = document.getElementById('replayBtn');
-      replayBtn.addEventListener('click', (e) => {
+      document.getElementById('replayBtn').addEventListener('click', (e) => {
         e.stopPropagation();
         if (!hasStarted) {
           hasStarted = true;
@@ -2254,7 +2486,7 @@
       const animDummy = new THREE.Object3D();
       const tempCol = new THREE.Color();
 
-      function updateInstancedBuild(mesh, list, elapsed, time, isEmissive) {
+      function updateInstancedBuild(mesh, list, elapsed, time, isEmissive, beat) {
         let matrixDirty = false;
         let colorDirty = false;
 
@@ -2277,10 +2509,18 @@
           if (localT < 1.0 || elapsed < BUILD_DONE_AT) {
             const clamped = Math.min(1, localT);
             const pop = easeOutBack(clamped);
-            const dropOffset = (1 - easeOutCubic(clamped)) * 2.4 * v.dropDir;
-            const rotY = (1 - easeOutCubic(clamped)) * v.spin * Math.PI;
-            animDummy.position.set(v.x, v.y + dropOffset, v.z);
-            animDummy.rotation.set(0, rotY, 0);
+            const inv = 1 - easeOutCubic(clamped);
+
+            // Dramatic Galactic Vortex Swirl Assembly!
+            const swirl = inv * v.swirlRad;
+            const cA = Math.cos(swirl), sA = Math.sin(swirl);
+            const rExpand = 1 + inv * v.radialFly;
+            const px = (v.x * cA - v.z * sA) * rExpand;
+            const pz = (v.x * sA + v.z * cA) * rExpand;
+            const py = v.y + inv * v.flyY;
+
+            animDummy.position.set(px, py, pz);
+            animDummy.rotation.set(inv * 0.9, inv * v.spin * Math.PI, inv * 0.6);
             animDummy.scale.set(v.sx * pop, v.sy * pop, v.sz * pop);
             animDummy.updateMatrix();
             mesh.setMatrixAt(i, animDummy.matrix);
@@ -2289,19 +2529,19 @@
 
           if (isEmissive && localT >= 1.0) {
             if (v.isGarland) {
-              const wave = 0.65 + 0.45 * Math.sin(time * 4.5 - v.y * 0.9);
-              const boost = isDarkMode ? (0.75 + 0.55 * wave) : (0.85 + 0.25 * wave);
+              const wave = 0.6 + 0.45 * Math.sin(time * 5.2 - v.y * 0.95);
+              const boost = (isDarkMode ? (0.78 + 0.58 * wave) : (0.86 + 0.25 * wave)) + beat * 0.28;
               tempCol.copy(v.baseColor).multiplyScalar(boost);
               mesh.setColorAt(i, tempCol);
               colorDirty = true;
             } else if (v.twinkle) {
               const tw = 0.55 + 0.45 * Math.sin(time * v.twinkleSpeed + v.twinklePhase);
-              const boost = isDarkMode ? (0.65 + 0.6 * tw) : (0.78 + 0.22 * tw);
+              const boost = (isDarkMode ? (0.65 + 0.62 * tw) : (0.78 + 0.24 * tw)) + beat * 0.22;
               tempCol.copy(v.baseColor).multiplyScalar(boost);
               mesh.setColorAt(i, tempCol);
               colorDirty = true;
             } else if (v.isStar) {
-              const pulse = 0.94 + 0.18 * Math.sin(time * 4.2);
+              const pulse = 0.96 + 0.18 * Math.sin(time * 4.5) + beat * 0.24;
               tempCol.copy(v.baseColor).multiplyScalar(pulse);
               mesh.setColorAt(i, tempCol);
               colorDirty = true;
@@ -2319,11 +2559,12 @@
       }
 
       // =========================================================================
-      // 15. MAIN 60FPS ANIMATION LOOP
+      // 18. MAIN 60FPS ANIMATION LOOP
       // =========================================================================
       let lastTime = performance.now();
       let dustEmitAccum = 0;
       const worldSleighPos = new THREE.Vector3();
+      const locoWorldPos = new THREE.Vector3();
 
       let pagePaused = document.hidden;
       document.addEventListener('visibilitychange', () => {
@@ -2338,125 +2579,285 @@
         const dt = Math.min(0.05, (now - lastTime) / 1000);
         lastTime = now;
         const time = now * 0.001;
+        const beat = getMusicBeatPulse(time);
 
-        if (isBuilding) {
-          buildTime += dt;
-        }
+        if (isBuilding) buildTime += dt;
 
-        // 0. Pre-start Magic Core Animation & Dissolve
+        // 0. 3D Aurora Uniforms
+        auroraUniforms.uTime.value = time;
+        const auroraBoost = (buildTime > 7.3 && buildTime < 11.5) ? 0.45 : 0;
+        auroraUniforms.uIntensity.value = 0.72 + beat * 0.28 + auroraBoost;
+
+        // 1. Pre-Start Magic Crystal Core
         if (!isBuilding) {
           magicCoreGroup.visible = true;
-          const corePulse = 1 + Math.sin(time * 2.4) * 0.08;
-          magicCoreGroup.position.y = 8.2 + Math.sin(time * 1.6) * 0.55;
-          magicCoreGroup.scale.setScalar(corePulse);
-          coreCrystal.rotation.y = time * 0.75;
+          const cp = 1 + Math.sin(time * 2.5) * 0.09 + beat * 0.08;
+          magicCoreGroup.position.y = 8.6 + Math.sin(time * 1.6) * 0.6;
+          magicCoreGroup.scale.setScalar(cp);
+          coreCrystal.rotation.y = time * 0.85;
           coreCrystal.rotation.x = Math.sin(time * 0.5) * 0.25;
-          coreHeart.rotation.y = -time * 1.2;
-          coreRing1.rotation.z = time * 0.85;
-          coreRing2.rotation.z = -time * 0.65;
-          coreLight.intensity = isDarkMode ? 2.2 : 1.0;
-        } else if (buildTime < 0.7) {
-          const dissolve = 1 - easeOutCubic(buildTime / 0.7);
+          coreHeart.rotation.y = -time * 1.3;
+          coreRing1.rotation.z = time * 0.95;
+          coreRing2.rotation.z = -time * 0.72;
+          coreLight.intensity = isDarkMode ? 2.4 : 1.1;
+        } else if (buildTime < 0.75) {
+          const dissolve = 1 - easeOutCubic(buildTime / 0.75);
           magicCoreGroup.visible = true;
-          magicCoreGroup.scale.setScalar(Math.max(0.001, dissolve * 1.6));
-          coreCrystal.rotation.y += dt * 8;
-          coreLight.intensity = dissolve * 3.5;
+          magicCoreGroup.scale.setScalar(Math.max(0.001, dissolve * 1.8));
+          coreCrystal.rotation.y += dt * 10;
+          coreLight.intensity = dissolve * 4.0;
         } else {
           magicCoreGroup.visible = false;
           coreLight.intensity = 0;
         }
 
-        // 1. Update Camera (Cinematic Sweep during build, Orbit after)
+        // 2. Camera Choreography + Subtle Cinema Shake
         if (cinematicActive && isBuilding) {
-          const p = clamp(buildTime / 9.2, 0, 1);
+          const p = clamp(buildTime / 9.4, 0, 1);
           const ep = easeInOutCubic(p);
-          camTheta = -0.55 + ep * 1.65;
-          targetPhi = 1.05 + Math.sin(p * Math.PI) * 0.16 + ep * 0.13;
-          targetRadius = baseFitRadius * (0.78 + 0.22 * ep);
+          camTheta = -0.85 + ep * 2.05;
+          // Dramatic low-angle look up during tree build, then settle to heroic overview
+          targetPhi = 1.32 - Math.sin(p * Math.PI) * 0.26 - ep * 0.14;
+          targetRadius = baseFitRadius * (0.72 + 0.30 * ep);
           if (p >= 1) cinematicActive = false;
         } else if (!isDragging) {
-          camTheta += 0.14 * dt + thetaVel;
+          camTheta += 0.13 * dt + thetaVel;
           thetaVel *= Math.pow(0.04, dt);
         }
 
-        camPhi += (targetPhi - camPhi) * Math.min(1, dt * 6.5);
-        camRadius += (targetRadius - camRadius) * Math.min(1, dt * 5.5);
+        camPhi += (targetPhi - camPhi) * Math.min(1, dt * 6.0);
+        camRadius += (targetRadius - camRadius) * Math.min(1, dt * 5.2);
+
+        let shakeX = 0, shakeY = 0;
+        if (camShakePower > 0.005) {
+          shakeX = (Math.random() - 0.5) * camShakePower;
+          shakeY = (Math.random() - 0.5) * camShakePower;
+          camShakePower *= Math.pow(0.03, dt);
+        }
 
         camera.position.set(
-          targetCenter.x + camRadius * Math.sin(camPhi) * Math.sin(camTheta),
-          targetCenter.y + camRadius * Math.cos(camPhi),
+          targetCenter.x + camRadius * Math.sin(camPhi) * Math.sin(camTheta) + shakeX,
+          targetCenter.y + camRadius * Math.cos(camPhi) + shakeY,
           targetCenter.z + camRadius * Math.sin(camPhi) * Math.cos(camTheta)
         );
         camera.lookAt(targetCenter);
 
-        // 2. Ground Magic Rings + Star Ignition Shockwave + 5-Act Assembly
+        // 3. 5-Act Assembly + Weaving Comets + Sky Beam + Finale
         if (isBuilding) {
-          // Ground magic rings during Act 1-2
-          if (buildTime < 3.6) {
-            const rf = buildTime / 3.6;
-            const ringScale = 0.25 + easeOutCubic(Math.min(1, buildTime / 1.4)) * 0.9;
+          // Ground magic rings
+          if (buildTime < 3.8) {
+            const rf = buildTime / 3.8;
+            const ringScale = 0.2 + easeOutCubic(Math.min(1, buildTime / 1.4)) * 0.92;
             groundRing1.scale.setScalar(ringScale);
             groundRing2.scale.setScalar(ringScale * 1.08);
-            groundRing1.rotation.z = time * 0.7;
-            groundRing2.rotation.z = -time * 0.5;
-            const fade = rf < 0.65 ? Math.min(1, buildTime / 0.5) : Math.max(0, 1 - (rf - 0.65) / 0.35);
-            groundRingMat1.opacity = fade * (isDarkMode ? 0.65 : 0.42);
-            groundRingMat2.opacity = fade * (isDarkMode ? 0.48 : 0.3);
+            groundRing1.rotation.z = time * 0.75;
+            groundRing2.rotation.z = -time * 0.55;
+            const fade = rf < 0.65 ? Math.min(1, buildTime / 0.45) : Math.max(0, 1 - (rf - 0.65) / 0.35);
+            groundRingMat1.opacity = fade * (isDarkMode ? 0.75 : 0.48);
+            groundRingMat2.opacity = fade * (isDarkMode ? 0.55 : 0.35);
           } else {
             groundRingMat1.opacity = 0;
             groundRingMat2.opacity = 0;
           }
 
-          updateInstancedBuild(solidMesh, solidVoxels, buildTime, time, false);
-          updateInstancedBuild(glossyMesh, glossyVoxels, buildTime, time, false);
-          updateInstancedBuild(emissiveMesh, emissiveVoxels, buildTime, time, true);
+          // Celestial Sky Pillar (opening burst + star ignition burst)
+          let beamOp = 0;
+          if (buildTime < 1.8) {
+            beamOp = Math.sin((buildTime / 1.8) * Math.PI) * 0.42;
+            skyBeam.scale.set(0.7 + buildTime * 0.5, 1, 0.7 + buildTime * 0.5);
+          } else if (buildTime >= 7.32 && buildTime <= 9.6) {
+            const bf = (buildTime - 7.32) / 2.28;
+            beamOp = Math.sin(bf * Math.PI) * (isDarkMode ? 0.58 : 0.35);
+            skyBeam.scale.set(0.55 + bf * 1.4, 1, 0.55 + bf * 1.4);
+          }
+          skyBeamMat.opacity = beamOp;
+
+          // 3 Orbiting Magic Comets weaving the tree (2.5s -> 7.35s)
+          if (buildTime >= 2.5 && buildTime <= 7.38) {
+            const cf = (buildTime - 2.5) / 4.88;
+            const cy = 2.0 + cf * 16.0;
+            const cr = (7.2 * (1 - cf * 0.86)) + 0.9;
+            for (let k = 0; k < weavingComets.length; k++) {
+              const cm = weavingComets[k];
+              cm.sprite.visible = true;
+              const ang = buildTime * 3.6 + cm.phase;
+              const cx = Math.cos(ang) * cr;
+              const cz = Math.sin(ang) * cr;
+              cm.sprite.position.set(cx, cy, cz);
+              const sc = 2.4 + Math.sin(time * 12 + k) * 0.5;
+              cm.sprite.scale.set(sc, sc, 1);
+              cm.emitAccum += dt;
+              if (cm.emitAccum >= 0.035) {
+                cm.emitAccum = 0;
+                spawnStardust(cm.sprite.position, 0.45, 0.95);
+              }
+            }
+          } else {
+            weavingComets.forEach((c) => { c.sprite.visible = false; });
+          }
+
+          updateInstancedBuild(solidMesh, solidVoxels, buildTime, time, false, beat);
+          updateInstancedBuild(glossyMesh, glossyVoxels, buildTime, time, false, beat);
+          updateInstancedBuild(emissiveMesh, emissiveVoxels, buildTime, time, true, beat);
 
           const starIgnite = clamp((buildTime - 7.05) / 0.75, 0, 1);
           const lightsIgnite = clamp((buildTime - 5.2) / 1.5, 0, 1);
           const cabinIgnite = clamp((buildTime - 2.35) / 0.6, 0, 1);
-          const lampIgnite = clamp((buildTime - 2.85) / 0.5, 0, 1);
 
-          // Trigger Act 4 Grand Finale at Star Ignition
-          if (!starFinaleFired && buildTime >= 7.38) {
+          // GRAND STAR IGNITION FINALE (5-WAVE FIREWORKS SYMPHONY!)
+          if (!starFinaleFired && buildTime >= 7.36) {
             starFinaleFired = true;
-            triggerFlash(isDarkMode ? 0.72 : 0.45);
-            spawnFireworkBurst(0, 18.8, 0, 0);
-            setTimeout(() => spawnFireworkBurst(-10.5, 19.5, -6.5, 1), 240);
-            setTimeout(() => spawnFireworkBurst(10.8, 20.2, 5.5, 2), 480);
-            setTimeout(() => spawnFireworkBurst(-5.5, 21.5, 9.5, 3), 760);
+            triggerFlash(isDarkMode ? 0.8 : 0.48);
+            camShakePower = 0.62;
+            spawnFireworkBurst(0, 19.2, 0, 0, true);
+            setTimeout(() => spawnFireworkBurst(-11.5, 20.0, -7.0, 1, false), 220);
+            setTimeout(() => spawnFireworkBurst(11.8, 20.8, 6.2, 2, false), 460);
+            setTimeout(() => spawnFireworkBurst(-6.5, 22.2, 10.5, 3, true), 720);
+            setTimeout(() => spawnFireworkBurst(7.2, 21.8, -10.0, 4, false), 980);
           }
 
-          // Expanding Star Shockwave Ring
-          if (buildTime >= 7.35 && buildTime <= 8.85) {
-            const sf = (buildTime - 7.35) / 1.5;
-            const sScale = 1 + easeOutCubic(sf) * 18;
-            starShockRing.scale.setScalar(sScale);
-            shockMat.opacity = (1 - sf) * (isDarkMode ? 0.82 : 0.55);
+          // Double Expanding Shockwave Rings
+          if (buildTime >= 7.34 && buildTime <= 9.0) {
+            const sf = (buildTime - 7.34) / 1.66;
+            const s1 = 1 + easeOutCubic(sf) * 21;
+            const s2 = 1 + easeOutCubic(Math.max(0, sf - 0.08)) * 18;
+            starShock1.scale.setScalar(s1);
+            starShock2.scale.setScalar(s2);
+            shockMat1.opacity = (1 - sf) * (isDarkMode ? 0.88 : 0.58);
+            shockMat2.opacity = (1 - sf) * (isDarkMode ? 0.62 : 0.38);
           } else {
-            shockMat.opacity = 0;
+            shockMat1.opacity = 0;
+            shockMat2.opacity = 0;
           }
 
-          const starFlash = starIgnite > 0 && starIgnite < 1 ? Math.sin(starIgnite * Math.PI) * 3.0 : 0;
-          const starBase = isDarkMode ? 2.6 : 0.82;
-          starLight.intensity = (starBase * easeOutCubic(starIgnite) + starFlash) * (0.92 + 0.08 * Math.sin(time * 4.2));
-          treeWarmLight.intensity = (isDarkMode ? 1.8 : 0.28) * easeOutCubic(lightsIgnite);
-          cabinLight.intensity = (isDarkMode ? 2.0 : 0.38) * easeOutCubic(cabinIgnite) * (0.94 + 0.06 * Math.sin(time * 5.0));
+          const starFlash = starIgnite > 0 && starIgnite < 1 ? Math.sin(starIgnite * Math.PI) * 3.5 : 0;
+          const starBase = isDarkMode ? 2.9 : 0.9;
+          starLight.intensity = (starBase * easeOutCubic(starIgnite) + starFlash) * (0.9 + 0.1 * Math.sin(time * 4.5) + beat * 0.28);
+          const haloSc = easeOutBack(starIgnite) * ((isDarkMode ? 7.2 : 4.2) + beat * 1.8);
+          starHalo.scale.set(Math.max(0.01, haloSc), Math.max(0.01, haloSc), 1);
 
-          const lampPow = (isDarkMode ? 1.45 : 0.25) * easeOutCubic(lampIgnite);
-          lampLight1.intensity = lampPow;
-          lampLight2.intensity = lampPow;
+          treeWarmLight.intensity = (isDarkMode ? 2.0 : 0.32) * easeOutCubic(lightsIgnite) * (1 + beat * 0.25);
+          cabinLight.intensity = (isDarkMode ? 2.1 : 0.42) * easeOutCubic(cabinIgnite) * (0.94 + 0.06 * Math.sin(time * 5.0));
+
+          for (let i = 0; i < lampLights.length; i++) {
+            const l = lampLights[i];
+            const lp = clamp((buildTime - l.delay) / 0.5, 0, 1);
+            l.light.intensity = (isDarkMode ? 1.5 : 0.28) * easeOutCubic(lp);
+            const hs = easeOutBack(lp) * (isDarkMode ? 2.8 : 1.3);
+            lampHalos[i].sprite.scale.set(Math.max(0.01, hs), Math.max(0.01, hs), 1);
+          }
+
+          // Floating Satellite Mini-Islands pop-in & gentle orbit
+          if (buildTime >= 6.4) {
+            const satPop = easeOutBack(clamp((buildTime - 6.4) / 1.1, 0, 1));
+            for (let i = 0; i < satellites.length; i++) {
+              const s = satellites[i];
+              const a = s.ang + time * s.spd;
+              s.group.position.set(
+                Math.cos(a) * s.r,
+                s.y + Math.sin(time * 1.3 + i * 2.1) * 0.85,
+                Math.sin(a) * s.r
+              );
+              s.group.scale.setScalar(Math.max(0.001, satPop));
+              s.group.rotation.y = -a;
+              s.crystal.rotation.y = time * 1.6 + i;
+            }
+          }
+
+          // Polar Express Voxel Train chugging along R = 6.9
+          if (buildTime >= 6.8) {
+            const trainPop = easeOutBack(clamp((buildTime - 6.8) / 0.9, 0, 1));
+            const baseArc = (buildTime - 6.8) * 0.48;
+            for (let c = 0; c < trainCars.length; c++) {
+              const car = trainCars[c];
+              const a = baseArc + car.arcOffset;
+              const tx = Math.cos(a) * R_TRACK;
+              const tz = Math.sin(a) * R_TRACK;
+              const nextA = a + 0.08;
+              car.mesh.position.set(tx, 0.72 + Math.abs(Math.sin(time * 14 + c)) * 0.04, tz);
+              car.mesh.lookAt(Math.cos(nextA) * R_TRACK, 0.72, Math.sin(nextA) * R_TRACK);
+              car.mesh.scale.setScalar(Math.max(0.001, trainPop * 0.95));
+            }
+            // Headlight point light & chugging steam
+            const headA = baseArc + 0.14;
+            trainLight.position.set(Math.cos(headA) * R_TRACK, 1.7, Math.sin(headA) * R_TRACK);
+            trainLight.intensity = (isDarkMode ? 1.8 : 0.35) * Math.min(1, trainPop);
+
+            trainSteamAccum += dt;
+            if (trainSteamAccum >= 0.12 && trainPop > 0.7) {
+              trainSteamAccum = 0;
+              trainCars[0].mesh.getWorldPosition(locoWorldPos);
+              const st = trainSteams[trainSteamCursor];
+              trainSteamCursor = (trainSteamCursor + 1) % TRAIN_STEAM_COUNT;
+              st.active = true;
+              st.life = 0;
+              st.maxLife = 1.15;
+              st.x = locoWorldPos.x;
+              st.y = locoWorldPos.y + 1.65;
+              st.z = locoWorldPos.z;
+              st.vx = (Math.random() - 0.5) * 0.4;
+              st.vz = (Math.random() - 0.5) * 0.4;
+            }
+          }
+
+          // Skating Voxel Penguin on Frozen Pond (1.6, 0.55, 9.7)
+          if (buildTime >= 4.2) {
+            const penPop = easeOutBack(clamp((buildTime - 4.2) / 0.7, 0, 1));
+            const pt = time * 1.15;
+            const px = 1.6 + Math.sin(pt) * 1.05;
+            const pz = 9.7 + Math.sin(pt * 2.0) * 0.68;
+            const nx = 1.6 + Math.sin(pt + 0.06) * 1.05;
+            const nz = 9.7 + Math.sin((pt + 0.06) * 2.0) * 0.68;
+            penguinGroup.position.set(px, 0.55 + Math.abs(Math.sin(time * 7)) * 0.05, pz);
+            penguinGroup.lookAt(nx, 0.55, nz);
+            penguinGroup.rotation.z = Math.cos(pt) * 0.16;
+            penguinGroup.scale.setScalar(Math.max(0.001, penPop * 0.92));
+          }
 
           // Periodic celebratory fireworks after full assembly
-          if (buildTime > 12.0) {
+          if (buildTime > 12.2) {
             autoFireworkTimer += dt;
-            if (autoFireworkTimer >= 6.8) {
+            if (autoFireworkTimer >= 6.4) {
               autoFireworkTimer = 0;
               launchFestiveFireworkSalvo();
             }
           }
         }
 
-        // 3. Update 3D Voxel Fireworks
+        // Update Train Steam Puffs
+        for (let i = 0; i < TRAIN_STEAM_COUNT; i++) {
+          const st = trainSteams[i];
+          if (!st.active) { st.mesh.visible = false; continue; }
+          st.life += dt;
+          if (st.life >= st.maxLife) {
+            st.active = false;
+            st.mesh.visible = false;
+          } else {
+            const f = st.life / st.maxLife;
+            st.x += st.vx * dt;
+            st.y += 1.65 * dt;
+            st.z += st.vz * dt;
+            st.mesh.visible = true;
+            st.mesh.position.set(st.x, st.y, st.z);
+            const sc = Math.sin(f * Math.PI) * 0.38 + 0.04;
+            st.mesh.scale.set(sc, sc, sc);
+            st.mesh.rotation.y += dt * 1.5;
+          }
+        }
+
+        // 4. Crystal Snow Globe Dome Smooth Transition
+        const targetGlobe = globeEnabled ? 1 : 0;
+        globeAnim += (targetGlobe - globeAnim) * Math.min(1, dt * 5.0);
+        if (globeAnim > 0.008) {
+          globeGroup.visible = true;
+          const sc = 0.85 + 0.15 * easeOutCubic(globeAnim);
+          globeGroup.scale.setScalar(sc);
+          globeGlassMat.uniforms.uOpacity.value = globeAnim;
+        } else {
+          globeGroup.visible = false;
+        }
+
+        // 5. Update 3D Voxel Fireworks
         let fwDirty = false;
         for (let i = 0; i < FW_COUNT; i++) {
           const p = fwPool[i];
@@ -2466,15 +2867,12 @@
             p.active = false;
             fwDummy.scale.set(0.0001, 0.0001, 0.0001);
           } else {
-            const drag = Math.pow(0.28, dt);
-            p.vx *= drag;
-            p.vz *= drag;
-            p.vy = p.vy * drag - 3.6 * dt;
-            p.x += p.vx * dt;
-            p.y += p.vy * dt;
-            p.z += p.vz * dt;
+            const drag = Math.pow(p.drag, dt);
+            p.vx *= drag; p.vz *= drag;
+            p.vy = p.vy * drag - p.gravity * dt;
+            p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
             const frac = 1 - p.life / p.maxLife;
-            const flicker = 0.72 + 0.28 * Math.sin(p.life * 28 + i);
+            const flicker = 0.72 + 0.28 * Math.sin(p.life * 30 + i);
             const s = p.size * frac * flicker;
             fwDummy.position.set(p.x, p.y, p.z);
             fwDummy.rotation.set(p.life * 4, p.life * 5, 0);
@@ -2486,54 +2884,71 @@
         }
         if (fwDirty) fwMesh.instanceMatrix.needsUpdate = true;
 
-        // 4. Rising Voxel Chimney Smoke
+        // 6. Floating Wish Lanterns (visible in Night Mode after build)
+        const showLanterns = isDarkMode && isBuilding && buildTime > 7.5;
+        lanternMesh.visible = showLanterns;
+        if (showLanterns) {
+          const lFade = clamp((buildTime - 7.5) / 2.2, 0, 1);
+          for (let i = 0; i < LANTERN_COUNT; i++) {
+            const l = lanterns[i];
+            l.y += l.vy * dt;
+            if (l.y > 36) l.y = -4;
+            const a = l.ang + time * 0.04;
+            const lx = Math.cos(a) * l.rad + Math.sin(time * 0.9 + l.phase) * l.sway;
+            const lz = Math.sin(a) * l.rad + Math.cos(time * 0.8 + l.phase) * l.sway;
+            const yFade = Math.sin(clamp((l.y + 4) / 40, 0, 1) * Math.PI);
+            const sc = (0.38 + beat * 0.06) * lFade * yFade;
+            animDummy.position.set(lx, l.y, lz);
+            animDummy.rotation.set(0, time * 0.5 + l.phase, 0);
+            animDummy.scale.set(sc * 0.85, sc * 1.15, sc * 0.85);
+            animDummy.updateMatrix();
+            lanternMesh.setMatrixAt(i, animDummy.matrix);
+          }
+          lanternMesh.instanceMatrix.needsUpdate = true;
+        }
+
+        // 7. Rising Chimney Smoke
         const smokeActive = isBuilding && buildTime > 3.0;
         for (let i = 0; i < SMOKE_COUNT; i++) {
           const p = smokePuffs[i];
-          if (!smokeActive) {
-            p.mesh.visible = false;
-            continue;
-          }
+          if (!smokeActive) { p.mesh.visible = false; continue; }
           p.age += dt;
           if (p.age >= p.maxAge) p.age -= p.maxAge;
           const f = p.age / p.maxAge;
           p.mesh.visible = true;
           p.mesh.position.set(
-            7.8 + p.driftX * f * 3.2 + Math.sin(time * 1.5 + i) * 0.18,
+            10.0 + p.driftX * f * 3.2 + Math.sin(time * 1.5 + i) * 0.18,
             7.6 + f * 4.4,
-            -6.2 + p.driftZ * f * 3.2
+            -7.0 + p.driftZ * f * 3.2
           );
           const sc = Math.sin(f * Math.PI) * 0.48 + 0.05;
           p.mesh.scale.set(sc, sc, sc);
           p.mesh.rotation.y += p.rotSpd * dt;
         }
 
-        // 5. Flying Voxel Santa Sleigh & 3 Reindeer (Act 5)
+        // 8. Flying Santa Sleigh & 3 Galloping Reindeer
         if (isBuilding && buildTime >= 7.7) {
           const santaIntro = clamp((buildTime - 7.7) / 1.25, 0, 1);
-          const sScale = 0.74 * easeOutBack(santaIntro);
+          const sScale = 0.76 * easeOutBack(santaIntro);
           santaGroup.scale.set(sScale, sScale, sScale);
 
           const orbitT = (buildTime - 7.7) * 0.44;
-          const orbitR = 12.8 + Math.sin(orbitT * 2.0) * 1.1;
+          const orbitR = 13.8 + Math.sin(orbitT * 2.0) * 1.1;
           const ox = Math.cos(orbitT) * orbitR;
           const oz = Math.sin(orbitT) * orbitR;
-          const oy = 14.8 + Math.sin(orbitT * 2.0) * 1.7;
+          const oy = 15.2 + Math.sin(orbitT * 2.0) * 1.7;
 
           const nextT = orbitT + 0.05;
-          const nx = Math.cos(nextT) * (12.8 + Math.sin(nextT * 2.0) * 1.1);
-          const nz = Math.sin(nextT) * (12.8 + Math.sin(nextT * 2.0) * 1.1);
-          const ny = 14.8 + Math.sin(nextT * 2.0) * 1.7;
-
+          const nextR = 13.8 + Math.sin(nextT * 2.0) * 1.1;
           santaGroup.position.set(ox, oy, oz);
-          santaGroup.lookAt(nx, ny, nz);
+          santaGroup.lookAt(Math.cos(nextT) * nextR, 15.2 + Math.sin(nextT * 2.0) * 1.7, Math.sin(nextT) * nextR);
 
-          santaArm.rotation.z = -0.35 + Math.sin(time * 6.5) * 0.44;
+          santaArm.rotation.z = -0.35 + Math.sin(time * 6.5) * 0.45;
           for (let d = 0; d < reindeerList.length; d++) {
             const deer = reindeerList[d];
-            const gPhase = time * 9.8 - deer.phase;
-            deer.group.position.y = deer.baseY + Math.sin(gPhase) * 0.25;
-            const swing = Math.sin(gPhase) * 0.6;
+            const gPhase = time * 10.0 - deer.phase;
+            deer.group.position.y = deer.baseY + Math.sin(gPhase) * 0.26;
+            const swing = Math.sin(gPhase) * 0.62;
             deer.legs[0].rotation.x = swing;
             deer.legs[1].rotation.x = swing * 0.85;
             deer.legs[2].rotation.x = -swing;
@@ -2541,14 +2956,14 @@
           }
 
           dustEmitAccum += dt;
-          if (dustEmitAccum >= 0.04) {
+          if (dustEmitAccum >= 0.038) {
             dustEmitAccum = 0;
             sleighGroup.getWorldPosition(worldSleighPos);
-            spawnStardust(worldSleighPos);
+            spawnStardust(worldSleighPos, 1.1, 1.0);
           }
         }
 
-        // Update Stardust Trail
+        // Update Stardust Particles
         let dustDirty = false;
         for (let i = 0; i < DUST_COUNT; i++) {
           const p = dustPool[i];
@@ -2558,9 +2973,7 @@
             p.active = false;
             dustDummy.scale.set(0.0001, 0.0001, 0.0001);
           } else {
-            p.x += p.vx * dt;
-            p.y += p.vy * dt;
-            p.z += p.vz * dt;
+            p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
             const f = 1 - p.life / p.maxLife;
             const s = p.size * f;
             dustDummy.position.set(p.x, p.y, p.z);
@@ -2573,26 +2986,25 @@
         }
         if (dustDirty) dustMesh.instanceMatrix.needsUpdate = true;
 
-        // 6. Update Falling 3D Voxel Snow
+        // 9. Falling 3D Voxel Snow
         if (snowMode > 0) {
           const speedMult = snowMode === 2 ? 2.15 : 1.0;
           const sizeMult = snowMode === 2 ? 1.32 : 1.0;
-          const wind = Math.sin(time * 0.45) * (snowMode === 2 ? 1.9 : 0.5);
+          const wind = Math.sin(time * 0.45) * (snowMode === 2 ? 1.95 : 0.5);
           for (let i = 0; i < SNOW_COUNT; i++) {
             const s = snowFlakes[i];
             s.y -= s.vy * speedMult * dt;
             s.x += wind * dt;
             if (s.y < -6) {
-              s.y = 26;
-              s.x = randRange(-18, 18);
-              s.z = randRange(-18, 18);
+              s.y = 28;
+              s.x = randRange(-19, 19);
+              s.z = randRange(-19, 19);
             }
-            if (s.x > 18) s.x -= 36;
-            if (s.x < -18) s.x += 36;
+            if (s.x > 19) s.x -= 38;
+            if (s.x < -19) s.x += 38;
 
             const sx = s.x + Math.sin(time * s.swaySpd + s.phase) * s.swayR;
             const sz = s.z + Math.cos(time * s.swaySpd * 0.8 + s.phase) * s.swayR * 0.6;
-
             const distToCam = Math.hypot(sx - camera.position.x, s.y - camera.position.y, sz - camera.position.z);
             const nearClip = clamp((distToCam - 10) / 8, 0.001, 1.0);
             const finalSize = s.size * sizeMult * nearClip;
@@ -2606,14 +3018,14 @@
           snowMesh.instanceMatrix.needsUpdate = true;
         }
 
-        // 7. Animate Sky Props & Night Shooting Stars
+        // 10. Sky Props & Night Shooting Stars
         if (!isDarkMode) {
           voxelSun.rotation.y += 0.15 * dt;
           for (let c = 0; c < voxelClouds.length; c++) {
             const cl = voxelClouds[c];
             cl.group.position.x += cl.speed * dt;
             cl.group.position.y = cl.baseY + Math.sin(time * 0.3 + cl.phase) * 0.45;
-            if (cl.group.position.x > 46) cl.group.position.x = -46;
+            if (cl.group.position.x > 48) cl.group.position.x = -48;
           }
         } else {
           for (let i = 0; i < SKY_STAR_COUNT; i++) {
@@ -2628,7 +3040,6 @@
           skyStarMesh.instanceMatrix.needsUpdate = true;
           voxelMoon.rotation.y += 0.08 * dt;
 
-          // Shooting stars
           for (let s = 0; s < shootingStars.length; s++) {
             const ss = shootingStars[s];
             if (!ss.active) {
@@ -2636,13 +3047,13 @@
               if (ss.cooldown <= 0) {
                 ss.active = true;
                 ss.life = 0;
-                ss.maxLife = 0.85 + Math.random() * 0.45;
+                ss.maxLife = 0.8 + Math.random() * 0.45;
                 const ang = Math.random() * Math.PI * 2;
-                const rad = 58;
-                ss.mesh.position.set(Math.cos(ang) * rad, 34 + Math.random() * 14, Math.sin(ang) * rad);
-                ss.vx = -Math.sin(ang) * 42 + (Math.random() - 0.5) * 14;
-                ss.vy = -16 - Math.random() * 10;
-                ss.vz = Math.cos(ang) * 42 + (Math.random() - 0.5) * 14;
+                const rad = 64;
+                ss.mesh.position.set(Math.cos(ang) * rad, 36 + Math.random() * 14, Math.sin(ang) * rad);
+                ss.vx = -Math.sin(ang) * 46 + (Math.random() - 0.5) * 14;
+                ss.vy = -18 - Math.random() * 10;
+                ss.vz = Math.cos(ang) * 46 + (Math.random() - 0.5) * 14;
                 ss.mesh.lookAt(ss.mesh.position.x + ss.vx, ss.mesh.position.y + ss.vy, ss.mesh.position.z + ss.vz);
               }
             } else {
@@ -2650,13 +3061,12 @@
               if (ss.life >= ss.maxLife) {
                 ss.active = false;
                 ss.mat.opacity = 0;
-                ss.cooldown = 4.2 + Math.random() * 6.5;
+                ss.cooldown = 3.5 + Math.random() * 6.0;
               } else {
                 ss.mesh.position.x += ss.vx * dt;
                 ss.mesh.position.y += ss.vy * dt;
                 ss.mesh.position.z += ss.vz * dt;
-                const f = ss.life / ss.maxLife;
-                ss.mat.opacity = Math.sin(f * Math.PI) * 0.9;
+                ss.mat.opacity = Math.sin((ss.life / ss.maxLife) * Math.PI) * 0.92;
               }
             }
           }
@@ -2666,7 +3076,7 @@
       }
 
       // =========================================================================
-      // 16. I18N & COUNTDOWN (SYNCED WITH TOMORROW-SHELL.JS)
+      // 19. I18N & COUNTDOWN (SYNCED WITH TOMORROW-SHELL.JS)
       // =========================================================================
       const XMAS_I18N = {
         vi: {
@@ -2679,10 +3089,11 @@
           introSub: 'Mùa Đông Không Lạnh',
           audioTitle: 'Bật / Tắt nhạc Last Christmas',
           fireworkTitle: 'Bắn pháo hoa Giáng sinh',
+          globeTitle: 'Bật / Tắt Quả cầu tuyết pha lê 3D',
           snowTitle: 'Đổi hiệu ứng tuyết rơi',
           replayTitle: 'Phát lại lắp ráp 3D',
           themeTitle: 'Đổi giao diện Ngày / Đêm',
-          hint: 'Kéo xoay góc nhìn · Nhấp đúp bắn pháo hoa',
+          hint: 'Kéo xoay · Nhấp đúp bắn pháo hoa',
           cdToday: '🎄 Chúc Giáng sinh an lành!',
           cdPrefix: '🎄 Còn',
           cdDay: 'ngày'
@@ -2697,6 +3108,7 @@
           introSub: 'A Warm Winter Night',
           audioTitle: 'Toggle Last Christmas Music',
           fireworkTitle: 'Launch Christmas Fireworks',
+          globeTitle: 'Toggle 3D Crystal Snow Globe',
           snowTitle: 'Cycle Snowfall Intensity',
           replayTitle: 'Replay 3D Assembly',
           themeTitle: 'Toggle Day / Night Theme',
@@ -2715,6 +3127,7 @@
           introSub: '温暖冬夜 · 星光圣诞',
           audioTitle: '开启 / 关闭圣诞音乐',
           fireworkTitle: '燃放圣诞烟花',
+          globeTitle: '开启 / 关闭 3D 水晶雪球',
           snowTitle: '切换雪花密度',
           replayTitle: '重播 3D 拼装动画',
           themeTitle: '切换昼夜光影',
@@ -2765,29 +3178,23 @@
       function applyXmasLang(lang) {
         currentXmasLang = resolveXmasLang(lang);
         const t = XMAS_I18N[currentXmasLang] || XMAS_I18N.vi;
-        const brandLbl = document.getElementById('brandHolidayLabel');
-        if (brandLbl) brandLbl.textContent = t.brand;
-        const eyeEl = document.getElementById('welcomeEyebrow');
-        if (eyeEl) eyeEl.textContent = t.eyebrow;
-        const wTitleEl = document.getElementById('welcomeTitle');
-        if (wTitleEl) wTitleEl.textContent = t.welcomeTitle;
-        const startLbl = document.getElementById('startBtnLabel');
-        if (startLbl) startLbl.textContent = t.startBtn;
+        const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+        const setTip = (id, v) => { const el = document.getElementById(id); if (el) { el.title = v; el.setAttribute('aria-label', v); } };
+        setTxt('brandHolidayLabel', t.brand);
+        setTxt('welcomeEyebrow', t.eyebrow);
+        setTxt('welcomeTitle', t.welcomeTitle);
+        setTxt('startBtnLabel', t.startBtn);
         if (quietBtn) quietBtn.textContent = t.quietBtn;
-        const introKickerEl = document.getElementById('introKicker');
-        if (introKickerEl) introKickerEl.textContent = t.introKicker;
+        setTxt('introKicker', t.introKicker);
         const introSubEl = document.querySelector('.intro-sub');
         if (introSubEl) introSubEl.textContent = t.introSub;
-        const audioEl = document.getElementById('audioBtn');
-        if (audioEl) { audioEl.title = t.audioTitle; audioEl.setAttribute('aria-label', t.audioTitle); }
-        if (fireworkBtn) { fireworkBtn.title = t.fireworkTitle; fireworkBtn.setAttribute('aria-label', t.fireworkTitle); }
-        if (snowBtn) { snowBtn.title = t.snowTitle; snowBtn.setAttribute('aria-label', t.snowTitle); }
-        const replayEl = document.getElementById('replayBtn');
-        if (replayEl) { replayEl.title = t.replayTitle; replayEl.setAttribute('aria-label', t.replayTitle); }
-        const themeEl = document.getElementById('themeBtn');
-        if (themeEl) { themeEl.title = t.themeTitle; themeEl.setAttribute('aria-label', t.themeTitle); }
-        const hintEl = document.getElementById('hintPill');
-        if (hintEl) hintEl.textContent = t.hint;
+        setTip('audioBtn', t.audioTitle);
+        setTip('fireworkBtn', t.fireworkTitle);
+        setTip('globeBtn', t.globeTitle);
+        setTip('snowBtn', t.snowTitle);
+        setTip('replayBtn', t.replayTitle);
+        setTip('themeBtn', t.themeTitle);
+        setTxt('hintPill', t.hint);
         updateXmasCountdown();
       }
 
