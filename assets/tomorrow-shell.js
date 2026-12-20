@@ -1156,7 +1156,7 @@
       }
 
       .sheet-panel {
-        width: 160px;
+        width: 172px;
         height: auto;
         max-height: calc(100dvh - 32px);
         overflow-y: auto;
@@ -1542,20 +1542,24 @@
       }
 
       @media (max-width: 767px) {
-        .sheet-backdrop {
+        .sheet-backdrop,
+        :host([data-fullscreen="true"]) .sheet-backdrop {
           align-items: flex-end;
           justify-content: center;
           padding: 0;
           background: rgba(15, 23, 42, 0.14);
         }
 
-        :host([data-theme="dark"]) .sheet-backdrop {
+        :host([data-theme="dark"]) .sheet-backdrop,
+        :host([data-theme="dark"][data-fullscreen="true"]) .sheet-backdrop {
           background: rgba(0, 0, 0, 0.18);
         }
 
-        .sheet-panel {
+        .sheet-panel,
+        :host([data-fullscreen="true"]) .sheet-panel,
+        :host([data-menu-layout]) .sheet-panel {
           width: 100%;
-          max-width: 460px;
+          max-width: 440px;
           max-height: min(76dvh, 100dvh);
           border-radius: 24px 24px 0 0;
           padding: 10px 14px calc(16px + env(safe-area-inset-bottom, 0px));
@@ -1575,7 +1579,7 @@
 
         .sheet-grid {
           grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-          gap: 6px !important;
+          gap: 7px !important;
         }
 
         .sheet-grabber {
@@ -1586,11 +1590,15 @@
           min-height: 46px;
           padding: 8px 10px;
         }
+
+        .sheet-item-label {
+          font-size: 12.5px;
+        }
       }
 
       @media (max-width: 359px) {
         .sheet-grid {
-          grid-template-columns: 1fr;
+          grid-template-columns: 1fr !important;
         }
       }
 
@@ -1677,7 +1685,11 @@
 
       const isFullscreen = bodyStyle.overflowY === 'hidden';
       if (!isFullscreen) {
-        body.style.paddingBottom = '';
+        if (getViewportMode() === 'mobile') {
+          body.style.paddingBottom = 'max(76px, calc(env(safe-area-inset-bottom, 0px) + 64px))';
+        } else {
+          body.style.paddingBottom = '';
+        }
       }
 
       return isFullscreen;
@@ -1930,7 +1942,7 @@
       const leftGutter = container
         ? Math.max(0, Math.floor(container.getBoundingClientRect().left))
         : 0;
-      if (leftGutter >= 174) {
+      if (leftGutter >= 184) {
         host.setAttribute('data-menu-layout', 'shiori-wide');
       } else if (mode === 'desktop' && leftGutter >= 68) {
         host.setAttribute('data-menu-layout', 'shiori-rail');

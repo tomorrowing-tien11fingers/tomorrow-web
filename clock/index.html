@@ -167,6 +167,8 @@
         }
 
         .tz-current {
+            flex: 1;
+            min-width: 0;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
@@ -642,6 +644,7 @@
             .wrapper { gap: 12px; }
             .top-bar-container { gap: 7px; }
             .tz-trigger { padding: 10px 12px; font-size: 12px; border-radius: 24px; }
+            .tz-search-input { font-size: 16px; }
             .ctrl-btn { height: 38px; min-width: 38px; font-size: 10.5px; }
             .ctrl-btn.icon-only { width: 38px; }
             .debug-menu { right: -44px; max-width: calc(100vw - 24px); }
@@ -752,7 +755,7 @@
             <!-- 24H DAY CYCLE PROGRESS -->
             <div class="day-progress-wrap">
                 <div class="progress-meta">
-                    <span>Day Progress</span>
+                    <span id="day-progress-label">Day Progress</span>
                     <span class="progress-pct" id="day-progress-pct">0.000%</span>
                 </div>
                 <div class="progress-track">
@@ -767,7 +770,7 @@
                         <div class="num-scroller" id="h-tens"></div>
                         <div class="num-scroller" id="h-units"></div>
                     </div>
-                    <div class="label">Hours</div>
+                    <div class="label" id="lbl-hours">Hours</div>
                 </div>
                 
                 <div class="time-box" id="box-minutes">
@@ -775,7 +778,7 @@
                         <div class="num-scroller" id="m-tens"></div>
                         <div class="num-scroller" id="m-units"></div>
                     </div>
-                    <div class="label">Minutes</div>
+                    <div class="label" id="lbl-minutes">Minutes</div>
                 </div>
 
                 <div class="time-box" id="box-seconds">
@@ -783,7 +786,7 @@
                         <div class="num-scroller" id="s-tens"></div>
                         <div class="num-scroller" id="s-units"></div>
                     </div>
-                    <div class="label">Seconds</div>
+                    <div class="label" id="lbl-seconds">Seconds</div>
                 </div>
 
                 <div class="time-box" id="box-ms">
@@ -807,18 +810,130 @@
         let audioContext = null;
         let forcedFestival = 'auto'; // 'auto' hoặc override từ menu ẩn
 
-        // BẢNG MÀU ĐẶC TRƯNG THEO CÁC DỊP LỄ HỘI (HUE VALUES)
         const FESTIVAL_THEMES = {
-            tet: { name: "🧧 Tết Nguyên Đán", hue1: 0, hue2: 45, badge: "🧧 Tết Nguyên Đán" },       // Đỏ thắm & vàng hoàng kim
-            val: { name: "💘 Valentine", hue1: 330, hue2: 290, badge: "💘 Valentine" },           // Hồng lãng mạn & tím khói
-            women: { name: "🌸 Quốc tế Phụ Nữ", hue1: 340, hue2: 300, badge: "🌸 8/3 & 20/10" },     // Hồng ngọc
-            reunite: { name: "⭐ Giải Phóng Miền Nam", hue1: 3, hue2: 48, badge: "⭐ 30/4 - Hào Hùng" }, // Đỏ cờ sao vàng
-            labor: { name: "🛠️ Quốc Tế Lao Động", hue1: 10, hue2: 35, badge: "🛠️ 1/5 - Lao Động" }, // Đỏ cam năng lượng
-            national: { name: "🇻🇳 Quốc Khánh", hue1: 0, hue2: 50, badge: "🇻🇳 2/9 - Độc Lập" },       // Đỏ vàng trang trọng
-            halloween: { name: "🎃 Halloween", hue1: 25, hue2: 275, badge: "🎃 Halloween" },         // Cam bí ngô & tím ma quái
-            noel: { name: "🎄 Giáng Sinh / Noel", hue1: 355, hue2: 150, badge: "🎄 Giáng Sinh" },    // Đỏ nhung & xanh thông tuyết
-            newyear: { name: "🎆 Tết Dương Lịch", hue1: 210, hue2: 280, badge: "🎆 Chúc Mừng Năm Mới" } // Xanh ngọc & pháo hoa tím
+            tet: { hue1: 0, hue2: 45, badge: { vi: '🧧 Tết Nguyên Đán', en: '🧧 Lunar New Year', 'zh-CN': '🧧 农历春节' } },
+            val: { hue1: 330, hue2: 290, badge: { vi: '💘 Lễ Tình Nhân', en: '💘 Valentine', 'zh-CN': '💘 情人节' } },
+            women: { hue1: 340, hue2: 300, badge: { vi: '🌸 8/3 & 20/10', en: '🌸 Women Day', 'zh-CN': '🌸 女神节' } },
+            reunite: { hue1: 3, hue2: 48, badge: { vi: '⭐ 30/4 - Hào Hùng', en: '⭐ Reunification Day', 'zh-CN': '⭐ 统一纪念日' } },
+            labor: { hue1: 10, hue2: 35, badge: { vi: '🛠️ 1/5 - Lao Động', en: '🛠️ Labor Day', 'zh-CN': '🛠️ 劳动节' } },
+            national: { hue1: 0, hue2: 50, badge: { vi: '🇻🇳 2/9 - Quốc Khánh', en: '🇻🇳 National Day', 'zh-CN': '🇻🇳 国庆节' } },
+            halloween: { hue1: 25, hue2: 275, badge: { vi: '🎃 Halloween', en: '🎃 Halloween', 'zh-CN': '🎃 万圣节' } },
+            noel: { hue1: 355, hue2: 150, badge: { vi: '🎄 Giáng Sinh', en: '🎄 Christmas', 'zh-CN': '🎄 圣诞节' } },
+            newyear: { hue1: 210, hue2: 280, badge: { vi: '🎆 Chúc Mừng Năm Mới', en: '🎆 Happy New Year', 'zh-CN': '🎆 元旦新年' } }
         };
+
+        const CLOCK_I18N = {
+            vi: {
+                searchPh: 'Tìm thành phố hoặc múi giờ...',
+                localPrefix: '📍 Nội địa: ',
+                localSaigon: '🇻🇳 Sài Gòn, Việt Nam',
+                dayProgress: 'Tiến trình ngày',
+                hours: 'Giờ',
+                minutes: 'Phút',
+                seconds: 'Giây',
+                ms: 'ms',
+                captured: 'Đã giữ',
+                themeAria: 'Chế độ sáng / tối',
+                debugOpts: {
+                    auto: '🌐 Tự động theo lịch',
+                    tet: '🧧 Tết Nguyên Đán',
+                    val: '💘 Valentine (14/2)',
+                    women: '🌸 Quốc tế Phụ Nữ (8/3)',
+                    reunite: '⭐ Giải phóng miền Nam (30/4)',
+                    labor: '🛠️ Quốc tế Lao Động (1/5)',
+                    national: '🇻🇳 Quốc khánh (2/9)',
+                    halloween: '🎃 Halloween (31/10)',
+                    noel: '🎄 Giáng sinh / Noel (25/12)',
+                    newyear: '🎆 Tết Dương Lịch (1/1)'
+                },
+                weekdays: ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'],
+                lunarFmt: (m, d, yName, hName) => `Âm lịch: Ngày ${d} Tháng ${m} • Năm ${yName} (Giờ ${hName})`,
+                lunarSyncFallback: 'Đã đồng bộ Âm lịch',
+                stems: ['Canh', 'Tân', 'Nhâm', 'Quý', 'Giáp', 'Ất', 'Bính', 'Đinh', 'Mậu', 'Kỷ'],
+                animals: ['Thân', 'Dậu', 'Tuất', 'Hợi', 'Tý', 'Sửu', 'Dần', 'Mão', 'Thìn', 'Tỵ', 'Ngọ', 'Mùi'],
+                hourAnimals: ['Tý', 'Sửu', 'Dần', 'Mão', 'Thìn', 'Tỵ', 'Ngọ', 'Mùi', 'Thân', 'Dậu', 'Tuất', 'Hợi']
+            },
+            en: {
+                searchPh: 'Search city or timezone...',
+                localPrefix: '📍 Local: ',
+                localSaigon: '🇻🇳 Saigon, Vietnam',
+                dayProgress: 'Day Progress',
+                hours: 'Hours',
+                minutes: 'Minutes',
+                seconds: 'Seconds',
+                ms: 'ms',
+                captured: 'Captured',
+                themeAria: 'Theme Mode',
+                debugOpts: {
+                    auto: '🌐 Auto by Calendar',
+                    tet: '🧧 Lunar New Year',
+                    val: '💘 Valentine (Feb 14)',
+                    women: '🌸 Women Day (Mar 8)',
+                    reunite: '⭐ Reunification (Apr 30)',
+                    labor: '🛠️ Labor Day (May 1)',
+                    national: '🇻🇳 National Day (Sep 2)',
+                    halloween: '🎃 Halloween (Oct 31)',
+                    noel: '🎄 Christmas (Dec 25)',
+                    newyear: '🎆 New Year (Jan 1)'
+                },
+                weekdays: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+                lunarFmt: (m, d, yName, hName) => `Lunar: Month ${m}, Day ${d} • Year of the ${yName} (${hName} Hour)`,
+                lunarSyncFallback: 'Lunar calendar synced',
+                stems: ['Metal', 'Metal', 'Water', 'Water', 'Wood', 'Wood', 'Fire', 'Fire', 'Earth', 'Earth'],
+                animals: ['Monkey', 'Rooster', 'Dog', 'Pig', 'Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Goat'],
+                hourAnimals: ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Pig']
+            },
+            'zh-CN': {
+                searchPh: '搜索城市或时区...',
+                localPrefix: '📍 本地: ',
+                localSaigon: '🇻🇳 越南胡志明市',
+                dayProgress: '今日进度',
+                hours: '时',
+                minutes: '分',
+                seconds: '秒',
+                ms: '毫秒',
+                captured: '已定格',
+                themeAria: '切换浅色 / 深色模式',
+                debugOpts: {
+                    auto: '🌐 按日历自动',
+                    tet: '🧧 农历春节',
+                    val: '💘 情人节 (2/14)',
+                    women: '🌸 女神节 (3/8)',
+                    reunite: '⭐ 统一日 (4/30)',
+                    labor: '🛠️ 劳动节 (5/1)',
+                    national: '🇻🇳 国庆节 (9/2)',
+                    halloween: '🎃 万圣节 (10/31)',
+                    noel: '🎄 圣诞节 (12/25)',
+                    newyear: '🎆 元旦新年 (1/1)'
+                },
+                weekdays: ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'],
+                lunarFmt: (m, d, yName, hName) => `农历: ${m}月${d}日 • ${yName}年 (${hName}时)`,
+                lunarSyncFallback: '农历历法已同步',
+                stems: ['庚', '辛', '壬', '癸', '甲', '乙', '丙', '丁', '戊', '己'],
+                animals: ['申猴', '酉鸡', '戌狗', '亥猪', '子鼠', '丑牛', '寅虎', '卯兔', '辰龙', '巳蛇', '午马', '未羊'],
+                hourAnimals: ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥']
+            }
+        };
+
+        function resolveClockLang(raw) {
+            const val = String(raw || '').trim().toLowerCase();
+            if (val.startsWith('zh')) return 'zh-CN';
+            if (val.startsWith('en')) return 'en';
+            return 'vi';
+        }
+
+        function detectClockLang() {
+            try {
+                const s = localStorage.getItem('tomorrow_shell_lang_v1');
+                if (s) return resolveClockLang(s);
+            } catch (_) {}
+            return resolveClockLang((navigator.languages && navigator.languages[0]) || navigator.language || 'vi');
+        }
+
+        let currentLang = detectClockLang();
+        function trClock() {
+            return CLOCK_I18N[currentLang] || CLOCK_I18N.vi;
+        }
 
         // Custom Top Economies + Vietnam Prioritized
         const timezones = [
@@ -848,17 +963,17 @@
             return epochStart + (performance.now() - perfStart);
         }
 
-        const STEMS = ['Metal', 'Metal', 'Water', 'Water', 'Wood', 'Wood', 'Fire', 'Fire', 'Earth', 'Earth'];
-        const ANIMALS = ['Monkey', 'Rooster', 'Dog', 'Pig', 'Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Goat'];
-
-        function getEnglishLunarYearName(year) {
-            return `${STEMS[year % 10]} ${ANIMALS[year % 12]}`;
+        function getLocalizedLunarYearName(year) {
+            const c = trClock();
+            if (currentLang === 'vi' || currentLang === 'zh-CN') {
+                return `${c.stems[year % 10]} ${c.animals[year % 12]}`.replace(/\s+/g, currentLang === 'zh-CN' ? '' : ' ');
+            }
+            return `${c.stems[year % 10]} ${c.animals[year % 12]}`;
         }
 
-        function getEnglishLunarHour(hour24) {
-            const animalHours = ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Pig'];
+        function getLocalizedLunarHour(hour24) {
             const idx = Math.floor(((hour24 + 1) % 24) / 2);
-            return `${animalHours[idx]} Hour`;
+            return trClock().hourAnimals[idx];
         }
 
         function playClickSound() {
@@ -922,15 +1037,16 @@
                 let label = tz.name;
                 
                 if (tz.id === 'local') {
+                    const c = trClock();
                     if (systemTZ === 'Asia/Bangkok' || systemTZ === 'Asia/Ho_Chi_Minh' || systemTZ === 'Asia/Saigon') {
-                        label = '📍 Local: 🇻🇳 Saigon, Vietnam';
+                        label = c.localPrefix + c.localSaigon;
                     } else {
                         let sysDisplayName = systemTZ.replace(/_/g, ' ');
                         if (sysDisplayName.includes('/')) {
                             const parts = sysDisplayName.split('/');
                             sysDisplayName = `${parts[parts.length - 1]} (${parts[0]})`;
                         }
-                        label = `📍 Local: ${sysDisplayName}`;
+                        label = c.localPrefix + sysDisplayName;
                     }
                 }
 
@@ -972,12 +1088,47 @@
 
         function selectTimezone(tzId, displayName) {
             currentSelectedTZ = tzId;
-            tzCurrentEl.textContent = displayName.replace('Local: ', '');
+            const prefix = trClock().localPrefix;
+            tzCurrentEl.textContent = displayName.startsWith(prefix) ? '📍 ' + displayName.slice(prefix.length) : displayName.replace('Local: ', '');
             tzMenuEl.classList.remove('open');
             tzTriggerEl.classList.remove('active');
             playClickSound();
             updateDatesAndTheme();
         }
+
+        function applyClockLang(lang) {
+            currentLang = resolveClockLang(lang);
+            const c = trClock();
+            tzSearchInput.placeholder = c.searchPh;
+            document.getElementById('day-progress-label').textContent = c.dayProgress;
+            document.getElementById('lbl-hours').textContent = c.hours;
+            document.getElementById('lbl-minutes').textContent = c.minutes;
+            document.getElementById('lbl-seconds').textContent = c.seconds;
+            document.getElementById('ms-label-text').textContent = isMsFrozen ? c.captured : c.ms;
+            document.getElementById('theme-toggle-btn').setAttribute('aria-label', c.themeAria);
+            document.querySelectorAll('#debugMenu .debug-option').forEach(opt => {
+                const k = opt.dataset.fest;
+                if (c.debugOpts[k]) opt.textContent = c.debugOpts[k];
+            });
+            if (currentSelectedTZ === 'local') {
+                if (systemTZ === 'Asia/Bangkok' || systemTZ === 'Asia/Ho_Chi_Minh' || systemTZ === 'Asia/Saigon') {
+                    tzCurrentEl.textContent = `📍 ${c.localSaigon}`;
+                } else {
+                    let sysDisplayName = systemTZ.replace(/_/g, ' ');
+                    if (sysDisplayName.includes('/')) {
+                        const parts = sysDisplayName.split('/');
+                        sysDisplayName = `${parts[parts.length - 1]} (${parts[0]})`;
+                    }
+                    tzCurrentEl.textContent = `📍 ${sysDisplayName}`;
+                }
+            }
+            renderTimezoneOptions(tzSearchInput.value);
+            updateDatesAndTheme();
+        }
+
+        window.addEventListener('tomorrow:lang-change', (e) => {
+            if (e && e.detail && e.detail.lang) applyClockLang(e.detail.lang);
+        });
 
         function getActiveTimezone() {
             return currentSelectedTZ === 'local' ? systemTZ : currentSelectedTZ;
@@ -1083,7 +1234,7 @@
 
             if (activeFest) {
                 festivalBadge.style.display = 'inline-flex';
-                festivalBadge.textContent = activeFest.badge;
+                festivalBadge.textContent = (activeFest.badge && activeFest.badge[currentLang]) || activeFest.badge.en || activeFest.badge;
                 
                 // Cố định tone màu theo chủ đề lễ hội cực kỳ sang trọng
                 let r1, g1, b1, r2, g2, b2;
@@ -1166,29 +1317,32 @@
             }
 
             const solarParts = new Intl.DateTimeFormat('en-US', {
-                weekday: 'long', month: 'numeric', day: 'numeric', year: 'numeric', timeZone: tz
+                weekday: 'short', month: 'numeric', day: 'numeric', year: 'numeric', timeZone: tz
             }).formatToParts(now);
             
-            let sWd = '', sM = 0, sD = 0, sY = 0;
+            let sWdIdx = new Date(now.toLocaleString('en-US', { timeZone: tz })).getDay();
+            let sM = 0, sD = 0, sY = 0;
             solarParts.forEach(p => {
-                if (p.type === 'weekday') sWd = p.value;
                 if (p.type === 'month') sM = parseInt(p.value, 10);
                 if (p.type === 'day') sD = parseInt(p.value, 10);
                 if (p.type === 'year') sY = p.value;
             });
 
-            let displayMonth = '';
+            let displayMonthNum = sM;
             let displayDay = sD;
-            const monthNames = ["", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-
             if (sM === 11) {
-                displayMonth = "October";
-                displayDay = sD + 31; // Tháng 10 có 31 ngày, tháng 11 cộng dồn lên
-            } else {
-                displayMonth = monthNames[sM];
+                displayMonthNum = 10;
+                displayDay = sD + 31;
             }
 
-            const solarFormatted = `${sWd}, ${displayMonth} ${displayDay}, ${sY}`;
+            const c = trClock();
+            const weekdayStr = c.weekdays[sWdIdx] || '';
+            const monthNamesEn = ["", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+            const solarFormatted = currentLang === 'vi'
+                ? `${weekdayStr}, ${String(displayDay).padStart(2, '0')}/${String(displayMonthNum).padStart(2, '0')}/${sY}`
+                : (currentLang === 'zh-CN'
+                    ? `${sY}年${displayMonthNum}月${displayDay}日 ${weekdayStr}`
+                    : `${weekdayStr}, ${monthNamesEn[displayMonthNum]} ${displayDay}, ${sY}`);
             document.getElementById('solarDate').textContent = solarFormatted;
 
             const hourStr = new Intl.DateTimeFormat('en-US', { hour: '2-digit', hour12: false, timeZone: tz }).format(now);
@@ -1196,7 +1350,7 @@
             evaluateAutoThemeByHour(hour24);
 
             try {
-                const lunarFormatter = new Intl.DateTimeFormat('en-US-u-ca-chinese', { year: 'numeric', month: 'short', day: 'numeric', timeZone: tz });
+                const lunarFormatter = new Intl.DateTimeFormat('en-US-u-ca-chinese', { year: 'numeric', month: 'numeric', day: 'numeric', timeZone: tz });
                 const parts = lunarFormatter.formatToParts(now);
                 let ld = '', lm = '', rYear = '';
                 parts.forEach(p => {
@@ -1205,11 +1359,11 @@
                     if (p.type === 'relatedYear' || p.type === 'year') rYear = p.value;
                 });
                 const numYear = parseInt(rYear, 10) || now.getFullYear();
-                const zodiacYear = getEnglishLunarYearName(numYear);
-                const zodiacHour = getEnglishLunarHour(hour24);
-                document.getElementById('lunarDate').textContent = `Lunar: Month ${lm}, Day ${ld} • Year of the ${zodiacYear} (${zodiacHour})`;
+                const zodiacYear = getLocalizedLunarYearName(numYear);
+                const zodiacHour = getLocalizedLunarHour(hour24);
+                document.getElementById('lunarDate').textContent = c.lunarFmt(lm, ld, zodiacYear, zodiacHour);
             } catch (e) {
-                document.getElementById('lunarDate').textContent = "Lunar calendar synced";
+                document.getElementById('lunarDate').textContent = c.lunarSyncFallback;
             }
         }
 
@@ -1320,25 +1474,13 @@
             msBox.addEventListener('click', () => {
                 isMsFrozen = !isMsFrozen;
                 msBox.classList.toggle('frozen-ms', isMsFrozen);
-                msLabel.textContent = isMsFrozen ? 'Captured' : 'ms';
+                msLabel.textContent = isMsFrozen ? trClock().captured : trClock().ms;
             });
         }
 
         function init() {
-            if (systemTZ === 'Asia/Bangkok' || systemTZ === 'Asia/Ho_Chi_Minh' || systemTZ === 'Asia/Saigon') {
-                tzCurrentEl.textContent = '📍 🇻🇳 Saigon, Vietnam';
-            } else {
-                let sysDisplayName = systemTZ.replace(/_/g, ' ');
-                if (sysDisplayName.includes('/')) {
-                    const parts = sysDisplayName.split('/');
-                    sysDisplayName = `${parts[parts.length - 1]} (${parts[0]})`;
-                }
-                tzCurrentEl.textContent = `📍 ${sysDisplayName}`;
-            }
-
             buildScrollerElements();
-            renderTimezoneOptions();
-            updateDatesAndTheme();
+            applyClockLang(currentLang);
             attachInteractions();
             requestAnimationFrame(mainLoop);
         }

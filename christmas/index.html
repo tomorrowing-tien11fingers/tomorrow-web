@@ -506,6 +506,10 @@
         height: 33px;
         padding: 0 11px;
         font-size: 10.5px;
+        max-width: calc(100vw - 140px);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
       .corner-controls {
         top: max(10px, env(safe-area-inset-top));
@@ -517,7 +521,10 @@
         height: 33px;
       }
       .hint-pill {
-        bottom: max(10px, env(safe-area-inset-bottom));
+        left: auto;
+        right: 12px;
+        transform: none;
+        bottom: max(14px, env(safe-area-inset-bottom));
         font-size: 10px;
       }
     }
@@ -563,7 +570,7 @@
       <span class="brand-dot"></span>
       <span>TOMORROW</span>
       <span class="sep">&bull;</span>
-      <span>Noel</span>
+      <span id="brandHolidayLabel">Noel</span>
     </div>
 
     <!-- Top-right Minimal Controls -->
@@ -1905,7 +1912,70 @@
         renderer.render(scene, camera);
       }
 
+      const XMAS_I18N = {
+        vi: {
+          brand: 'Giáng sinh',
+          introSub: 'Mùa Đông Không Lạnh',
+          audioTitle: 'Bật / Tắt nhạc Last Christmas',
+          replayTitle: 'Phát lại hiệu ứng',
+          themeTitle: 'Đổi giao diện Ngày / Đêm',
+          hint: 'Chạm & kéo để xoay góc nhìn'
+        },
+        en: {
+          brand: 'Christmas',
+          introSub: 'A Warm Winter Night',
+          audioTitle: 'Toggle Last Christmas Music',
+          replayTitle: 'Replay Scene',
+          themeTitle: 'Toggle Day / Night Theme',
+          hint: 'Drag to orbit the scene'
+        },
+        'zh-CN': {
+          brand: '圣诞夜',
+          introSub: '温暖冬夜 · 星光圣诞',
+          audioTitle: '开启 / 关闭圣诞音乐',
+          replayTitle: '重播入场动画',
+          themeTitle: '切换昼夜光影',
+          hint: '拖动可旋转欣赏雪景'
+        }
+      };
+
+      function resolveXmasLang(raw) {
+        const val = String(raw || '').trim().toLowerCase();
+        if (val.startsWith('zh')) return 'zh-CN';
+        if (val.startsWith('en')) return 'en';
+        return 'vi';
+      }
+
+      function detectXmasLang() {
+        try {
+          const s = localStorage.getItem('tomorrow_shell_lang_v1');
+          if (s) return resolveXmasLang(s);
+        } catch (_) {}
+        return resolveXmasLang((navigator.languages && navigator.languages[0]) || navigator.language || 'vi');
+      }
+
+      function applyXmasLang(lang) {
+        const t = XMAS_I18N[resolveXmasLang(lang)] || XMAS_I18N.vi;
+        const brandLbl = document.getElementById('brandHolidayLabel');
+        if (brandLbl) brandLbl.textContent = t.brand;
+        const introSubEl = document.querySelector('.intro-sub');
+        if (introSubEl) introSubEl.textContent = t.introSub;
+        const audioEl = document.getElementById('audioBtn');
+        if (audioEl) { audioEl.title = t.audioTitle; audioEl.setAttribute('aria-label', t.audioTitle); }
+        const replayEl = document.getElementById('replayBtn');
+        if (replayEl) { replayEl.title = t.replayTitle; replayEl.setAttribute('aria-label', t.replayTitle); }
+        const themeEl = document.getElementById('themeBtn');
+        if (themeEl) { themeEl.title = t.themeTitle; themeEl.setAttribute('aria-label', t.themeTitle); }
+        const hintEl = document.getElementById('hintPill');
+        if (hintEl) hintEl.textContent = t.hint;
+      }
+
+      window.addEventListener('tomorrow:lang-change', (e) => {
+        if (e && e.detail && e.detail.lang) applyXmasLang(e.detail.lang);
+      });
+
       window.onload = function () {
+        applyXmasLang(detectXmasLang());
         syncViewportSize();
         camRadius = targetRadius;
         lastTime = performance.now();

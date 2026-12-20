@@ -550,6 +550,14 @@
                 padding: 9px 6px;
                 font-size: 12px;
             }
+            .btn {
+                padding: 13px 12px;
+                font-size: 13.5px;
+                white-space: nowrap;
+            }
+            .btn-reset {
+                min-width: 88px;
+            }
         }
 
         @media (max-width: 420px) {
@@ -633,10 +641,92 @@
     </div>
 
     <script>
-        // TOMORROW 8 PILLARS (FOR FOCUS) & REST KEYWORDS (FOR BREAK)
-        const FOCUS_PILLARS = ['TRUST', 'ORDER', 'MINDSET', 'OPPORTUNITY', 'RESILIENCE', 'RESPECT', 'OBJECTIVE', 'WINNER'];
-        const BREAK_PILLARS = ['RECHARGE', 'BREATHE', 'BALANCE', 'STILLNESS'];
         const RING_CIRCUMFERENCE = 2 * Math.PI * 106; // ~666.02
+
+        const FOCUS_I18N = {
+            vi: {
+                presets: ['25p Tập trung', '50p Chuyên sâu', '5p Nghỉ ngắn', '15p Thư giãn'],
+                focusPillars: ['TIN TƯỞNG', 'TRẬT TỰ', 'TƯ DUY', 'THỜI CƠ', 'KIÊN CƯỜNG', 'TÔN TRỌNG', 'MỤC TIÊU', 'CHIẾN THẮNG'],
+                breakPillars: ['NẠP NĂNG LƯỢNG', 'HÍT THỞ', 'CÂN BẰNG', 'TĨNH LẶNG'],
+                states: {
+                    readyFocus: 'Sẵn sàng tập trung',
+                    readyBreak: 'Sẵn sàng nghỉ ngơi',
+                    runningFocus: 'Đang tập trung...',
+                    runningBreak: 'Đang nghỉ ngơi...',
+                    paused: 'Đang tạm dừng',
+                    doneFocus: 'Hoàn thành phiên',
+                    doneBreak: 'Nghỉ hoàn tất'
+                },
+                start: 'Bắt đầu',
+                pause: 'Tạm dừng',
+                resume: 'Tiếp tục',
+                reset: 'Đặt lại',
+                themeAria: 'Chế độ sáng / tối',
+                cycleTitle: 'Chu kỳ 4 phiên tập trung'
+            },
+            en: {
+                presets: ['25m Focus', '50m Deep', '5m Break', '15m Rest'],
+                focusPillars: ['TRUST', 'ORDER', 'MINDSET', 'OPPORTUNITY', 'RESILIENCE', 'RESPECT', 'OBJECTIVE', 'WINNER'],
+                breakPillars: ['RECHARGE', 'BREATHE', 'BALANCE', 'STILLNESS'],
+                states: {
+                    readyFocus: 'Ready to Focus',
+                    readyBreak: 'Ready to Rest',
+                    runningFocus: 'Focusing...',
+                    runningBreak: 'Resting...',
+                    paused: 'Paused',
+                    doneFocus: 'Session Complete',
+                    doneBreak: 'Rest Complete'
+                },
+                start: 'Start',
+                pause: 'Pause',
+                resume: 'Resume',
+                reset: 'Reset',
+                themeAria: 'Theme Mode',
+                cycleTitle: '4-Session Focus Cycle'
+            },
+            'zh-CN': {
+                presets: ['25分 专注', '50分 深度', '5分 小憩', '15分 放松'],
+                focusPillars: ['信任', '秩序', '心态', '机遇', '韧性', '尊重', '目标', '胜者'],
+                breakPillars: ['充能', '呼吸', '平衡', '静谧'],
+                states: {
+                    readyFocus: '准备开始专注',
+                    readyBreak: '准备开始休息',
+                    runningFocus: '专注进行中...',
+                    runningBreak: '休息放松中...',
+                    paused: '已暂停',
+                    doneFocus: '本轮专注完成',
+                    doneBreak: '休息结束'
+                },
+                start: '开始',
+                pause: '暂停',
+                resume: '继续',
+                reset: '重置',
+                themeAria: '切换浅色 / 深色模式',
+                cycleTitle: '四轮专注周期'
+            }
+        };
+
+        function resolveFocusLang(raw) {
+            const val = String(raw || '').trim().toLowerCase();
+            if (val.startsWith('zh')) return 'zh-CN';
+            if (val.startsWith('en')) return 'en';
+            return 'vi';
+        }
+
+        function detectFocusLang() {
+            try {
+                const s = localStorage.getItem('tomorrow_shell_lang_v1');
+                if (s) return resolveFocusLang(s);
+            } catch (_) {}
+            return resolveFocusLang((navigator.languages && navigator.languages[0]) || navigator.language || 'vi');
+        }
+
+        let currentLang = detectFocusLang();
+        let currentTimerState = 'ready';
+
+        function trFocus() {
+            return FOCUS_I18N[currentLang] || FOCUS_I18N.vi;
+        }
 
         let isDarkMode = false;
         let manualThemeOverride = false;
@@ -790,39 +880,67 @@
         }
 
         function cycleTomorrowPillar() {
+            const f = trFocus();
             if (currentMode === 'break') {
-                const idx = Math.floor(Math.random() * BREAK_PILLARS.length);
-                pillarLabel.textContent = BREAK_PILLARS[idx];
+                const idx = Math.floor(Math.random() * f.breakPillars.length);
+                pillarLabel.textContent = f.breakPillars[idx];
             } else {
-                pillarIdx = (pillarIdx + 1) % FOCUS_PILLARS.length;
-                pillarLabel.textContent = FOCUS_PILLARS[pillarIdx];
+                pillarIdx = (pillarIdx + 1) % f.focusPillars.length;
+                pillarLabel.textContent = f.focusPillars[pillarIdx];
             }
         }
 
         function updateStatusHeader(state) {
+            currentTimerState = state;
+            const st = trFocus().states;
             statusDot.classList.remove('pulsing');
             colonSep.classList.remove('blink');
 
             if (state === 'ready') {
-                statusText.textContent = currentMode === 'break' ? 'Ready to Rest' : 'Ready to Focus';
+                statusText.textContent = currentMode === 'break' ? st.readyBreak : st.readyFocus;
                 statusDot.style.background = '#0a84ff';
                 statusDot.style.boxShadow = '0 0 8px #0a84ff';
             } else if (state === 'running') {
-                statusText.textContent = currentMode === 'break' ? 'Resting...' : 'Focusing...';
+                statusText.textContent = currentMode === 'break' ? st.runningBreak : st.runningFocus;
                 statusDot.style.background = '#34c759';
                 statusDot.style.boxShadow = '0 0 8px #34c759';
                 statusDot.classList.add('pulsing');
                 colonSep.classList.add('blink');
             } else if (state === 'paused') {
-                statusText.textContent = 'Paused';
+                statusText.textContent = st.paused;
                 statusDot.style.background = '#ff9f0a';
                 statusDot.style.boxShadow = '0 0 8px #ff9f0a';
             } else if (state === 'done') {
-                statusText.textContent = currentMode === 'break' ? 'Rest Complete' : 'Session Complete';
+                statusText.textContent = currentMode === 'break' ? st.doneBreak : st.doneFocus;
                 statusDot.style.background = '#30d158';
                 statusDot.style.boxShadow = '0 0 10px #30d158';
             }
         }
+
+        function applyFocusLang(lang) {
+            currentLang = resolveFocusLang(lang);
+            const f = trFocus();
+            pills.forEach((p, idx) => {
+                if (f.presets[idx]) p.textContent = f.presets[idx];
+            });
+            resetBtn.textContent = f.reset;
+            if (currentTimerState === 'running') startBtn.textContent = f.pause;
+            else if (currentTimerState === 'paused') startBtn.textContent = f.resume;
+            else startBtn.textContent = f.start;
+
+            const themeEl = document.getElementById('theme-toggle-btn');
+            if (themeEl) themeEl.setAttribute('aria-label', f.themeAria);
+            const cycleEl = document.querySelector('.session-Cycle');
+            if (cycleEl) cycleEl.title = f.cycleTitle;
+            pillarLabel.textContent = currentMode === 'break'
+                ? f.breakPillars[0]
+                : f.focusPillars[pillarIdx % f.focusPillars.length];
+            updateStatusHeader(currentTimerState);
+        }
+
+        window.addEventListener('tomorrow:lang-change', (e) => {
+            if (e && e.detail && e.detail.lang) applyFocusLang(e.detail.lang);
+        });
 
         function setTimer(minutes, mode = 'focus') {
             clearInterval(timerInterval);
@@ -831,7 +949,7 @@
             totalSeconds = minutes * 60;
             remainingSeconds = totalSeconds;
 
-            startBtn.textContent = 'Start';
+            startBtn.textContent = trFocus().start;
             modePillsWrap.classList.remove('locked');
             sliderWrap.classList.remove('locked');
             timeSlider.value = minutes;
@@ -883,7 +1001,7 @@
                 // Pause
                 clearInterval(timerInterval);
                 isRunning = false;
-                startBtn.textContent = 'Resume';
+                startBtn.textContent = trFocus().resume;
                 modePillsWrap.classList.remove('locked');
                 sliderWrap.classList.remove('locked');
                 updateStatusHeader('paused');
@@ -891,7 +1009,7 @@
                 // Start / Resume
                 if (remainingSeconds <= 0) remainingSeconds = totalSeconds;
                 isRunning = true;
-                startBtn.textContent = 'Pause';
+                startBtn.textContent = trFocus().pause;
                 modePillsWrap.classList.add('locked');
                 sliderWrap.classList.add('locked');
                 updateStatusHeader('running');
@@ -911,7 +1029,7 @@
                     if (remainingSeconds <= 0) {
                         clearInterval(timerInterval);
                         isRunning = false;
-                        startBtn.textContent = 'Start';
+                        startBtn.textContent = trFocus().start;
                         modePillsWrap.classList.remove('locked');
                         sliderWrap.classList.remove('locked');
                         updateStatusHeader('done');
@@ -932,6 +1050,8 @@
             playSoftTick();
             setTimer(parseInt(timeSlider.value, 10), currentMode);
         });
+
+        applyFocusLang(currentLang);
 
         // 6. THEME & MINIMALIST RGB ENGINE (AUTO/MANUAL)
         const themeToggleBtn = document.getElementById('theme-toggle-btn');

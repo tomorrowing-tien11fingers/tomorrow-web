@@ -386,52 +386,52 @@
         <div class="hero-glass-card" id="hero-card">
             <div class="glass-reflection"></div>
             <div class="hero-content">
-                <div class="coming-soon-badge">COMING SOON</div>
+                <div class="coming-soon-badge" id="coming-badge">COMING SOON</div>
                 <h1 class="brand-title">TOMORROW</h1>
-                <p class="brand-subtitle">TOMORROW - Hay còn gọi là Ngày Mai</p>
+                <p class="brand-subtitle" id="brand-subtitle">TOMORROW - Hay còn gọi là Ngày Mai</p>
                 <p class="brand-desc"> </p>
 
                 <!-- DẢI THẺ GIÁ TRỊ CỐT LÕI T-O-M-O-R-R-O-W (CLICK ĐỂ MỞ RỘNG CHI TIẾT) -->
                 <div class="acronym-grid">
-                    <div class="acronym-card" data-detail="Xây dựng sự tin tưởng từ gốc rễ trong từng mối quan hệ và hành động.">
+                    <div class="acronym-card" data-key="T">
                         <div class="acronym-letter">T</div>
                         <div class="acronym-word">Trust</div>
-                        <div class="acronym-detail">Building fundamental trust in every action and relationship.</div>
+                        <div class="acronym-detail">Xây dựng sự tin tưởng từ gốc rễ trong từng mối quan hệ và hành động.</div>
                     </div>
-                    <div class="acronym-card" data-detail="Thiết lập trật tự, quy trình chuẩn mực và kỷ luật thép để tối ưu hóa hiệu suất.">
+                    <div class="acronym-card" data-key="O1">
                         <div class="acronym-letter">O</div>
                         <div class="acronym-word">Order</div>
-                        <div class="acronym-detail">Establishing proper structure and discipline for optimal performance.</div>
+                        <div class="acronym-detail">Thiết lập trật tự, quy trình chuẩn mực và kỷ luật thép để tối ưu hiệu suất.</div>
                     </div>
-                    <div class="acronym-card" data-detail="Luôn giữ tư duy cầu tiến, sẵn sàng học hỏi và vượt qua mọi giới hạn bản thân.">
+                    <div class="acronym-card" data-key="M">
                         <div class="acronym-letter">M</div>
                         <div class="acronym-word">Mindset</div>
-                        <div class="acronym-detail">Maintaining a growth-oriented mindset to transcend limits.</div>
+                        <div class="acronym-detail">Luôn giữ tư duy cầu tiến, sẵn sàng học hỏi và vượt qua giới hạn bản thân.</div>
                     </div>
-                    <div class="acronym-card" data-detail="Nhạy bén nhận diện thời cơ, biến thách thức thành bàn đạp vươn lên.">
+                    <div class="acronym-card" data-key="O2">
                         <div class="acronym-letter">O</div>
                         <div class="acronym-word">Opportunity</div>
-                        <div class="acronym-detail">Identifying key windows and transforming challenges into leverage.</div>
+                        <div class="acronym-detail">Nhạy bén nhận diện thời cơ, biến thách thức thành bàn đạp vươn lên.</div>
                     </div>
-                    <div class="acronym-card" data-detail="Bản lĩnh vững vàng trước giông bão, ngã ở đâu đứng dậy mạnh mẽ ở đó.">
+                    <div class="acronym-card" data-key="R1">
                         <div class="acronym-letter">R</div>
                         <div class="acronym-word">Resilience</div>
-                        <div class="acronym-detail">Bouncing back stronger from setbacks with unwavering grit.</div>
+                        <div class="acronym-detail">Bản lĩnh vững vàng trước giông bão, ngã ở đâu đứng dậy mạnh mẽ ở đó.</div>
                     </div>
-                    <div class="acronym-card" data-detail="Trân trọng giá trị con người, biết lắng nghe để cùng nhau phát triển.">
+                    <div class="acronym-card" data-key="R2">
                         <div class="acronym-letter">R</div>
                         <div class="acronym-word">Respect</div>
-                        <div class="acronym-detail">Valuing perspectives and fostering mutual understanding.</div>
+                        <div class="acronym-detail">Trân trọng giá trị con người, biết lắng nghe để cùng nhau phát triển.</div>
                     </div>
-                    <div class="acronym-card" data-detail="Tập trung cao độ vào đích đến, rõ ràng trong tầm nhìn và hành động.">
+                    <div class="acronym-card" data-key="O3">
                         <div class="acronym-letter">O</div>
                         <div class="acronym-word">Objective</div>
-                        <div class="acronym-detail">Remaining laser-focused on clear targets and execution.</div>
+                        <div class="acronym-detail">Tập trung cao độ vào đích đến, rõ ràng trong tầm nhìn và hành động.</div>
                     </div>
-                    <div class="acronym-card" data-detail="Thi đấu hết mình với tinh thần dẫn đầu, gặt hái thành công đỉnh cao.">
+                    <div class="acronym-card" data-key="W">
                         <div class="acronym-letter">W</div>
                         <div class="acronym-word">Winner</div>
-                        <div class="acronym-detail">Embracing a relentless drive to lead and achieve mastery.</div>
+                        <div class="acronym-detail">Thi đấu hết mình với tinh thần dẫn đầu, gặt hái thành công bền vững.</div>
                     </div>
                 </div>
             </div>
@@ -620,6 +620,87 @@
             requestAnimationFrame(animateLoop);
         }
 
+        const HOME_I18N = {
+            vi: {
+                badge: 'COMING SOON',
+                subtitle: 'TOMORROW - Hay còn gọi là Ngày Mai',
+                themeAria: 'Chế độ sáng / tối',
+                details: {
+                    T: 'Xây dựng sự tin tưởng từ gốc rễ trong từng mối quan hệ và hành động.',
+                    O1: 'Thiết lập trật tự, quy trình chuẩn mực và kỷ luật vững vàng.',
+                    M: 'Luôn giữ tư duy cầu tiến, sẵn sàng học hỏi và vượt qua giới hạn.',
+                    O2: 'Nhạy bén nhận diện thời cơ, biến thách thức thành bàn đạp vươn lên.',
+                    R1: 'Bản lĩnh vững vàng trước giông bão, ngã ở đâu đứng dậy mạnh mẽ ở đó.',
+                    R2: 'Trân trọng giá trị con người, lắng nghe để cùng nhau phát triển.',
+                    O3: 'Tập trung cao độ vào đích đến, rõ ràng trong tầm nhìn và hành động.',
+                    W: 'Nỗ lực hết mình với tinh thần dẫn đầu và gặt hái thành tựu bền vững.'
+                }
+            },
+            en: {
+                badge: 'COMING SOON',
+                subtitle: 'TOMORROW - Where Clarity Begins',
+                themeAria: 'Toggle light / dark theme',
+                details: {
+                    T: 'Building fundamental trust in every action and relationship.',
+                    O1: 'Establishing clear structure and discipline for lasting clarity.',
+                    M: 'Maintaining a growth-oriented mindset to transcend limits.',
+                    O2: 'Recognizing key windows and turning challenges into leverage.',
+                    R1: 'Standing steady through storms and rising stronger after setbacks.',
+                    R2: 'Valuing perspectives and fostering mutual understanding.',
+                    O3: 'Staying laser-focused on clear targets and thoughtful execution.',
+                    W: 'Giving your best with quiet confidence to achieve lasting mastery.'
+                }
+            },
+            'zh-CN': {
+                badge: '即将开启',
+                subtitle: 'TOMORROW - 致敬更好的明天',
+                themeAria: '切换浅色 / 深色模式',
+                details: {
+                    T: '在每一次行动与关系中建立发自内心的笃实信任。',
+                    O1: '建立清晰秩序、规范节奏与稳健自律。',
+                    M: '保持成长型思维，持续学习并突破自我边界。',
+                    O2: '敏锐捕捉关键时机，把挑战转化为向上的阶梯。',
+                    R1: '面对风浪保持定力，在每次跌倒后更加坚韧地起身。',
+                    R2: '尊重每个人的价值，真诚倾听以实现共同成长。',
+                    O3: '高度聚焦目标，让远见与行动始终清晰一致。',
+                    W: '全力以赴追求卓越，收获可持续的丰盈成果。'
+                }
+            }
+        };
+
+        function resolvePageLang(raw) {
+            const val = String(raw || '').trim().toLowerCase();
+            if (val.startsWith('zh')) return 'zh-CN';
+            if (val.startsWith('en')) return 'en';
+            if (val.startsWith('vi')) return 'vi';
+            return 'vi';
+        }
+
+        function detectHomeLang() {
+            try {
+                const s = localStorage.getItem('tomorrow_shell_lang_v1');
+                if (s) return resolvePageLang(s);
+            } catch (_) {}
+            return resolvePageLang((navigator.languages && navigator.languages[0]) || navigator.language || 'vi');
+        }
+
+        function applyHomeLang(lang) {
+            const code = resolvePageLang(lang);
+            const t = HOME_I18N[code] || HOME_I18N.vi;
+            document.getElementById('coming-badge').textContent = t.badge;
+            document.getElementById('brand-subtitle').textContent = t.subtitle;
+            themeToggleBtn.setAttribute('aria-label', t.themeAria);
+            document.querySelectorAll('.acronym-card').forEach(card => {
+                const key = card.dataset.key;
+                const detailEl = card.querySelector('.acronym-detail');
+                if (detailEl && t.details[key]) detailEl.textContent = t.details[key];
+            });
+        }
+
+        window.addEventListener('tomorrow:lang-change', (e) => {
+            if (e && e.detail && e.detail.lang) applyHomeLang(e.detail.lang);
+        });
+
         // INTERACTIVE ACRONYM CARDS (CLICK TO EXPAND DETAILS)
         document.querySelectorAll('.acronym-card').forEach(card => {
             card.addEventListener('click', () => {
@@ -633,6 +714,7 @@
         });
 
         // INIT
+        applyHomeLang(detectHomeLang());
         evaluateAutoTheme();
         setInterval(evaluateAutoTheme, 60000);
         resizeCanvas();

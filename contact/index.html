@@ -581,8 +581,9 @@
             body { padding: 10px 12px 24px; }
             .glass-card { padding: 24px 16px 22px; border-radius: 22px; }
             input, textarea { padding: 13px 14px; font-size: 16px; }
-            #contact-input { padding-right: 92px; }
+            #contact-input { padding-right: 98px; }
             .smart-detect-badge { right: 8px; padding: 3px 7px; font-size: 10px; }
+            .copy-chip { flex-wrap: wrap; gap: 6px; font-size: 12.5px; word-break: break-word; }
         }
     </style>
 </head>
@@ -608,14 +609,14 @@
             <div class="glass-card" id="form-container">
                 <div class="glass-reflection"></div>
                 <div class="card-content">
-                    <h2 class="form-title">Liên hệ với TOMORROW</h2>
-                    <p class="form-desc">Để lại tin nhắn, mình sẽ phản hồi đến bạn sớm nhất.</p>
+                    <h2 class="form-title" id="form-title">Liên hệ với TOMORROW</h2>
+                    <p class="form-desc" id="form-desc">Để lại tin nhắn, mình sẽ phản hồi đến bạn sớm nhất.</p>
                     
                     <!-- CHỌN NHANH CHỦ ĐỀ -->
                     <div class="topic-pills">
-                        <span class="topic-pill" data-topic="[Kết nối] ">👋 Kết nối</span>
-                        <span class="topic-pill" data-topic="[Công việc] ">💼 Công việc</span>
-                        <span class="topic-pill" data-topic="[Góp ý] ">💡 Góp ý</span>
+                        <span class="topic-pill" data-idx="0" data-topic="[Kết nối] ">👋 Kết nối</span>
+                        <span class="topic-pill" data-idx="1" data-topic="[Công việc] ">💼 Công việc</span>
+                        <span class="topic-pill" data-idx="2" data-topic="[Góp ý] ">💡 Góp ý</span>
                     </div>
 
                     <div class="input-group">
@@ -637,7 +638,7 @@
                         </div>
                     </div>
 
-                    <p class="disclaimer">
+                    <p class="disclaimer" id="form-disclaimer">
                         🔒 Bảo mật: Thông tin chỉ dùng để liên lạc phản hồi. Vui lòng không nhập thông tin nhạy cảm (mật khẩu, tài khoản ngân hàng).
                     </p>
                     
@@ -658,9 +659,9 @@
                             <path class="checkmark__check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
                         </svg>
                     </div>
-                    <h2 class="form-title">Tin nhắn đã được gửi</h2>
-                    <p class="success-desc">Cảm ơn bạn đã kết nối. Mình đã tiếp nhận thông tin và sẽ phản hồi đến bạn trong thời gian sớm nhất.</p>
-                    <button type="button" class="action-link-btn" onclick="resetFormToStart()">Gửi tin nhắn khác</button>
+                    <h2 class="form-title" id="success-title">Tin nhắn đã được gửi</h2>
+                    <p class="success-desc" id="success-desc">Cảm ơn bạn đã kết nối. Mình đã tiếp nhận thông tin và sẽ phản hồi đến bạn trong thời gian sớm nhất.</p>
+                    <button type="button" class="action-link-btn" id="success-reset-btn" onclick="resetFormToStart()">Gửi tin nhắn khác</button>
                 </div>
             </div>
 
@@ -675,8 +676,8 @@
                             <path class="error-line2" d="M36 16L16 36" fill="none"/>
                         </svg>
                     </div>
-                    <h2 class="form-title" style="color: #ff3b30;">Gửi đi thất bại</h2>
-                    <p class="error-desc" style="margin-bottom: 10px;">
+                    <h2 class="form-title" id="error-title" style="color: #ff3b30;">Gửi đi thất bại</h2>
+                    <p class="error-desc" id="error-desc" style="margin-bottom: 10px;">
                         Hệ thống đang gặp sự cố gián đoạn. Bạn vui lòng chạm để sao chép và liên hệ trực tiếp với mình qua:
                     </p>
                     
@@ -686,12 +687,12 @@
                             <span class="copy-tag">Sao chép</span>
                         </div>
                         <div class="copy-chip" onclick="copyDirectInfo('0944021410', this)">
-                            <span>📞 SĐT: <strong>0944021410</strong></span>
+                            <span>📞 <span id="phone-lbl">SĐT</span>: <strong>0944021410</strong></span>
                             <span class="copy-tag">Sao chép</span>
                         </div>
                     </div>
 
-                    <button type="button" class="action-link-btn" onclick="retryFromError()">Thử gửi lại</button>
+                    <button type="button" class="action-link-btn" id="error-retry-btn" onclick="retryFromError()">Thử gửi lại</button>
                 </div>
             </div>
 
@@ -717,6 +718,142 @@
         let manualThemeOverride = false;
         let selectedTopicPrefix = '';
         let sharedAudioCtx = null;
+
+        const CONTACT_I18N = {
+            vi: {
+                title: 'Liên hệ với TOMORROW',
+                desc: 'Để lại tin nhắn, mình sẽ phản hồi đến bạn sớm nhất.',
+                topics: [
+                    { label: '👋 Kết nối', prefix: '[Kết nối] ' },
+                    { label: '💼 Công việc', prefix: '[Công việc] ' },
+                    { label: '💡 Góp ý', prefix: '[Góp ý] ' }
+                ],
+                namePh: 'Tên của bạn *',
+                contactPh: 'SĐT, Email hoặc Link MXH *',
+                contactError: 'Vui lòng nhập đúng thông tin liên hệ (SĐT, Email hoặc Link).',
+                messagePh: 'Nội dung lời nhắn...',
+                disclaimer: '🔒 Bảo mật: Thông tin chỉ dùng để liên lạc phản hồi. Vui lòng không nhập thông tin nhạy cảm (mật khẩu, tài khoản ngân hàng).',
+                submit: 'Gửi đi',
+                badges: { email: '✉️ Email', phone: '📞 Số ĐT', social: '🔗 Link MXH', general: '💬 Liên hệ' },
+                successTitle: 'Tin nhắn đã được gửi',
+                successDesc: 'Cảm ơn bạn đã kết nối. Mình đã tiếp nhận thông tin và sẽ phản hồi đến bạn trong thời gian sớm nhất.',
+                successBtn: 'Gửi tin nhắn khác',
+                errorTitle: 'Gửi đi thất bại',
+                errorDesc: 'Hệ thống đang gặp sự cố gián đoạn. Bạn vui lòng chạm để sao chép và liên hệ trực tiếp với mình qua:',
+                phoneLbl: 'SĐT',
+                copy: 'Sao chép',
+                copied: 'Đã chép ✓',
+                retry: 'Thử gửi lại',
+                themeAria: 'Chế độ sáng / tối'
+            },
+            en: {
+                title: 'Connect with TOMORROW',
+                desc: 'Leave a note and I will get back to you as soon as possible.',
+                topics: [
+                    { label: '👋 Say Hi', prefix: '[Connect] ' },
+                    { label: '💼 Work', prefix: '[Work] ' },
+                    { label: '💡 Feedback', prefix: '[Feedback] ' }
+                ],
+                namePh: 'Your name *',
+                contactPh: 'Phone, Email or Social Link *',
+                contactError: 'Please enter a valid contact (Phone, Email or URL).',
+                messagePh: 'Write your message...',
+                disclaimer: '🔒 Privacy: Details are used strictly for replying to you. Please never share passwords or banking information.',
+                submit: 'Send Message',
+                badges: { email: '✉️ Email', phone: '📞 Phone', social: '🔗 Social', general: '💬 Contact' },
+                successTitle: 'Message Sent',
+                successDesc: 'Thank you for reaching out. I have received your message and will reply soon.',
+                successBtn: 'Send Another',
+                errorTitle: 'Failed to Send',
+                errorDesc: 'Temporary connection issue. Tap to copy and reach me directly via:',
+                phoneLbl: 'Phone',
+                copy: 'Copy',
+                copied: 'Copied ✓',
+                retry: 'Try Again',
+                themeAria: 'Toggle theme'
+            },
+            'zh-CN': {
+                title: '联系 TOMORROW',
+                desc: '欢迎留下消息，我会尽快回复您。',
+                topics: [
+                    { label: '👋 交流问候', prefix: '[交流] ' },
+                    { label: '💼 商务合作', prefix: '[合作] ' },
+                    { label: '💡 建议反馈', prefix: '[建议] ' }
+                ],
+                namePh: '您的称呼 *',
+                contactPh: '电话、邮箱或社交主页链接 *',
+                contactError: '请填写有效的联系方式（电话、邮箱或链接）。',
+                messagePh: '请输入留言内容...',
+                disclaimer: '🔒 隐私保护：信息仅用于回复联系，请勿填写密码、银行卡等敏感隐私。',
+                submit: '发送留言',
+                badges: { email: '✉️ 邮箱', phone: '📞 电话', social: '🔗 社交', general: '💬 联系' },
+                successTitle: '留言已发送',
+                successDesc: '感谢您的联系，我已收到信息并会尽快回复您。',
+                successBtn: '再发一条',
+                errorTitle: '发送失败',
+                errorDesc: '当前网络暂时拥堵，欢迎点击复制以下方式直接联系我：',
+                phoneLbl: '电话',
+                copy: '复制',
+                copied: '已复制 ✓',
+                retry: '重新发送',
+                themeAria: '切换浅色 / 深色模式'
+            }
+        };
+
+        function resolveContactLang(raw) {
+            const val = String(raw || '').trim().toLowerCase();
+            if (val.startsWith('zh')) return 'zh-CN';
+            if (val.startsWith('en')) return 'en';
+            return 'vi';
+        }
+
+        function detectContactLang() {
+            try {
+                const s = localStorage.getItem('tomorrow_shell_lang_v1');
+                if (s) return resolveContactLang(s);
+            } catch (_) {}
+            return resolveContactLang((navigator.languages && navigator.languages[0]) || navigator.language || 'vi');
+        }
+
+        let currentLang = detectContactLang();
+        function trContact() {
+            return CONTACT_I18N[currentLang] || CONTACT_I18N.vi;
+        }
+
+        function applyContactLang(lang) {
+            currentLang = resolveContactLang(lang);
+            const t = trContact();
+            document.getElementById('form-title').textContent = t.title;
+            document.getElementById('form-desc').textContent = t.desc;
+            document.querySelectorAll('.topic-pill').forEach((pill, i) => {
+                if (t.topics[i]) {
+                    pill.textContent = t.topics[i].label;
+                    pill.dataset.topic = t.topics[i].prefix;
+                    if (pill.classList.contains('active')) selectedTopicPrefix = t.topics[i].prefix;
+                }
+            });
+            nameInput.placeholder = t.namePh;
+            contactInput.placeholder = t.contactPh;
+            errorMsg.textContent = t.contactError;
+            messageInput.placeholder = t.messagePh;
+            document.getElementById('form-disclaimer').textContent = t.disclaimer;
+            btnText.textContent = t.submit;
+            document.getElementById('success-title').textContent = t.successTitle;
+            document.getElementById('success-desc').textContent = t.successDesc;
+            document.getElementById('success-reset-btn').textContent = t.successBtn;
+            document.getElementById('error-title').textContent = t.errorTitle;
+            document.getElementById('error-desc').textContent = t.errorDesc;
+            document.getElementById('phone-lbl').textContent = t.phoneLbl;
+            document.getElementById('error-retry-btn').textContent = t.retry;
+            document.querySelectorAll('.copy-tag').forEach(tag => { tag.textContent = t.copy; });
+            const themeBtnEl = document.getElementById('theme-toggle-btn');
+            if (themeBtnEl) themeBtnEl.setAttribute('aria-label', t.themeAria);
+            detectContactType(contactInput.value);
+        }
+
+        window.addEventListener('tomorrow:lang-change', (e) => {
+            if (e && e.detail && e.detail.lang) applyContactLang(e.detail.lang);
+        });
 
         // 1. TỰ ĐỘNG GIÃN CHIỀU CAO TEXTAREA & ĐẾM KÝ TỰ
         function handleMessageInput(element) {
@@ -744,19 +881,20 @@
         // 3. NHẬN DIỆN THÔNG MINH ĐỊNH DẠNG LIÊN HỆ (SĐT / EMAIL / LINK MXH)
         function detectContactType(val) {
             const clean = val.trim();
+            const b = trContact().badges;
             if (!clean) {
                 contactBadge.classList.remove('show');
                 return;
             }
             contactBadge.classList.add('show');
             if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) {
-                contactBadge.textContent = '✉️ Email';
+                contactBadge.textContent = b.email;
             } else if (/^(\+84|0)[0-9\s\.\-]{7,12}$/.test(clean)) {
-                contactBadge.textContent = '📞 Số ĐT';
+                contactBadge.textContent = b.phone;
             } else if (/^(https?:\/\/|www\.|fb\.com|zalo\.me|t\.me|instagram\.com|tiktok\.com)/i.test(clean) || clean.includes('/')) {
-                contactBadge.textContent = '🔗 Link MXH';
+                contactBadge.textContent = b.social;
             } else {
-                contactBadge.textContent = '💬 Liên hệ';
+                contactBadge.textContent = b.general;
             }
         }
 
@@ -919,10 +1057,12 @@
             playSoftTick();
             navigator.clipboard.writeText(text).catch(() => {});
             const tag = chipEl.querySelector('.copy-tag');
-            const oldText = tag.textContent;
-            tag.textContent = 'Đã chép ✓';
-            setTimeout(() => { tag.textContent = oldText; }, 1800);
+            const t = trContact();
+            tag.textContent = t.copied;
+            setTimeout(() => { tag.textContent = trContact().copy; }, 1800);
         }
+
+        applyContactLang(currentLang);
 
         // 7. ĐỘNG CƠ MINIMALIST RGB & SMART AUTO DAY/NIGHT
         const themeToggleBtn = document.getElementById('theme-toggle-btn');
@@ -983,7 +1123,7 @@
                 root.setProperty('--rgb-accent-soft', `rgba(${r}, ${g}, ${b}, 0.1)`);
                 root.setProperty('--rgb-border', `rgba(${r}, ${g}, ${b}, 0.26)`);
                 root.setProperty('--rgb-ambient-1', `rgba(${r}, ${g}, ${b}, 0.07)`);
-                root.setProperty('--rgb-ambient-2', `rgba(${r2}, g2}, ${b2}, 0.05)`);
+                root.setProperty('--rgb-ambient-2', `rgba(${r2}, ${g2}, ${b2}, 0.05)`);
             } else {
                 const [r, g, b] = hslToRgb(h1, 85, 64);
                 const [r2, g2, b2] = hslToRgb(h2, 80, 60);

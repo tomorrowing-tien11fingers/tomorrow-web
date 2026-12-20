@@ -1385,27 +1385,27 @@
 
                 <div class="ritual-panel">
                     <div class="ritual-selector">
-                        <span class="ritual-label">Chọn nghi thức khép lại</span>
+                        <span class="ritual-label" id="ritual-selector-label">Chọn nghi thức khép lại</span>
                         <div class="ritual-pills">
                             <button class="ritual-pill active" data-ritual="stardust">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8z"/></svg>
-                                <span>Bụi sao</span>
+                                <span id="ritual-lbl-stardust">Bụi sao</span>
                             </button>
                             <button class="ritual-pill" data-ritual="lantern">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6h10l2 9a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3l2-9z"/><path d="M9 18v2m6-2v2M10 12h4"/></svg>
-                                <span>Đèn trời</span>
+                                <span id="ritual-lbl-lantern">Đèn trời</span>
                             </button>
                             <button class="ritual-pill" data-ritual="ripple">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7" opacity="0.65"/><circle cx="12" cy="12" r="10" opacity="0.35"/></svg>
-                                <span>Sóng nước</span>
+                                <span id="ritual-lbl-ripple">Sóng nước</span>
                             </button>
                             <button class="ritual-pill" data-ritual="origami">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>
-                                <span>Cánh gió</span>
+                                <span id="ritual-lbl-origami">Cánh gió</span>
                             </button>
                             <button class="ritual-pill" data-ritual="star">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg>
-                                <span>Gửi lên sao</span>
+                                <span id="ritual-lbl-star">Gửi lên sao</span>
                             </button>
                         </div>
                     </div>
@@ -1435,7 +1435,7 @@
                 <div class="dawn-star-note" id="dawn-star-note">✦ Một vì sao mới vừa được thắp lên trên Bầu trời cộng đồng (hoàn toàn ẩn danh)</div>
                 <div class="dawn-actions">
                     <button class="reset-btn" id="reset-btn">Gửi thêm một điều khác</button>
-                    <button class="reset-btn primary" onclick="switchTab(1)">Ngắm vì sao của bạn →</button>
+                    <button class="reset-btn primary" id="go-sky-btn" onclick="switchTab(1)">Ngắm vì sao của bạn →</button>
                 </div>
             </div>
         </div>
@@ -1450,9 +1450,9 @@
 
             <div class="card-header">
                 <div class="text-group">
-                    <span class="date-badge"><span class="badge-dot"></span> TOMORROW - BẦU TRỜI KHÔNG CÔ ĐƠN</span>
-                    <h2 class="main-title">Bầu Trời Của Những Chương Cũ</h2>
-                    <p class="sub-title">Mỗi vì sao là một điều từng được ai đó nhẹ lòng đặt xuống. Chạm vào một ngôi sao để lắng nghe, hoặc chạm vào khoảng trống để gọi sao băng.</p>
+                    <span class="date-badge"><span class="badge-dot"></span> <span id="sky-badge-text">TOMORROW - BẦU TRỜI KHÔNG CÔ ĐƠN</span></span>
+                    <h2 class="main-title" id="sky-main-title">Bầu Trời Của Những Chương Cũ</h2>
+                    <p class="sub-title" id="sky-sub-title">Mỗi vì sao là một điều từng được ai đó nhẹ lòng đặt xuống. Chạm vào một ngôi sao để lắng nghe, hoặc chạm vào khoảng trống để gọi sao băng.</p>
                 </div>
                 <div class="graphic-container" id="icon-1" title="Chạm nhẹ">
                     <svg class="float-svg" viewBox="0 0 80 80" fill="none">
@@ -1502,9 +1502,9 @@
 
             <div class="card-header">
                 <div class="text-group">
-                    <span class="date-badge"><span class="badge-dot"></span> TOMORROW - TRẠM CHỮA LÀNH</span>
-                    <h2 class="main-title">Trạm Lắng Đọng</h2>
-                    <p class="sub-title">Bật một chút tiếng mưa đêm hoặc gió khuya, rồi đọc chậm lại vài dòng dành cho chính mình.</p>
+                    <span class="date-badge"><span class="badge-dot"></span> <span id="still-badge-text">TOMORROW - TRẠM CHỮA LÀNH</span></span>
+                    <h2 class="main-title" id="still-main-title">Trạm Lắng Đọng</h2>
+                    <p class="sub-title" id="still-sub-title">Bật một chút tiếng mưa đêm hoặc gió khuya, rồi đọc chậm lại vài dòng dành cho chính mình.</p>
                 </div>
                 <div class="graphic-container" id="icon-2" title="Chạm nhẹ">
                     <svg class="float-svg" viewBox="0 0 80 80" fill="none">
@@ -1524,27 +1524,27 @@
 
             <div class="mixer-panel">
                 <div class="mixer-head">
-                    <span class="mixer-title">✦ Không gian âm thanh nền</span>
-                    <span class="mixer-sub">Kéo thanh trượt để tự phối âm - chạy xuyên suốt các trang</span>
+                    <span class="mixer-title" id="mixer-title">✦ Không gian âm thanh nền</span>
+                    <span class="mixer-sub" id="mixer-sub">Kéo thanh trượt để tự phối âm - chạy xuyên suốt các trang</span>
                 </div>
                 <div class="mixer-grid">
                     <div class="mixer-channel">
                         <div class="channel-top">
-                            <span>Mưa đêm</span>
+                            <span id="ch-rain-lbl">Mưa đêm</span>
                             <span class="channel-val" id="val-rain">0%</span>
                         </div>
                         <input type="range" min="0" max="100" value="0" class="mixer-slider" id="slider-rain">
                     </div>
                     <div class="mixer-channel">
                         <div class="channel-top">
-                            <span>Gió khuya</span>
+                            <span id="ch-wind-lbl">Gió khuya</span>
                             <span class="channel-val" id="val-wind">0%</span>
                         </div>
                         <input type="range" min="0" max="100" value="0" class="mixer-slider" id="slider-wind">
                     </div>
                     <div class="mixer-channel">
                         <div class="channel-top">
-                            <span>Chuông gió</span>
+                            <span id="ch-chime-lbl">Chuông gió</span>
                             <span class="channel-val" id="val-chime">0%</span>
                         </div>
                         <input type="range" min="0" max="100" value="0" class="mixer-slider" id="slider-chime">
@@ -1578,163 +1578,377 @@
     </div>
 
     <script>
+        let SCENARIOS = {};
+        let RITUAL_TITLES = {};
+        let INITIAL_SKY_WHISPERS = [];
+        let SHOOTING_WHISPERS = [];
+        let REFLECTIONS = [];
+
+        const LET_I18N = {
+            vi: {
+                nav: ['Gửi lại', 'Bầu trời', 'Lắng đọng'],
+                soundTitle: 'Âm thanh chữa lành',
+                themeTitle: 'Đổi sáng/tối (nhấn đúp để tự động)',
+                touchHint: 'Chạm nhẹ',
+                greetings: {
+                    late: 'ĐÊM MUỘN RỒI - ĐẶT BỚT SUY NGHĨ XUỐNG NHÉ',
+                    morning: 'BUỔI SÁNG NHẸ NHÀNG - TOMORROW',
+                    afternoon: 'DỪNG LẠI MỘT NHỊP - TOMORROW',
+                    evening: 'KHÉP LẠI MỘT NGÀY - TOMORROW'
+                },
+                titleNormal: 'Gửi Lại Hôm Qua',
+                subNormal: 'Dành cho những điều đã đến lúc khép lại - một người, một kỳ vọng, hay một nỗi lòng chưa kịp gọi tên.',
+                titleDawn: 'Ngày Mai Lại Sáng',
+                subDawn: 'Điều cần đặt xuống đã được gửi lại rất gọn gàng.',
+                scenarioTags: ['Một người cũ', 'Một kỳ vọng', 'Một tiếc nuối', 'Phiên bản cũ', 'Lời chưa nói', 'Ngày quá dài'],
+                scenarios: {
+                    person: { prompt: 'Có những người đi cùng ta đủ lâu để hóa thành ký ức, nhưng không nhất thiết phải đi cùng ta đến cuối đường.', placeholder: 'Viết ra điều bạn muốn gửi lại cho một người đã từng đi cùng bạn một đoạn đường...', closing: ['Không phải điều gì dừng lại cũng là dang dở. Có những hành trình đi cùng nhau đến đây đã là trọn vẹn rồi - mong họ bình yên ở khung trời mới, còn bạn cũng nhẹ lòng bước tiếp.', 'Cất lại một người trong sự tôn trọng là cách trưởng thành đẹp nhất. Những năm tháng tốt đẹp vẫn còn đó, chỉ là từ hôm nay bạn không còn phải mang theo nỗi chờ đợi nữa.'] },
+                    expectation: { prompt: 'Đôi khi cuộc đời từ chối một kế hoạch ta rất mong, chỉ để dọn đường cho một ngã rẽ hợp với ta hơn.', placeholder: 'Một kỳ vọng, một dự định không đi đúng hướng mà bạn muốn nhẹ nhàng đặt xuống...', closing: ['Đặt xuống một kỳ vọng cũ không phải là bỏ cuộc, mà là cho phép bản thân được tự do nhìn thấy những cơ hội mới phía trước.', 'Cảm ơn bạn vì đã cố gắng hết sức. Mọi nỗ lực chưa bao giờ là vô nghĩa - nó đã rèn nên phiên bản vững vàng hơn của bạn ngày hôm nay.'] },
+                    regret: { prompt: "Bạn của ngày hôm đó đã làm điều tốt nhất có thể với những gì bạn biết ở thời điểm đó rồi.", placeholder: "Một chuyện đã qua khiến bạn hay tự hỏi 'giá như'... Hãy để nó nằm yên ở quá khứ...", closing: ['Đừng trách bản thân quá khắt khe vì những điều đã không thể quay lại. Tha thứ cho chính mình là món quà lớn nhất bạn có thể trao cho ngày mai.', 'Quá khứ là nơi để học hỏi, không phải nơi để ở lại mãi. Hôm nay bạn đã đủ dũng cảm nhìn thẳng vào nó và bước qua rồi.'] },
+                    oldself: { prompt: 'Giống như một chiếc áo cũ từng giữ ấm cho ta suốt mùa đông, đến lúc gấp gọn lại khi ta đã lớn hơn.', placeholder: 'Một thói quen, một nỗi sợ, hay một phiên bản cũ của chính bạn mà bạn muốn nói lời tạm biệt...', closing: ['Cảm ơn phiên bản cũ vì đã đưa bạn đi qua biết bao chông gai để tới được đây. Từ ngày mai, một chương mới gọn gàng và mạnh mẽ hơn bắt đầu.', 'Lột xác chưa bao giờ là dễ chịu, nhưng khoảnh khắc bạn chọn thay đổi chính là lúc tương lai bắt đầu mở ra.'] },
+                    unsaid: { prompt: 'Có những câu nói chẳng cần phải gửi tới đúng người nhận - chỉ cần được viết ra là lòng đã nhẹ đi một nửa.', placeholder: 'Những lời bạn từng muốn nói, muốn hỏi, hay muốn cảm ơn nhưng không còn cơ hội gửi đi...', closing: ['Những điều kìm nén lâu nhất cuối cùng cũng đã được cất tiếng rồi. Không cần câu trả lời từ ai nữa - sự thanh thản bây giờ nằm trong tay bạn.', 'Giữ một lời chưa nói trong lòng rất nặng. Từ giờ nó đã tan vào khoảng không thật yên, không còn làm bạn bận tâm nữa.'] },
+                    longday: { prompt: 'Bạn không cần phải giải quyết tất cả mọi chuyện trong cùng một đêm. Nghỉ ngơi cũng là một phần của tiến bước.', placeholder: 'Những áp lực công việc, mệt mỏi, ồn ào của hôm nay... Cứ đổ hết ra đây...', closing: ['Hôm nay bạn đã làm tốt rồi. Tạm gác mọi danh sách công việc lại, uống một ngụm nước ấm và cho tâm trí được nghỉ ngơi trọn vẹn nhé.', 'Bầu trời có tối đến đâu thì sáng mai vẫn sáng lại. Mọi nút thắt rồi sẽ có cách gỡ khi đầu óc bạn được thảnh thơi.'] }
+                },
+                depth: { empty: '100% Ẩn danh - Không lưu trữ', short: 'Vài dòng đầu tiên - cứ viết chậm rãi thôi', mid: 'Một nỗi lòng đầy - cứ để nó được trút ra', deep: 'Rất nhiều điều đã kìm nén - cảm ơn vì đã mở lòng' },
+                ritualLabel: 'Chọn nghi thức khép lại',
+                rituals: { stardust: 'Bụi sao', lantern: 'Đèn trời', ripple: 'Sóng nước', origami: 'Cánh gió', star: 'Gửi lên sao' },
+                ritualTitles: { stardust: 'Từng dòng chữ đã tan vào bụi sao', lantern: 'Chiếc đèn trời đã mang nỗi lòng bay xa', ripple: 'Mặt nước đã lắng xuống thật êm', origami: 'Cánh gió đã mang điều cũ đi thật nhẹ', star: 'Một vì sao mới vừa sáng lên trên bầu trời' },
+                holdIdle: 'Nhấn giữ để gửi lại',
+                holdHintIdle: 'Giữ nhẹ 2.8 giây - cảm nhận từng dòng chữ lắng xuống.',
+                holdCancel: 'Không sao cả. Nếu vẫn muốn giữ lại thêm chút nữa, cứ ở đây bao lâu tùy thích.',
+                holdStages: [
+                    ['Đặt tay lên nỗi lòng...', 'Hít vào một hơi nhẹ, giữ yên tay nhé...'],
+                    ['Gom lại điều đã qua...', 'Thả lỏng đôi vai ra một chút...'],
+                    ['Cảm ơn vì đã hiện diện...', 'Sắp xong rồi, thêm một nhịp nữa...'],
+                    ['Thả nhẹ ra nhé...', '']
+                ],
+                breathPhases: ['HÍT VÀO THẬT SÂU', 'GIỮ NHẸ MỘT NHỊP', 'THỞ RA - THẢ LỎNG ĐÔI VAI'],
+                dawnStarNote: '✦ Một vì sao mới vừa được thắp lên trên Bầu trời cộng đồng (hoàn toàn ẩn danh)',
+                resetBtn: 'Gửi thêm một điều khác',
+                goSkyBtn: 'Ngắm vì sao của bạn →',
+                skyBadge: 'TOMORROW - BẦU TRỜI KHÔNG CÔ ĐƠN',
+                skyTitle: 'Bầu Trời Của Những Chương Cũ',
+                skySub: 'Mỗi vì sao là một điều từng được ai đó nhẹ lòng đặt xuống. Chạm vào một ngôi sao để lắng nghe, hoặc chạm vào khoảng trống để gọi sao băng.',
+                skyCount: n => `✦ ${n} vì sao đang sáng`,
+                skyWarmthCount: n => `Đã sưởi ấm: ${n}`,
+                warmthUnit: n => `${n} tia ấm`,
+                userStarTag: 'VÌ SAO CỦA BẠN - VỪA THẮP SÁNG',
+                userStarText: '“Một nỗi lòng vừa được đặt xuống thật nhẹ nhàng. Không lưu lại chữ nào - chỉ giữ lại ánh sáng của sự nhẹ lòng.”',
+                shootingTag: '✦ SAO BĂNG VỪA LƯỚT QUA',
+                shootingGlow: 'Điều ước nhỏ',
+                skyHint: 'Mẹo: Chạm khoảng trời trống để thả một vệt sao băng.',
+                skyWarmthBtn: '✦ Gửi một tia ấm',
+                whispers: [
+                    { tag: 'MỘT NGƯỜI CŨ', text: '“Cuối cùng mình cũng đủ bình tĩnh để cất một kỷ vật từng giữ rất kỹ. Mong cậu bình yên ở đoạn đường mới.”' },
+                    { tag: 'NGÀY QUÁ DÀI', text: '“Hôm nay mọi thứ rối tung lên, nhưng ngồi yên lại vài phút thấy mình vẫn ổn. Mai làm lại từ đầu.”' },
+                    { tag: 'SỰ TRƯỞNG THÀNH', text: '“Hóa ra quên một người không khó bằng việc chấp nhận rằng mình không còn là ưu tiên của họ nữa. Nhưng mình chấp nhận rồi.”' },
+                    { tag: 'MỘT KỲ VỌNG', text: '“Kế hoạch ấp ủ cả năm không thành. Buồn một chút thôi, rồi đứng dậy tìm đường khác.”' },
+                    { tag: 'LỜI CHƯA NÓI', text: '“Cảm ơn vì đã từng là một phần rất đẹp của tuổi trẻ mình. Chỉ thế thôi, không oán trách gì cả.”' },
+                    { tag: 'PHIÊN BẢN CŨ', text: '“Tạm biệt bản thân hay overthinking vào lúc nửa đêm. Từ tuần này sẽ ngủ sớm và chăm sóc sức khỏe hơn.”' },
+                    { tag: 'MỘT TIẾC NUỐI', text: '“Giá như hồi đó mình nói dịu dàng hơn một chút. Xin lỗi, và cũng tự tha thứ cho chính mình.”' },
+                    { tag: 'TÔN TRỌNG', text: '“Thấy người ấy cười bên một khung trời khác, lòng có hơi chùng xuống, nhưng mừng vì họ đang hạnh phúc.”' },
+                    { tag: 'KHOẢNG LẶNG', text: '“Không phải ai im lặng rời đi cũng là vô tình. Đôi khi đó là cách tử tế duy nhất còn lại.”' },
+                    { tag: 'NGÀY MAI', text: '“Một năm nhiều biến cố sắp khép lại. Hy vọng năm tới sẽ nhẹ nhàng hơn với tất cả chúng ta.”' },
+                    { tag: 'KIÊN CƯỜNG', text: '“Tự nhủ phải vững vàng vì phía sau còn gia đình. Mệt một chút rồi lại đi tiếp thôi.”' },
+                    { tag: 'BUÔNG BỎ', text: '“Mình không chờ tin nhắn từ một cái tên quen thuộc nữa. Hôm nay thấy nhẹ đầu lạ thường.”' },
+                    { tag: 'BÌNH YÊN', text: '“Pha một ly cà phê, ngồi nhìn mưa rơi và nhận ra cuộc sống đơn giản một mình cũng rất dễ chịu.”' },
+                    { tag: 'CHÍNH MÌNH', text: '“Lâu lắm rồi mới hỏi bản thân xem hôm nay có vui không. Từ giờ sẽ tử tế với chính mình hơn.”' },
+                    { tag: 'THỜI GIAN', text: '“Mất vài năm để quen một sự hiện diện, chắc cũng cần vài tháng để quen với khoảng trống. Không vội.”' },
+                    { tag: 'ĐỂ LẠI HÔM QUA', text: '“Gửi lại toàn bộ áp lực công việc ở đây. Tối nay không nghĩ đến deadline nữa.”' },
+                    { tag: 'HI VỌNG', text: '“Chúc cho bất kỳ ai đang chạm vào ngôi sao này sẽ có một giấc ngủ thật sâu tối nay.”' },
+                    { tag: 'CẢM ƠN', text: '“Không còn đi chung đường nữa, nhưng cảm ơn vì đã giúp mình biết cách trân trọng hiện tại.”' },
+                    { tag: 'TỰ DO', text: '“Khi không còn cố nắm giữ thứ đã muốn bay đi, bàn tay mình cuối cùng cũng được thả lỏng.”' },
+                    { tag: 'KHỞI ĐẦU MỚI', text: '“Khép lại một chương cũ rất dài. Chào ngày mai nhé.”' }
+                ],
+                shootingWhispers: [
+                    'Một vệt sao băng vừa lướt qua - gửi bạn một chút may mắn lặng lẽ cho ngày mai.',
+                    'Không ai biết bạn đã cố gắng nhiều thế nào hôm nay, nhưng bầu trời này ghi nhận điều đó.',
+                    'Chúc cho những vết xước cũ rồi sẽ hóa thành sự điềm tĩnh của bạn sau này.',
+                    'Cứ đi chậm lại một nhịp cũng không sao, miễn là bạn vẫn đang hướng về phía trước.'
+                ],
+                stillBadge: 'TOMORROW - TRẠM CHỮA LÀNH',
+                stillTitle: 'Trạm Lắng Đọng',
+                stillSub: 'Bật một chút tiếng mưa đêm hoặc gió khuya, rồi đọc chậm lại vài dòng dành cho chính mình.',
+                mixerTitle: '✦ Không gian âm thanh nền',
+                mixerSub: 'Kéo thanh trượt để tự phối âm - chạy xuyên suốt các trang',
+                channels: ['Mưa đêm', 'Gió khuya', 'Chuông gió'],
+                empathyBtn: '✦ Chạm đồng cảm',
+                empathyActiveBtn: '✦ Đã chạm đồng cảm',
+                copyBtn: 'Sao chép',
+                nextBtn: 'Đọc góc nhìn khác →',
+                toastPeace: 'Gửi bạn một chút bình yên cho hôm nay.',
+                toastCopied: 'Đã sao chép lời nhắn.',
+                toastCopyFail: 'Không thể sao chép trên trình duyệt này.',
+                reflections: [
+                    { tag: '01 - VỀ SỰ BUÔNG BỎ', quote: '“Có những thứ từng rất quan trọng, nhưng không có nghĩa ta phải mang theo suốt cả cuộc đời.”', sub: 'Đặt xuống đúng lúc không phải là phủ nhận quá khứ, mà là một cách tử tế với chính mình ở hiện tại.' },
+                    { tag: '02 - VỀ SỰ TÔN TRỌNG', quote: '“Cách khép lại đẹp nhất không phải là quên sạch hay trách móc, mà là lặng lẽ chúc cho hành trình của họ được bình yên.”', sub: 'Dù không còn đi cùng một đoạn đường nữa, những điều tốt đẹp từng có vẫn xứng đáng được giữ nguyên vẹn.' },
+                    { tag: '03 - VỀ NHỮNG KHOẢNG LẶNG', quote: '“Không phải mọi câu chuyện đều cần một lời tạm biệt rõ ràng. Đôi khi, một bước lùi lại trong im lặng đã là câu trả lời trọn vẹn nhất.”', sub: 'Hiểu được lúc nào nên dừng lại là một trong những bài học khó nhất, nhưng cũng nhẹ lòng nhất.' },
+                    { tag: '04 - VỀ THỜI GIAN', quote: '“Có những người xuất hiện để đi cùng ta một chặng rất dài, rồi rẽ sang một ngã khác. Họ đã hoàn thành vai trò của mình trong câu chuyện của ta rồi.”', sub: 'Đừng quá buồn khi một chuyến tàu đến ga cuối. Điều quan trọng là bạn đã học được gì trên suốt chặng đi.' },
+                    { tag: '05 - VỀ SỰ KIÊN CƯỜNG', quote: '“Mất nhiều năm để quen với một sự hiện diện, thì cũng hãy cho phép bản thân có đủ thời gian để tập quen với việc đi tiếp.”', sub: 'Không ai bắt bạn phải ổn ngay lập tức. Chỉ cần mỗi ngày trôi qua, lòng nhẹ hơn hôm trước một chút là đủ.' },
+                    { tag: '06 - VỀ SỰ BÌNH YÊN', quote: '“Lúc lòng thôi không còn muốn hỏi giá như hay tại sao nữa, đó là lúc bạn thực sự bắt đầu được tự do.”', sub: 'Chấp nhận sự thật đúng như nó đang diễn ra là cánh cửa ngắn nhất dẫn tới bình an.' },
+                    { tag: '07 - VỀ NGÀY MAI', quote: '“Đừng để một chương đã đóng chiếm hết ánh sáng của những trang tiếp theo.”', sub: 'Hôm nay có thể hơi chênh vênh, nhưng ngày mai vẫn là một trang giấy trắng đang chờ bạn viết tiếp.' },
+                    { tag: '08 - VỀ CHÍNH MÌNH', quote: '“Sau tất cả những lần hướng ra ngoài, đến lúc quay về chăm sóc thật tốt cho khu vườn bên trong của riêng mình.”', sub: 'Sức khỏe, công việc, những niềm vui nhỏ bé mỗi ngày - đó mới là những thứ luôn ở lại cùng bạn.' },
+                    { tag: '09 - VỀ NGHỊCH LÝ CẢM XÚC', quote: '“Ta thường sợ mất đi một người hơn là sợ mất đi chính sự bình yên của mình - cho tới ngày ta nhận ra sự bình yên mới là thứ nuôi sống ta.”', sub: 'Khi bạn vững vàng từ bên trong, mọi cuộc gặp gỡ hay chia xa đều trở nên nhẹ nhàng hơn rất nhiều.' },
+                    { tag: '10 - VỀ SỰ ĐỔI THAY', quote: '“Mùa thu không cố giữ những chiếc lá đã đổi màu, vì nó biết mùa xuân cần những cành cây trống trải để mọc chồi non.”', sub: 'Khoảng trống bạn thấy lúc này không phải là sự thiếu hụt, mà là không gian cho điều mới mẻ nảy mầm.' },
+                    { tag: '11 - VỀ NHỮNG ĐÊM MUỘN', quote: '“Mọi nỗi buồn đều trông lớn hơn gấp đôi vào lúc nửa đêm. Hãy ngủ một giấc - ánh nắng sáng mai sẽ thu nhỏ nó lại về đúng kích cỡ thật.”', sub: 'Đừng đưa ra những kết luận bi quan về cuộc đời khi bạn chỉ đang cần một giấc ngủ sâu.' },
+                    { tag: '12 - VỀ TRẬT TỰ', quote: '“Trật tự của cuộc sống bắt đầu từ việc biết cái gì nên giữ lại trên bàn, và cái gì nên cất gọn vào ngăn tủ.”', sub: 'Khi tâm trí có trật tự, bạn sẽ thấy mình mạnh mẽ và rõ ràng hơn bạn vẫn nghĩ rất nhiều.' }
+                ]
+            },
+            en: {
+                nav: ['Release', 'Sky', 'Stillness'],
+                soundTitle: 'Healing soundscape',
+                themeTitle: 'Light/Dark theme (double-tap for Auto)',
+                touchHint: 'Gentle tap',
+                greetings: {
+                    late: 'LATE NIGHT - SET HEAVY THOUGHTS DOWN GENTLY',
+                    morning: 'SOFT MORNING - TOMORROW',
+                    afternoon: 'PAUSE FOR ONE BREATH - TOMORROW',
+                    evening: 'CLOSING THE DAY - TOMORROW'
+                },
+                titleNormal: 'Leave Yesterday Behind',
+                subNormal: 'For things ready to close peacefully - a person, an expectation, or an unspoken weight.',
+                titleDawn: 'Morning Breaks Again',
+                subDawn: 'What needed to be set down has been released gently.',
+                scenarioTags: ['An Old Flame', 'Expectation', 'One Regret', 'Former Self', 'Unsaid Words', 'Long Day'],
+                scenarios: {
+                    person: { prompt: 'Some people walk beside us long enough to become cherished memory, without needing to stay until the final mile.', placeholder: 'Write what you wish to release toward someone who walked part of the road with you...', closing: ['Ending does not mean wasted. Some journeys were complete right where they paused - wishing them peace on new horizons while you step forward light.', 'Placing someone into quiet respect is the finest way to grow. Good years still shine, yet starting today you carry no lingering wait.'] },
+                    expectation: { prompt: 'Sometimes life declines a cherished plan solely to clear room for a turn far better suited to who you are becoming.', placeholder: 'An expectation or plan that drifted off course and is ready to rest...', closing: ['Setting down an old expectation is never defeat - it is freeing yourself to notice fresh possibilities ahead.', 'Thank yourself for giving everything you could. Effort is never wasted - it forged who stands here today.'] },
+                    regret: { prompt: 'Your earlier self made the best choice possible with everything you knew in that exact moment.', placeholder: 'A past moment that whispers what-if... Let it rest calmly in yesterday...', closing: ['Be gentle with past choices that cannot return. Forgiving yourself is the greatest gift you can give tomorrow.', 'The past is a place to learn, never a home to stay in forever. Today you looked straight at it and walked free.'] },
+                    oldself: { prompt: 'Like a warm coat that carried you through winter, there comes a gentle season to fold it neatly as you outgrow it.', placeholder: 'A habit, a fear, or an earlier version of yourself ready for a kind goodbye...', closing: ['Thank your former self for carrying you through steep storms to arrive here. A steadier chapter starts tomorrow.', 'Growth rarely feels comfortable, yet the instant you choose renewal, the horizon quietly opens.'] },
+                    unsaid: { prompt: 'Some sentences never need to reach the recipient - simply writing them truthfully lightens half the weight.', placeholder: 'Words you wished to say, ask, or thank someone for without another chance...', closing: ['Thoughts held longest inside have finally found gentle air. No external reply is needed - calm belongs to you now.', 'Carrying unspoken words weighs heavily. Now they dissolve softly into open stillness.'] },
+                    longday: { prompt: 'You do not have to solve everything tonight. Rest itself is a quiet step forward.', placeholder: 'Work pressure, noise and tiredness from today... Leave it all right here...', closing: ['You did well enough today. Set down every checklist, drink warm water, and give your mind full rest.', 'No matter how dark tonight looks, daylight returns. Knots untangle smoothly once your head rests.'] }
+                },
+                depth: { empty: '100% Private - Zero storage', short: 'First lines - write unhurriedly', mid: 'A full heart - let it pour freely', deep: 'So much held inside - thank you for opening up' },
+                ritualLabel: 'Choose a closing ritual',
+                rituals: { stardust: 'Stardust', lantern: 'Lantern', ripple: 'Ripples', origami: 'Wind Wing', star: 'Send to Star' },
+                ritualTitles: { stardust: 'Every word dissolved into starlight', lantern: 'A sky lantern carried your weight afar', ripple: 'Still waters smoothed cleanly', origami: 'Breeze lifted yesterday lightly', star: 'A new quiet star lit across the sky' },
+                holdIdle: 'Press and hold to release',
+                holdHintIdle: 'Hold gently 2.8s - feel every line settle down.',
+                holdCancel: 'It is okay. Stay as long as you wish if you still want to hold on a moment more.',
+                holdStages: [
+                    ['Resting hand on heart...', 'Breathe softly in, hold still...'],
+                    ['Gathering yesterday gently...', 'Let your shoulders drop slightly...'],
+                    ['Thank you for being present...', 'Almost there, one steady breath...'],
+                    ['Release lightly now...', '']
+                ],
+                breathPhases: ['BREATHE IN DEEPLY', 'HOLD ONE CALM BEAT', 'EXHALE - SOFTEN YOUR SHOULDERS'],
+                dawnStarNote: '✦ A new anonymous star now shines calmly in the shared sky',
+                resetBtn: 'Write another note',
+                goSkyBtn: 'See your star →',
+                skyBadge: 'TOMORROW - SHARED SKY',
+                skyTitle: 'Sky of Closed Chapters',
+                skySub: 'Each star holds something someone set down lightly. Tap a star to listen, or tap empty sky to summon a shooting star.',
+                skyCount: n => `✦ ${n} stars shining`,
+                skyWarmthCount: n => `Warmth sent: ${n}`,
+                warmthUnit: n => `${n} warmth`,
+                userStarTag: 'YOUR STAR - JUST KINDLED',
+                userStarText: '“A heavy feeling was just released lightly. Zero words stored - only quiet relief remains.”',
+                shootingTag: '✦ SHOOTING STAR PASSED',
+                shootingGlow: 'Small wish',
+                skyHint: 'Tip: Tap open night sky to wish on a shooting star.',
+                skyWarmthBtn: '✦ Send Warmth',
+                whispers: [
+                    { tag: 'OLD FRIEND', text: '“Finally calm enough to put away a keepsake I guarded tightly. Wishing them peace ahead.”' },
+                    { tag: 'LONG DAY', text: '“Everything felt tangled today, yet five quiet minutes reminded me I am okay.”' },
+                    { tag: 'GROWTH', text: '“Accepting I am no longer their priority took longer than forgetting - today I finally accept it.”' },
+                    { tag: 'EXPECTATION', text: '“A year-long plan fell short. Allowed one sigh, then stood up toward a new road.”' },
+                    { tag: 'UNSAID', text: '“Thank you for being a luminous part of my youth. Just gratitude, no bitterness.”' },
+                    { tag: 'FORMER SELF', text: '“Goodbye midnight overthinking. Starting this week with earlier sleep and softer care.”' },
+                    { tag: 'REGRET', text: '“Wish I had spoken gentler back then. Apologies, and gentle forgiveness for myself too.”' },
+                    { tag: 'RESPECT', text: '“Seeing them smile under another sky feels tender, yet truly glad they are happy.”' },
+                    { tag: 'STILLNESS', text: '“Not every silent departure lacks care - sometimes silence is the kindest closure left.”' },
+                    { tag: 'TOMORROW', text: '“A turbulent year is ending. May next season walk gently for every single one of us.”' },
+                    { tag: 'RESILIENCE', text: '“Reminding myself to stand firm for family behind me. Brief rest, then forward again.”' },
+                    { tag: 'LET GO', text: '“Stopped waiting on one familiar name. My mind feels remarkably lighter tonight.”' },
+                    { tag: 'PEACE', text: '“Brewed warm coffee watching rain and realized quiet solitude feels deeply comforting.”' },
+                    { tag: 'SELF CARE', text: '“First time asking myself if I felt happy today. Being kinder to myself from here on.”' },
+                    { tag: 'TIME', text: '“Years to get used to someone presence mean months to adjust to space. No rush.”' },
+                    { tag: 'YESTERDAY', text: '“Leaving every work deadline right here tonight. Sleep comes first.”' },
+                    { tag: 'HOPE', text: '“Wishing whoever taps this star tonight deep, restorative sleep.”' },
+                    { tag: 'GRATITUDE', text: '“Separate roads now, yet grateful for learning how to cherish the present.”' },
+                    { tag: 'FREEDOM', text: '“When hands stop clutching what already wanted to fly, palms finally rest open.”' },
+                    { tag: 'NEW PAGE', text: '“Closing one long chapter with quiet poise. Hello, tomorrow.”' }
+                ],
+                shootingWhispers: [
+                    'A shooting star just crossed - bringing quiet luck for your tomorrow.',
+                    'No one counts every unseen effort you made today, yet this sky remembers.',
+                    'May older scars quietly turn into calm steadiness ahead.',
+                    'Slowing down for one beat is fine, as long as your eyes look forward.'
+                ],
+                stillBadge: 'TOMORROW - STILLNESS SANCTUARY',
+                stillTitle: 'Stillness Station',
+                stillSub: 'Layer soft night rain or midnight breeze, then read a gentle reflection meant for you.',
+                mixerTitle: '✦ Ambient Soundscape',
+                mixerSub: 'Slide smoothly to blend sound across all tabs',
+                channels: ['Night Rain', 'Late Breeze', 'Wind Chime'],
+                empathyBtn: '✦ Feel Resonance',
+                empathyActiveBtn: '✦ Resonated',
+                copyBtn: 'Copy',
+                nextBtn: 'Next Reflection →',
+                toastPeace: 'Sending quiet peace for your day.',
+                toastCopied: 'Reflection copied.',
+                toastCopyFail: 'Clipboard unavailable in this browser.',
+                reflections: [
+                    { tag: '01 - ON LETTING GO', quote: '“Just because something once mattered deeply does not mean you must carry it forever.”', sub: 'Setting it down kindly honors both yesterday and who you are today.' },
+                    { tag: '02 - ON RESPECT', quote: '“The finest closure is neither erasing nor blaming, but silently wishing their path peace.”', sub: 'Good chapters stay valuable even after routes diverge.' },
+                    { tag: '03 - ON SILENCE', quote: '“Not every story needs a loud goodbye. Sometimes one quiet step back is complete.”', sub: 'Knowing when to pause brings unexpected lightness.' },
+                    { tag: '04 - ON TIME', quote: '“Some travelers board for one long stretch before taking another turn - their role was fulfilled.”', sub: 'Value every lesson carried from the ride.' },
+                    { tag: '05 - ON RESILIENCE', quote: '“If it took years to grow used to presence, grant yourself patience to grow used to moving on.”', sub: 'One tiny weight lighter than yesterday is already enough.' },
+                    { tag: '06 - ON PEACE', quote: '“Freedom quietly starts the day your heart stops asking why or what if.”', sub: 'Accepting truth cleanly opens the shortest gate to serenity.' },
+                    { tag: '07 - ON TOMORROW', quote: '“Never let one closed chapter shadow light waiting on fresh pages ahead.”', sub: 'Today may sway lightly, yet tomorrow stays clean white paper.' },
+                    { tag: '08 - ON SELF', quote: '“After pouring outward so long, turn inward and tend your own quiet garden.”', sub: 'Health, craft and small daily joys are what walk beside you always.' },
+                    { tag: '09 - ON CLARITY', quote: '“We often fear losing someone more than losing our own peace - until peace saves us.”', sub: 'Inner steadiness makes both hellos and goodbyes gentle.' },
+                    { tag: '10 - ON CHANGE', quote: '“Autumn never clings to turning leaves, knowing spring needs bare boughs for new buds.”', sub: 'Empty space right now is room for renewal.' },
+                    { tag: '11 - ON LATE NIGHTS', quote: '“Every sorrow looks twice as heavy at midnight - morning sun shrinks it back to scale.”', sub: 'Never write final conclusions when you mainly need deep sleep.' },
+                    { tag: '12 - ON ORDER', quote: '“Order in life begins with knowing what belongs on your desk and what belongs tucked away.”', sub: 'Clarity inside reveals quiet strength you already hold.' }
+                ]
+            },
+            'zh-CN': {
+                nav: ['释怀', '星空', '静心'],
+                soundTitle: '治愈声景',
+                themeTitle: '切换昼夜（双击自动）',
+                touchHint: '轻触',
+                greetings: {
+                    late: '夜深了 - 轻放下白天的思绪吧',
+                    morning: '清晨微光 - TOMORROW',
+                    afternoon: '停下来喘息片刻 - TOMORROW',
+                    evening: '合上今天这一页 - TOMORROW'
+                },
+                titleNormal: '把昨天留在这里',
+                subNormal: '写给那些准备温柔翻篇的事 - 一个旧人、一份落空的期待，或未曾说出口的心事。',
+                titleDawn: '明日又会天亮',
+                subDawn: '需要放下的，已经安稳地交还给夜空了。',
+                scenarioTags: ['一位旧人', '一份期待', '一次遗憾', '过去的自己', '未说出口', '漫长的一天'],
+                scenarios: {
+                    person: { prompt: '有些人陪你走过一程就足够化作回忆，不必强求一同走到终点。', placeholder: '写下你想留给那段同行时光的告别...', closing: ['停在这里并不算半途而废。愿他在新天空安好，也愿你轻装继续往前走。', '用体面与尊重收好一段过去，美好的年份依然闪光，只是今天起不再苦等。'] },
+                    expectation: { prompt: '有时生活拒绝了你很盼望的计划，只是为了替你腾出更合脚的新路口。', placeholder: '写下一个偏离预期、准备轻轻放下的念头...', closing: ['放下旧期待不是放弃，而是允许自己看见前方崭新的机会。', '谢谢你曾全力以赴，所有努力都会化作今天更稳重的底气。'] },
+                    regret: { prompt: '当时的你，已经凭着那时的认知做出最好的选择了。', placeholder: '那些忍不住想“如果当初”的片段... 让它安静落在昨天吧...', closing: ['别再对无法重来的往事苛责自己，原谅自己才是给明天最好的礼物。', '过去用来领悟，而不是用来居住。今天你已经勇敢跨过去了。'] },
+                    oldself: { prompt: '就像冬日里暖过你的旧外套，长大了便可以叠好收进柜里。', placeholder: '一个旧习惯、一份胆怯，或准备告别的一段自己...', closing: ['感谢过去的自己陪你熬过风浪来到这里，更舒展的篇章正要开启。', '蜕变或许微酸，但你选择更新的这一刻，未来就已经敞开了。'] },
+                    unsaid: { prompt: '有些话不一定要寄到收件人手里，认真写出来心就已经轻了一半。', placeholder: '曾想倾诉、追问或致谢，却再无机会寄出的句子...', closing: ['压在心底最久的话终于发出微光了，不必再等谁回答，安宁就在自己手中。', '久藏的心事已经悄悄融进夜色，不再缠绕你的呼吸。'] },
+                    longday: { prompt: '你不必在一夜之间解决全部难题，好好休息也是前进的一部分。', placeholder: '今天的工作压力、疲惫与喧闹... 都倒在这里吧...', closing: ['今天已经很棒了，暂且合上待办清单，喝口温水，安心睡个好觉。', '夜色再深天也会亮，心情松快之后，很多结自然就有解法了。'] }
+                },
+                depth: { empty: '100% 匿名隐私 - 本地不保存', short: '刚起笔几行 - 慢慢写就好', mid: '心意饱满 - 尽管安心倾诉', deep: '积攒了很多感受 - 谢谢你愿意打开心扉' },
+                ritualLabel: '选择告别仪式',
+                rituals: { stardust: '星尘化光', lantern: '天灯寄远', ripple: '静水澄心', origami: '清风折纸', star: '点亮微星' },
+                ritualTitles: { stardust: '字句已化作轻盈星尘散去', lantern: '祈愿天灯正载着心事远去', ripple: '水面已重归温柔平静', origami: '清风已轻带走旧日重量', star: '一颗微亮新星刚刚升上夜空' },
+                holdIdle: '长按片刻以释怀',
+                holdHintIdle: '轻按 2.8 秒 - 感受字句悄然沉淀。',
+                holdCancel: '没关系，如果想再多留一会儿，随时都在这里等你。',
+                holdStages: [
+                    ['把手轻放在心事上...', '轻轻吸一口气，保持不动...'],
+                    ['温柔收拢过往画面...', '让双肩慢慢放松下来...'],
+                    ['谢谢此刻真诚的自己...', '马上完成，再稳稳陪一拍...'],
+                    ['可以轻轻松手了...', '']
+                ],
+                breathPhases: ['深深吸气', '静停一拍', '缓缓呼气 - 放松双肩'],
+                dawnStarNote: '✦ 一颗全新的匿名星辰已在共鸣夜空悄然亮起',
+                resetBtn: '再写下一段心情',
+                goSkyBtn: '去星空看看 →',
+                skyBadge: 'TOMORROW - 共鸣夜空',
+                skyTitle: '旧章落定之星海',
+                skySub: '每颗星都是某人曾轻放的心绪。轻触星辰倾听回响，或点击空白夜空唤来流星。',
+                skyCount: n => `✦ ${n} 颗星辰正亮起`,
+                skyWarmthCount: n => `已送出暖意: ${n}`,
+                warmthUnit: n => `${n} 道微暖`,
+                userStarTag: '你的星辰 - 刚刚点亮',
+                userStarText: '“一段心事刚刚被温柔放下。文字不留痕，只留下一缕松快亮光。”',
+                shootingTag: '✦ 流星刚刚划过',
+                shootingGlow: '小小祈愿',
+                skyHint: '提示：轻点空白夜空即可许下一道流星。',
+                skyWarmthBtn: '✦ 送出一道暖意',
+                whispers: [
+                    { tag: '旧友', text: '“终于平静地收起珍藏多年的纪念物。祝彼此在新风景里各自安好。”' },
+                    { tag: '长日', text: '“今天一团乱麻，但静坐几分钟后觉得一切还稳得住，明天重新来过。”' },
+                    { tag: '成长', text: '“承认自己不再是对方的第一顺位比忘记更难，但今天我坦然接受了。”' },
+                    { tag: '期待', text: '“筹备一年的计划落空了。允许自己难过一会儿，然后转身换条路走。”' },
+                    { tag: '未言', text: '“谢谢你曾成为我青春里很亮的一束光，仅此而已，毫无埋怨。”' },
+                    { tag: '旧我', text: '“告别深夜胡思乱想的自己，这周起早睡照顾健康。”' },
+                    { tag: '微憾', text: '“当时若能更柔和地说出口就好了。致歉，也原谅那个还不够成熟的自己。”' },
+                    { tag: '尊重', text: '“看见对方在别处绽放笑容，心底微酸但也真切祝他幸福。”' },
+                    { tag: '留白', text: '“并非所有安静离开都是无情，有时沉默反而是最后的体面。”' },
+                    { tag: '明日', text: '“多变的一年即将画上句点，愿来年待你我都温柔些。”' },
+                    { tag: '韧性', text: '“告诉自己要撑住，身后还有牵挂的人，歇一拍再上路。”' },
+                    { tag: '释然', text: '“不再苦等那个熟悉名字的弹窗了，今晚头脑出奇清爽。”' },
+                    { tag: '平和', text: '“泡了杯热茶听雨，忽然觉得简单的独处也让人安心。”' },
+                    { tag: '爱自己', text: '“好久没问自己今天开心吗，以后要更体贴地照顾自己。”' },
+                    { tag: '时间', text: '“花几年习惯一个人的存在，也值得花几个月去适应空位，不急。”' },
+                    { tag: '留给昨天', text: '“工作与焦虑都先寄存在此，今晚只想安眠。”' },
+                    { tag: '祈愿', text: '“祝触碰到这颗星辰的人，今晚都能一觉睡到天明。”' },
+                    { tag: '致谢', text: '“虽不再同行，仍感谢那段旅程教会我珍惜眼前。”' },
+                    { tag: '自由', text: '“当手心不再紧抓想飞走的东西，掌心终于恢复了松弛。”' },
+                    { tag: '新序章', text: '“合上漫长的旧章节，明天你好。”' }
+                ],
+                shootingWhispers: [
+                    '一道流星刚刚掠过 - 送你一份送往明天的温柔好运。',
+                    '或许没人知道你今天咬牙走了多远，但夜空记住了。',
+                    '愿过往的小伤口，慢慢长成从容沉稳的铠甲。',
+                    '慢下来歇一拍没关系，只要眼神仍朝向光亮的地方。'
+                ],
+                stillBadge: 'TOMORROW - 治愈停靠站',
+                stillTitle: '静心澄澈角',
+                stillSub: '调一点夜雨或晚风，缓缓读几句写给自己的话。',
+                mixerTitle: '✦ 背景自然声景',
+                mixerSub: '滑动调节自然环境音 - 可跨页面连续陪伴',
+                channels: ['夜雨声', '晚风吟', '风铃清响'],
+                empathyBtn: '✦ 感同身受',
+                empathyActiveBtn: '✦ 已产生共鸣',
+                copyBtn: '复制短句',
+                nextBtn: '下一则视角 →',
+                toastPeace: '愿这份宁静陪伴你度过今天。',
+                toastCopied: '已复制这段短句。',
+                toastCopyFail: '当前环境暂不支持自动复制。',
+                reflections: [
+                    { tag: '01 - 关于放下', quote: '“曾经很重要，并不意味着必须背负它走完一生。”', sub: '适时放下并非否定过去，而是对当下自己的善待。' },
+                    { tag: '02 - 关于体面', quote: '“最好的落幕不是彻底抹去或埋怨，而是安静祝彼此前路平安。”', sub: '即使不再并肩，共度过的美好也依然珍贵。' },
+                    { tag: '03 - 关于沉默', quote: '“并非所有故事都需要轰轰烈烈的告别，退后一步的安静有时最完整。”', sub: '懂得何时止步，往往能换来最轻盈的自在。' },
+                    { tag: '04 - 关于时间', quote: '“有人只负责陪你走完长长一程便转向别处，他们已经完成了角色。”', sub: '珍惜这一程学会的风景与成长便好。' },
+                    { tag: '05 - 关于韧性', quote: '“既然花了好几年习惯陪伴，就也给自己足够耐心重新习惯前行。”', sub: '不必逼自己立刻痊愈，每天轻快一点点就足够。' },
+                    { tag: '06 - 关于心安', quote: '“当内心不再追问为什么和早知道，自由便真正开始了。”', sub: '接纳事实本来的模样，是通往平静最近的路。' },
+                    { tag: '07 - 关于明天', quote: '“别让已合上的章节，遮住后面崭新纸页上的日光。”', sub: '今日纵有微风摇晃，明日仍是一张白净信笺。' },
+                    { tag: '08 - 关于自己', quote: '“向外奔波太久之后，是时候回头照料自己的内心花园。”', sub: '健康、热爱与日常小确幸，才是最忠实的同伴。' },
+                    { tag: '09 - 关于清醒', quote: '“我们常害怕失去一个人胜过失去平静，直到发现平静才是养分。”', sub: '内心稳住以后，聚散离合都会变得温柔很多。' },
+                    { tag: '10 - 关于更迭', quote: '“秋天从不挽留变黄的落叶，因为春天需要空枝去生出嫩芽。”', sub: '此刻感到的空阔并非缺失，而是新生留白。' },
+                    { tag: '11 - 关于深夜', quote: '“所有难过在午夜都会显得格外庞大，睡一觉阳光会还原它的尺寸。”', sub: '别在只缺一场好眠的时候，对人生下灰暗结论。' },
+                    { tag: '12 - 关于秩序', quote: '“生活的秩序始于明白桌面上该留什么、抽屉里该收起什么。”', sub: '内心澄明有序时，你会发现自己比想象中更坚定。' }
+                ]
+            }
+        };
+
+        function resolveLetLang(raw) {
+            const val = String(raw || '').trim().toLowerCase();
+            if (val.startsWith('zh')) return 'zh-CN';
+            if (val.startsWith('en')) return 'en';
+            return 'vi';
+        }
+
+        function detectLetLang() {
+            try {
+                const s = localStorage.getItem('tomorrow_shell_lang_v1');
+                if (s) return resolveLetLang(s);
+            } catch (_) {}
+            return resolveLetLang((navigator.languages && navigator.languages[0]) || navigator.language || 'vi');
+        }
+
+        let currentLang = detectLetLang();
+        function syncLetLangCollections() {
+            const d = LET_I18N[currentLang] || LET_I18N.vi;
+            SCENARIOS = d.scenarios;
+            RITUAL_TITLES = d.ritualTitles;
+            INITIAL_SKY_WHISPERS = d.whispers;
+            SHOOTING_WHISPERS = d.shootingWhispers;
+            REFLECTIONS = d.reflections;
+        }
+        syncLetLangCollections();
+
+        function trLet() {
+            return LET_I18N[currentLang] || LET_I18N.vi;
+        }
+
         const CONFIG = {
             ambientCount: { desktop: 46, mobile: 24 },
             enableHover: !('ontouchstart' in window),
             holdDuration: 2800
         };
-
-        const SCENARIOS = {
-            person: {
-                prompt: "Có những người đi cùng ta đủ lâu để hóa thành ký ức, nhưng không nhất thiết phải đi cùng ta đến cuối đường.",
-                placeholder: "Viết ra điều bạn muốn gửi lại cho một người đã từng đi cùng bạn một đoạn đường...",
-                closing: [
-                    "Không phải điều gì dừng lại cũng là dang dở. Có những hành trình đi cùng nhau đến đây đã là trọn vẹn rồi - mong họ bình yên ở khung trời mới, còn bạn cũng nhẹ lòng bước tiếp.",
-                    "Cất lại một người trong sự tôn trọng là cách trưởng thành đẹp nhất. Những năm tháng tốt đẹp vẫn còn đó, chỉ là từ hôm nay bạn không còn phải mang theo nỗi chờ đợi nữa."
-                ]
-            },
-            expectation: {
-                prompt: "Đôi khi cuộc đời từ chối một kế hoạch ta rất mong, chỉ để dọn đường cho một ngã rẽ hợp với ta hơn.",
-                placeholder: "Một kỳ vọng, một dự định không đi đúng hướng mà bạn muốn nhẹ nhàng đặt xuống...",
-                closing: [
-                    "Đặt xuống một kỳ vọng cũ không phải là bỏ cuộc, mà là cho phép bản thân được tự do nhìn thấy những cơ hội mới phía trước.",
-                    "Cảm ơn bạn vì đã cố gắng hết sức. Mọi nỗ lực chưa bao giờ là vô nghĩa - nó đã rèn nên phiên bản vững vàng hơn của bạn ngày hôm nay."
-                ]
-            },
-            regret: {
-                prompt: "Bạn của ngày hôm đó đã làm điều tốt nhất có thể với những gì bạn biết ở thời điểm đó rồi.",
-                placeholder: "Một chuyện đã qua khiến bạn hay tự hỏi 'giá như'... Hãy để nó nằm yên ở quá khứ...",
-                closing: [
-                    "Đừng trách bản thân quá khắt khe vì những điều đã không thể quay lại. Tha thứ cho chính mình là món quà lớn nhất bạn có thể trao cho ngày mai.",
-                    "Quá khứ là nơi để học hỏi, không phải nơi để ở lại mãi. Hôm nay bạn đã đủ dũng cảm nhìn thẳng vào nó và bước qua rồi."
-                ]
-            },
-            oldself: {
-                prompt: "Giống như một chiếc áo cũ từng giữ ấm cho ta suốt mùa đông, đến lúc gấp gọn lại khi ta đã lớn hơn.",
-                placeholder: "Một thói quen, một nỗi sợ, hay một phiên bản cũ của chính bạn mà bạn muốn nói lời tạm biệt...",
-                closing: [
-                    "Cảm ơn phiên bản cũ vì đã đưa bạn đi qua biết bao chông gai để tới được đây. Từ ngày mai, một chương mới gọn gàng và mạnh mẽ hơn bắt đầu.",
-                    "Lột xác chưa bao giờ là dễ chịu, nhưng khoảnh khắc bạn chọn thay đổi chính là lúc tương lai bắt đầu mở ra."
-                ]
-            },
-            unsaid: {
-                prompt: "Có những câu nói chẳng cần phải gửi tới đúng người nhận - chỉ cần được viết ra là lòng đã nhẹ đi một nửa.",
-                placeholder: "Những lời bạn từng muốn nói, muốn hỏi, hay muốn cảm ơn nhưng không còn cơ hội gửi đi...",
-                closing: [
-                    "Những điều kìm nén lâu nhất cuối cùng cũng đã được cất tiếng rồi. Không cần câu trả lời từ ai nữa - sự thanh thản bây giờ nằm trong tay bạn.",
-                    "Giữ một lời chưa nói trong lòng rất nặng. Từ giờ nó đã tan vào khoảng không thật yên, không còn làm bạn bận tâm nữa."
-                ]
-            },
-            longday: {
-                prompt: "Bạn không cần phải giải quyết tất cả mọi chuyện trong cùng một đêm. Nghỉ ngơi cũng là một phần của tiến bước.",
-                placeholder: "Những áp lực công việc, mệt mỏi, ồn ào của hôm nay... Cứ đổ hết ra đây...",
-                closing: [
-                    "Hôm nay bạn đã làm tốt rồi. Tạm gác mọi danh sách công việc lại, uống một ngụm nước ấm và cho tâm trí được nghỉ ngơi trọn vẹn nhé.",
-                    "Bầu trời có tối đến đâu thì sáng mai vẫn sáng lại. Mọi nút thắt rồi sẽ có cách gỡ khi đầu óc bạn được thảnh thơi."
-                ]
-            }
-        };
-
-        const RITUAL_TITLES = {
-            stardust: "Từng dòng chữ đã tan vào bụi sao",
-            lantern: "Chiếc đèn trời đã mang nỗi lòng bay xa",
-            ripple: "Mặt nước đã lắng xuống thật êm",
-            origami: "Cánh gió đã mang điều cũ đi thật nhẹ",
-            star: "Một vì sao mới vừa sáng lên trên bầu trời"
-        };
-
-        const INITIAL_SKY_WHISPERS = [
-            { tag: "MỘT NGƯỜI CŨ", text: "“Cuối cùng mình cũng đủ bình tĩnh để cất một kỷ vật từng giữ rất kỹ. Mong cậu bình yên ở đoạn đường mới.”" },
-            { tag: "NGÀY QUÁ DÀI", text: "“Hôm nay mọi thứ rối tung lên, nhưng ngồi yên lại vài phút thấy mình vẫn ổn. Mai làm lại từ đầu.”" },
-            { tag: "SỰ TRƯỞNG THÀNH", text: "“Hóa ra quên một người không khó bằng việc chấp nhận rằng mình không còn là ưu tiên của họ nữa. Nhưng mình chấp nhận rồi.”" },
-            { tag: "MỘT KỲ VỌNG", text: "“Kế hoạch ấp ủ cả năm không thành. Buồn một chút thôi, rồi đứng dậy tìm đường khác.”" },
-            { tag: "LỜI CHƯA NÓI", text: "“Cảm ơn vì đã từng là một phần rất đẹp của tuổi trẻ mình. Chỉ thế thôi, không oán trách gì cả.”" },
-            { tag: "PHIÊN BẢN CŨ", text: "“Tạm biệt bản thân hay overthinking vào lúc nửa đêm. Từ tuần này sẽ ngủ sớm và chăm sóc sức khỏe hơn.”" },
-            { tag: "MỘT TIẾC NUỐI", text: "“Giá như hồi đó mình nói dịu dàng hơn một chút. Xin lỗi, và cũng tự tha thứ cho chính mình.”" },
-            { tag: "TÔN TRỌNG", text: "“Thấy người ấy cười bên một khung trời khác, lòng có hơi chùng xuống, nhưng mừng vì họ đang hạnh phúc.”" },
-            { tag: "KHOẢNG LẶNG", text: "“Không phải ai im lặng rời đi cũng là vô tình. Đôi khi đó là cách tử tế duy nhất còn lại.”" },
-            { tag: "NGÀY MAI", text: "“Một năm nhiều biến cố sắp khép lại. Hy vọng năm tới sẽ nhẹ nhàng hơn với tất cả chúng ta.”" },
-            { tag: "KIÊN CƯỜNG", text: "“Tự nhủ phải vững vàng vì phía sau còn gia đình. Mệt một chút rồi lại đi tiếp thôi.”" },
-            { tag: "BUÔNG BỎ", text: "“Mình không chờ tin nhắn từ một cái tên quen thuộc nữa. Hôm nay thấy nhẹ đầu lạ thường.”" },
-            { tag: "BÌNH YÊN", text: "“Pha một ly cà phê, ngồi nhìn mưa rơi và nhận ra cuộc sống đơn giản một mình cũng rất dễ chịu.”" },
-            { tag: "CHÍNH MÌNH", text: "“Lâu lắm rồi mới hỏi bản thân xem hôm nay có vui không. Từ giờ sẽ tử tế với chính mình hơn.”" },
-            { tag: "THỜI GIAN", text: "“Mất vài năm để quen một sự hiện diện, chắc cũng cần vài tháng để quen với khoảng trống. Không vội.”" },
-            { tag: "ĐỂ LẠI HÔM QUA", text: "“Gửi lại toàn bộ áp lực công việc ở đây. Tối nay không nghĩ đến deadline nữa.”" },
-            { tag: "HI VỌNG", text: "“Chúc cho bất kỳ ai đang chạm vào ngôi sao này sẽ có một giấc ngủ thật sâu tối nay.”" },
-            { tag: "CẢM ƠN", text: "“Không còn đi chung đường nữa, nhưng cảm ơn vì đã giúp mình biết cách trân trọng hiện tại.”" },
-            { tag: "TỰ DO", text: "“Khi không còn cố nắm giữ thứ đã muốn bay đi, bàn tay mình cuối cùng cũng được thả lỏng.”" },
-            { tag: "KHỞI ĐẦU MỚI", text: "“Khép lại một chương cũ rất dài. Chào ngày mai nhé.”" }
-        ];
-
-        const SHOOTING_WHISPERS = [
-            "Một vệt sao băng vừa lướt qua - gửi bạn một chút may mắn lặng lẽ cho ngày mai.",
-            "Không ai biết bạn đã cố gắng nhiều thế nào hôm nay, nhưng bầu trời này ghi nhận điều đó.",
-            "Chúc cho những vết xước cũ rồi sẽ hóa thành sự điềm tĩnh của bạn sau này.",
-            "Cứ đi chậm lại một nhịp cũng không sao, miễn là bạn vẫn đang hướng về phía trước."
-        ];
-
-        const REFLECTIONS = [
-            {
-                tag: "01 - VỀ SỰ BUÔNG BỎ",
-                quote: "“Có những thứ từng rất quan trọng, nhưng không có nghĩa ta phải mang theo suốt cả cuộc đời.”",
-                sub: "Đặt xuống đúng lúc không phải là phủ nhận quá khứ, mà là một cách tử tế với chính mình ở hiện tại."
-            },
-            {
-                tag: "02 - VỀ SỰ TÔN TRỌNG",
-                quote: "“Cách khép lại đẹp nhất không phải là quên sạch hay trách móc, mà là lặng lẽ chúc cho hành trình của họ được bình yên.”",
-                sub: "Dù không còn đi cùng một đoạn đường nữa, những điều tốt đẹp từng có vẫn xứng đáng được giữ nguyên vẹn."
-            },
-            {
-                tag: "03 - VỀ NHỮNG KHOẢNG LẶNG",
-                quote: "“Không phải mọi câu chuyện đều cần một lời tạm biệt rõ ràng. Đôi khi, một bước lùi lại trong im lặng đã là câu trả lời trọn vẹn nhất.”",
-                sub: "Hiểu được lúc nào nên dừng lại là một trong những bài học khó nhất, nhưng cũng nhẹ lòng nhất."
-            },
-            {
-                tag: "04 - VỀ THỜI GIAN",
-                quote: "“Có những người xuất hiện để đi cùng ta một chặng rất dài, rồi rẽ sang một ngã khác. Họ đã hoàn thành vai trò của mình trong câu chuyện của ta rồi.”",
-                sub: "Đừng quá buồn khi một chuyến tàu đến ga cuối. Điều quan trọng là bạn đã học được gì trên suốt chặng đi."
-            },
-            {
-                tag: "05 - VỀ SỰ KIÊN CƯỜNG",
-                quote: "“Mất nhiều năm để quen với một sự hiện diện, thì cũng hãy cho phép bản thân có đủ thời gian để tập quen với việc đi tiếp.”",
-                sub: "Không ai bắt bạn phải ổn ngay lập tức. Chỉ cần mỗi ngày trôi qua, lòng nhẹ hơn hôm trước một chút là đủ."
-            },
-            {
-                tag: "06 - VỀ SỰ BÌNH YÊN",
-                quote: "“Lúc lòng thôi không còn muốn hỏi 'giá như' hay 'tại sao' nữa, đó là lúc bạn thực sự bắt đầu được tự do.”",
-                sub: "Chấp nhận sự thật đúng như nó đang diễn ra là cánh cửa ngắn nhất dẫn tới bình an."
-            },
-            {
-                tag: "07 - VỀ NGÀY MAI",
-                quote: "“Đừng để một chương đã đóng chiếm hết ánh sáng của những trang tiếp theo.”",
-                sub: "Hôm nay có thể hơi chênh vênh, nhưng ngày mai vẫn là một trang giấy trắng đang chờ bạn viết tiếp."
-            },
-            {
-                tag: "08 - VỀ CHÍNH MÌNH",
-                quote: "“Sau tất cả những lần hướng ra ngoài, đến lúc quay về chăm sóc thật tốt cho khu vườn bên trong của riêng mình.”",
-                sub: "Sức khỏe, công việc, những niềm vui nhỏ bé mỗi ngày - đó mới là những thứ luôn ở lại cùng bạn."
-            },
-            {
-                tag: "09 - VỀ NGHỊCH LÝ CẢM XÚC",
-                quote: "“Ta thường sợ mất đi một người hơn là sợ mất đi chính sự bình yên của mình - cho tới ngày ta nhận ra sự bình yên mới là thứ nuôi sống ta.”",
-                sub: "Khi bạn vững vàng từ bên trong, mọi cuộc gặp gỡ hay chia xa đều trở nên nhẹ nhàng hơn rất nhiều."
-            },
-            {
-                tag: "10 - VỀ SỰ ĐỔI THAY",
-                quote: "“Mùa thu không cố giữ những chiếc lá đã đổi màu, vì nó biết mùa xuân cần những cành cây trống trải để mọc chồi non.”",
-                sub: "Khoảng trống bạn thấy lúc này không phải là sự thiếu hụt, mà là không gian cho điều mới mẻ nảy mầm."
-            },
-            {
-                tag: "11 - VỀ NHỮNG ĐÊM MUỘN",
-                quote: "“Mọi nỗi buồn đều trông lớn hơn gấp đôi vào lúc nửa đêm. Hãy ngủ một giấc - ánh nắng sáng mai sẽ thu nhỏ nó lại về đúng kích cỡ thật.”",
-                sub: "Đừng đưa ra những kết luận bi quan về cuộc đời khi bạn chỉ đang cần một giấc ngủ sâu."
-            },
-            {
-                tag: "12 - VỀ TRẬT TỰ",
-                quote: "“Trật tự của cuộc sống bắt đầu từ việc biết cái gì nên giữ lại trên bàn, và cái gì nên cất gọn vào ngăn tủ.”",
-                sub: "Khi tâm trí có trật tự, bạn sẽ thấy mình mạnh mẽ và rõ ràng hơn bạn vẫn nghĩ rất nhiều."
-            }
-        ];
 
         // WEB AUDIO ENGINE
         class SoundEngine {
@@ -2057,16 +2271,90 @@
 
         function updateTimeGreeting() {
             const h = new Date().getHours();
-            if (h >= 22 || h < 5) {
-                timeBadgeText.textContent = "ĐÊM MUỘN RỒI - ĐẶT BỚT SUY NGHĨ XUỐNG NHÉ";
-            } else if (h >= 5 && h < 11) {
-                timeBadgeText.textContent = "BUỔI SÁNG NHẸ NHÀNG - TOMORROW";
-            } else if (h >= 11 && h < 18) {
-                timeBadgeText.textContent = "DỪNG LẠI MỘT NHỊP - TOMORROW";
-            } else {
-                timeBadgeText.textContent = "KHÉP LẠI MỘT NGÀY - TOMORROW";
-            }
+            const g = trLet().greetings;
+            if (h >= 22 || h < 5) timeBadgeText.textContent = g.late;
+            else if (h >= 5 && h < 11) timeBadgeText.textContent = g.morning;
+            else if (h >= 11 && h < 18) timeBadgeText.textContent = g.afternoon;
+            else timeBadgeText.textContent = g.evening;
         }
+
+        function applyLetLanguage(lang) {
+            currentLang = resolveLetLang(lang);
+            syncLetLangCollections();
+            const d = trLet();
+
+            document.querySelectorAll('.nav-btn').forEach((b, i) => {
+                if (d.nav[i]) b.textContent = d.nav[i];
+            });
+            soundToggleBtn.title = d.soundTitle;
+            themeToggleBtn.title = d.themeTitle;
+            document.querySelectorAll('.graphic-container').forEach(ic => { ic.title = d.touchHint; });
+            updateTimeGreeting();
+
+            document.getElementById('release-title').textContent = isDawnMode ? d.titleDawn : d.titleNormal;
+            document.getElementById('release-subtitle').textContent = isDawnMode ? d.subDawn : d.subNormal;
+
+            document.querySelectorAll('#category-row .tag-btn').forEach((btn, i) => {
+                if (d.scenarioTags[i]) btn.textContent = d.scenarioTags[i];
+            });
+            const sc = SCENARIOS[currentScenario] || SCENARIOS.person;
+            whisperPrompt.textContent = sc.prompt;
+            noteInput.placeholder = sc.placeholder;
+
+            document.getElementById('ritual-selector-label').textContent = d.ritualLabel;
+            ['stardust', 'lantern', 'ripple', 'origami', 'star'].forEach(key => {
+                const el = document.getElementById(`ritual-lbl-${key}`);
+                if (el && d.rituals[key]) el.textContent = d.rituals[key];
+            });
+
+            if (!isHolding) {
+                holdBtnLabel.textContent = d.holdIdle;
+                holdHint.textContent = d.holdHintIdle;
+            }
+            if (isDawnMode) {
+                dawnTitle.textContent = RITUAL_TITLES[currentRitual];
+                dawnQuote.textContent = sc.closing[0];
+            }
+            document.getElementById('dawn-star-note').textContent = d.dawnStarNote;
+            resetBtn.textContent = d.resetBtn;
+            document.getElementById('go-sky-btn').textContent = d.goSkyBtn;
+
+            document.getElementById('sky-badge-text').textContent = d.skyBadge;
+            document.getElementById('sky-main-title').textContent = d.skyTitle;
+            document.getElementById('sky-sub-title').textContent = d.skySub;
+            document.getElementById('sky-hint').textContent = d.skyHint;
+            sendWarmthBtn.textContent = d.skyWarmthBtn;
+
+            skyStars.forEach((star, i) => {
+                if (star.isUserStar) {
+                    star.tag = d.userStarTag;
+                    star.text = d.userStarText;
+                } else if (INITIAL_SKY_WHISPERS[i]) {
+                    star.tag = INITIAL_SKY_WHISPERS[i].tag;
+                    star.text = INITIAL_SKY_WHISPERS[i].text;
+                }
+            });
+            updateSkyStats();
+            if (skyStars[selectedStarIdx]) selectSkyStar(selectedStarIdx, false);
+
+            document.getElementById('still-badge-text').textContent = d.stillBadge;
+            document.getElementById('still-main-title').textContent = d.stillTitle;
+            document.getElementById('still-sub-title').textContent = d.stillSub;
+            document.getElementById('mixer-title').textContent = d.mixerTitle;
+            document.getElementById('mixer-sub').textContent = d.mixerSub;
+            document.getElementById('ch-rain-lbl').textContent = d.channels[0];
+            document.getElementById('ch-wind-lbl').textContent = d.channels[1];
+            document.getElementById('ch-chime-lbl').textContent = d.channels[2];
+            copyBtn.textContent = d.copyBtn;
+            nextReflectionBtn.textContent = d.nextBtn;
+
+            updateInputState();
+            renderReflection(true);
+        }
+
+        window.addEventListener('tomorrow:lang-change', (e) => {
+            if (e && e.detail && e.detail.lang) applyLetLanguage(e.detail.lang);
+        });
 
         // SOUND TOGGLE & MIXER
         soundToggleBtn.addEventListener('click', () => {
@@ -2243,17 +2531,18 @@
         function updateInputState() {
             const val = noteInput.value;
             const len = val.length;
+            const dp = trLet().depth;
             charCount.textContent = `${len} / 1000`;
             holdBtn.disabled = val.trim().length === 0 || isDawnMode;
 
             if (len === 0) {
-                depthIndicator.textContent = "100% Ẩn danh - Không lưu trữ";
+                depthIndicator.textContent = dp.empty;
             } else if (len < 60) {
-                depthIndicator.textContent = "Vài dòng đầu tiên - cứ viết chậm rãi thôi";
+                depthIndicator.textContent = dp.short;
             } else if (len < 180) {
-                depthIndicator.textContent = "Một nỗi lòng đầy - cứ để nó được trút ra";
+                depthIndicator.textContent = dp.mid;
             } else {
-                depthIndicator.textContent = "Rất nhiều điều đã kìm nén - cảm ơn vì đã mở lòng";
+                depthIndicator.textContent = dp.deep;
             }
         }
         noteInput.addEventListener('input', updateInputState);
@@ -2277,10 +2566,11 @@
             gravityTarget.x = boxRect.left + boxRect.width / 2;
             gravityTarget.y = boxRect.top + boxRect.height / 2;
 
+            const stages = trLet().holdStages;
             holdBtn.classList.add('holding');
             cardTab0.classList.add('charging');
-            holdBtnLabel.textContent = "Đặt tay lên nỗi lòng...";
-            holdHint.textContent = "Hít vào một hơi nhẹ, giữ yên tay nhé...";
+            holdBtnLabel.textContent = stages[0][0];
+            holdHint.textContent = stages[0][1];
             if (navigator.vibrate) navigator.vibrate(10);
             sound.startHoldSwell();
 
@@ -2297,17 +2587,17 @@
                 if (progress > 0.28 && hapticStep < 1) {
                     hapticStep = 1;
                     if (navigator.vibrate) navigator.vibrate(8);
-                    holdBtnLabel.textContent = "Gom lại điều đã qua...";
-                    holdHint.textContent = "Thả lỏng đôi vai ra một chút...";
+                    holdBtnLabel.textContent = stages[1][0];
+                    holdHint.textContent = stages[1][1];
                 } else if (progress > 0.62 && hapticStep < 2) {
                     hapticStep = 2;
                     if (navigator.vibrate) navigator.vibrate(10);
-                    holdBtnLabel.textContent = "Cảm ơn vì đã hiện diện...";
-                    holdHint.textContent = "Sắp xong rồi, thêm một nhịp nữa...";
+                    holdBtnLabel.textContent = stages[2][0];
+                    holdHint.textContent = stages[2][1];
                 } else if (progress > 0.85 && hapticStep < 3) {
                     hapticStep = 3;
                     if (navigator.vibrate) navigator.vibrate(14);
-                    holdBtnLabel.textContent = "Thả nhẹ ra nhé...";
+                    holdBtnLabel.textContent = stages[3][0];
                 }
 
                 noteBoxWrap.style.transform = `scale(${1 - progress * 0.03})`;
@@ -2346,8 +2636,8 @@
             cardTab0.classList.remove('charging');
             holdProgressFill.style.width = '0%';
             holdRingProgress.style.strokeDashoffset = String(RING_CIRCUMFERENCE);
-            holdBtnLabel.textContent = "Nhấn giữ để gửi lại";
-            holdHint.textContent = "Không sao cả. Nếu vẫn muốn giữ lại thêm chút nữa, cứ ở đây bao lâu tùy thích.";
+            holdBtnLabel.textContent = trLet().holdIdle;
+            holdHint.textContent = trLet().holdCancel;
 
             noteBoxWrap.style.transform = 'none';
             noteBoxWrap.style.filter = 'none';
@@ -2407,8 +2697,8 @@
                 dawnBanner.classList.add('show');
                 startBreathCycle();
 
-                document.getElementById('release-title').textContent = "Ngày Mai Lại Sáng";
-                document.getElementById('release-subtitle').textContent = "Điều cần đặt xuống đã được gửi lại rất gọn gàng.";
+                document.getElementById('release-title').textContent = trLet().titleDawn;
+                document.getElementById('release-subtitle').textContent = trLet().subDawn;
                 updateDynamicSpectrum(performance.now());
             }, delay);
         }
@@ -2422,9 +2712,10 @@
         function startBreathCycle() {
             stopBreathCycle();
             const runCycle = () => {
-                breathPhaseText.textContent = "HÍT VÀO THẬT SÂU";
-                setTimeout(() => { if (isDawnMode) breathPhaseText.textContent = "GIỮ NHẸ MỘT NHỊP"; }, 4000);
-                setTimeout(() => { if (isDawnMode) breathPhaseText.textContent = "THỞ RA - THẢ LỎNG ĐÔI VAI"; }, 5500);
+                const bp = trLet().breathPhases;
+                breathPhaseText.textContent = bp[0];
+                setTimeout(() => { if (isDawnMode) breathPhaseText.textContent = trLet().breathPhases[1]; }, 4000);
+                setTimeout(() => { if (isDawnMode) breathPhaseText.textContent = trLet().breathPhases[2]; }, 5500);
             };
             runCycle();
             breathTimerId = setInterval(runCycle, 10000);
@@ -2447,14 +2738,14 @@
             holdBtn.classList.remove('holding');
             holdProgressFill.style.width = '0%';
             holdRingProgress.style.strokeDashoffset = String(RING_CIRCUMFERENCE);
-            holdBtnLabel.textContent = "Nhấn giữ để gửi lại";
-            holdHint.textContent = "Giữ nhẹ 2.8 giây - cảm nhận từng dòng chữ lắng xuống.";
+            holdBtnLabel.textContent = trLet().holdIdle;
+            holdHint.textContent = trLet().holdHintIdle;
 
             categoryRow.style.display = 'flex';
             whisperPrompt.style.display = 'block';
             releaseStage.style.display = 'flex';
-            document.getElementById('release-title').textContent = "Gửi Lại Hôm Qua";
-            document.getElementById('release-subtitle').textContent = "Dành cho những điều đã đến lúc khép lại - một người, một kỳ vọng, hay một nỗi lòng chưa kịp gọi tên.";
+            document.getElementById('release-title').textContent = trLet().titleNormal;
+            document.getElementById('release-subtitle').textContent = trLet().subNormal;
 
             updateInputState();
             updateDynamicSpectrum(performance.now());
@@ -2617,14 +2908,15 @@
         }
 
         function addUserStarToSky() {
+            const d = trLet();
             const newStar = {
                 rx: 0.25 + Math.random() * 0.5,
                 ry: 0.18 + Math.random() * 0.35,
                 r: 4.0,
                 twinklePhase: 0,
                 twinkleSpeed: 0.04,
-                tag: "VÌ SAO CỦA BẠN - VỪA THẮP SÁNG",
-                text: "“Một nỗi lòng vừa được đặt xuống thật nhẹ nhàng. Không lưu lại chữ nào - chỉ giữ lại ánh sáng của sự nhẹ lòng.”",
+                tag: d.userStarTag,
+                text: d.userStarText,
                 warmth: 1,
                 isUserStar: true
             };
@@ -2634,8 +2926,9 @@
         }
 
         function updateSkyStats() {
-            skyStarCountEl.textContent = `✦ ${skyStars.length} vì sao đang sáng`;
-            skyWarmthCountEl.textContent = `Đã sưởi ấm: ${totalWarmthSent}`;
+            const d = trLet();
+            skyStarCountEl.textContent = d.skyCount(skyStars.length);
+            skyWarmthCountEl.textContent = d.skyWarmthCount(totalWarmthSent);
         }
 
         function selectSkyStar(idx, playAudio = true) {
@@ -2644,7 +2937,7 @@
             if (!s) return;
             skyWhisperBar.classList.add('highlighted');
             skyStarTag.textContent = `✦ ${s.tag}`;
-            skyStarGlowLabel.textContent = `${s.warmth} tia ấm`;
+            skyStarGlowLabel.textContent = trLet().warmthUnit(s.warmth);
             skyStarText.style.opacity = '0';
             setTimeout(() => {
                 skyStarText.textContent = s.text;
@@ -2698,8 +2991,8 @@
                 sound.playChime(880);
                 spawnSkyShootingStar(mx, my);
                 skyPulses.push({ x: mx, y: my, r: 2, maxR: 34, life: 0.8 });
-                skyStarTag.textContent = "✦ SAO BĂNG VỪA LƯỚT QUA";
-                skyStarGlowLabel.textContent = "Điều ước nhỏ";
+                skyStarTag.textContent = trLet().shootingTag;
+                skyStarGlowLabel.textContent = trLet().shootingGlow;
                 skyStarText.textContent = `“${SHOOTING_WHISPERS[Math.floor(Math.random() * SHOOTING_WHISPERS.length)]}”`;
             }
         });
@@ -2712,7 +3005,7 @@
             s.warmth++;
             totalWarmthSent++;
             updateSkyStats();
-            skyStarGlowLabel.textContent = `${s.warmth} tia ấm`;
+            skyStarGlowLabel.textContent = trLet().warmthUnit(s.warmth);
 
             const w = skyViewport.clientWidth;
             const h = skyViewport.clientHeight;
@@ -2855,7 +3148,7 @@
 
                 const isResonated = resonatedSet.has(currentReflectionIdx);
                 empathyBtn.classList.toggle('active-empathy', isResonated);
-                empathyBtn.textContent = isResonated ? "✦ Đã chạm đồng cảm" : "✦ Chạm đồng cảm";
+                empathyBtn.textContent = isResonated ? trLet().empathyActiveBtn : trLet().empathyBtn;
                 reflectionBox.classList.toggle('resonated', isResonated);
 
                 document.querySelectorAll('#reflection-dots .dot-btn').forEach((d, i) => {
@@ -2889,7 +3182,7 @@
                 sound.playChime();
                 ripplesArray.push(new Shockwave(cx, cy, 260, globalBaseHue));
                 for (let i = 0; i < 24; i++) particlesArray.push(new Particle(cx, cy, 'bloom'));
-                showToast("Gửi bạn một chút bình yên cho hôm nay.");
+                showToast(trLet().toastPeace);
             } else {
                 resonatedSet.delete(currentReflectionIdx);
             }
@@ -2910,16 +3203,16 @@
                 ta.select();
                 try {
                     document.execCommand('copy');
-                    showToast("Đã sao chép lời nhắn.");
+                    showToast(trLet().toastCopied);
                 } catch {
-                    showToast("Không thể sao chép trên trình duyệt này.");
+                    showToast(trLet().toastCopyFail);
                 }
                 document.body.removeChild(ta);
             };
 
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(textToCopy)
-                    .then(() => showToast("Đã sao chép lời nhắn."))
+                    .then(() => showToast(trLet().toastCopied))
                     .catch(fallbackCopy);
             } else {
                 fallbackCopy();
@@ -3315,7 +3608,7 @@
             initSkyStars();
             updateInputState();
             buildReflectionDots();
-            renderReflection(true);
+            applyLetLanguage(currentLang);
             animateLoop(performance.now());
         }
 
