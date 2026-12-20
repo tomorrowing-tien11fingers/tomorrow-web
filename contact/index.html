@@ -2,61 +2,77 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Minimalist Liquid Glass Contact - TOMORROW</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Liên hệ - TOMORROW</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,400&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
-        .submit-btn, .topic-pill, .theme-toggle, .action-link-btn, .copy-chip {
+        .submit-btn, .topic-pill, .theme-toggle, .action-link-btn, .copy-chip, .quick-chip {
             user-select: none;
             -webkit-tap-highlight-color: transparent;
             touch-action: manipulation;
         }
 
         :root {
-            --transition-fast: 0.2s cubic-bezier(0.25, 1, 0.5, 1);
-            --transition-normal: 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+            --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+            --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
-            /* MINIMALIST AMBIENT RGB VARIABLES */
+            /* DYNAMIC AMBIENT ACCENTS */
             --rgb-accent: rgb(0, 122, 255);
             --rgb-accent-soft: rgba(0, 122, 255, 0.1);
-            --rgb-border: rgba(0, 122, 255, 0.28);
-            --rgb-ambient-1: rgba(0, 122, 255, 0.07);
-            --rgb-ambient-2: rgba(140, 80, 255, 0.05);
+            --rgb-border: rgba(0, 122, 255, 0.24);
+            --rgb-ambient-1: rgba(0, 122, 255, 0.08);
+            --rgb-ambient-2: rgba(140, 80, 255, 0.06);
 
-            /* LIGHT MODE (DEFAULT) */
-            --card-surface: rgba(255, 255, 255, 0.82);
-            --card-inner-shine: inset 0 1px 1px rgba(255, 255, 255, 0.95);
-            --input-bg: rgba(255, 255, 255, 0.72);
+            /* LIGHT MODE: PORCELAIN LIQUID GLASS */
+            --page-bg: #f3f6fb;
+            --stage-surface: rgba(255, 255, 255, 0.78);
+            --panel-surface: rgba(255, 255, 255, 0.86);
+            --card-inner-shine: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+            --glass-border: rgba(15, 23, 42, 0.08);
+            --input-bg: rgba(248, 250, 252, 0.88);
             --input-focus-bg: #ffffff;
-            --input-border: rgba(0, 0, 0, 0.08);
-            --pill-bg: rgba(255, 255, 255, 0.65);
-            
-            --title-color: #1d1d1f;
-            --desc-color: #515154;
-            --muted-color: #86868b;
-            --btn-bg: #1d1d1f;
+            --input-border: rgba(15, 23, 42, 0.1);
+            --pill-bg: rgba(255, 255, 255, 0.72);
+            --chip-bg: rgba(248, 250, 252, 0.82);
+
+            --title-color: #14171f;
+            --desc-color: #4b5563;
+            --muted-color: #7c8594;
+            --btn-bg: linear-gradient(135deg, #14171f 0%, #272d3d 100%);
             --btn-text: #ffffff;
-            --reflection-color: rgba(255, 255, 255, 0.6);
+            --btn-shadow: 0 14px 28px -8px rgba(20, 23, 31, 0.28);
+            --reflection-color: rgba(255, 255, 255, 0.65);
+            --divider-color: rgba(15, 23, 42, 0.08);
+            --stage-shadow: 0 28px 70px -20px rgba(15, 23, 42, 0.12), 0 4px 18px rgba(15, 23, 42, 0.04);
+            --composer-shadow: 0 18px 42px -16px rgba(15, 23, 42, 0.1);
         }
 
-        /* DARK MODE: MATTE OBSIDIAN GLASS */
+        /* DARK MODE: MATTE OBSIDIAN STUDIO */
         [data-theme="dark"] {
-            --card-surface: rgba(20, 20, 24, 0.86);
-            --card-inner-shine: inset 0 1px 1px rgba(255, 255, 255, 0.08);
-            --input-bg: rgba(30, 30, 36, 0.75);
-            --input-focus-bg: rgba(38, 38, 46, 0.95);
-            --input-border: rgba(255, 255, 255, 0.09);
-            --pill-bg: rgba(32, 32, 38, 0.75);
-            
-            --title-color: #f5f5f7;
-            --desc-color: #aeaeb2;
-            --muted-color: #6e6e73;
-            --btn-bg: #f5f5f7;
-            --btn-text: #1d1d1f;
-            --reflection-color: rgba(255, 255, 255, 0.04);
+            --page-bg: #07090e;
+            --stage-surface: rgba(18, 21, 29, 0.78);
+            --panel-surface: rgba(24, 28, 38, 0.86);
+            --card-inner-shine: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.09);
+            --input-bg: rgba(13, 16, 23, 0.76);
+            --input-focus-bg: rgba(20, 25, 36, 0.96);
+            --input-border: rgba(255, 255, 255, 0.1);
+            --pill-bg: rgba(30, 35, 48, 0.78);
+            --chip-bg: rgba(255, 255, 255, 0.035);
+
+            --title-color: #f4f6fa;
+            --desc-color: #aeb6c4;
+            --muted-color: #7c8496;
+            --btn-bg: linear-gradient(135deg, #f5f7fb 0%, #dce3f0 100%);
+            --btn-text: #12151c;
+            --btn-shadow: 0 14px 30px -8px rgba(0, 0, 0, 0.55);
+            --reflection-color: rgba(255, 255, 255, 0.055);
+            --divider-color: rgba(255, 255, 255, 0.08);
+            --stage-shadow: 0 32px 80px -20px rgba(0, 0, 0, 0.65);
+            --composer-shadow: 0 20px 44px -16px rgba(0, 0, 0, 0.5);
         }
 
         * {
@@ -71,17 +87,19 @@
         html {
             min-height: 100%;
             background:
-                radial-gradient(ellipse 80% 55% at 18% 0%, rgba(0, 122, 255, 0.08), transparent 60%),
-                radial-gradient(ellipse 70% 55% at 88% 95%, rgba(140, 80, 255, 0.06), transparent 60%),
-                #f4f6fb;
-            transition: background 0.4s ease;
+                radial-gradient(ellipse 75% 52% at 15% 4%, rgba(0, 122, 255, 0.1), transparent 62%),
+                radial-gradient(ellipse 68% 54% at 88% 92%, rgba(139, 92, 246, 0.08), transparent 62%),
+                radial-gradient(ellipse 50% 45% at 55% 45%, rgba(16, 185, 129, 0.045), transparent 65%),
+                var(--page-bg);
+            transition: background 0.45s ease;
         }
 
         html[data-theme="dark"] {
             background:
-                radial-gradient(ellipse 80% 55% at 18% 0%, rgba(56, 189, 248, 0.11), transparent 60%),
-                radial-gradient(ellipse 70% 55% at 88% 95%, rgba(139, 92, 246, 0.09), transparent 60%),
-                #080a0f;
+                radial-gradient(ellipse 75% 52% at 14% 4%, rgba(56, 189, 248, 0.13), transparent 62%),
+                radial-gradient(ellipse 68% 54% at 88% 92%, rgba(139, 92, 246, 0.11), transparent 62%),
+                radial-gradient(ellipse 50% 45% at 55% 45%, rgba(52, 211, 153, 0.05), transparent 65%),
+                var(--page-bg);
         }
 
         html.is-embedded, html.is-embedded body {
@@ -97,47 +115,82 @@
             flex-direction: column;
             justify-content: flex-start;
             align-items: center;
-            padding: 16px 24px 44px;
+            padding: 18px 24px 56px;
             color: var(--title-color);
             overflow-x: clip;
         }
 
+        /* SOFT AMBIENT ORBS */
+        .ambient-canvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .ambient-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(72px);
+            opacity: 0.55;
+            transition: background 0.6s ease;
+        }
+
+        .ambient-orb.orb-a {
+            width: 420px;
+            height: 420px;
+            top: -120px;
+            left: -90px;
+            background: var(--rgb-ambient-1);
+        }
+
+        .ambient-orb.orb-b {
+            width: 380px;
+            height: 380px;
+            bottom: -110px;
+            right: -70px;
+            background: var(--rgb-ambient-2);
+        }
+
         .glass-wrapper {
             width: 100%;
-            max-width: 960px;
+            max-width: 1040px;
             display: flex;
             flex-direction: column;
             gap: 14px;
             position: relative;
             z-index: 10;
+            margin: 6px auto 0;
         }
 
-        /* TOP HEADER BAR WITH STATUS & AUTO/MANUAL THEME TOGGLE */
+        /* TOP META STRIP */
         .top-meta-bar {
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 12px;
             padding: 0 4px;
         }
-        #tomorrow-shell-host ~ .glass-wrapper .top-meta-bar {
-            justify-content: flex-end;
-            margin-bottom: -4px;
-        }
-        #tomorrow-shell-host ~ .glass-wrapper .top-meta-bar .status-pill {
-            display: none;
+
+        .status-cluster {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
         }
 
         .status-pill {
             display: inline-flex;
             align-items: center;
-            gap: 7px;
-            padding: 6px 14px;
+            gap: 8px;
+            padding: 7px 14px;
             border-radius: 99px;
-            background: var(--card-surface);
+            background: var(--stage-surface);
             backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
-            border: 1px solid var(--rgb-border);
-            font-size: 11.5px;
+            border: 1px solid var(--glass-border);
+            font-size: 12px;
             font-weight: 700;
             color: var(--title-color);
             box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03), var(--card-inner-shine);
@@ -147,32 +200,40 @@
             width: 7px;
             height: 7px;
             border-radius: 50%;
-            background: #34c759;
-            box-shadow: 0 0 8px #34c759;
-            animation: pulseDot 2s infinite ease-in-out;
+            background: #22c55e;
+            box-shadow: 0 0 10px rgba(34, 197, 94, 0.75);
+            animation: pulseDot 2.2s infinite ease-in-out;
+            flex-shrink: 0;
+        }
+
+        .status-time {
+            color: var(--muted-color);
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
         }
 
         @keyframes pulseDot {
             0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.45; transform: scale(0.85); }
+            50% { opacity: 0.45; transform: scale(0.84); }
         }
 
         .theme-toggle {
-            width: 38px;
-            height: 38px;
+            width: 40px;
+            height: 40px;
             border-radius: 50%;
-            background: var(--card-surface);
+            background: var(--stage-surface);
             backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
-            border: 1px solid var(--rgb-border);
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03), var(--card-inner-shine);
-            display: flex;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.04), var(--card-inner-shine);
+            display: inline-flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
             color: var(--rgb-accent);
-            transition: transform var(--transition-fast), background var(--transition-normal);
+            transition: transform 0.2s var(--ease-out), border-color 0.25s ease;
             position: relative;
+            flex-shrink: 0;
         }
 
         .theme-toggle.auto-mode::after {
@@ -180,101 +241,168 @@
             position: absolute;
             bottom: 4px;
             right: 4px;
-            width: 5px;
-            height: 5px;
+            width: 6px;
+            height: 6px;
             border-radius: 50%;
-            background: #34c759;
-            box-shadow: 0 0 5px #34c759;
+            background: #22c55e;
+            box-shadow: 0 0 6px #22c55e;
         }
 
-        .theme-toggle:hover { transform: scale(1.06); }
-        .theme-toggle:active { transform: scale(0.92); }
-        .theme-toggle svg { width: 17px; height: 17px; transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
-        [data-theme="dark"] .theme-toggle svg { transform: rotate(360deg); }
+        .theme-toggle:hover {
+            transform: scale(1.06);
+            border-color: var(--rgb-border);
+        }
 
-        /* MAIN GLASS CARD */
+        .theme-toggle:active {
+            transform: scale(0.93);
+        }
+
+        .theme-toggle svg {
+            width: 17px;
+            height: 17px;
+            transition: transform 0.55s var(--ease-spring);
+        }
+
+        [data-theme="dark"] .theme-toggle svg {
+            transform: rotate(360deg);
+        }
+
+        /* MAIN ARCHITECTURAL STAGE */
         .glass-card {
-            background: 
-                radial-gradient(circle at 0% 0%, var(--rgb-ambient-1) 0%, transparent 55%),
-                radial-gradient(circle at 100% 100%, var(--rgb-ambient-2) 0%, transparent 55%),
-                var(--card-surface);
+            background:
+                radial-gradient(circle at 0% 0%, var(--rgb-ambient-1) 0%, transparent 52%),
+                radial-gradient(circle at 100% 100%, var(--rgb-ambient-2) 0%, transparent 52%),
+                var(--stage-surface);
             backdrop-filter: blur(28px);
             -webkit-backdrop-filter: blur(28px);
-            border: 1px solid var(--rgb-border);
+            border: 1px solid var(--glass-border);
             border-radius: 30px;
-            padding: 32px 26px 28px;
+            padding: 28px;
             width: 100%;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.05), var(--card-inner-shine);
-            text-align: center;
+            box-shadow: var(--stage-shadow), var(--card-inner-shine);
             position: relative;
             overflow: hidden;
-            transition: background-color var(--transition-normal);
-            animation: cardAppear 0.35s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+            animation: cardAppear 0.38s var(--ease-out) forwards;
         }
 
         @keyframes cardAppear {
-            from { opacity: 0; transform: translateY(8px) scale(0.99); }
+            from { opacity: 0; transform: translateY(10px) scale(0.992); }
             to { opacity: 1; transform: translateY(0) scale(1); }
         }
 
         .glass-reflection {
             position: absolute;
-            top: 0; left: 0; right: 0; bottom: 0;
+            inset: 0;
             pointer-events: none;
             z-index: 1;
-            background: radial-gradient(ellipse 280px at var(--mouse-x, 50%) var(--mouse-y, 50%), var(--reflection-color), transparent 75%);
+            background: radial-gradient(ellipse 320px at var(--mouse-x, 50%) var(--mouse-y, 50%), var(--reflection-color), transparent 72%);
             opacity: 0;
-            transition: opacity var(--transition-normal);
+            transition: opacity 0.35s ease;
             border-radius: inherit;
         }
-        .glass-card:hover .glass-reflection { opacity: 1; }
 
-        .card-content {
+        .glass-card:hover .glass-reflection {
+            opacity: 1;
+        }
+
+        .stage-grid {
             position: relative;
             z-index: 5;
+            display: grid;
+            grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+            gap: 28px;
+            align-items: stretch;
+        }
+
+        /* LEFT COLUMN: EDITORIAL CONCIERGE */
+        .editorial-pane {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 22px;
+            padding: 8px 4px 4px;
+            text-align: left;
+        }
+
+        .editorial-top {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .eyebrow-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            align-self: flex-start;
+            padding: 5px 12px;
+            border-radius: 99px;
+            background: var(--rgb-accent-soft);
+            border: 1px solid var(--rgb-border);
+            color: var(--rgb-accent);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
         }
 
         .form-title {
             font-family: 'Playfair Display', serif;
-            font-size: clamp(1.55rem, 4vw, 1.85rem);
+            font-size: clamp(1.9rem, 3.3vw, 2.55rem);
             font-weight: 800;
+            line-height: 1.14;
             color: var(--title-color);
-            margin-bottom: 8px;
-            letter-spacing: -0.3px;
+            letter-spacing: -0.02em;
         }
 
-        .form-desc, .success-desc, .error-desc {
+        .form-desc {
             color: var(--desc-color);
-            margin-bottom: 22px;
-            font-size: 0.9rem;
+            font-size: 0.95rem;
             font-weight: 500;
-            line-height: 1.55;
+            line-height: 1.65;
+            max-width: 40ch;
         }
 
-        /* QUICK TOPIC PILLS */
+        /* TOPIC SELECTOR */
+        .section-kicker {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+            color: var(--muted-color);
+            margin-bottom: 9px;
+        }
+
         .topic-pills {
             display: flex;
             gap: 8px;
-            justify-content: center;
             flex-wrap: wrap;
-            margin-bottom: 16px;
         }
 
         .topic-pill {
-            padding: 6px 13px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 15px;
+            min-height: 40px;
             border-radius: 99px;
             background: var(--pill-bg);
             border: 1px solid var(--input-border);
             color: var(--desc-color);
-            font-size: 11.5px;
+            font-size: 12.5px;
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.2s ease;
+            transition: transform 0.18s var(--ease-out), border-color 0.2s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
         }
 
         .topic-pill:hover {
+            transform: translateY(-1px);
             border-color: var(--rgb-border);
             color: var(--title-color);
+        }
+
+        .topic-pill:active {
+            transform: scale(0.96);
         }
 
         .topic-pill.active {
@@ -282,13 +410,223 @@
             border-color: var(--rgb-accent);
             color: var(--rgb-accent);
             font-weight: 700;
+            box-shadow: 0 6px 16px -6px var(--rgb-accent-soft);
         }
 
-        /* INPUT GROUPS & SMART BADGE */
-        .input-group {
-            margin-bottom: 14px;
+        /* DIRECT CHANNELS BENTO */
+        .direct-bento {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .quick-chip {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: 16px;
+            background: var(--chip-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--title-color);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
             text-align: left;
+            transition: transform 0.18s var(--ease-out), border-color 0.2s ease, background 0.2s ease;
+        }
+
+        .quick-chip:hover {
+            transform: translateY(-1px);
+            border-color: var(--rgb-border);
+            background: var(--rgb-accent-soft);
+        }
+
+        .quick-chip:active {
+            transform: scale(0.985);
+        }
+
+        .quick-chip-main {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .quick-chip-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 10px;
+            background: var(--panel-surface);
+            border: 1px solid var(--glass-border);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .quick-chip-meta {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .quick-chip-label {
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: var(--muted-color);
+        }
+
+        .quick-chip-value {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--title-color);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .copy-tag {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--rgb-accent);
+            padding: 4px 10px;
+            border-radius: 99px;
+            background: var(--panel-surface);
+            border: 1px solid var(--glass-border);
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
+
+        .disclaimer {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+            padding-top: 14px;
+            border-top: 1px solid var(--divider-color);
+            color: var(--muted-color);
+            font-size: 12px;
+            font-weight: 500;
+            line-height: 1.55;
+        }
+
+        /* RIGHT COLUMN: COMPOSER SURFACE */
+        .composer-pane {
+            background: var(--panel-surface);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 24px 24px 22px;
+            box-shadow: var(--composer-shadow), var(--card-inner-shine);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            text-align: left;
+        }
+
+        .composer-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--divider-color);
+        }
+
+        .composer-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--title-color);
+        }
+
+        .composer-ready-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--muted-color);
+            padding: 4px 10px;
+            border-radius: 99px;
+            background: var(--chip-bg);
+            border: 1px solid var(--glass-border);
+            transition: color 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+        }
+
+        .composer-ready-pill .ready-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--muted-color);
+            transition: background 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .composer-ready-pill.is-ready {
+            color: #16a34a;
+            border-color: rgba(34, 197, 94, 0.35);
+            background: rgba(34, 197, 94, 0.09);
+        }
+
+        [data-theme="dark"] .composer-ready-pill.is-ready {
+            color: #4ade80;
+        }
+
+        .composer-ready-pill.is-ready .ready-dot {
+            background: #22c55e;
+            box-shadow: 0 0 8px rgba(34, 197, 94, 0.7);
+        }
+
+        /* FIELDS */
+        .fields-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
             position: relative;
+        }
+
+        .field-label-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 0 2px;
+        }
+
+        .field-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--desc-color);
+        }
+
+        .topic-tag-preview {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--rgb-accent);
+            background: var(--rgb-accent-soft);
+            padding: 2px 8px;
+            border-radius: 99px;
+            opacity: 0;
+            transform: scale(0.94);
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            pointer-events: none;
+        }
+
+        .topic-tag-preview.show {
+            opacity: 1;
+            transform: scale(1);
         }
 
         .input-field-wrap {
@@ -300,21 +638,26 @@
         input, textarea {
             width: 100%;
             background: var(--input-bg);
-            border: 1.2px solid var(--input-border);
-            border-radius: 16px;
-            padding: 14px 16px;
+            border: 1.5px solid var(--input-border);
+            border-radius: 15px;
+            padding: 13px 15px;
             font-size: 14.5px;
             font-weight: 500;
+            line-height: 1.45;
             color: var(--title-color);
-            box-sizing: border-box;
             resize: none;
-            overflow: hidden;
             min-height: 50px;
-            transition: all 0.25s ease;
+            transition: border-color 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease;
+        }
+
+        textarea {
+            min-height: 128px;
+            overflow-y: hidden;
+            line-height: 1.55;
         }
 
         #contact-input {
-            padding-right: 110px;
+            padding-right: 116px;
         }
 
         input::placeholder, textarea::placeholder {
@@ -329,20 +672,21 @@
             box-shadow: 0 0 0 4px var(--rgb-accent-soft);
         }
 
-        /* NHÃN NHẬN DIỆN THÔNG MINH (SĐT / EMAIL / MXH) */
         .smart-detect-badge {
             position: absolute;
             right: 10px;
-            padding: 4px 9px;
-            border-radius: 10px;
-            font-size: 10.5px;
+            padding: 4px 10px;
+            border-radius: 99px;
+            font-size: 11px;
             font-weight: 700;
             background: var(--rgb-accent-soft);
+            border: 1px solid var(--rgb-border);
             color: var(--rgb-accent);
             pointer-events: none;
             opacity: 0;
             transform: translateX(6px);
-            transition: all 0.25s ease;
+            transition: opacity 0.22s ease, transform 0.22s ease;
+            white-space: nowrap;
         }
 
         .smart-detect-badge.show {
@@ -352,78 +696,93 @@
 
         .textarea-footer {
             display: flex;
-            justify-content: flex-end;
-            margin-top: 4px;
-            padding-right: 4px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 2px 4px 0;
+        }
+
+        .shortcut-hint {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--muted-color);
         }
 
         .char-counter {
-            font-size: 10.5px;
-            font-weight: 600;
+            font-size: 11px;
+            font-weight: 700;
             color: var(--muted-color);
             font-variant-numeric: tabular-nums;
+            margin-left: auto;
         }
 
         .error-msg {
-            color: #ff3b30;
-            font-size: 0.75rem;
+            color: #ef4444;
+            font-size: 12px;
             font-weight: 600;
-            margin-top: 6px;
             display: none;
-            padding-left: 6px;
+            padding-left: 4px;
         }
 
         .invalid-input {
-            border-color: #ff3b30 !important;
-            box-shadow: 0 0 0 4px rgba(255, 59, 48, 0.12) !important;
+            border-color: #ef4444 !important;
+            box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.14) !important;
         }
 
-        .shake { animation: shake 0.4s ease-in-out; }
+        .shake {
+            animation: shake 0.38s ease-in-out;
+        }
+
         @keyframes shake {
             0%, 100% { transform: translateX(0); }
             20%, 60% { transform: translateX(-5px); }
             40%, 80% { transform: translateX(5px); }
         }
 
-        .disclaimer {
-            color: var(--muted-color);
-            font-size: 0.73rem;
-            font-weight: 500;
-            margin: 6px 0 18px;
-            line-height: 1.45;
-        }
-
         /* SUBMIT BUTTON */
         .submit-btn {
             width: 100%;
+            min-height: 54px;
             background: var(--btn-bg);
             color: var(--btn-text);
-            border: 1px solid var(--rgb-border);
-            padding: 15px 20px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            padding: 14px 22px;
             border-radius: 16px;
-            font-size: 14.5px;
+            font-size: 15px;
             font-weight: 700;
+            line-height: 1.25;
             cursor: pointer;
-            display: flex;
+            display: inline-flex;
             justify-content: center;
             align-items: center;
-            gap: 8px;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
-            transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+            gap: 10px;
+            box-shadow: var(--btn-shadow);
+            transition: transform 0.2s var(--ease-out), box-shadow 0.22s ease, opacity 0.2s ease;
         }
 
         .submit-btn:hover:not(:disabled) {
             transform: translateY(-2px);
-            box-shadow: 0 12px 26px var(--rgb-accent-soft);
+            box-shadow: 0 16px 32px -10px var(--rgb-accent-soft), var(--btn-shadow);
         }
 
         .submit-btn:active:not(:disabled) {
-            transform: scale(0.98);
+            transform: scale(0.985);
         }
 
         .submit-btn:disabled {
             opacity: 0.65;
             cursor: not-allowed;
+        }
+
+        .send-icon {
+            width: 17px;
+            height: 17px;
+            flex-shrink: 0;
+            transition: transform 0.22s var(--ease-out);
+        }
+
+        .submit-btn:hover:not(:disabled) .send-icon {
+            transform: translate(2px, -2px);
         }
 
         .spinner {
@@ -433,48 +792,122 @@
             border-top: 2.5px solid currentColor;
             border-radius: 50%;
             animation: spin 0.8s linear infinite;
+            flex-shrink: 0;
         }
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
-        /* SUCCESS & ERROR CARDS */
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* RESULT STATES (SUCCESS / ERROR) */
+        .result-card {
+            max-width: 580px;
+            margin: 12px auto 0;
+            padding: 40px 32px 34px;
+            text-align: center;
+        }
+
+        .result-inner {
+            position: relative;
+            z-index: 5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
         .success-icon-wrapper, .error-icon-wrapper {
-            width: 58px;
-            height: 58px;
+            width: 64px;
+            height: 64px;
             margin: 0 auto 20px;
         }
 
-        .checkmark { width: 58px; height: 58px; border-radius: 50%; display: block; stroke-width: 2.2; stroke: #34c759; stroke-miterlimit: 10; animation: scale .3s ease-in-out; }
-        .checkmark__circle { stroke-dasharray: 166; stroke-dashoffset: 166; stroke-width: 2.2; stroke-miterlimit: 10; stroke: #34c759; fill: none; animation: stroke 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards; }
+        .checkmark { width: 64px; height: 64px; border-radius: 50%; display: block; stroke-width: 2.2; stroke: #22c55e; stroke-miterlimit: 10; animation: scale .3s ease-in-out; }
+        .checkmark__circle { stroke-dasharray: 166; stroke-dashoffset: 166; stroke-width: 2.2; stroke-miterlimit: 10; stroke: #22c55e; fill: none; animation: stroke 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards; }
         .checkmark__check { transform-origin: 50% 50%; stroke-dasharray: 48; stroke-dashoffset: 48; animation: stroke 0.3s cubic-bezier(0.65, 0, 0.45, 1) 0.5s forwards; }
 
-        .error-cross { width: 58px; height: 58px; border-radius: 50%; display: block; stroke-width: 2.2; stroke: #ff3b30; stroke-miterlimit: 10; animation: scale .3s ease-in-out; }
-        .error-circle { stroke-dasharray: 166; stroke-dashoffset: 166; stroke-width: 2.2; stroke: #ff3b30; fill: none; animation: stroke 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards; }
-        .error-line1, .error-line2 { stroke: #ff3b30; stroke-width: 2.2; stroke-dasharray: 48; stroke-dashoffset: 48; animation: stroke 0.3s cubic-bezier(0.65, 0, 0.45, 1) 0.5s forwards; }
+        .error-cross { width: 64px; height: 64px; border-radius: 50%; display: block; stroke-width: 2.2; stroke: #ef4444; stroke-miterlimit: 10; animation: scale .3s ease-in-out; }
+        .error-circle { stroke-dasharray: 166; stroke-dashoffset: 166; stroke-width: 2.2; stroke: #ef4444; fill: none; animation: stroke 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards; }
+        .error-line1, .error-line2 { stroke: #ef4444; stroke-width: 2.2; stroke-dasharray: 48; stroke-dashoffset: 48; animation: stroke 0.3s cubic-bezier(0.65, 0, 0.45, 1) 0.5s forwards; }
 
         @keyframes stroke { 100% { stroke-dashoffset: 0; } }
         @keyframes scale { 0%, 100% { transform: none; } 50% { transform: scale3d(1.08, 1.08, 1); } }
 
-        /* COPY CHIPS IN ERROR STATE */
-        .direct-contact-list {
+        .result-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(1.5rem, 3.5vw, 1.9rem);
+            font-weight: 800;
+            color: var(--title-color);
+            margin-bottom: 10px;
+        }
+
+        .success-desc, .error-desc {
+            color: var(--desc-color);
+            font-size: 0.94rem;
+            font-weight: 500;
+            line-height: 1.6;
+            max-width: 44ch;
+            margin-bottom: 20px;
+        }
+
+        .receipt-box {
+            width: 100%;
+            background: var(--chip-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 18px;
+            padding: 14px 16px;
+            margin-bottom: 22px;
             display: flex;
             flex-direction: column;
             gap: 8px;
-            margin: 14px 0 20px;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        .receipt-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .receipt-k {
+            color: var(--muted-color);
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .receipt-v {
+            color: var(--title-color);
+            font-weight: 700;
+            text-align: right;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .direct-contact-list {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 22px;
         }
 
         .copy-chip {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 11px 14px;
-            border-radius: 14px;
-            background: var(--input-bg);
-            border: 1px solid var(--input-border);
+            gap: 10px;
+            padding: 12px 15px;
+            border-radius: 15px;
+            background: var(--chip-bg);
+            border: 1px solid var(--glass-border);
             color: var(--title-color);
             font-size: 13px;
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.2s ease;
+            transition: border-color 0.2s ease, background 0.2s ease;
         }
 
         .copy-chip:hover {
@@ -482,119 +915,151 @@
             background: var(--rgb-accent-soft);
         }
 
-        .copy-tag {
-            font-size: 10.5px;
-            font-weight: 700;
-            color: var(--rgb-accent);
-            padding: 3px 8px;
-            border-radius: 8px;
-            background: var(--card-surface);
-        }
-
         .action-link-btn {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            padding: 11px 22px;
+            min-height: 44px;
+            padding: 11px 24px;
             border-radius: 99px;
-            background: var(--input-bg);
+            background: var(--panel-surface);
             border: 1px solid var(--rgb-border);
             color: var(--title-color);
-            font-size: 13px;
+            font-size: 13.5px;
             font-weight: 700;
             cursor: pointer;
-            transition: all 0.2s ease;
+            transition: background 0.2s ease, color 0.2s ease, transform 0.18s ease;
         }
 
         .action-link-btn:hover {
             background: var(--rgb-accent-soft);
             color: var(--rgb-accent);
+            transform: translateY(-1px);
         }
 
-        @media (min-width: 860px) {
-            #form-container {
-                padding: 40px 42px 36px;
+        /* TABLET & SMALL DESKTOP STACKING (<= 919px) */
+        @media (max-width: 919px) {
+            .glass-wrapper {
+                max-width: 600px;
             }
-            #form-container .card-content {
-                display: grid;
-                grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
-                grid-template-rows: auto auto auto 1fr;
-                column-gap: 38px;
-                row-gap: 12px;
-                text-align: left;
-                align-items: start;
+            .stage-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
             }
-            #form-container .form-title {
-                grid-column: 1;
-                grid-row: 1;
-                font-size: 2rem;
-                margin-bottom: 2px;
+            .editorial-pane {
+                padding: 2px 2px 0;
+                gap: 16px;
             }
-            #form-container .form-desc {
-                grid-column: 1;
-                grid-row: 2;
-                margin-bottom: 8px;
+            .form-desc {
+                max-width: none;
             }
-            #form-container .topic-pills {
-                grid-column: 1;
-                grid-row: 3;
-                justify-content: flex-start;
-                margin-bottom: 6px;
-            }
-            #form-container .disclaimer {
-                grid-column: 1;
-                grid-row: 4;
-                margin: 4px 0 0;
-                align-self: end;
-            }
-            #form-container .topic-pills + .input-group {
-                grid-column: 2;
-                grid-row: 1;
-                margin-bottom: 0;
-            }
-            #form-container .topic-pills + .input-group + .input-group {
-                grid-column: 2;
-                grid-row: 2;
-                margin-bottom: 0;
-            }
-            #form-container .topic-pills + .input-group + .input-group + .input-group {
-                grid-column: 2;
-                grid-row: 3;
-                margin-bottom: 0;
-            }
-            #form-container .submit-btn {
-                grid-column: 2;
-                grid-row: 4;
-                align-self: end;
-            }
-            #success-message, #error-message {
-                max-width: 580px;
-                margin: 0 auto;
+            .shortcut-hint {
+                display: none;
             }
         }
 
-        @media (max-width: 859px) {
-            .glass-wrapper { max-width: 520px; }
-        }
-
+        /* MOBILE OPTIMIZATION (<= 767px) */
         @media (max-width: 767px) {
-            body { padding: 10px 12px 24px; }
-            .glass-card { padding: 24px 16px 22px; border-radius: 22px; }
-            input, textarea { padding: 13px 14px; font-size: 16px; }
-            #contact-input { padding-right: 98px; }
-            .smart-detect-badge { right: 8px; padding: 3px 7px; font-size: 10px; }
-            .copy-chip { flex-wrap: wrap; gap: 6px; font-size: 12.5px; word-break: break-word; }
+            body {
+                padding: 12px 12px max(84px, calc(env(safe-area-inset-bottom, 0px) + 72px));
+            }
+            .glass-wrapper {
+                gap: 10px;
+                margin-top: 2px;
+            }
+            .top-meta-bar {
+                padding: 0 2px;
+            }
+            .status-pill {
+                padding: 6px 12px;
+                font-size: 11.5px;
+            }
+            .theme-toggle {
+                width: 38px;
+                height: 38px;
+            }
+            .glass-card {
+                padding: 18px 14px 16px;
+                border-radius: 24px;
+            }
+            .composer-pane {
+                padding: 16px 14px;
+                border-radius: 20px;
+                gap: 14px;
+            }
+            .composer-head {
+                padding-bottom: 10px;
+            }
+            .form-title {
+                font-size: 1.65rem;
+            }
+            .form-desc {
+                font-size: 0.9rem;
+            }
+            .topic-pill {
+                padding: 8px 13px;
+                font-size: 12.5px;
+            }
+            input, textarea {
+                padding: 13px 14px;
+                font-size: 16px;
+                border-radius: 14px;
+            }
+            textarea {
+                min-height: 112px;
+            }
+            #contact-input {
+                padding-right: 102px;
+            }
+            .smart-detect-badge {
+                right: 8px;
+                padding: 4px 8px;
+                font-size: 10.5px;
+            }
+            .submit-btn {
+                min-height: 52px;
+                font-size: 15.5px;
+            }
+            .quick-chip {
+                padding: 10px 12px;
+            }
+            .quick-chip-value {
+                font-size: 12.5px;
+            }
+            .copy-chip {
+                flex-wrap: wrap;
+                font-size: 12.5px;
+                word-break: break-word;
+            }
+            .result-card {
+                padding: 28px 18px 24px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .status-dot, .glass-card, .checkmark, .error-cross, .spinner {
+                animation: none !important;
+            }
+            .submit-btn, .topic-pill, .quick-chip, .theme-toggle {
+                transition: none !important;
+            }
         }
     </style>
 </head>
 <body>
+    <div class="ambient-canvas" aria-hidden="true">
+        <div class="ambient-orb orb-a"></div>
+        <div class="ambient-orb orb-b"></div>
+    </div>
 
     <div class="glass-wrapper">
-        <!-- THANH TRẠNG THÁI + NÚT CHẾ ĐỘ SÁNG/ĐÊM (AUTO + MANUAL) -->
         <div class="top-meta-bar">
-            <div class="status-pill">
-                <span class="status-dot"></span>
-                <span>TOMORROW Direct</span>
+            <div class="status-cluster">
+                <div class="status-pill">
+                    <span class="status-dot" aria-hidden="true"></span>
+                    <span id="status-direct-text">TOMORROW Direct</span>
+                    <span class="status-time" id="vn-time-chip">GMT+7</span>
+                </div>
             </div>
             <button type="button" class="theme-toggle auto-mode" id="theme-toggle-btn" aria-label="Chế độ giao diện">
                 <svg id="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -603,72 +1068,152 @@
             </button>
         </div>
 
-        <form id="contact-form" action="https://script.google.com/macros/s/AKfycbz1Ot_ZJxZbnvy-LyussOsjTN-F5pvdrigd_wCjx_Gh_ukQxjeBOKIh9oHpkqKjEsja/exec" method="POST">
-            
-            <!-- CARD 1: FORM NHẬP LIỆU -->
+        <form id="contact-form" action="https://script.google.com/macros/s/AKfycbz1Ot_ZJxZbnvy-LyussOsjTN-F5pvdrigd_wCjx_Gh_ukQxjeBOKIh9oHpkqKjEsja/exec" method="POST" novalidate>
+
+            <!-- CARD 1: BENTO CORRESPONDENCE STUDIO -->
             <div class="glass-card" id="form-container">
                 <div class="glass-reflection"></div>
-                <div class="card-content">
-                    <h2 class="form-title" id="form-title">Liên hệ với TOMORROW</h2>
-                    <p class="form-desc" id="form-desc">Để lại tin nhắn, mình sẽ phản hồi đến bạn sớm nhất.</p>
-                    
-                    <!-- CHỌN NHANH CHỦ ĐỀ -->
-                    <div class="topic-pills">
-                        <span class="topic-pill" data-idx="0" data-topic="[Kết nối] ">👋 Kết nối</span>
-                        <span class="topic-pill" data-idx="1" data-topic="[Công việc] ">💼 Công việc</span>
-                        <span class="topic-pill" data-idx="2" data-topic="[Góp ý] ">💡 Góp ý</span>
+                <div class="stage-grid">
+                    <!-- LEFT EDITORIAL RAIL -->
+                    <div class="editorial-pane">
+                        <div class="editorial-top">
+                            <span class="eyebrow-badge" id="eyebrow-badge">Hộp thư trực tiếp</span>
+                            <h1 class="form-title" id="form-title">Liên hệ với TOMORROW</h1>
+                            <p class="form-desc" id="form-desc">Để lại lời nhắn tại đây, nội dung sẽ được gửi thẳng về Gmail của mình để phản hồi sớm nhất.</p>
+
+                            <div>
+                                <div class="section-kicker" id="topic-kicker">Chủ đề cuộc trò chuyện</div>
+                                <div class="topic-pills" role="group" aria-label="Chủ đề">
+                                    <button type="button" class="topic-pill" data-idx="0" data-topic="[Kết nối] ">👋 Kết nối</button>
+                                    <button type="button" class="topic-pill" data-idx="1" data-topic="[Công việc] ">💼 Công việc</button>
+                                    <button type="button" class="topic-pill" data-idx="2" data-topic="[Góp ý] ">💡 Góp ý</button>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="section-kicker" id="direct-kicker">Kênh kết nối nhanh (chạm để chép)</div>
+                                <div class="direct-bento">
+                                    <button type="button" class="quick-chip" onclick="copyDirectInfo('tomorrowing.vn@gmail.com', this)">
+                                        <span class="quick-chip-main">
+                                            <span class="quick-chip-icon" aria-hidden="true">✉️</span>
+                                            <span class="quick-chip-meta">
+                                                <span class="quick-chip-label">Gmail</span>
+                                                <span class="quick-chip-value">tomorrowing.vn@gmail.com</span>
+                                            </span>
+                                        </span>
+                                        <span class="copy-tag">Sao chép</span>
+                                    </button>
+                                    <button type="button" class="quick-chip" onclick="copyDirectInfo('0944021410', this)">
+                                        <span class="quick-chip-main">
+                                            <span class="quick-chip-icon" aria-hidden="true">📞</span>
+                                            <span class="quick-chip-meta">
+                                                <span class="quick-chip-label" id="quick-phone-lbl">Điện thoại / Zalo</span>
+                                                <span class="quick-chip-value">0944 021 410</span>
+                                            </span>
+                                        </span>
+                                        <span class="copy-tag">Sao chép</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <p class="disclaimer" id="form-disclaimer">
+                            <span>🔒</span>
+                            <span id="form-disclaimer-text">Bảo mật: Thông tin chỉ dùng để liên lạc phản hồi. Vui lòng không nhập mật khẩu hay tài khoản ngân hàng.</span>
+                        </p>
                     </div>
 
-                    <div class="input-group">
-                        <input type="text" name="name" id="name-input" placeholder="Tên của bạn *" required autocomplete="name">
-                    </div>
-                    
-                    <div class="input-group">
-                        <div class="input-field-wrap">
-                            <input type="text" id="contact-input" name="contact" placeholder="SĐT, Email hoặc Link MXH *" required>
-                            <span class="smart-detect-badge" id="contact-type-badge">Liên hệ</span>
+                    <!-- RIGHT INTERACTIVE COMPOSER -->
+                    <div class="composer-pane">
+                        <div class="composer-head">
+                            <span class="composer-label" id="composer-head-label">✉️ Soạn thư gửi Gmail</span>
+                            <span class="composer-ready-pill" id="composer-ready-pill">
+                                <span class="ready-dot" aria-hidden="true"></span>
+                                <span id="composer-ready-text">Đang soạn</span>
+                            </span>
                         </div>
-                        <span class="error-msg" id="contact-error">Vui lòng nhập đúng thông tin liên hệ (SĐT, Email hoặc Link).</span>
-                    </div>
-                    
-                    <div class="input-group">
-                        <textarea name="message" id="message-input" placeholder="Nội dung lời nhắn..." oninput="handleMessageInput(this)" maxlength="1000"></textarea>
-                        <div class="textarea-footer">
-                            <span class="char-counter" id="char-counter">0 / 1000</span>
-                        </div>
-                    </div>
 
-                    <p class="disclaimer" id="form-disclaimer">
-                        🔒 Bảo mật: Thông tin chỉ dùng để liên lạc phản hồi. Vui lòng không nhập thông tin nhạy cảm (mật khẩu, tài khoản ngân hàng).
-                    </p>
-                    
-                    <button type="submit" class="submit-btn" id="submit-btn">
-                        <span class="btn-text">Gửi đi</span>
-                        <span class="spinner" id="spinner" style="display: none;"></span>
-                    </button>
+                        <div class="fields-stack">
+                            <div class="input-group">
+                                <div class="field-label-row">
+                                    <label class="field-label" for="name-input" id="name-label">Tên của bạn *</label>
+                                </div>
+                                <input type="text" name="name" id="name-input" placeholder="Ví dụ: Minh Tiến" required autocomplete="name">
+                                <span class="error-msg" id="name-error">Vui lòng nhập tên của bạn.</span>
+                            </div>
+
+                            <div class="input-group">
+                                <div class="field-label-row">
+                                    <label class="field-label" for="contact-input" id="contact-label">Cách liên hệ lại với bạn *</label>
+                                </div>
+                                <div class="input-field-wrap">
+                                    <input type="text" id="contact-input" name="contact" placeholder="SĐT, Email hoặc Link MXH *" required>
+                                    <span class="smart-detect-badge" id="contact-type-badge">Liên hệ</span>
+                                </div>
+                                <span class="error-msg" id="contact-error">Vui lòng nhập đúng thông tin liên hệ (SĐT, Email hoặc Link).</span>
+                            </div>
+
+                            <div class="input-group">
+                                <div class="field-label-row">
+                                    <label class="field-label" for="message-input" id="message-label">Lời nhắn gửi</label>
+                                    <span class="topic-tag-preview" id="topic-tag-preview"></span>
+                                </div>
+                                <textarea name="message" id="message-input" placeholder="Chia sẻ điều bạn muốn nhắn nhủ..." oninput="handleMessageInput(this)" maxlength="1000"></textarea>
+                                <div class="textarea-footer">
+                                    <span class="shortcut-hint" id="shortcut-hint">Ctrl + Enter để gửi nhanh</span>
+                                    <span class="char-counter" id="char-counter">0 / 1000</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="submit-btn" id="submit-btn">
+                            <span class="btn-text">Gửi về Gmail</span>
+                            <svg class="send-icon" id="send-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <line x1="22" y1="2" x2="11" y2="13"></line>
+                                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                            </svg>
+                            <span class="spinner" id="spinner" style="display: none;"></span>
+                        </button>
+                    </div>
                 </div>
             </div>
 
             <!-- CARD 2: GỬI THÀNH CÔNG -->
-            <div class="glass-card" id="success-message" style="display: none;">
+            <div class="glass-card result-card" id="success-message" style="display: none;">
                 <div class="glass-reflection"></div>
-                <div class="card-content">
+                <div class="result-inner">
                     <div class="success-icon-wrapper">
                         <svg class="checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
                             <circle class="checkmark__circle" cx="26" cy="26" r="25" fill="none"/>
                             <path class="checkmark__check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
                         </svg>
                     </div>
-                    <h2 class="form-title" id="success-title">Tin nhắn đã được gửi</h2>
-                    <p class="success-desc" id="success-desc">Cảm ơn bạn đã kết nối. Mình đã tiếp nhận thông tin và sẽ phản hồi đến bạn trong thời gian sớm nhất.</p>
+                    <h2 class="result-title" id="success-title">Tin nhắn đã được gửi</h2>
+                    <p class="success-desc" id="success-desc">Cảm ơn bạn đã kết nối. Lời nhắn đã được chuyển tới Gmail và mình sẽ phản hồi trong thời gian sớm nhất.</p>
+
+                    <div class="receipt-box">
+                        <div class="receipt-row">
+                            <span class="receipt-k" id="receipt-from-k">Người gửi</span>
+                            <span class="receipt-v" id="receipt-from-v">-</span>
+                        </div>
+                        <div class="receipt-row">
+                            <span class="receipt-k" id="receipt-via-k">Phản hồi qua</span>
+                            <span class="receipt-v" id="receipt-via-v">-</span>
+                        </div>
+                        <div class="receipt-row">
+                            <span class="receipt-k" id="receipt-to-k">Đích đến</span>
+                            <span class="receipt-v">tomorrowing.vn@gmail.com</span>
+                        </div>
+                    </div>
+
                     <button type="button" class="action-link-btn" id="success-reset-btn" onclick="resetFormToStart()">Gửi tin nhắn khác</button>
                 </div>
             </div>
 
             <!-- CARD 3: GỬI THẤT BẠI (KÈM COPY 1 CHẠM) -->
-            <div class="glass-card" id="error-message" style="display: none;">
+            <div class="glass-card result-card" id="error-message" style="display: none;">
                 <div class="glass-reflection"></div>
-                <div class="card-content">
+                <div class="result-inner">
                     <div class="error-icon-wrapper">
                         <svg class="error-cross" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
                             <circle class="error-circle" cx="26" cy="26" r="25" fill="none"/>
@@ -676,20 +1221,20 @@
                             <path class="error-line2" d="M36 16L16 36" fill="none"/>
                         </svg>
                     </div>
-                    <h2 class="form-title" id="error-title" style="color: #ff3b30;">Gửi đi thất bại</h2>
-                    <p class="error-desc" id="error-desc" style="margin-bottom: 10px;">
+                    <h2 class="result-title" id="error-title" style="color: #ef4444;">Gửi đi thất bại</h2>
+                    <p class="error-desc" id="error-desc">
                         Hệ thống đang gặp sự cố gián đoạn. Bạn vui lòng chạm để sao chép và liên hệ trực tiếp với mình qua:
                     </p>
-                    
+
                     <div class="direct-contact-list">
-                        <div class="copy-chip" onclick="copyDirectInfo('tomorrowing.vn@gmail.com', this)">
+                        <button type="button" class="copy-chip" onclick="copyDirectInfo('tomorrowing.vn@gmail.com', this)">
                             <span>✉️ Email: <strong>tomorrowing.vn@gmail.com</strong></span>
                             <span class="copy-tag">Sao chép</span>
-                        </div>
-                        <div class="copy-chip" onclick="copyDirectInfo('0944021410', this)">
+                        </button>
+                        <button type="button" class="copy-chip" onclick="copyDirectInfo('0944021410', this)">
                             <span>📞 <span id="phone-lbl">SĐT</span>: <strong>0944021410</strong></span>
                             <span class="copy-tag">Sao chép</span>
-                        </div>
+                        </button>
                     </div>
 
                     <button type="button" class="action-link-btn" id="error-retry-btn" onclick="retryFromError()">Thử gửi lại</button>
@@ -706,13 +1251,18 @@
         const contactBadge = document.getElementById('contact-type-badge');
         const messageInput = document.getElementById('message-input');
         const charCounter = document.getElementById('char-counter');
+        const nameError = document.getElementById('name-error');
         const errorMsg = document.getElementById('contact-error');
         const container = document.getElementById('form-container');
         const successMsg = document.getElementById('success-message');
         const errorCard = document.getElementById('error-message');
         const btn = document.getElementById('submit-btn');
         const btnText = document.querySelector('.btn-text');
+        const sendIcon = document.getElementById('send-icon');
         const spinner = document.getElementById('spinner');
+        const readyPill = document.getElementById('composer-ready-pill');
+        const readyText = document.getElementById('composer-ready-text');
+        const topicPreview = document.getElementById('topic-tag-preview');
 
         let isDarkMode = false;
         let manualThemeOverride = false;
@@ -721,22 +1271,38 @@
 
         const CONTACT_I18N = {
             vi: {
+                statusDirect: 'TOMORROW Direct',
+                eyebrow: 'Hộp thư trực tiếp',
                 title: 'Liên hệ với TOMORROW',
-                desc: 'Để lại tin nhắn, mình sẽ phản hồi đến bạn sớm nhất.',
+                desc: 'Để lại lời nhắn tại đây, nội dung sẽ được gửi thẳng về Gmail của mình để phản hồi sớm nhất.',
+                topicKicker: 'Chủ đề cuộc trò chuyện',
                 topics: [
                     { label: '👋 Kết nối', prefix: '[Kết nối] ' },
                     { label: '💼 Công việc', prefix: '[Công việc] ' },
                     { label: '💡 Góp ý', prefix: '[Góp ý] ' }
                 ],
-                namePh: 'Tên của bạn *',
+                directKicker: 'Kênh kết nối nhanh (chạm để chép)',
+                quickPhoneLbl: 'Điện thoại / Zalo',
+                composerHead: '✉️ Soạn thư gửi Gmail',
+                readyDraft: 'Đang soạn',
+                readyOk: 'Sẵn sàng gửi',
+                nameLabel: 'Tên của bạn *',
+                namePh: 'Ví dụ: Minh Tiến',
+                nameError: 'Vui lòng nhập tên của bạn.',
+                contactLabel: 'Cách liên hệ lại với bạn *',
                 contactPh: 'SĐT, Email hoặc Link MXH *',
                 contactError: 'Vui lòng nhập đúng thông tin liên hệ (SĐT, Email hoặc Link).',
-                messagePh: 'Nội dung lời nhắn...',
-                disclaimer: '🔒 Bảo mật: Thông tin chỉ dùng để liên lạc phản hồi. Vui lòng không nhập thông tin nhạy cảm (mật khẩu, tài khoản ngân hàng).',
-                submit: 'Gửi đi',
+                messageLabel: 'Lời nhắn gửi',
+                messagePh: 'Chia sẻ điều bạn muốn nhắn nhủ...',
+                shortcutHint: 'Ctrl + Enter để gửi nhanh',
+                disclaimer: 'Bảo mật: Thông tin chỉ dùng để liên lạc phản hồi. Vui lòng không nhập mật khẩu hay tài khoản ngân hàng.',
+                submit: 'Gửi về Gmail',
                 badges: { email: '✉️ Email', phone: '📞 Số ĐT', social: '🔗 Link MXH', general: '💬 Liên hệ' },
                 successTitle: 'Tin nhắn đã được gửi',
-                successDesc: 'Cảm ơn bạn đã kết nối. Mình đã tiếp nhận thông tin và sẽ phản hồi đến bạn trong thời gian sớm nhất.',
+                successDesc: 'Cảm ơn bạn đã kết nối. Lời nhắn đã được chuyển tới Gmail và mình sẽ phản hồi trong thời gian sớm nhất.',
+                receiptFrom: 'Người gửi',
+                receiptVia: 'Phản hồi qua',
+                receiptTo: 'Đích đến',
                 successBtn: 'Gửi tin nhắn khác',
                 errorTitle: 'Gửi đi thất bại',
                 errorDesc: 'Hệ thống đang gặp sự cố gián đoạn. Bạn vui lòng chạm để sao chép và liên hệ trực tiếp với mình qua:',
@@ -747,22 +1313,38 @@
                 themeAria: 'Chế độ sáng / tối'
             },
             en: {
+                statusDirect: 'TOMORROW Direct',
+                eyebrow: 'Direct Inbox',
                 title: 'Connect with TOMORROW',
-                desc: 'Leave a note and I will get back to you as soon as possible.',
+                desc: 'Leave a note here and it goes straight to my Gmail inbox so I can reply as soon as possible.',
+                topicKicker: 'Conversation Topic',
                 topics: [
                     { label: '👋 Say Hi', prefix: '[Connect] ' },
                     { label: '💼 Work', prefix: '[Work] ' },
                     { label: '💡 Feedback', prefix: '[Feedback] ' }
                 ],
-                namePh: 'Your name *',
+                directKicker: 'Direct Channels (tap to copy)',
+                quickPhoneLbl: 'Phone / Zalo',
+                composerHead: '✉️ Compose to Gmail',
+                readyDraft: 'Drafting',
+                readyOk: 'Ready to send',
+                nameLabel: 'Your name *',
+                namePh: 'e.g. Alex Nguyen',
+                nameError: 'Please enter your name.',
+                contactLabel: 'How to reach you back *',
                 contactPh: 'Phone, Email or Social Link *',
                 contactError: 'Please enter a valid contact (Phone, Email or URL).',
-                messagePh: 'Write your message...',
-                disclaimer: '🔒 Privacy: Details are used strictly for replying to you. Please never share passwords or banking information.',
-                submit: 'Send Message',
+                messageLabel: 'Your message',
+                messagePh: 'Write what is on your mind...',
+                shortcutHint: 'Ctrl + Enter to send',
+                disclaimer: 'Privacy: Details are used strictly for replying to you. Please never share passwords or banking info.',
+                submit: 'Send to Gmail',
                 badges: { email: '✉️ Email', phone: '📞 Phone', social: '🔗 Social', general: '💬 Contact' },
                 successTitle: 'Message Sent',
-                successDesc: 'Thank you for reaching out. I have received your message and will reply soon.',
+                successDesc: 'Thank you for reaching out. Your note has arrived at my Gmail and I will get back to you soon.',
+                receiptFrom: 'Sender',
+                receiptVia: 'Reply via',
+                receiptTo: 'Destination',
                 successBtn: 'Send Another',
                 errorTitle: 'Failed to Send',
                 errorDesc: 'Temporary connection issue. Tap to copy and reach me directly via:',
@@ -773,22 +1355,38 @@
                 themeAria: 'Toggle theme'
             },
             'zh-CN': {
+                statusDirect: 'TOMORROW 直达',
+                eyebrow: '直达信箱',
                 title: '联系 TOMORROW',
-                desc: '欢迎留下消息，我会尽快回复您。',
+                desc: '在此留下消息，内容将直接发送至我的 Gmail 邮箱，我会尽快回复您。',
+                topicKicker: '沟通主题',
                 topics: [
                     { label: '👋 交流问候', prefix: '[交流] ' },
                     { label: '💼 商务合作', prefix: '[合作] ' },
                     { label: '💡 建议反馈', prefix: '[建议] ' }
                 ],
-                namePh: '您的称呼 *',
+                directKicker: '快捷直连（点击复制）',
+                quickPhoneLbl: '电话 / Zalo',
+                composerHead: '✉️ 撰写发送至 Gmail',
+                readyDraft: '撰写中',
+                readyOk: '已就绪',
+                nameLabel: '您的称呼 *',
+                namePh: '例如：小明',
+                nameError: '请填写您的称呼。',
+                contactLabel: '您的回信方式 *',
                 contactPh: '电话、邮箱或社交主页链接 *',
                 contactError: '请填写有效的联系方式（电话、邮箱或链接）。',
-                messagePh: '请输入留言内容...',
-                disclaimer: '🔒 隐私保护：信息仅用于回复联系，请勿填写密码、银行卡等敏感隐私。',
-                submit: '发送留言',
+                messageLabel: '留言内容',
+                messagePh: '请写下您想沟通的内容...',
+                shortcutHint: 'Ctrl + Enter 快捷发送',
+                disclaimer: '隐私保护：信息仅用于回复联系，请勿填写密码或银行卡等敏感信息。',
+                submit: '发送到 Gmail',
                 badges: { email: '✉️ 邮箱', phone: '📞 电话', social: '🔗 社交', general: '💬 联系' },
                 successTitle: '留言已发送',
-                successDesc: '感谢您的联系，我已收到信息并会尽快回复您。',
+                successDesc: '感谢您的联系，留言已送达我的 Gmail，我会尽快回复您。',
+                receiptFrom: '发件人',
+                receiptVia: '回复方式',
+                receiptTo: '收件邮箱',
                 successBtn: '再发一条',
                 errorTitle: '发送失败',
                 errorDesc: '当前网络暂时拥堵，欢迎点击复制以下方式直接联系我：',
@@ -820,11 +1418,48 @@
             return CONTACT_I18N[currentLang] || CONTACT_I18N.vi;
         }
 
+        function updateReadyIndicator() {
+            const t = trContact();
+            const isOk = nameInput.value.trim().length >= 1 && validateSpam(contactInput.value);
+            readyPill.classList.toggle('is-ready', isOk);
+            readyText.textContent = isOk ? t.readyOk : t.readyDraft;
+        }
+
+        function updateTopicPreview() {
+            if (selectedTopicPrefix) {
+                topicPreview.textContent = selectedTopicPrefix.trim();
+                topicPreview.classList.add('show');
+            } else {
+                topicPreview.textContent = '';
+                topicPreview.classList.remove('show');
+            }
+        }
+
+        function updateVnClock() {
+            const chip = document.getElementById('vn-time-chip');
+            if (!chip) return;
+            try {
+                const nowStr = new Intl.DateTimeFormat('en-GB', {
+                    timeZone: 'Asia/Ho_Chi_Minh',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: false
+                }).format(new Date());
+                chip.textContent = `${nowStr} GMT+7`;
+            } catch (_) {
+                chip.textContent = 'GMT+7';
+            }
+        }
+
         function applyContactLang(lang) {
             currentLang = resolveContactLang(lang);
             const t = trContact();
+            document.documentElement.lang = currentLang;
+            document.getElementById('status-direct-text').textContent = t.statusDirect;
+            document.getElementById('eyebrow-badge').textContent = t.eyebrow;
             document.getElementById('form-title').textContent = t.title;
             document.getElementById('form-desc').textContent = t.desc;
+            document.getElementById('topic-kicker').textContent = t.topicKicker;
             document.querySelectorAll('.topic-pill').forEach((pill, i) => {
                 if (t.topics[i]) {
                     pill.textContent = t.topics[i].label;
@@ -832,14 +1467,25 @@
                     if (pill.classList.contains('active')) selectedTopicPrefix = t.topics[i].prefix;
                 }
             });
+            document.getElementById('direct-kicker').textContent = t.directKicker;
+            document.getElementById('quick-phone-lbl').textContent = t.quickPhoneLbl;
+            document.getElementById('composer-head-label').textContent = t.composerHead;
+            document.getElementById('name-label').textContent = t.nameLabel;
             nameInput.placeholder = t.namePh;
+            nameError.textContent = t.nameError;
+            document.getElementById('contact-label').textContent = t.contactLabel;
             contactInput.placeholder = t.contactPh;
             errorMsg.textContent = t.contactError;
+            document.getElementById('message-label').textContent = t.messageLabel;
             messageInput.placeholder = t.messagePh;
-            document.getElementById('form-disclaimer').textContent = t.disclaimer;
+            document.getElementById('shortcut-hint').textContent = t.shortcutHint;
+            document.getElementById('form-disclaimer-text').textContent = t.disclaimer;
             btnText.textContent = t.submit;
             document.getElementById('success-title').textContent = t.successTitle;
             document.getElementById('success-desc').textContent = t.successDesc;
+            document.getElementById('receipt-from-k').textContent = t.receiptFrom;
+            document.getElementById('receipt-via-k').textContent = t.receiptVia;
+            document.getElementById('receipt-to-k').textContent = t.receiptTo;
             document.getElementById('success-reset-btn').textContent = t.successBtn;
             document.getElementById('error-title').textContent = t.errorTitle;
             document.getElementById('error-desc').textContent = t.errorDesc;
@@ -849,36 +1495,48 @@
             const themeBtnEl = document.getElementById('theme-toggle-btn');
             if (themeBtnEl) themeBtnEl.setAttribute('aria-label', t.themeAria);
             detectContactType(contactInput.value);
+            updateTopicPreview();
+            updateReadyIndicator();
         }
 
         window.addEventListener('tomorrow:lang-change', (e) => {
             if (e && e.detail && e.detail.lang) applyContactLang(e.detail.lang);
         });
 
-        // 1. TỰ ĐỘNG GIÃN CHIỀU CAO TEXTAREA & ĐẾM KÝ TỰ
+        // 1. AUTO-EXPAND TEXTAREA & CHARACTER COUNTER
         function handleMessageInput(element) {
-            element.style.height = "50px";
-            element.style.height = (element.scrollHeight) + "px";
+            const minH = window.innerWidth <= 767 ? 112 : 128;
+            element.style.height = minH + 'px';
+            element.style.height = Math.max(minH, element.scrollHeight) + 'px';
             charCounter.textContent = `${element.value.length} / 1000`;
         }
 
-        // 2. CHỌN NHANH CHỦ ĐỀ (TOPIC PILLS)
+        // Ctrl/Cmd + Enter quick submit
+        messageInput.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !btn.disabled) {
+                e.preventDefault();
+                form.requestSubmit();
+            }
+        });
+
+        // 2. TOPIC PILLS
         document.querySelectorAll('.topic-pill').forEach(pill => {
             pill.addEventListener('click', () => {
                 playSoftTick();
                 const isAlreadyActive = pill.classList.contains('active');
                 document.querySelectorAll('.topic-pill').forEach(p => p.classList.remove('active'));
-                
+
                 if (isAlreadyActive) {
                     selectedTopicPrefix = '';
                 } else {
                     pill.classList.add('active');
                     selectedTopicPrefix = pill.dataset.topic;
                 }
+                updateTopicPreview();
             });
         });
 
-        // 3. NHẬN DIỆN THÔNG MINH ĐỊNH DẠNG LIÊN HỆ (SĐT / EMAIL / LINK MXH)
+        // 3. SMART CONTACT DETECTION (PHONE / EMAIL / SOCIAL LINK)
         function detectContactType(val) {
             const clean = val.trim();
             const b = trContact().badges;
@@ -898,13 +1556,20 @@
             }
         }
 
+        nameInput.addEventListener('input', () => {
+            nameError.style.display = 'none';
+            nameInput.classList.remove('invalid-input');
+            updateReadyIndicator();
+        });
+
         contactInput.addEventListener('input', (e) => {
             errorMsg.style.display = 'none';
             contactInput.classList.remove('invalid-input');
             detectContactType(e.target.value);
+            updateReadyIndicator();
         });
 
-        // 4. ÂM THANH TƯƠNG TÁC NHẸ & ÂM THANH FACE ID KHI GỬI THÀNH CÔNG
+        // 4. WEB AUDIO FEEDBACK
         function getAudioContext() {
             if (!sharedAudioCtx) {
                 const AudioContext = window.AudioContext || window.webkitAudioContext;
@@ -966,13 +1631,13 @@
             } catch (e) {}
         }
 
-        // 5. KIỂM TRA CHỐNG SPAM
+        // 5. ANTI-SPAM VALIDATION
         function validateSpam(val) {
             const cleanVal = val.trim();
             if (cleanVal.length < 4) return false;
             if (/^(.)\1+$/.test(cleanVal)) return false;
-            
-            const gibberishRegex = /^[a-z0-9]{8,}$/i; 
+
+            const gibberishRegex = /^[a-z0-9]{8,}$/i;
             const hasVowelOrSymbol = /[aeiouy0-9\s\.\-\/\:\@]/i;
             if (gibberishRegex.test(cleanVal) && !hasVowelOrSymbol.test(cleanVal)) {
                 return false;
@@ -980,47 +1645,61 @@
             return true;
         }
 
-        // 6. XỬ LÝ GỬI FORM
+        // 6. SUBMIT TO GOOGLE APPS SCRIPT (GMAIL DISPATCH)
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
-            
+
+            const trimmedName = nameInput.value.trim();
+            if (!trimmedName) {
+                nameInput.classList.add('shake', 'invalid-input');
+                nameError.style.display = 'block';
+                if (navigator.vibrate) navigator.vibrate(140);
+                setTimeout(() => nameInput.classList.remove('shake'), 400);
+                nameInput.focus();
+                return;
+            }
+
             if (!validateSpam(contactInput.value)) {
                 contactInput.classList.add('shake', 'invalid-input');
                 if (navigator.vibrate) navigator.vibrate(180);
                 errorMsg.style.display = 'block';
                 setTimeout(() => contactInput.classList.remove('shake'), 400);
+                contactInput.focus();
                 return;
             }
 
             playSoftTick();
             btn.disabled = true;
             btnText.style.display = 'none';
+            if (sendIcon) sendIcon.style.display = 'none';
             spinner.style.display = 'block';
 
             const controller = new AbortController();
             const timeoutId = setTimeout(() => controller.abort(), 8000);
-            
+
             const finalMessage = selectedTopicPrefix + messageInput.value.trim();
             const jsonData = {
-                name: nameInput.value.trim(),
+                name: trimmedName,
                 contact: contactInput.value.trim(),
                 message: finalMessage
             };
-            
+
             try {
-                await fetch(form.action, { 
-                    method: 'POST', 
+                await fetch(form.action, {
+                    method: 'POST',
                     mode: 'no-cors',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify(jsonData),
                     signal: controller.signal
                 });
-                
+
                 clearTimeout(timeoutId);
+                document.getElementById('receipt-from-v').textContent = jsonData.name;
+                document.getElementById('receipt-via-v').textContent = jsonData.contact;
                 container.style.display = 'none';
                 errorCard.style.display = 'none';
                 successMsg.style.display = 'block';
-                
+
                 playSystemTingSound();
             } catch (err) {
                 clearTimeout(timeoutId);
@@ -1030,6 +1709,7 @@
             } finally {
                 btn.disabled = false;
                 btnText.style.display = 'inline';
+                if (sendIcon) sendIcon.style.display = 'block';
                 spinner.style.display = 'none';
             }
         });
@@ -1037,11 +1717,14 @@
         function resetFormToStart() {
             playSoftTick();
             form.reset();
-            messageInput.style.height = "50px";
-            charCounter.textContent = "0 / 1000";
+            const minH = window.innerWidth <= 767 ? 112 : 128;
+            messageInput.style.height = minH + 'px';
+            charCounter.textContent = '0 / 1000';
             contactBadge.classList.remove('show');
             document.querySelectorAll('.topic-pill').forEach(p => p.classList.remove('active'));
             selectedTopicPrefix = '';
+            updateTopicPreview();
+            updateReadyIndicator();
             successMsg.style.display = 'none';
             errorCard.style.display = 'none';
             container.style.display = 'block';
@@ -1055,16 +1738,30 @@
 
         function copyDirectInfo(text, chipEl) {
             playSoftTick();
-            navigator.clipboard.writeText(text).catch(() => {});
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).catch(() => {});
+            } else {
+                const tmp = document.createElement('textarea');
+                tmp.value = text;
+                tmp.style.position = 'fixed';
+                tmp.style.opacity = '0';
+                document.body.appendChild(tmp);
+                tmp.select();
+                try { document.execCommand('copy'); } catch (_) {}
+                tmp.remove();
+            }
             const tag = chipEl.querySelector('.copy-tag');
+            if (!tag) return;
             const t = trContact();
             tag.textContent = t.copied;
             setTimeout(() => { tag.textContent = trContact().copy; }, 1800);
         }
 
         applyContactLang(currentLang);
+        updateVnClock();
+        setInterval(updateVnClock, 30000);
 
-        // 7. ĐỘNG CƠ MINIMALIST RGB & SMART AUTO DAY/NIGHT
+        // 7. MINIMALIST RGB & SMART AUTO DAY/NIGHT
         const themeToggleBtn = document.getElementById('theme-toggle-btn');
         const themeIcon = document.getElementById('theme-icon');
 
@@ -1121,16 +1818,16 @@
                 const [r2, g2, b2] = hslToRgb(h2, 75, 50);
                 root.setProperty('--rgb-accent', `rgb(${r}, ${g}, ${b})`);
                 root.setProperty('--rgb-accent-soft', `rgba(${r}, ${g}, ${b}, 0.1)`);
-                root.setProperty('--rgb-border', `rgba(${r}, ${g}, ${b}, 0.26)`);
-                root.setProperty('--rgb-ambient-1', `rgba(${r}, ${g}, ${b}, 0.07)`);
-                root.setProperty('--rgb-ambient-2', `rgba(${r2}, ${g2}, ${b2}, 0.05)`);
+                root.setProperty('--rgb-border', `rgba(${r}, ${g}, ${b}, 0.24)`);
+                root.setProperty('--rgb-ambient-1', `rgba(${r}, ${g}, ${b}, 0.08)`);
+                root.setProperty('--rgb-ambient-2', `rgba(${r2}, ${g2}, ${b2}, 0.06)`);
             } else {
                 const [r, g, b] = hslToRgb(h1, 85, 64);
                 const [r2, g2, b2] = hslToRgb(h2, 80, 60);
                 root.setProperty('--rgb-accent', `rgb(${r}, ${g}, ${b})`);
                 root.setProperty('--rgb-accent-soft', `rgba(${r}, ${g}, ${b}, 0.15)`);
                 root.setProperty('--rgb-border', `rgba(${r}, ${g}, ${b}, 0.34)`);
-                root.setProperty('--rgb-ambient-1', `rgba(${r}, ${g}, ${b}, 0.1)`);
+                root.setProperty('--rgb-ambient-1', `rgba(${r}, ${g}, ${b}, 0.11)`);
                 root.setProperty('--rgb-ambient-2', `rgba(${r2}, ${g2}, ${b2}, 0.08)`);
             }
             requestAnimationFrame(updateMinimalistRGB);
@@ -1148,7 +1845,7 @@
             }, { passive: true });
         }
 
-        // KHỞI CHẠY
+        // INIT
         evaluateAutoTheme();
         setInterval(evaluateAutoTheme, 60000);
         requestAnimationFrame(updateMinimalistRGB);
