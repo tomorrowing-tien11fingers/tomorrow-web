@@ -3,6 +3,7 @@
 
   const HOST_ID = 'tomorrow-shell-host';
   const BACKDROP_STYLE_ID = 'tomorrow-standalone-backdrop-style';
+  const VT_STYLE_ID = 'tomorrow-shell-vt-style';
   const LANG_COMPAT_STYLE_ID = 'tomorrow-shell-lang-compat-style';
   const LANG_STORAGE_KEY = 'tomorrow_shell_lang_v1';
   const SANCTUARY_LANG_KEY = 'tomorrow_lang';
@@ -450,6 +451,53 @@
       primary[primary.length - 1] = activeTab;
     }
     return primary;
+  }
+
+  function ensureViewTransitionStyles() {
+    if (document.getElementById(VT_STYLE_ID)) return;
+    const style = document.createElement('style');
+    style.id = VT_STYLE_ID;
+    style.textContent = `
+      @view-transition {
+        navigation: auto;
+      }
+      #tomorrow-shell-host {
+        view-transition-name: tomorrow-shell;
+      }
+      @keyframes tomorrowVtOut {
+        from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+        to { opacity: 0; transform: translate3d(0, -4px, 0) scale(0.994); }
+      }
+      @keyframes tomorrowVtIn {
+        from { opacity: 0; transform: translate3d(0, 6px, 0) scale(0.996); }
+        to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+      }
+      ::view-transition-old(root) {
+        animation: 190ms cubic-bezier(0.22, 1, 0.36, 1) both tomorrowVtOut;
+      }
+      ::view-transition-new(root) {
+        animation: 260ms cubic-bezier(0.22, 1, 0.36, 1) both tomorrowVtIn;
+      }
+      ::view-transition-group(tomorrow-shell) {
+        animation-duration: 240ms;
+        animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      ::view-transition-old(tomorrow-shell),
+      ::view-transition-new(tomorrow-shell) {
+        animation-duration: 180ms;
+        mix-blend-mode: normal;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        ::view-transition-old(root),
+        ::view-transition-new(root),
+        ::view-transition-group(tomorrow-shell),
+        ::view-transition-old(tomorrow-shell),
+        ::view-transition-new(tomorrow-shell) {
+          animation: none !important;
+        }
+      }
+    `;
+    document.head.appendChild(style);
   }
 
   function ensureStandaloneBackdrop(currentRoute) {
@@ -1651,6 +1699,10 @@
 
     let currentLang = syncAllLangStorage(detectInitialLang());
     let currentTabs = FALLBACK_TABS;
+    let currentTabsSignature = JSON.stringify(
+      currentTabs.map((t) => [t.id, t.path, t.labels])
+    );
+    let hasPlacedIndicator = false;
     let isSheetOpen = false;
     let previousFocus = null;
     let lastViewportMode = getViewportMode();
@@ -1661,6 +1713,7 @@
       document.documentElement.classList.add('is-embedded');
     }
 
+    ensureViewTransitionStyles();
     ensureStandaloneBackdrop(currentRoute);
 
     function syncLayoutCompatibility() {
@@ -2002,12 +2055,18 @@
       playShellTap(740);
 
       if (targetTabEl && dockTrack.contains(targetTabEl)) {
-        moveDockIndicator(targetTabEl);
+        moveDockIndicator(targetTabEl, { instant: false });
       }
 
       const reduceMotion =
         window.matchMedia &&
         window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const supportsCrossDocVT =
+        typeof CSS !== 'undefined' &&
+        typeof CSS.supports === 'function' &&
+        CSS.supports('view-transition-name', 'tomorrow-shell') &&
+        'onpagereveal' in window;
 
       if (reduceMotion) {
         window.location.assign(href);
@@ -2015,6 +2074,12 @@
       }
 
       progressEl.classList.add('active');
+
+      if (supportsCrossDocVT) {
+        window.location.assign(href);
+        return;
+      }
+
       document.body.style.transition = 'opacity 120ms ease';
       document.body.style.opacity = '0.92';
 
@@ -2048,7 +2113,7 @@
 
     attachLinkBehavior(brandLink);
 
-    function moveDockIndicator(activeEl) {
+    function moveDockIndicator(activeEl, opts = {}) {
       if (!activeEl || getViewportMode() === 'mobile') {
         dockIndicator.classList.remove('ready');
         return;
@@ -2059,9 +2124,20 @@
         dockIndicator.classList.remove('ready');
         return;
       }
+      const shouldSnap = opts.instant === true || !hasPlacedIndicator;
+      if (shouldSnap) {
+        dockIndicator.style.transition = 'none';
+      }
       dockIndicator.style.width = w + 'px';
       dockIndicator.style.transform = `translate3d(${x}px, 0, 0)`;
       dockIndicator.classList.add('ready');
+      if (shouldSnap) {
+        void dockIndicator.offsetWidth;
+        requestAnimationFrame(() => {
+          dockIndicator.style.transition = '';
+        });
+      }
+      hasPlacedIndicator = true;
     }
 
     function syncThemeIcon() {
@@ -2261,7 +2337,7 @@
       requestAnimationFrame(() => {
         syncLayoutCompatibility();
         syncMenuGutterLayout();
-        moveDockIndicator(activeDockEl);
+        moveDockIndicator(activeDockEl, { instant: true });
       });
     }
 
@@ -2442,7 +2518,7 @@
             syncMenuGutterLayout();
             syncZenAndScrollState();
             const activeEl = dockTrack.querySelector('.dock-tab.is-active');
-            moveDockIndicator(activeEl);
+            moveDockIndicator(activeEl, { instant: true });
           }
         }, 60);
       },
@@ -2452,7 +2528,7 @@
     if (typeof ResizeObserver !== 'undefined') {
       const dockObserver = new ResizeObserver(() => {
         const activeEl = dockTrack.querySelector('.dock-tab.is-active');
-        moveDockIndicator(activeEl);
+        moveDockIndicator(activeEl, { instant: true });
       });
       dockObserver.observe(dockTrack);
     }
@@ -2460,7 +2536,7 @@
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => {
         const activeEl = dockTrack.querySelector('.dock-tab.is-active');
-        moveDockIndicator(activeEl);
+        moveDockIndicator(activeEl, { instant: true });
       });
     }
 
@@ -2478,8 +2554,15 @@
           return res.json();
         })
         .then((json) => {
-          currentTabs = sanitizeTabs(json);
-          render();
+          const nextTabs = sanitizeTabs(json);
+          const nextSignature = JSON.stringify(
+            nextTabs.map((t) => [t.id, t.path, t.labels])
+          );
+          currentTabs = nextTabs;
+          if (nextSignature !== currentTabsSignature) {
+            currentTabsSignature = nextSignature;
+            render();
+          }
           if (getViewportMode() !== 'mobile') {
             const activeIdx = currentTabs.findIndex(
               (t) => normalizeRoutePath(t.path, '') === currentRoute
