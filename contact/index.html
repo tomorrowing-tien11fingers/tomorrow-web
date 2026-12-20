@@ -26,50 +26,50 @@
             --rgb-ambient-1: rgba(0, 122, 255, 0.08);
             --rgb-ambient-2: rgba(140, 80, 255, 0.06);
 
-            /* LIGHT MODE: PORCELAIN LIQUID GLASS */
-            --page-bg: #f3f6fb;
-            --stage-surface: rgba(255, 255, 255, 0.78);
-            --panel-surface: rgba(255, 255, 255, 0.86);
-            --card-inner-shine: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+            /* LIGHT MODE: WARM PORCELAIN GLASS */
+            --page-bg: #f4f6fb;
+            --stage-surface: rgba(255, 255, 255, 0.8);
+            --panel-surface: rgba(255, 255, 255, 0.88);
+            --card-inner-shine: inset 0 1px 0 rgba(255, 255, 255, 0.96);
             --glass-border: rgba(15, 23, 42, 0.08);
-            --input-bg: rgba(248, 250, 252, 0.88);
+            --input-bg: rgba(248, 250, 252, 0.9);
             --input-focus-bg: #ffffff;
             --input-border: rgba(15, 23, 42, 0.1);
-            --pill-bg: rgba(255, 255, 255, 0.72);
-            --chip-bg: rgba(248, 250, 252, 0.82);
+            --pill-bg: rgba(255, 255, 255, 0.78);
+            --chip-bg: rgba(248, 250, 252, 0.86);
 
             --title-color: #14171f;
             --desc-color: #4b5563;
             --muted-color: #7c8594;
-            --btn-bg: linear-gradient(135deg, #14171f 0%, #272d3d 100%);
+            --btn-bg: linear-gradient(135deg, #161a24 0%, #2b3245 100%);
             --btn-text: #ffffff;
             --btn-shadow: 0 14px 28px -8px rgba(20, 23, 31, 0.28);
             --reflection-color: rgba(255, 255, 255, 0.65);
             --divider-color: rgba(15, 23, 42, 0.08);
             --stage-shadow: 0 28px 70px -20px rgba(15, 23, 42, 0.12), 0 4px 18px rgba(15, 23, 42, 0.04);
-            --composer-shadow: 0 18px 42px -16px rgba(15, 23, 42, 0.1);
+            --composer-shadow: 0 18px 42px -16px rgba(15, 23, 42, 0.09);
         }
 
         /* DARK MODE: MATTE OBSIDIAN STUDIO */
         [data-theme="dark"] {
             --page-bg: #07090e;
-            --stage-surface: rgba(18, 21, 29, 0.78);
-            --panel-surface: rgba(24, 28, 38, 0.86);
+            --stage-surface: rgba(18, 21, 29, 0.8);
+            --panel-surface: rgba(24, 28, 38, 0.88);
             --card-inner-shine: inset 0 1px 0 rgba(255, 255, 255, 0.08);
             --glass-border: rgba(255, 255, 255, 0.09);
-            --input-bg: rgba(13, 16, 23, 0.76);
-            --input-focus-bg: rgba(20, 25, 36, 0.96);
-            --input-border: rgba(255, 255, 255, 0.1);
-            --pill-bg: rgba(30, 35, 48, 0.78);
-            --chip-bg: rgba(255, 255, 255, 0.035);
+            --input-bg: rgba(13, 16, 23, 0.78);
+            --input-focus-bg: rgba(20, 25, 36, 0.98);
+            --input-border: rgba(255, 255, 255, 0.11);
+            --pill-bg: rgba(30, 35, 48, 0.8);
+            --chip-bg: rgba(255, 255, 255, 0.04);
 
             --title-color: #f4f6fa;
-            --desc-color: #aeb6c4;
-            --muted-color: #7c8496;
+            --desc-color: #b4bccb;
+            --muted-color: #7d8699;
             --btn-bg: linear-gradient(135deg, #f5f7fb 0%, #dce3f0 100%);
             --btn-text: #12151c;
             --btn-shadow: 0 14px 30px -8px rgba(0, 0, 0, 0.55);
-            --reflection-color: rgba(255, 255, 255, 0.055);
+            --reflection-color: rgba(255, 255, 255, 0.06);
             --divider-color: rgba(255, 255, 255, 0.08);
             --stage-shadow: 0 32px 80px -20px rgba(0, 0, 0, 0.65);
             --composer-shadow: 0 20px 44px -16px rgba(0, 0, 0, 0.5);
@@ -89,7 +89,7 @@
             background:
                 radial-gradient(ellipse 75% 52% at 15% 4%, rgba(0, 122, 255, 0.1), transparent 62%),
                 radial-gradient(ellipse 68% 54% at 88% 92%, rgba(139, 92, 246, 0.08), transparent 62%),
-                radial-gradient(ellipse 50% 45% at 55% 45%, rgba(16, 185, 129, 0.045), transparent 65%),
+                radial-gradient(ellipse 50% 45% at 55% 45%, rgba(244, 114, 182, 0.05), transparent 65%),
                 var(--page-bg);
             transition: background 0.45s ease;
         }
@@ -98,7 +98,7 @@
             background:
                 radial-gradient(ellipse 75% 52% at 14% 4%, rgba(56, 189, 248, 0.13), transparent 62%),
                 radial-gradient(ellipse 68% 54% at 88% 92%, rgba(139, 92, 246, 0.11), transparent 62%),
-                radial-gradient(ellipse 50% 45% at 55% 45%, rgba(52, 211, 153, 0.05), transparent 65%),
+                radial-gradient(ellipse 50% 45% at 55% 45%, rgba(244, 114, 182, 0.055), transparent 65%),
                 var(--page-bg);
         }
 
@@ -120,7 +120,7 @@
             overflow-x: clip;
         }
 
-        /* SOFT AMBIENT ORBS */
+        /* FLOATING AMBIENT AURORA */
         .ambient-canvas {
             position: fixed;
             inset: 0;
@@ -132,25 +132,32 @@
         .ambient-orb {
             position: absolute;
             border-radius: 50%;
-            filter: blur(72px);
-            opacity: 0.55;
+            filter: blur(78px);
+            opacity: 0.6;
             transition: background 0.6s ease;
+            animation: floatOrb 16s ease-in-out infinite alternate;
         }
 
         .ambient-orb.orb-a {
-            width: 420px;
-            height: 420px;
-            top: -120px;
+            width: 440px;
+            height: 440px;
+            top: -130px;
             left: -90px;
             background: var(--rgb-ambient-1);
         }
 
         .ambient-orb.orb-b {
-            width: 380px;
-            height: 380px;
+            width: 400px;
+            height: 400px;
             bottom: -110px;
             right: -70px;
             background: var(--rgb-ambient-2);
+            animation-delay: -7s;
+        }
+
+        @keyframes floatOrb {
+            0% { transform: translate3d(0, 0, 0) scale(1); }
+            100% { transform: translate3d(26px, 18px, 0) scale(1.06); }
         }
 
         .glass-wrapper {
@@ -270,8 +277,8 @@
         /* MAIN ARCHITECTURAL STAGE */
         .glass-card {
             background:
-                radial-gradient(circle at 0% 0%, var(--rgb-ambient-1) 0%, transparent 52%),
-                radial-gradient(circle at 100% 100%, var(--rgb-ambient-2) 0%, transparent 52%),
+                radial-gradient(circle at 0% 0%, var(--rgb-ambient-1) 0%, transparent 54%),
+                radial-gradient(circle at 100% 100%, var(--rgb-ambient-2) 0%, transparent 54%),
                 var(--stage-surface);
             backdrop-filter: blur(28px);
             -webkit-backdrop-filter: blur(28px);
@@ -282,11 +289,11 @@
             box-shadow: var(--stage-shadow), var(--card-inner-shine);
             position: relative;
             overflow: hidden;
-            animation: cardAppear 0.38s var(--ease-out) forwards;
+            animation: cardAppear 0.45s var(--ease-out) forwards;
         }
 
         @keyframes cardAppear {
-            from { opacity: 0; transform: translateY(10px) scale(0.992); }
+            from { opacity: 0; transform: translateY(12px) scale(0.99); }
             to { opacity: 1; transform: translateY(0) scale(1); }
         }
 
@@ -295,7 +302,7 @@
             inset: 0;
             pointer-events: none;
             z-index: 1;
-            background: radial-gradient(ellipse 320px at var(--mouse-x, 50%) var(--mouse-y, 50%), var(--reflection-color), transparent 72%);
+            background: radial-gradient(ellipse 340px at var(--mouse-x, 50%) var(--mouse-y, 50%), var(--reflection-color), transparent 72%);
             opacity: 0;
             transition: opacity 0.35s ease;
             border-radius: inherit;
@@ -309,17 +316,17 @@
             position: relative;
             z-index: 5;
             display: grid;
-            grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+            grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
             gap: 28px;
             align-items: stretch;
         }
 
-        /* LEFT COLUMN: EDITORIAL CONCIERGE */
+        /* LEFT EDITORIAL RAIL */
         .editorial-pane {
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            gap: 22px;
+            gap: 20px;
             padding: 8px 4px 4px;
             text-align: left;
         }
@@ -327,47 +334,73 @@
         .editorial-top {
             display: flex;
             flex-direction: column;
-            gap: 14px;
+            gap: 15px;
+        }
+
+        .eyebrow-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
         }
 
         .eyebrow-badge {
             display: inline-flex;
             align-items: center;
             gap: 7px;
-            align-self: flex-start;
-            padding: 5px 12px;
+            padding: 5px 13px;
             border-radius: 99px;
             background: var(--rgb-accent-soft);
             border: 1px solid var(--rgb-border);
             color: var(--rgb-accent);
             font-size: 11px;
             font-weight: 800;
-            letter-spacing: 0.08em;
+            letter-spacing: 0.06em;
             text-transform: uppercase;
+        }
+
+        .cute-stamp {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            border-radius: 99px;
+            background: var(--chip-bg);
+            border: 1px dashed var(--rgb-border);
+            color: var(--muted-color);
+            font-size: 11px;
+            font-weight: 700;
+            transform: rotate(-1.5deg);
+            transition: transform 0.3s var(--ease-spring), color 0.25s ease;
+        }
+
+        .glass-card:hover .cute-stamp {
+            transform: rotate(0deg) scale(1.03);
+            color: var(--title-color);
         }
 
         .form-title {
             font-family: 'Playfair Display', serif;
-            font-size: clamp(1.9rem, 3.3vw, 2.55rem);
+            font-size: clamp(1.9rem, 3.3vw, 2.52rem);
             font-weight: 800;
-            line-height: 1.14;
+            line-height: 1.15;
             color: var(--title-color);
             letter-spacing: -0.02em;
         }
 
         .form-desc {
             color: var(--desc-color);
-            font-size: 0.95rem;
+            font-size: 0.94rem;
             font-weight: 500;
-            line-height: 1.65;
-            max-width: 40ch;
+            line-height: 1.68;
+            max-width: 42ch;
         }
 
         /* TOPIC SELECTOR */
         .section-kicker {
             font-size: 11px;
             font-weight: 800;
-            letter-spacing: 0.07em;
+            letter-spacing: 0.06em;
             text-transform: uppercase;
             color: var(--muted-color);
             margin-bottom: 9px;
@@ -392,17 +425,17 @@
             font-size: 12.5px;
             font-weight: 600;
             cursor: pointer;
-            transition: transform 0.18s var(--ease-out), border-color 0.2s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+            transition: transform 0.2s var(--ease-spring), border-color 0.2s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
         }
 
         .topic-pill:hover {
-            transform: translateY(-1px);
+            transform: translateY(-2px);
             border-color: var(--rgb-border);
             color: var(--title-color);
         }
 
         .topic-pill:active {
-            transform: scale(0.96);
+            transform: scale(0.95);
         }
 
         .topic-pill.active {
@@ -410,7 +443,8 @@
             border-color: var(--rgb-accent);
             color: var(--rgb-accent);
             font-weight: 700;
-            box-shadow: 0 6px 16px -6px var(--rgb-accent-soft);
+            box-shadow: 0 8px 18px -6px var(--rgb-accent-soft);
+            transform: translateY(-1px);
         }
 
         /* DIRECT CHANNELS BENTO */
@@ -435,7 +469,7 @@
             font-weight: 600;
             cursor: pointer;
             text-align: left;
-            transition: transform 0.18s var(--ease-out), border-color 0.2s ease, background 0.2s ease;
+            transition: transform 0.2s var(--ease-out), border-color 0.2s ease, background 0.2s ease;
         }
 
         .quick-chip:hover {
@@ -456,9 +490,9 @@
         }
 
         .quick-chip-icon {
-            width: 30px;
-            height: 30px;
-            border-radius: 10px;
+            width: 32px;
+            height: 32px;
+            border-radius: 11px;
             background: var(--panel-surface);
             border: 1px solid var(--glass-border);
             display: inline-flex;
@@ -466,6 +500,11 @@
             justify-content: center;
             font-size: 14px;
             flex-shrink: 0;
+            transition: transform 0.25s var(--ease-spring);
+        }
+
+        .quick-chip:hover .quick-chip-icon {
+            transform: scale(1.08) rotate(-4deg);
         }
 
         .quick-chip-meta {
@@ -501,21 +540,30 @@
             border: 1px solid var(--glass-border);
             flex-shrink: 0;
             white-space: nowrap;
+            transition: transform 0.2s var(--ease-spring), background 0.2s ease, color 0.2s ease;
         }
 
         .disclaimer {
             display: flex;
             align-items: flex-start;
-            gap: 9px;
-            padding-top: 14px;
-            border-top: 1px solid var(--divider-color);
-            color: var(--muted-color);
+            gap: 10px;
+            padding: 13px 14px;
+            border-radius: 16px;
+            background: var(--chip-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--desc-color);
             font-size: 12px;
             font-weight: 500;
-            line-height: 1.55;
+            line-height: 1.6;
         }
 
-        /* RIGHT COLUMN: COMPOSER SURFACE */
+        .disclaimer-icon {
+            font-size: 14px;
+            line-height: 1.4;
+            flex-shrink: 0;
+        }
+
+        /* RIGHT COMPOSER SURFACE */
         .composer-pane {
             background: var(--panel-surface);
             border: 1px solid var(--glass-border);
@@ -541,7 +589,7 @@
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            font-size: 12.5px;
+            font-size: 13px;
             font-weight: 700;
             color: var(--title-color);
         }
@@ -557,7 +605,7 @@
             border-radius: 99px;
             background: var(--chip-bg);
             border: 1px solid var(--glass-border);
-            transition: color 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+            transition: color 0.25s ease, border-color 0.25s ease, background 0.25s ease, transform 0.25s var(--ease-spring);
         }
 
         .composer-ready-pill .ready-dot {
@@ -571,7 +619,8 @@
         .composer-ready-pill.is-ready {
             color: #16a34a;
             border-color: rgba(34, 197, 94, 0.35);
-            background: rgba(34, 197, 94, 0.09);
+            background: rgba(34, 197, 94, 0.1);
+            transform: scale(1.03);
         }
 
         [data-theme="dark"] .composer-ready-pill.is-ready {
@@ -580,7 +629,7 @@
 
         .composer-ready-pill.is-ready .ready-dot {
             background: #22c55e;
-            box-shadow: 0 0 8px rgba(34, 197, 94, 0.7);
+            box-shadow: 0 0 8px rgba(34, 197, 94, 0.75);
         }
 
         /* FIELDS */
@@ -616,11 +665,11 @@
             font-weight: 700;
             color: var(--rgb-accent);
             background: var(--rgb-accent-soft);
-            padding: 2px 8px;
+            padding: 2px 9px;
             border-radius: 99px;
             opacity: 0;
-            transform: scale(0.94);
-            transition: opacity 0.2s ease, transform 0.2s ease;
+            transform: scale(0.9);
+            transition: opacity 0.22s ease, transform 0.22s var(--ease-spring);
             pointer-events: none;
         }
 
@@ -643,17 +692,17 @@
             padding: 13px 15px;
             font-size: 14.5px;
             font-weight: 500;
-            line-height: 1.45;
+            line-height: 1.48;
             color: var(--title-color);
             resize: none;
             min-height: 50px;
-            transition: border-color 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease;
+            transition: border-color 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease, transform 0.18s ease;
         }
 
         textarea {
-            min-height: 128px;
+            min-height: 132px;
             overflow-y: hidden;
-            line-height: 1.55;
+            line-height: 1.58;
         }
 
         #contact-input {
@@ -684,14 +733,14 @@
             color: var(--rgb-accent);
             pointer-events: none;
             opacity: 0;
-            transform: translateX(6px);
-            transition: opacity 0.22s ease, transform 0.22s ease;
+            transform: translateX(6px) scale(0.95);
+            transition: opacity 0.22s ease, transform 0.22s var(--ease-spring);
             white-space: nowrap;
         }
 
         .smart-detect-badge.show {
             opacity: 1;
-            transform: translateX(0);
+            transform: translateX(0) scale(1);
         }
 
         .textarea-footer {
@@ -739,13 +788,15 @@
             40%, 80% { transform: translateX(5px); }
         }
 
-        /* SUBMIT BUTTON */
+        /* SUBMIT BUTTON WITH SHIMMER */
         .submit-btn {
+            position: relative;
+            overflow: hidden;
             width: 100%;
             min-height: 54px;
             background: var(--btn-bg);
             color: var(--btn-text);
-            border: 1px solid rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.14);
             padding: 14px 22px;
             border-radius: 16px;
             font-size: 15px;
@@ -757,20 +808,37 @@
             align-items: center;
             gap: 10px;
             box-shadow: var(--btn-shadow);
-            transition: transform 0.2s var(--ease-out), box-shadow 0.22s ease, opacity 0.2s ease;
+            transition: transform 0.22s var(--ease-spring), box-shadow 0.24s ease, opacity 0.2s ease;
+        }
+
+        .submit-btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -120%;
+            width: 70%;
+            height: 100%;
+            background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.22) 50%, transparent 80%);
+            transform: skewX(-18deg);
+            transition: left 0.65s ease;
+            pointer-events: none;
+        }
+
+        .submit-btn:hover:not(:disabled)::after {
+            left: 140%;
         }
 
         .submit-btn:hover:not(:disabled) {
             transform: translateY(-2px);
-            box-shadow: 0 16px 32px -10px var(--rgb-accent-soft), var(--btn-shadow);
+            box-shadow: 0 18px 34px -10px var(--rgb-accent-soft), var(--btn-shadow);
         }
 
         .submit-btn:active:not(:disabled) {
-            transform: scale(0.985);
+            transform: scale(0.98);
         }
 
         .submit-btn:disabled {
-            opacity: 0.65;
+            opacity: 0.72;
             cursor: not-allowed;
         }
 
@@ -778,11 +846,11 @@
             width: 17px;
             height: 17px;
             flex-shrink: 0;
-            transition: transform 0.22s var(--ease-out);
+            transition: transform 0.25s var(--ease-spring);
         }
 
         .submit-btn:hover:not(:disabled) .send-icon {
-            transform: translate(2px, -2px);
+            transform: translate(3px, -3px) scale(1.06);
         }
 
         .spinner {
@@ -800,11 +868,11 @@
             100% { transform: rotate(360deg); }
         }
 
-        /* RESULT STATES (SUCCESS / ERROR) */
+        /* RESULT STATES & CELEBRATION EMBLEM */
         .result-card {
             max-width: 580px;
             margin: 12px auto 0;
-            padding: 40px 32px 34px;
+            padding: 42px 32px 36px;
             text-align: center;
         }
 
@@ -816,15 +884,145 @@
             align-items: center;
         }
 
-        .success-icon-wrapper, .error-icon-wrapper {
+        /* UPGRADED LUMINOUS SUCCESS EMBLEM */
+        .success-emblem {
+            position: relative;
+            width: 108px;
+            height: 108px;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .success-aura {
+            position: absolute;
+            inset: 8px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(52, 211, 153, 0.42) 0%, rgba(16, 185, 129, 0.08) 65%, transparent 75%);
+            filter: blur(8px);
+            animation: auraBreath 2.8s ease-in-out infinite;
+        }
+
+        @keyframes auraBreath {
+            0%, 100% { transform: scale(0.95); opacity: 0.75; }
+            50% { transform: scale(1.12); opacity: 1; }
+        }
+
+        .success-ring {
+            position: absolute;
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            border: 2px solid rgba(34, 197, 94, 0.55);
+            opacity: 0;
+            animation: ringWave 1.6s var(--ease-out) 0.15s forwards;
+        }
+
+        .success-ring.ring-2 {
+            animation-delay: 0.35s;
+            border-color: rgba(52, 211, 153, 0.35);
+        }
+
+        @keyframes ringWave {
+            0% { transform: scale(0.8); opacity: 0.9; }
+            100% { transform: scale(1.75); opacity: 0; }
+        }
+
+        .success-orb {
+            position: relative;
+            z-index: 3;
+            width: 72px;
+            height: 72px;
+            border-radius: 26px;
+            background: linear-gradient(145deg, #34d399 0%, #10b981 55%, #059669 100%);
+            box-shadow: 0 16px 34px -8px rgba(16, 185, 129, 0.55), inset 0 1.5px 1px rgba(255, 255, 255, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform: rotate(-8deg) scale(0.5);
+            opacity: 0;
+            animation: orbPop 0.6s var(--ease-spring) 0.05s forwards;
+        }
+
+        @keyframes orbPop {
+            0% { transform: rotate(-14deg) scale(0.4); opacity: 0; }
+            70% { transform: rotate(4deg) scale(1.06); opacity: 1; }
+            100% { transform: rotate(0deg) scale(1); opacity: 1; }
+        }
+
+        .success-check-svg {
+            width: 36px;
+            height: 36px;
+        }
+
+        .success-check-path {
+            stroke: #ffffff;
+            stroke-width: 3.4;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            fill: none;
+            stroke-dasharray: 46;
+            stroke-dashoffset: 46;
+            animation: strokeDraw 0.45s cubic-bezier(0.65, 0, 0.35, 1) 0.28s forwards;
+        }
+
+        @keyframes strokeDraw {
+            to { stroke-dashoffset: 0; }
+        }
+
+        .sparkles-burst {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 4;
+        }
+
+        .sparkle-dot {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            opacity: 0;
+            animation: sparkleFly 1s var(--ease-out) 0.25s forwards;
+        }
+
+        .sparkle-dot.s1 { background: #34d399; --tx: -44px; --ty: -36px; }
+        .sparkle-dot.s2 { background: #fbbf24; --tx: 46px; --ty: -32px; width: 6px; height: 6px; }
+        .sparkle-dot.s3 { background: #60a5fa; --tx: -50px; --ty: 14px; width: 5px; height: 5px; }
+        .sparkle-dot.s4 { background: #f472b6; --tx: 48px; --ty: 22px; width: 6px; height: 6px; }
+        .sparkle-dot.s5 { background: #a7f3d0; --tx: 0px; --ty: -52px; width: 5px; height: 5px; }
+        .sparkle-dot.s6 { background: #fde68a; --tx: -24px; --ty: 44px; width: 5px; height: 5px; }
+        .sparkle-dot.s7 { background: #93c5fd; --tx: 28px; --ty: 44px; width: 4px; height: 4px; }
+
+        @keyframes sparkleFly {
+            0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+            30% { opacity: 1; }
+            100% { transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1); opacity: 0; }
+        }
+
+        .result-stagger {
+            opacity: 0;
+            transform: translateY(10px);
+            animation: staggerUp 0.45s var(--ease-out) forwards;
+        }
+
+        .result-stagger.d1 { animation-delay: 0.16s; }
+        .result-stagger.d2 { animation-delay: 0.24s; }
+        .result-stagger.d3 { animation-delay: 0.32s; }
+        .result-stagger.d4 { animation-delay: 0.4s; }
+
+        @keyframes staggerUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .error-icon-wrapper {
             width: 64px;
             height: 64px;
             margin: 0 auto 20px;
         }
-
-        .checkmark { width: 64px; height: 64px; border-radius: 50%; display: block; stroke-width: 2.2; stroke: #22c55e; stroke-miterlimit: 10; animation: scale .3s ease-in-out; }
-        .checkmark__circle { stroke-dasharray: 166; stroke-dashoffset: 166; stroke-width: 2.2; stroke-miterlimit: 10; stroke: #22c55e; fill: none; animation: stroke 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards; }
-        .checkmark__check { transform-origin: 50% 50%; stroke-dasharray: 48; stroke-dashoffset: 48; animation: stroke 0.3s cubic-bezier(0.65, 0, 0.45, 1) 0.5s forwards; }
 
         .error-cross { width: 64px; height: 64px; border-radius: 50%; display: block; stroke-width: 2.2; stroke: #ef4444; stroke-miterlimit: 10; animation: scale .3s ease-in-out; }
         .error-circle { stroke-dasharray: 166; stroke-dashoffset: 166; stroke-width: 2.2; stroke: #ef4444; fill: none; animation: stroke 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards; }
@@ -835,7 +1033,7 @@
 
         .result-title {
             font-family: 'Playfair Display', serif;
-            font-size: clamp(1.5rem, 3.5vw, 1.9rem);
+            font-size: clamp(1.55rem, 3.5vw, 1.95rem);
             font-weight: 800;
             color: var(--title-color);
             margin-bottom: 10px;
@@ -845,7 +1043,7 @@
             color: var(--desc-color);
             font-size: 0.94rem;
             font-weight: 500;
-            line-height: 1.6;
+            line-height: 1.65;
             max-width: 44ch;
             margin-bottom: 20px;
         }
@@ -855,11 +1053,11 @@
             background: var(--chip-bg);
             border: 1px solid var(--glass-border);
             border-radius: 18px;
-            padding: 14px 16px;
+            padding: 15px 17px;
             margin-bottom: 22px;
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 10px;
             text-align: left;
             font-size: 13px;
         }
@@ -884,6 +1082,20 @@
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
+        }
+
+        .receipt-dest-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 10px;
+            border-radius: 99px;
+            background: var(--rgb-accent-soft);
+            border: 1px solid var(--rgb-border);
+            color: var(--rgb-accent);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.03em;
         }
 
         .direct-contact-list {
@@ -928,13 +1140,13 @@
             font-size: 13.5px;
             font-weight: 700;
             cursor: pointer;
-            transition: background 0.2s ease, color 0.2s ease, transform 0.18s ease;
+            transition: background 0.2s ease, color 0.2s ease, transform 0.2s var(--ease-spring);
         }
 
         .action-link-btn:hover {
             background: var(--rgb-accent-soft);
             color: var(--rgb-accent);
-            transform: translateY(-1px);
+            transform: translateY(-2px);
         }
 
         /* TABLET & SMALL DESKTOP STACKING (<= 919px) */
@@ -1006,7 +1218,7 @@
                 border-radius: 14px;
             }
             textarea {
-                min-height: 112px;
+                min-height: 114px;
             }
             #contact-input {
                 padding-right: 102px;
@@ -1032,13 +1244,16 @@
                 word-break: break-word;
             }
             .result-card {
-                padding: 28px 18px 24px;
+                padding: 30px 18px 26px;
             }
         }
 
         @media (prefers-reduced-motion: reduce) {
-            .status-dot, .glass-card, .checkmark, .error-cross, .spinner {
+            .ambient-orb, .status-dot, .glass-card, .success-aura, .success-ring, .success-orb, .success-check-path, .sparkle-dot, .result-stagger, .error-cross, .spinner {
                 animation: none !important;
+                opacity: 1 !important;
+                transform: none !important;
+                stroke-dashoffset: 0 !important;
             }
             .submit-btn, .topic-pill, .quick-chip, .theme-toggle {
                 transition: none !important;
@@ -1077,12 +1292,15 @@
                     <!-- LEFT EDITORIAL RAIL -->
                     <div class="editorial-pane">
                         <div class="editorial-top">
-                            <span class="eyebrow-badge" id="eyebrow-badge">Hộp thư trực tiếp</span>
+                            <div class="eyebrow-row">
+                                <span class="eyebrow-badge" id="eyebrow-badge">Góc Nhỏ Kết Nối</span>
+                                <span class="cute-stamp" id="cute-stamp">✦ TOMORROW Post</span>
+                            </div>
                             <h1 class="form-title" id="form-title">Liên hệ với TOMORROW</h1>
-                            <p class="form-desc" id="form-desc">Để lại lời nhắn tại đây, nội dung sẽ được gửi thẳng về Gmail của mình để phản hồi sớm nhất.</p>
+                            <p class="form-desc" id="form-desc">Dù là một lời chào khẽ, một cơ hội đồng hành hay vài dòng tâm sự giữa ngày bận rộn, TOMORROW luôn sẵn lòng lắng nghe và sớm hồi âm đến bạn.</p>
 
                             <div>
-                                <div class="section-kicker" id="topic-kicker">Chủ đề cuộc trò chuyện</div>
+                                <div class="section-kicker" id="topic-kicker">Bạn muốn trò chuyện về điều gì?</div>
                                 <div class="topic-pills" role="group" aria-label="Chủ đề">
                                     <button type="button" class="topic-pill" data-idx="0" data-topic="[Kết nối] ">👋 Kết nối</button>
                                     <button type="button" class="topic-pill" data-idx="1" data-topic="[Công việc] ">💼 Công việc</button>
@@ -1091,13 +1309,13 @@
                             </div>
 
                             <div>
-                                <div class="section-kicker" id="direct-kicker">Kênh kết nối nhanh (chạm để chép)</div>
+                                <div class="section-kicker" id="direct-kicker">Hoặc ghé qua kênh quen (chạm để chép)</div>
                                 <div class="direct-bento">
                                     <button type="button" class="quick-chip" onclick="copyDirectInfo('tomorrowing.vn@gmail.com', this)">
                                         <span class="quick-chip-main">
                                             <span class="quick-chip-icon" aria-hidden="true">✉️</span>
                                             <span class="quick-chip-meta">
-                                                <span class="quick-chip-label">Gmail</span>
+                                                <span class="quick-chip-label" id="quick-email-lbl">Email</span>
                                                 <span class="quick-chip-value">tomorrowing.vn@gmail.com</span>
                                             </span>
                                         </span>
@@ -1118,15 +1336,15 @@
                         </div>
 
                         <p class="disclaimer" id="form-disclaimer">
-                            <span>🔒</span>
-                            <span id="form-disclaimer-text">Bảo mật: Thông tin chỉ dùng để liên lạc phản hồi. Vui lòng không nhập mật khẩu hay tài khoản ngân hàng.</span>
+                            <span class="disclaimer-icon" aria-hidden="true">🕊️</span>
+                            <span id="form-disclaimer-text">Mọi dòng chữ bạn gửi đều được trân trọng và giữ kín, chỉ dùng để mình tìm cách hồi âm bạn. Vì sự an toàn của bạn, đừng chia sẻ mật khẩu hay thông tin tài khoản ngân hàng tại đây nhé.</span>
                         </p>
                     </div>
 
                     <!-- RIGHT INTERACTIVE COMPOSER -->
                     <div class="composer-pane">
                         <div class="composer-head">
-                            <span class="composer-label" id="composer-head-label">✉️ Soạn thư gửi Gmail</span>
+                            <span class="composer-label" id="composer-head-label">💌 Nhắn gửi TOMORROW</span>
                             <span class="composer-ready-pill" id="composer-ready-pill">
                                 <span class="ready-dot" aria-hidden="true"></span>
                                 <span id="composer-ready-text">Đang soạn</span>
@@ -1136,29 +1354,29 @@
                         <div class="fields-stack">
                             <div class="input-group">
                                 <div class="field-label-row">
-                                    <label class="field-label" for="name-input" id="name-label">Tên của bạn *</label>
+                                    <label class="field-label" for="name-input" id="name-label">Mình có thể gọi bạn là *</label>
                                 </div>
-                                <input type="text" name="name" id="name-input" placeholder="Ví dụ: Minh Tiến" required autocomplete="name">
-                                <span class="error-msg" id="name-error">Vui lòng nhập tên của bạn.</span>
+                                <input type="text" name="name" id="name-input" placeholder="Ví dụ: Thanh Tiền" required autocomplete="name">
+                                <span class="error-msg" id="name-error">Cho mình xin tên của bạn trước khi gửi nhé.</span>
                             </div>
 
                             <div class="input-group">
                                 <div class="field-label-row">
-                                    <label class="field-label" for="contact-input" id="contact-label">Cách liên hệ lại với bạn *</label>
+                                    <label class="field-label" for="contact-input" id="contact-label">Nơi mình có thể gửi hồi âm *</label>
                                 </div>
                                 <div class="input-field-wrap">
-                                    <input type="text" id="contact-input" name="contact" placeholder="SĐT, Email hoặc Link MXH *" required>
+                                    <input type="text" id="contact-input" name="contact" placeholder="SĐT, Email hoặc trang cá nhân của bạn..." required>
                                     <span class="smart-detect-badge" id="contact-type-badge">Liên hệ</span>
                                 </div>
-                                <span class="error-msg" id="contact-error">Vui lòng nhập đúng thông tin liên hệ (SĐT, Email hoặc Link).</span>
+                                <span class="error-msg" id="contact-error">Hãy để lại SĐT, Email hoặc Link MXH thật rõ để mình tìm lại được bạn nhé.</span>
                             </div>
 
                             <div class="input-group">
                                 <div class="field-label-row">
-                                    <label class="field-label" for="message-input" id="message-label">Lời nhắn gửi</label>
+                                    <label class="field-label" for="message-input" id="message-label">Đôi dòng bạn muốn nhắn nhủ</label>
                                     <span class="topic-tag-preview" id="topic-tag-preview"></span>
                                 </div>
-                                <textarea name="message" id="message-input" placeholder="Chia sẻ điều bạn muốn nhắn nhủ..." oninput="handleMessageInput(this)" maxlength="1000"></textarea>
+                                <textarea name="message" id="message-input" placeholder="Cứ viết thật tự nhiên những điều bạn đang nghĩ, một ý tưởng mới hay đơn giản là lời chúc ngày mới an yên..." oninput="handleMessageInput(this)" maxlength="1000"></textarea>
                                 <div class="textarea-footer">
                                     <span class="shortcut-hint" id="shortcut-hint">Ctrl + Enter để gửi nhanh</span>
                                     <span class="char-counter" id="char-counter">0 / 1000</span>
@@ -1167,7 +1385,7 @@
                         </div>
 
                         <button type="submit" class="submit-btn" id="submit-btn">
-                            <span class="btn-text">Gửi về Gmail</span>
+                            <span class="btn-text">Gửi lời nhắn</span>
                             <svg class="send-icon" id="send-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <line x1="22" y1="2" x2="11" y2="13"></line>
                                 <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
@@ -1182,16 +1400,30 @@
             <div class="glass-card result-card" id="success-message" style="display: none;">
                 <div class="glass-reflection"></div>
                 <div class="result-inner">
-                    <div class="success-icon-wrapper">
-                        <svg class="checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
-                            <circle class="checkmark__circle" cx="26" cy="26" r="25" fill="none"/>
-                            <path class="checkmark__check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
-                        </svg>
+                    <div class="success-emblem" id="success-emblem">
+                        <div class="success-aura"></div>
+                        <div class="success-ring"></div>
+                        <div class="success-ring ring-2"></div>
+                        <div class="sparkles-burst" aria-hidden="true">
+                            <span class="sparkle-dot s1"></span>
+                            <span class="sparkle-dot s2"></span>
+                            <span class="sparkle-dot s3"></span>
+                            <span class="sparkle-dot s4"></span>
+                            <span class="sparkle-dot s5"></span>
+                            <span class="sparkle-dot s6"></span>
+                            <span class="sparkle-dot s7"></span>
+                        </div>
+                        <div class="success-orb">
+                            <svg class="success-check-svg" viewBox="0 0 36 36" aria-hidden="true">
+                                <path class="success-check-path" d="M8.5 18.5L15 25L27.5 11.5"/>
+                            </svg>
+                        </div>
                     </div>
-                    <h2 class="result-title" id="success-title">Tin nhắn đã được gửi</h2>
-                    <p class="success-desc" id="success-desc">Cảm ơn bạn đã kết nối. Lời nhắn đã được chuyển tới Gmail và mình sẽ phản hồi trong thời gian sớm nhất.</p>
 
-                    <div class="receipt-box">
+                    <h2 class="result-title result-stagger d1" id="success-title">Lời nhắn đã bay tới rồi</h2>
+                    <p class="success-desc result-stagger d2" id="success-desc">Cảm ơn bạn đã ghé thăm và kết nối. TOMORROW đã nâng niu tiếp nhận lời nhắn và sẽ sớm hồi âm đến bạn.</p>
+
+                    <div class="receipt-box result-stagger d3">
                         <div class="receipt-row">
                             <span class="receipt-k" id="receipt-from-k">Người gửi</span>
                             <span class="receipt-v" id="receipt-from-v">-</span>
@@ -1202,11 +1434,11 @@
                         </div>
                         <div class="receipt-row">
                             <span class="receipt-k" id="receipt-to-k">Đích đến</span>
-                            <span class="receipt-v">tomorrowing.vn@gmail.com</span>
+                            <span class="receipt-v"><span class="receipt-dest-badge">Tomorrow</span></span>
                         </div>
                     </div>
 
-                    <button type="button" class="action-link-btn" id="success-reset-btn" onclick="resetFormToStart()">Gửi tin nhắn khác</button>
+                    <button type="button" class="action-link-btn result-stagger d4" id="success-reset-btn" onclick="resetFormToStart()">Gửi thêm lời nhắn khác</button>
                 </div>
             </div>
 
@@ -1221,9 +1453,9 @@
                             <path class="error-line2" d="M36 16L16 36" fill="none"/>
                         </svg>
                     </div>
-                    <h2 class="result-title" id="error-title" style="color: #ef4444;">Gửi đi thất bại</h2>
+                    <h2 class="result-title" id="error-title" style="color: #ef4444;">Gửi đi tạm gián đoạn</h2>
                     <p class="error-desc" id="error-desc">
-                        Hệ thống đang gặp sự cố gián đoạn. Bạn vui lòng chạm để sao chép và liên hệ trực tiếp với mình qua:
+                        Đường truyền vừa hơi nghẽn một chút. Bạn đừng lo, nội dung vẫn được giữ nguyên - hãy thử gửi lại hoặc chạm để sao chép kênh liên hệ trực tiếp nhé:
                     </p>
 
                     <div class="direct-contact-list">
@@ -1272,40 +1504,42 @@
         const CONTACT_I18N = {
             vi: {
                 statusDirect: 'TOMORROW Direct',
-                eyebrow: 'Hộp thư trực tiếp',
+                eyebrow: 'Góc Nhỏ Kết Nối',
+                stamp: '✦ TOMORROW Post',
                 title: 'Liên hệ với TOMORROW',
-                desc: 'Để lại lời nhắn tại đây, nội dung sẽ được gửi thẳng về Gmail của mình để phản hồi sớm nhất.',
-                topicKicker: 'Chủ đề cuộc trò chuyện',
+                desc: 'Dù là một lời chào khẽ, một cơ hội đồng hành hay vài dòng tâm sự giữa ngày bận rộn, TOMORROW luôn sẵn lòng lắng nghe và sớm hồi âm đến bạn.',
+                topicKicker: 'Bạn muốn trò chuyện về điều gì?',
                 topics: [
                     { label: '👋 Kết nối', prefix: '[Kết nối] ' },
                     { label: '💼 Công việc', prefix: '[Công việc] ' },
                     { label: '💡 Góp ý', prefix: '[Góp ý] ' }
                 ],
-                directKicker: 'Kênh kết nối nhanh (chạm để chép)',
+                directKicker: 'Hoặc ghé qua kênh quen (chạm để chép)',
+                quickEmailLbl: 'Email',
                 quickPhoneLbl: 'Điện thoại / Zalo',
-                composerHead: '✉️ Soạn thư gửi Gmail',
+                composerHead: '💌 Nhắn gửi TOMORROW',
                 readyDraft: 'Đang soạn',
                 readyOk: 'Sẵn sàng gửi',
-                nameLabel: 'Tên của bạn *',
-                namePh: 'Ví dụ: Minh Tiến',
-                nameError: 'Vui lòng nhập tên của bạn.',
-                contactLabel: 'Cách liên hệ lại với bạn *',
-                contactPh: 'SĐT, Email hoặc Link MXH *',
-                contactError: 'Vui lòng nhập đúng thông tin liên hệ (SĐT, Email hoặc Link).',
-                messageLabel: 'Lời nhắn gửi',
-                messagePh: 'Chia sẻ điều bạn muốn nhắn nhủ...',
+                nameLabel: 'Mình có thể gọi bạn là *',
+                namePh: 'Ví dụ: Thanh Tiền',
+                nameError: 'Cho mình xin tên của bạn trước khi gửi nhé.',
+                contactLabel: 'Nơi mình có thể gửi hồi âm *',
+                contactPh: 'SĐT, Email hoặc trang cá nhân của bạn...',
+                contactError: 'Hãy để lại SĐT, Email hoặc Link MXH thật rõ để mình tìm lại được bạn nhé.',
+                messageLabel: 'Đôi dòng bạn muốn nhắn nhủ',
+                messagePh: 'Cứ viết thật tự nhiên những điều bạn đang nghĩ, một ý tưởng mới hay đơn giản là lời chúc ngày mới an yên...',
                 shortcutHint: 'Ctrl + Enter để gửi nhanh',
-                disclaimer: 'Bảo mật: Thông tin chỉ dùng để liên lạc phản hồi. Vui lòng không nhập mật khẩu hay tài khoản ngân hàng.',
-                submit: 'Gửi về Gmail',
+                disclaimer: 'Mọi dòng chữ bạn gửi đều được trân trọng và giữ kín, chỉ dùng để mình tìm cách hồi âm bạn. Vì sự an toàn của bạn, đừng chia sẻ mật khẩu hay thông tin tài khoản ngân hàng tại đây nhé.',
+                submit: 'Gửi lời nhắn',
                 badges: { email: '✉️ Email', phone: '📞 Số ĐT', social: '🔗 Link MXH', general: '💬 Liên hệ' },
-                successTitle: 'Tin nhắn đã được gửi',
-                successDesc: 'Cảm ơn bạn đã kết nối. Lời nhắn đã được chuyển tới Gmail và mình sẽ phản hồi trong thời gian sớm nhất.',
+                successTitle: 'Lời nhắn đã bay tới rồi',
+                successDesc: 'Cảm ơn bạn đã ghé thăm và kết nối. TOMORROW đã nâng niu tiếp nhận lời nhắn và sẽ sớm hồi âm đến bạn.',
                 receiptFrom: 'Người gửi',
                 receiptVia: 'Phản hồi qua',
                 receiptTo: 'Đích đến',
-                successBtn: 'Gửi tin nhắn khác',
-                errorTitle: 'Gửi đi thất bại',
-                errorDesc: 'Hệ thống đang gặp sự cố gián đoạn. Bạn vui lòng chạm để sao chép và liên hệ trực tiếp với mình qua:',
+                successBtn: 'Gửi thêm lời nhắn khác',
+                errorTitle: 'Gửi đi tạm gián đoạn',
+                errorDesc: 'Đường truyền vừa hơi nghẽn một chút. Bạn đừng lo, nội dung vẫn được giữ nguyên - hãy thử gửi lại hoặc chạm để sao chép kênh liên hệ trực tiếp nhé:',
                 phoneLbl: 'SĐT',
                 copy: 'Sao chép',
                 copied: 'Đã chép ✓',
@@ -1314,40 +1548,42 @@
             },
             en: {
                 statusDirect: 'TOMORROW Direct',
-                eyebrow: 'Direct Inbox',
+                eyebrow: 'A Quiet Corner',
+                stamp: '✦ TOMORROW Post',
                 title: 'Connect with TOMORROW',
-                desc: 'Leave a note here and it goes straight to my Gmail inbox so I can reply as soon as possible.',
-                topicKicker: 'Conversation Topic',
+                desc: 'Whether it is a gentle hello, a thoughtful collaboration, or simply a few lines in the middle of a busy day, I am always glad to listen and write back.',
+                topicKicker: 'What brings you here today?',
                 topics: [
                     { label: '👋 Say Hi', prefix: '[Connect] ' },
                     { label: '💼 Work', prefix: '[Work] ' },
                     { label: '💡 Feedback', prefix: '[Feedback] ' }
                 ],
-                directKicker: 'Direct Channels (tap to copy)',
+                directKicker: 'Direct channels (tap to copy)',
+                quickEmailLbl: 'Email',
                 quickPhoneLbl: 'Phone / Zalo',
-                composerHead: '✉️ Compose to Gmail',
+                composerHead: '💌 Note to TOMORROW',
                 readyDraft: 'Drafting',
-                readyOk: 'Ready to send',
-                nameLabel: 'Your name *',
-                namePh: 'e.g. Alex Nguyen',
-                nameError: 'Please enter your name.',
-                contactLabel: 'How to reach you back *',
-                contactPh: 'Phone, Email or Social Link *',
-                contactError: 'Please enter a valid contact (Phone, Email or URL).',
-                messageLabel: 'Your message',
-                messagePh: 'Write what is on your mind...',
+                readyOk: 'Ready to fly',
+                nameLabel: 'What may I call you? *',
+                namePh: 'e.g. Thanh Tien',
+                nameError: 'Please share your name before sending.',
+                contactLabel: 'Where should I reply? *',
+                contactPh: 'Phone, Email or your social profile...',
+                contactError: 'Please enter a clear phone number, email or social link so I can reach back.',
+                messageLabel: 'A few words on your mind',
+                messagePh: 'Write freely whatever you wish to share - a new idea, a quiet thought, or just a warm wish for the day...',
                 shortcutHint: 'Ctrl + Enter to send',
-                disclaimer: 'Privacy: Details are used strictly for replying to you. Please never share passwords or banking info.',
-                submit: 'Send to Gmail',
+                disclaimer: 'Every word you send is kept with care and used solely to get back to you. For your own safety, please never share passwords or banking details here.',
+                submit: 'Send Note',
                 badges: { email: '✉️ Email', phone: '📞 Phone', social: '🔗 Social', general: '💬 Contact' },
-                successTitle: 'Message Sent',
-                successDesc: 'Thank you for reaching out. Your note has arrived at my Gmail and I will get back to you soon.',
+                successTitle: 'Your Note Has Arrived',
+                successDesc: 'Thank you for stopping by and reaching out. TOMORROW has received your message warmly and will reply soon.',
                 receiptFrom: 'Sender',
                 receiptVia: 'Reply via',
                 receiptTo: 'Destination',
-                successBtn: 'Send Another',
-                errorTitle: 'Failed to Send',
-                errorDesc: 'Temporary connection issue. Tap to copy and reach me directly via:',
+                successBtn: 'Send Another Note',
+                errorTitle: 'Connection Interrupted',
+                errorDesc: 'Things blinked for a moment, but your note is still safe right here - try sending again or tap below to reach me directly:',
                 phoneLbl: 'Phone',
                 copy: 'Copy',
                 copied: 'Copied ✓',
@@ -1356,40 +1592,42 @@
             },
             'zh-CN': {
                 statusDirect: 'TOMORROW 直达',
-                eyebrow: '直达信箱',
+                eyebrow: '温柔信笺',
+                stamp: '✦ TOMORROW 驿站',
                 title: '联系 TOMORROW',
-                desc: '在此留下消息，内容将直接发送至我的 Gmail 邮箱，我会尽快回复您。',
-                topicKicker: '沟通主题',
+                desc: '无论是轻声问候、携手合作的契机，还是忙碌日常里的只言片语，TOMORROW 都很乐意倾听并尽快回复您。',
+                topicKicker: '想聊些什么话题呢？',
                 topics: [
                     { label: '👋 交流问候', prefix: '[交流] ' },
                     { label: '💼 商务合作', prefix: '[合作] ' },
                     { label: '💡 建议反馈', prefix: '[建议] ' }
                 ],
-                directKicker: '快捷直连（点击复制）',
+                directKicker: '快捷联系渠道（轻触复制）',
+                quickEmailLbl: '电子邮箱',
                 quickPhoneLbl: '电话 / Zalo',
-                composerHead: '✉️ 撰写发送至 Gmail',
+                composerHead: '💌 写给 TOMORROW',
                 readyDraft: '撰写中',
-                readyOk: '已就绪',
-                nameLabel: '您的称呼 *',
-                namePh: '例如：小明',
-                nameError: '请填写您的称呼。',
-                contactLabel: '您的回信方式 *',
-                contactPh: '电话、邮箱或社交主页链接 *',
-                contactError: '请填写有效的联系方式（电话、邮箱或链接）。',
-                messageLabel: '留言内容',
-                messagePh: '请写下您想沟通的内容...',
+                readyOk: '已准备就绪',
+                nameLabel: '我该如何称呼您 *',
+                namePh: '例如：Thanh Tiền',
+                nameError: '发送前请先留下您的称呼哦。',
+                contactLabel: '如何与您回信联系 *',
+                contactPh: '电话、邮箱或您的社交主页链接...',
+                contactError: '请留下有效的电话、邮箱或社交链接，方便我联系到您。',
+                messageLabel: '想捎带的心里话',
+                messagePh: '随意写下您此刻所想、新鲜灵感，或是一句温柔的日常问候...',
                 shortcutHint: 'Ctrl + Enter 快捷发送',
-                disclaimer: '隐私保护：信息仅用于回复联系，请勿填写密码或银行卡等敏感信息。',
-                submit: '发送到 Gmail',
+                disclaimer: '您留下的每句话都会被妥善珍藏，仅用于与您回信联系。为了您的安全，请勿在此填写密码或银行账户等敏感信息。',
+                submit: '寄出信笺',
                 badges: { email: '✉️ 邮箱', phone: '📞 电话', social: '🔗 社交', general: '💬 联系' },
-                successTitle: '留言已发送',
-                successDesc: '感谢您的联系，留言已送达我的 Gmail，我会尽快回复您。',
-                receiptFrom: '发件人',
+                successTitle: '信笺已顺利送达',
+                successDesc: '感谢您的驻足与联系，TOMORROW 已珍重收下这份心意，并会尽快给您回信。',
+                receiptFrom: '寄件人',
                 receiptVia: '回复方式',
-                receiptTo: '收件邮箱',
-                successBtn: '再发一条',
-                errorTitle: '发送失败',
-                errorDesc: '当前网络暂时拥堵，欢迎点击复制以下方式直接联系我：',
+                receiptTo: '收件人',
+                successBtn: '再写一封',
+                errorTitle: '发送暂时受阻',
+                errorDesc: '网络刚刚打了个盹，您的内容依然完整保留着 - 可以重试发送，或轻触下方直接联系我：',
                 phoneLbl: '电话',
                 copy: '复制',
                 copied: '已复制 ✓',
@@ -1457,6 +1695,7 @@
             document.documentElement.lang = currentLang;
             document.getElementById('status-direct-text').textContent = t.statusDirect;
             document.getElementById('eyebrow-badge').textContent = t.eyebrow;
+            document.getElementById('cute-stamp').textContent = t.stamp;
             document.getElementById('form-title').textContent = t.title;
             document.getElementById('form-desc').textContent = t.desc;
             document.getElementById('topic-kicker').textContent = t.topicKicker;
@@ -1468,6 +1707,7 @@
                 }
             });
             document.getElementById('direct-kicker').textContent = t.directKicker;
+            document.getElementById('quick-email-lbl').textContent = t.quickEmailLbl;
             document.getElementById('quick-phone-lbl').textContent = t.quickPhoneLbl;
             document.getElementById('composer-head-label').textContent = t.composerHead;
             document.getElementById('name-label').textContent = t.nameLabel;
@@ -1505,13 +1745,12 @@
 
         // 1. AUTO-EXPAND TEXTAREA & CHARACTER COUNTER
         function handleMessageInput(element) {
-            const minH = window.innerWidth <= 767 ? 112 : 128;
+            const minH = window.innerWidth <= 767 ? 114 : 132;
             element.style.height = minH + 'px';
             element.style.height = Math.max(minH, element.scrollHeight) + 'px';
             charCounter.textContent = `${element.value.length} / 1000`;
         }
 
-        // Ctrl/Cmd + Enter quick submit
         messageInput.addEventListener('keydown', (e) => {
             if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !btn.disabled) {
                 e.preventDefault();
@@ -1607,7 +1846,7 @@
 
                 const filter = ctx.createBiquadFilter();
                 filter.type = 'lowpass';
-                filter.frequency.setValueAtTime(3000, now);
+                filter.frequency.setValueAtTime(3200, now);
 
                 function createTone(freq, startTime, duration, type, volume) {
                     const osc = ctx.createOscillator();
@@ -1622,13 +1861,20 @@
                     osc.stop(startTime + duration);
                 }
 
-                createTone(850, now, 0.12, 'triangle', 0.25);
-                createTone(850, now, 0.12, 'sine', 0.15);
-                createTone(1150, now + 0.07, 0.35, 'triangle', 0.2);
-                createTone(1150, now + 0.07, 0.35, 'sine', 0.25);
+                createTone(880, now, 0.14, 'triangle', 0.22);
+                createTone(880, now, 0.14, 'sine', 0.14);
+                createTone(1318.5, now + 0.08, 0.36, 'triangle', 0.2);
+                createTone(1318.5, now + 0.08, 0.36, 'sine', 0.24);
 
                 filter.connect(ctx.destination);
             } catch (e) {}
+        }
+
+        function replaySuccessAnimation() {
+            const inner = successMsg.querySelector('.result-inner');
+            if (!inner) return;
+            const clone = inner.cloneNode(true);
+            inner.parentNode.replaceChild(clone, inner);
         }
 
         // 5. ANTI-SPAM VALIDATION
@@ -1645,7 +1891,7 @@
             return true;
         }
 
-        // 6. SUBMIT TO GOOGLE APPS SCRIPT (GMAIL DISPATCH)
+        // 6. SUBMIT DISPATCH (GOOGLE APPS SCRIPT TO MAIL)
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
 
@@ -1694,11 +1940,12 @@
                 });
 
                 clearTimeout(timeoutId);
-                document.getElementById('receipt-from-v').textContent = jsonData.name;
-                document.getElementById('receipt-via-v').textContent = jsonData.contact;
                 container.style.display = 'none';
                 errorCard.style.display = 'none';
                 successMsg.style.display = 'block';
+                replaySuccessAnimation();
+                document.getElementById('receipt-from-v').textContent = jsonData.name;
+                document.getElementById('receipt-via-v').textContent = jsonData.contact;
 
                 playSystemTingSound();
             } catch (err) {
@@ -1717,7 +1964,7 @@
         function resetFormToStart() {
             playSoftTick();
             form.reset();
-            const minH = window.innerWidth <= 767 ? 112 : 128;
+            const minH = window.innerWidth <= 767 ? 114 : 132;
             messageInput.style.height = minH + 'px';
             charCounter.textContent = '0 / 1000';
             contactBadge.classList.remove('show');
@@ -1754,7 +2001,11 @@
             if (!tag) return;
             const t = trContact();
             tag.textContent = t.copied;
-            setTimeout(() => { tag.textContent = trContact().copy; }, 1800);
+            tag.style.transform = 'scale(1.06)';
+            setTimeout(() => {
+                tag.textContent = trContact().copy;
+                tag.style.transform = '';
+            }, 1800);
         }
 
         applyContactLang(currentLang);
