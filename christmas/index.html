@@ -1613,7 +1613,101 @@
       const solidMesh = createInstancedFromList(solidVoxels, solidMat, true, true);
       const glossyMesh = createInstancedFromList(glossyVoxels, glossyMat, true, true);
       const emissiveMesh = createInstancedFromList(emissiveVoxels, emissiveMat, false, false);
+// KHẮC TÊN "Thanh Tiền" MÀU ĐỎ + HOA HỒNG TRÊN NÓC NHÀ (KHÔNG HIỆU ỨNG LẮP RÁP)
+      const CARVE_CABIN_X = 8.4;
+      const CARVE_CABIN_Z = -5.6;
 
+      const carveCanvas = document.createElement('canvas');
+      carveCanvas.width = 768;
+      carveCanvas.height = 192;
+      const carveCtx = carveCanvas.getContext('2d');
+      const carveTex = new THREE.CanvasTexture(carveCanvas);
+
+      function drawRoseIcon(ctx, cx, cy) {
+        ctx.save();
+        ctx.translate(cx, cy);
+
+        // 2 chiếc lá xanh nhỏ dưới đài hoa
+        ctx.fillStyle = '#1f7a43';
+        ctx.beginPath();
+        ctx.ellipse(-15, 13, 12, 6, -0.55, 0, Math.PI * 2);
+        ctx.ellipse(15, 13, 12, 6, 0.55, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Lớp cánh ngoài đỏ thẫm
+        ctx.fillStyle = '#a81427';
+        for (let i = 0; i < 5; i++) {
+          const a = (i * Math.PI * 2) / 5 - Math.PI / 2;
+          ctx.beginPath();
+          ctx.arc(Math.cos(a) * 9, Math.sin(a) * 9, 11, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Lớp cánh giữa đỏ tươi
+        ctx.fillStyle = '#dc2638';
+        ctx.beginPath();
+        ctx.arc(0, 0, 12, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Xoắn nhụy hoa hồng tinh tế
+        ctx.strokeStyle = '#ffccd5';
+        ctx.lineWidth = 2.4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(0, 0, 7.5, 0.3, Math.PI * 1.45);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(0, 0, 3.6, Math.PI, Math.PI * 2.5);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function drawRoofCarving() {
+        carveCtx.clearRect(0, 0, 768, 192);
+        carveCtx.font = 'italic 700 72px "Playfair Display", Georgia, serif';
+        carveCtx.textAlign = 'left';
+        carveCtx.textBaseline = 'middle';
+
+        const text = 'Thanh Tiền';
+        const tw = carveCtx.measureText(text).width;
+        const startX = (768 - (tw + 74)) / 2;
+
+        // Đổ bóng nhẹ cho chữ có độ chìm xuống tuyết
+        carveCtx.fillStyle = 'rgba(95, 10, 22, 0.32)';
+        carveCtx.fillText(text, startX + 2.5, 101.5);
+
+        // Chữ đỏ ruby nổi trên nền tuyết trắng
+        carveCtx.fillStyle = '#c81d32';
+        carveCtx.fillText(text, startX, 99);
+
+        // Vẽ hoa hồng kế bên chữ
+        drawRoseIcon(carveCtx, startX + tw + 40, 98);
+        carveTex.needsUpdate = true;
+      }
+
+      drawRoofCarving();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(drawRoofCarving);
+      }
+
+      const cabinCarving = new THREE.Mesh(
+        new THREE.PlaneGeometry(4.2, 0.96),
+        new THREE.MeshStandardMaterial({
+          map: carveTex,
+          transparent: true,
+          roughness: 0.9,
+          metalness: 0.0,
+          depthWrite: false,
+          polygonOffset: true,
+          polygonOffsetFactor: -2
+        })
+      );
+      // Nằm phẳng trên đỉnh nóc tuyết trắng
+      cabinCarving.position.set(CARVE_CABIN_X, 7.15, CARVE_CABIN_Z - 0.5);
+      cabinCarving.rotation.set(-Math.PI / 2, 0, Math.PI / 2);
+      cabinCarving.visible = false;
+      scene.add(cabinCarving);
       function makeVoxelPart(w, h, d, hex, x, y, z, emissive = false) {
         const mat = emissive
           ? new THREE.MeshBasicMaterial({ color: hex })
@@ -2360,6 +2454,7 @@
         camShakePower = 0;
 
         resetAllVoxelsToHidden();
+		cabinCarving.visible = false;
         santaGroup.scale.set(0.001, 0.001, 0.001);
         penguinGroup.scale.set(0.001, 0.001, 0.001);
         trainCars.forEach((c) => c.mesh.scale.set(0.001, 0.001, 0.001));
@@ -2703,7 +2798,7 @@
           const starIgnite = clamp((buildTime - 7.05) / 0.75, 0, 1);
           const lightsIgnite = clamp((buildTime - 5.2) / 1.5, 0, 1);
           const cabinIgnite = clamp((buildTime - 2.35) / 0.6, 0, 1);
-
+cabinCarving.visible = buildTime >= 3.35;
           // GRAND STAR IGNITION FINALE (5-WAVE FIREWORKS SYMPHONY!)
           if (!starFinaleFired && buildTime >= 7.36) {
             starFinaleFired = true;
