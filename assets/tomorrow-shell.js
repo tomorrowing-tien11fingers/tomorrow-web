@@ -470,6 +470,81 @@
     return primary;
   }
 
+  const FAVICON_SPECS = {
+    '/': {
+      accentLight: '#d97706',
+      accentDark: '#fbbf24',
+      body: '<path class="acc" d="M8.5 21a7.5 7.5 0 0 1 15 0" stroke-width="2.4" stroke-linecap="round"/><line class="ink" x1="4.5" y1="21.5" x2="27.5" y2="21.5" stroke-width="2.3" stroke-linecap="round"/><line class="ink" x1="16" y1="6.5" x2="16" y2="10" stroke-width="2.2" stroke-linecap="round"/><line class="ink" x1="7.8" y1="12.2" x2="10.2" y2="14.2" stroke-width="2" stroke-linecap="round"/><line class="ink" x1="24.2" y1="12.2" x2="21.8" y2="14.2" stroke-width="2" stroke-linecap="round"/>'
+    },
+    '/sanctuary/': {
+      accentLight: '#b45309',
+      accentDark: '#fbbf24',
+      body: '<path class="acc" d="M16 6.5c2.9 3.9 4.2 7.3 4.2 11a4.2 4.2 0 0 1-8.4 0c0-3.7 1.3-7.1 4.2-11Z" stroke-width="2.1" stroke-linejoin="round"/><path class="ink" d="M11.6 18.8C8.3 18.1 5.9 15.6 5.2 12c3.2.5 5.4 2.1 6.7 4.4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path class="ink" d="M20.4 18.8c3.3-.7 5.7-3.2 6.4-6.8-3.2.5-5.4 2.1-6.7 4.4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path class="ink" d="M8 24h16" stroke-width="2.2" stroke-linecap="round"/>'
+    },
+    '/countdown/': {
+      accentLight: '#c2410c',
+      accentDark: '#fb923c',
+      body: '<path class="ink" d="M9.5 6.5h13M9.5 25.5h13" stroke-width="2.3" stroke-linecap="round"/><path class="ink" d="M11 6.5v3.2c0 2.5 1.8 4.4 5 6.3 3.2-1.9 5-3.8 5-6.3V6.5M11 25.5v-3.2c0-2.5 1.8-4.4 5-6.3 3.2 1.9 5 3.8 5 6.3v3.2" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><circle class="dot" cx="16" cy="21.5" r="2"/>'
+    },
+    '/let-it-go/': {
+      accentLight: '#0f766e',
+      accentDark: '#5eead4',
+      body: '<path class="acc" d="M25 6.5C14.5 6.5 7 12.2 7 21.8V25h3.2C19.8 25 25 17.5 25 6.5Z" stroke-width="2.1" stroke-linejoin="round"/><path class="ink" d="M8.2 23.8C12 19.6 16 15.8 20.8 11.4" stroke-width="2" stroke-linecap="round"/>'
+    },
+    '/clock/': {
+      accentLight: '#1d4ed8',
+      accentDark: '#60a5fa',
+      body: '<circle class="ink" cx="16" cy="16" r="10.8" stroke-width="2.2"/><path class="acc" d="M16 16V9.8M16 16l4.6 2.8" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle class="dot" cx="16" cy="16" r="1.9"/>'
+    },
+    '/christmas/': {
+      accentLight: '#15803d',
+      accentDark: '#4ade80',
+      body: '<path class="acc" d="M16 8.2l5.8 7.3h-3.1l4.8 6.3H8.5l4.8-6.3h-3.1L16 8.2Z" stroke-width="2.1" stroke-linejoin="round"/><line class="ink" x1="16" y1="21.8" x2="16" y2="26.2" stroke-width="2.3" stroke-linecap="round"/><circle class="dot" cx="16" cy="5.2" r="1.9"/>'
+    },
+    '/focusing/': {
+      accentLight: '#4f46e5',
+      accentDark: '#818cf8',
+      body: '<circle class="ink" cx="16" cy="16" r="10.8" stroke-width="2"/><circle class="acc" cx="16" cy="16" r="6.1" stroke-width="2.1"/><circle class="dot" cx="16" cy="16" r="2.2"/>'
+    },
+    '/contact/': {
+      accentLight: '#0284c7',
+      accentDark: '#38bdf8',
+      body: '<rect class="ink" x="4.8" y="8" width="22.4" height="16" rx="3.4" stroke-width="2.2"/><path class="acc" d="M6.2 10l9.8 7.4L25.8 10" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'
+    }
+  };
+
+  function buildDynamicFaviconHref(routePath) {
+    const spec = FAVICON_SPECS[routePath] || FAVICON_SPECS['/'];
+    const svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">' +
+      '<style>' +
+      '.ink{stroke:#1d1d1f;fill:none}' +
+      '.acc{stroke:' + spec.accentLight + ';fill:none}' +
+      '.dot{fill:' + spec.accentLight + '}' +
+      '@media(prefers-color-scheme:dark){' +
+      '.ink{stroke:#f5f5f7}' +
+      '.acc{stroke:' + spec.accentDark + '}' +
+      '.dot{fill:' + spec.accentDark + '}' +
+      '}' +
+      '</style>' +
+      spec.body +
+      '</svg>';
+    return 'data:image/svg+xml,' + encodeURIComponent(svg);
+  }
+
+  function applyDynamicFavicon(routePath) {
+    if (!document.head) return;
+    document.head
+      .querySelectorAll('link[rel="icon"], link[rel="shortcut icon"], link[rel="alternate icon"]')
+      .forEach((el) => el.remove());
+    const link = document.createElement('link');
+    link.rel = 'icon';
+    link.type = 'image/svg+xml';
+    link.id = 'tomorrow-dynamic-favicon';
+    link.href = buildDynamicFaviconHref(routePath);
+    document.head.appendChild(link);
+  }
+
   function ensureViewTransitionStyles() {
     if (document.getElementById(VT_STYLE_ID)) return;
     const style = document.createElement('style');
@@ -1731,6 +1806,7 @@
       document.documentElement.classList.add('is-embedded');
     }
 
+    applyDynamicFavicon(currentRoute);
     ensureViewTransitionStyles();
     ensureStandaloneBackdrop(currentRoute);
 
