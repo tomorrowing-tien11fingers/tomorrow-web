@@ -5,6 +5,7 @@
   const BACKDROP_STYLE_ID = 'tomorrow-standalone-backdrop-style';
   const VT_STYLE_ID = 'tomorrow-shell-vt-style';
   const LANG_COMPAT_STYLE_ID = 'tomorrow-shell-lang-compat-style';
+  const THEME_COMPAT_STYLE_ID = 'tomorrow-shell-theme-compat-style';
   const LANG_STORAGE_KEY = 'tomorrow_shell_lang_v1';
   const SANCTUARY_LANG_KEY = 'tomorrow_lang';
   const COUNTDOWN_LANG_KEY = 'tomorrow_countdown_lang_v1';
@@ -349,6 +350,22 @@
     style.textContent = `
       html.tomorrow-shell-mounted #lang-toggle-btn,
       html.tomorrow-shell-mounted .lang-switch {
+        display: none !important;
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  function ensureHiddenDuplicateThemeControls() {
+    if (document.getElementById(THEME_COMPAT_STYLE_ID)) return;
+    const style = document.createElement('style');
+    style.id = THEME_COMPAT_STYLE_ID;
+    style.textContent = `
+      html.tomorrow-shell-mounted:not(.tomorrow-shell-fullscreen) #theme-toggle-btn,
+      html.tomorrow-shell-mounted:not(.tomorrow-shell-fullscreen) .theme-toggle {
+        display: none !important;
+      }
+      html.tomorrow-shell-mounted:not(.tomorrow-shell-fullscreen) .top-meta-bar:not(:has(.status-pill:not([style*="display: none"]))) {
         display: none !important;
       }
     `;
@@ -1692,10 +1709,11 @@
 
     const basePrefix = detectBasePrefix();
     const currentRoute = normalizeRoutePath(window.location.pathname, basePrefix);
-    const pageOwnsTheme = Boolean(detectPageOwnedThemeControl());
+    const pageThemeEl = detectPageOwnedThemeControl();
 
     document.documentElement.classList.add('tomorrow-shell-mounted');
     ensureHiddenDuplicateLangControls();
+    ensureHiddenDuplicateThemeControls();
 
     let currentLang = syncAllLangStorage(detectInitialLang());
     let currentTabs = FALLBACK_TABS;
@@ -1749,6 +1767,9 @@
     }
 
     const isFullscreenFixed = syncLayoutCompatibility();
+    if (isFullscreenFixed) {
+      document.documentElement.classList.add('tomorrow-shell-fullscreen');
+    }
 
     const host = document.createElement('div');
     host.id = HOST_ID;
@@ -1815,13 +1836,10 @@
     langBtn.className = 'pill-btn';
     utilGroup.appendChild(langBtn);
 
-    let themeBtn = null;
-    if (!pageOwnsTheme) {
-      themeBtn = document.createElement('button');
-      themeBtn.type = 'button';
-      themeBtn.className = 'pill-btn icon-only';
-      utilGroup.appendChild(themeBtn);
-    }
+    const themeBtn = document.createElement('button');
+    themeBtn.type = 'button';
+    themeBtn.className = 'pill-btn icon-only';
+    utilGroup.appendChild(themeBtn);
 
     capsule.appendChild(brandLink);
     capsule.appendChild(leftDivider);
@@ -1892,6 +1910,13 @@
       sheetLangPills.appendChild(opt);
     });
     sheetHeaderActions.appendChild(sheetLangPills);
+
+    const sheetThemeBtn = document.createElement('button');
+    sheetThemeBtn.type = 'button';
+    sheetThemeBtn.className = 'pill-btn icon-only';
+    sheetThemeBtn.style.width = '28px';
+    sheetThemeBtn.style.height = '28px';
+    sheetHeaderActions.appendChild(sheetThemeBtn);
 
     const sheetCloseBtn = document.createElement('button');
     sheetCloseBtn.type = 'button';
@@ -2143,13 +2168,59 @@
     function syncThemeIcon() {
       const dark = resolveDarkTheme() === 'dark';
       host.setAttribute('data-theme', dark ? 'dark' : 'light');
-      if (!themeBtn) return;
       const t = UI_STRINGS[currentLang] || UI_STRINGS.vi;
-      themeBtn.setAttribute('aria-label', t.themeToggle);
-      themeBtn.title = t.themeToggle;
-      themeBtn.innerHTML = dark
+      const svg = dark
         ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>'
         : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
+      [themeBtn, sheetThemeBtn].forEach((el) => {
+        if (!el) return;
+        el.setAttribute('aria-label', t.themeToggle);
+        el.title = t.themeToggle;
+        el.innerHTML = svg;
+      });
+    }
+
+    let suppressThemeSync = false;
+    function setGlobalTheme(nextTheme, opts = {}) {
+      const normalized = nextTheme === 'dark' ? 'dark' : 'light';
+      safeStorageSet(THEME_STORAGE_KEY, normalized);
+      const currentAttr = document.documentElement.getAttribute('data-theme');
+      const livePageBtn = detectPageOwnedThemeControl() || pageThemeEl;
+
+      if (livePageBtn && currentAttr !== normalized && !suppressThemeSync) {
+        suppressThemeSync = true;
+        try {
+          livePageBtn.click();
+        } finally {
+          suppressThemeSync = false;
+        }
+      }
+
+      if (document.documentElement.getAttribute('data-theme') !== normalized) {
+        document.documentElement.setAttribute('data-theme', normalized);
+      }
+
+      if (opts.notifyPage !== false) {
+        window.dispatchEvent(
+          new CustomEvent('tomorrow:theme-change', {
+            detail: { theme: normalized }
+          })
+        );
+      }
+      syncThemeIcon();
+    }
+
+    if (pageThemeEl) {
+      pageThemeEl.addEventListener('click', () => {
+        if (suppressThemeSync) return;
+        window.setTimeout(() => {
+          const cur = document.documentElement.getAttribute('data-theme');
+          if (cur === 'dark' || cur === 'light') {
+            safeStorageSet(THEME_STORAGE_KEY, cur);
+          }
+          syncThemeIcon();
+        }, 30);
+      });
     }
 
     function renderSheetSubTabs() {
@@ -2348,14 +2419,23 @@
       setGlobalLanguage(next, { notifyPage: true });
     });
 
-    if (themeBtn) {
-      themeBtn.addEventListener('click', () => {
+    [themeBtn, sheetThemeBtn].forEach((btnEl) => {
+      if (!btnEl) return;
+      btnEl.addEventListener('click', () => {
         playShellTap(600);
         const next = resolveDarkTheme() === 'dark' ? 'light' : 'dark';
-        document.documentElement.setAttribute('data-theme', next);
-        safeStorageSet(THEME_STORAGE_KEY, next);
-        syncThemeIcon();
+        setGlobalTheme(next, { notifyPage: true });
       });
+    });
+
+    // Apply saved global theme across pages on mount
+    const savedGlobalTheme = safeStorageGet(THEME_STORAGE_KEY);
+    if (savedGlobalTheme === 'dark' || savedGlobalTheme === 'light') {
+      window.setTimeout(() => {
+        if (document.documentElement.getAttribute('data-theme') !== savedGlobalTheme) {
+          setGlobalTheme(savedGlobalTheme, { notifyPage: true, fromBoot: true });
+        }
+      }, 60);
     }
 
     [mobileRouteBtn, tabletMoreBtn, floatMenuBtn].forEach((btn) => {

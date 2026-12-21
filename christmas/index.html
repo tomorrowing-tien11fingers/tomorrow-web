@@ -693,11 +693,11 @@
         <h1 class="welcome-title" id="welcomeTitle">Giáng Sinh An Lành</h1>
         <div class="welcome-countdown" id="welcomeCountdown">🎄 Đang tính đếm ngược...</div>
         <div class="welcome-actions">
-          <button id="startBtn" class="start-play-btn" type="button" aria-label="Bật nhạc và khám phá">
+          <button id="startBtn" class="start-play-btn" type="button" aria-label="Khám phá">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11.02-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14z"></path>
             </svg>
-            <span id="startBtnLabel">Bật nhạc &amp; Khám phá</span>
+            <span id="startBtnLabel">Khám phá</span>
           </button>
           <button id="quietBtn" class="quiet-enter-btn" type="button">Ngắm lặng lẽ</button>
         </div>
@@ -921,7 +921,8 @@
       const camera = new THREE.PerspectiveCamera(FOV_DEG, 1, 0.5, 280);
 
       const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      const maxDpr = window.innerWidth < 768 ? 1.25 : 1.5;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -935,9 +936,9 @@
         const vFovHalf = (FOV_DEG * 0.5) * (Math.PI / 180);
         const tanV = Math.tan(vFovHalf);
         const tanH = tanV * aspect;
-        const halfHeight = 16.0;
-        const halfWidth = 15.8;
-        return clamp(Math.max(halfHeight / tanV, halfWidth / tanH), 34, 84);
+        const halfHeight = 23.0;
+        const halfWidth = 24.8;
+        return clamp(Math.max(halfHeight / tanV, halfWidth / tanH), 46, 134);
       }
 
       function createVoxelBevelTexture() {
@@ -1004,11 +1005,11 @@
       const dirLight = new THREE.DirectionalLight(0xfff6e5, 1.25);
       dirLight.position.set(18, 34, 16);
       dirLight.castShadow = true;
-      dirLight.shadow.mapSize.width = 2048;
-      dirLight.shadow.mapSize.height = 2048;
+      dirLight.shadow.mapSize.width = 1024;
+      dirLight.shadow.mapSize.height = 1024;
       dirLight.shadow.camera.near = 6;
       dirLight.shadow.camera.far = 85;
-      const dCam = 21;
+      const dCam = 36;
       dirLight.shadow.camera.left = -dCam;
       dirLight.shadow.camera.right = dCam;
       dirLight.shadow.camera.top = dCam;
@@ -1228,43 +1229,65 @@
         emissiveVoxels.length = 0;
         occupied.clear();
 
-        // A. FLOATING VOXEL SNOWY ISLAND (ISLAND_R = 12.6)
-        const ISLAND_R = 12.6;
-        for (let y = -5; y <= 0; y++) {
+        // A. FLOATING VOXEL SNOWY ISLAND (SPACIOUS 3-ZONE WINTER METROPOLIS: ISLAND_R = 32.0)
+        const ISLAND_R = 32.0;
+        for (let y = -7; y <= 0; y++) {
           const depth = -y;
-          const maxR = ISLAND_R - depth * 1.52;
-          for (let x = -13; x <= 13; x++) {
-            for (let z = -13; z <= 13; z++) {
+          const maxR = ISLAND_R - depth * 2.55;
+          const isDeepRock = y <= -2;
+          const step = isDeepRock ? 2 : 1;
+          const bSize = isDeepRock ? 2.02 : 1.0;
+          const bound = Math.ceil(maxR) + 2;
+          for (let x = -bound; x <= bound; x += step) {
+            for (let z = -bound; z <= bound; z += step) {
               const dist = Math.hypot(x, z);
-              const organicEdge = Math.sin(x * 0.52) * 0.65 + Math.cos(z * 0.52) * 0.65;
-              if (dist > maxR + organicEdge * 0.55) continue;
+              const organicEdge = Math.sin(x * 0.24) * 1.15 + Math.cos(z * 0.24) * 1.15;
+              if (dist > maxR + organicEdge * 0.72) continue;
 
-              const isShell = (y === 0) || (dist > maxR - 1.7) || (y === -5);
+              const isShell = (y === 0) || (dist > maxR - (isDeepRock ? 3.2 : 1.9)) || (y === -7);
               if (!isShell) continue;
 
-              // Frozen shimmering ice pond at (1.6, 9.7) — cleanly outside railway
+              // Frozen shimmering inner ice pond at (1.6, 9.7) - cleanly outside railway
               const pondDist = Math.hypot(x - 1.6, z - 9.7);
-              if (y === 0 && pondDist < 2.05) {
+              if (y === 0 && pondDist < 2.2) {
                 addVoxel(glossyVoxels, x, 0.05, z, rand() > 0.35 ? 0x8be2ff : 0xbef5ff, 1.35 + pondDist * 0.08, {
                   variance: 0.02, sy: 0.94, flyY: -4.5, swirlRad: 1.2, radialFly: 0.4
                 });
                 continue;
               }
 
-              let color = 0xf2f8ff;
-              if (y === 0) {
-                color = rand() > 0.35 ? 0xf5faff : 0xe4f0fc;
-              } else if (y === -1) {
-                color = dist > maxR - 1.2 ? 0x5c8f47 : 0x7c5436;
-              } else if (y === -2) {
-                color = rand() > 0.25 ? 0x785032 : 0x69452a;
-              } else {
-                color = rand() > 0.4 ? 0x7a8594 : 0x626d7c;
+              // Grand Outer Frozen Skating Canal Plaza at (-11.8, 22.8)
+              const canalDist = Math.hypot((x + 11.8) * 0.72, z - 22.8);
+              if (y === 0 && canalDist < 3.4) {
+                addVoxel(glossyVoxels, x, 0.05, z, rand() > 0.35 ? 0x8be2ff : 0xc4f7ff, 1.85 + canalDist * 0.05, {
+                  variance: 0.02, sy: 0.94, flyY: -4.5, swirlRad: 1.1, radialFly: 0.4
+                });
+                continue;
               }
 
-              const delay = 0.08 + (y + 5) * 0.19 + (dist / ISLAND_R) * 0.48 + rand() * 0.1;
+              let color = 0xf2f8ff;
+              if (y === 0) {
+                const ang = Math.atan2(z, x);
+                const onOldTownRing = dist >= 8.0 && dist <= 8.9 && Math.abs(Math.sin(ang * 14)) > 0.22;
+                const onMidtownAve = dist >= 12.8 && dist <= 14.0 && Math.abs(Math.sin(ang * 22)) > 0.18;
+                const onOuterBlvd = dist >= 20.6 && dist <= 21.9 && Math.abs(Math.sin(ang * 28)) > 0.16;
+                const onCrossAve = (Math.abs(x) <= 0.95 || Math.abs(z) <= 0.95) && dist >= 8.6 && dist <= 27.6;
+                if (onOldTownRing || onMidtownAve || onOuterBlvd || onCrossAve) {
+                  color = rand() > 0.42 ? 0xd5deea : 0xc4cfde;
+                } else {
+                  color = rand() > 0.35 ? 0xf5faff : 0xe4f0fc;
+                }
+              } else if (y === -1) {
+                color = dist > maxR - 1.4 ? 0x5c8f47 : 0x7c5436;
+              } else if (y === -2 || y === -3) {
+                color = rand() > 0.28 ? 0x785032 : 0x654128;
+              } else {
+                color = rand() > 0.4 ? 0x7a8594 : 0x5e6978;
+              }
+
+              const delay = 0.06 + (y + 7) * 0.14 + (dist / ISLAND_R) * 0.72 + rand() * 0.08;
               addVoxel(solidVoxels, x, y, z, color, delay, {
-                variance: 0.03, flyY: -5.5, swirlRad: 1.6, radialFly: 0.65
+                variance: 0.03, sx: bSize, sy: 1.02, sz: bSize, flyY: -6.2, swirlRad: 1.35, radialFly: 0.52
               });
             }
           }
@@ -1289,12 +1312,32 @@
           });
         }
 
-        // C. MINI SNOWY PINE TREES AROUND THE RIM
+        // C. MINI SNOWY PINE TREES (SPACIOUS PARKLAND & OUTER CLIFF FOREST)
         const miniPines = [
-          { x: -9.2, z: -4.8, scale: 1.05, delay: 2.0 },
-          { x: -1.8, z: -9.8, scale: 0.95, delay: 2.2 },
-          { x:  9.4, z:  3.6, scale: 0.98, delay: 2.4 },
-          { x: -9.8, z:  0.4, scale: 0.85, delay: 2.55 }
+          // Zone 1 & 2 inner/midtown accents
+          { x: -10.8, z: -4.2, scale: 1.05, delay: 2.0 },
+          { x: -2.6,  z: -10.8, scale: 0.98, delay: 2.15 },
+          { x: 10.6,  z:  4.0, scale: 1.0,  delay: 2.3 },
+          { x: -11.4, z:  1.4, scale: 0.92, delay: 2.45 },
+          { x: 17.6,  z: -3.6, scale: 1.06, delay: 2.6 },
+          { x: -18.0, z: -1.8, scale: 1.0,  delay: 2.72 },
+          { x:  8.4,  z: -17.2, scale: 1.08, delay: 2.84 },
+          { x: -8.6,  z: 16.4, scale: 0.96, delay: 2.94 },
+          // Zone 3 grand outer park forest
+          { x: 27.6,  z: -5.2, scale: 1.2,  delay: 3.1 },
+          { x: 27.4,  z:  5.8, scale: 1.12, delay: 3.18 },
+          { x: 21.8,  z: 19.6, scale: 1.18, delay: 3.24 },
+          { x: 13.8,  z: 25.4, scale: 1.08, delay: 3.3 },
+          { x: -22.2, z: 18.8, scale: 1.16, delay: 3.36 },
+          { x: -27.8, z:  6.8, scale: 1.12, delay: 3.42 },
+          { x: -28.0, z: -4.2, scale: 1.22, delay: 3.48 },
+          { x: -15.6, z: -25.0, scale: 1.16, delay: 3.54 },
+          { x: 14.4,  z: -24.8, scale: 1.2,  delay: 3.6 },
+          { x: 26.8,  z: -16.4, scale: 1.1,  delay: 3.66 },
+          { x: -5.2,  z: -27.6, scale: 1.08, delay: 3.72 },
+          { x:  5.4,  z: 27.2, scale: 1.12, delay: 3.78 },
+          { x: -20.8, z: 12.2, scale: 1.05, delay: 3.84 },
+          { x: 24.4,  z: 12.6, scale: 1.14, delay: 3.9 }
         ];
         miniPines.forEach((mp) => {
           const s = mp.scale;
@@ -1324,13 +1367,24 @@
           });
         });
 
-        // D. 3 GLOWING VICTORIAN LAMP POSTS (OUTSIDE TRACK)
+        // D. 14 VICTORIAN CITY LAMP POSTS (INNER SQUARE + MIDTOWN + GRAND BOULEVARD)
         const lampCoords = [
-          { x:  8.5, z:  0.2, delay: 2.45 },
-          { x: -5.0, z:  7.6, delay: 2.65 },
-          { x:  3.8, z: -8.3, delay: 2.85 }
+          { x:  8.6, z:  0.2, delay: 2.45 },
+          { x: -5.4, z:  8.2, delay: 2.62 },
+          { x:  4.2, z: -8.6, delay: 2.78 },
+          { x: -12.6, z: -2.2, delay: 2.92 },
+          { x: 13.8, z:  6.4, delay: 3.04 },
+          { x: -3.0, z: 13.6, delay: 3.16 },
+          { x: 20.8, z:  0.4, delay: 3.28 },
+          { x: -20.8, z: 0.4, delay: 3.36 },
+          { x:  0.4, z: 20.8, delay: 3.44 },
+          { x:  0.4, z: -20.8, delay: 3.52 },
+          { x: 15.2, z: -15.2, delay: 3.6 },
+          { x: -15.2, z: 15.2, delay: 3.68 },
+          { x: 15.4, z: 15.6, delay: 3.76 },
+          { x: -15.6, z: -15.6, delay: 3.84 }
         ];
-        lampCoords.forEach((lp) => {
+        lampCoords.forEach((lp, lpIdx) => {
           addVoxel(solidVoxels, lp.x, 1.0, lp.z, 0x262d38, lp.delay, { allowOverlap: true, sx: 0.65, sy: 0.45, sz: 0.65 });
           for (let y = 1.6; y <= 3.8; y += 0.7) {
             addVoxel(solidVoxels, lp.x, y, lp.z, 0x1f2630, lp.delay + 0.12, { allowOverlap: true, sx: 0.26, sy: 0.72, sz: 0.26 });
@@ -1341,10 +1395,13 @@
           addVoxel(solidVoxels, lp.x, 4.94, lp.z, 0x1f2630, lp.delay + 0.34, { allowOverlap: true, sx: 0.86, sy: 0.22, sz: 0.86 });
           addVoxel(solidVoxels, lp.x, 5.12, lp.z, 0xf2f8ff, lp.delay + 0.38, { allowOverlap: true, sx: 0.72, sy: 0.16, sz: 0.72 });
 
-          const pl = new THREE.PointLight(0xffd275, 0, 12, 1.7);
-          pl.position.set(lp.x, 4.6, lp.z);
-          scene.add(pl);
-          lampLights.push({ light: pl, delay: lp.delay + 0.3 });
+          // Keep only 2 district PointLights for smooth 60fps shader cost; all 14 lamps keep glow halos
+          if (lpIdx === 0 || lpIdx === 6) {
+            const pl = new THREE.PointLight(0xffd275, 0, 26, 1.5);
+            pl.position.set(lp.x, 5.2, lp.z);
+            scene.add(pl);
+            lampLights.push({ light: pl, delay: lp.delay + 0.3 });
+          }
 
           const hl = makeGlowSprite(0xffd875, 0.01, 0.78);
           hl.position.set(lp.x, 4.5, lp.z);
@@ -1438,6 +1495,235 @@
             allowOverlap: true, sx: 0.85, sy: 1.0, sz: 0.85, variance: 0.04
           });
         }
+
+        // G2. WINTER CHRISTMAS CITY - ZONE 2 (MIDTOWN: CLOCK TOWER, SHOPS & PLAZA)
+        // 1) Grand Clock Tower at (-14.2, -10.4)
+        const twX = -14.2, twZ = -10.4, twD = 2.75;
+        for (let dy = 0; dy < 9; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            for (let dz = -1; dz <= 1; dz++) {
+              const isShell = Math.abs(dx) === 1 || Math.abs(dz) === 1 || dy === 0 || dy === 8;
+              if (!isShell) continue;
+              const isClockFace = (dy === 6) && ((dx === 0 && dz === 1) || (dx === 1 && dz === 0));
+              const isLowerWin = (dy === 3) && (dx === 0 && dz === 1);
+              if (isClockFace || isLowerWin) {
+                addVoxel(emissiveVoxels, twX + dx, 1 + dy, twZ + dz, isClockFace ? 0xffe8a0 : 0xffca57, twD + dy * 0.14 + 0.3, {
+                  allowOverlap: true, exactColor: true, isWindow: true
+                });
+              } else {
+                const col = dy === 0 ? 0x6b7280 : (dy % 2 === 0 ? 0xc77d63 : 0xb56c54);
+                addVoxel(solidVoxels, twX + dx, 1 + dy, twZ + dz, col, twD + dy * 0.14, {
+                  allowOverlap: true, variance: 0.03, flyY: 5.5
+                });
+              }
+            }
+          }
+        }
+        // Clock Tower snowy steeple spire
+        [
+          { y: 10, r: 1.5, col: 0x334155 },
+          { y: 11, r: 1.1, col: 0xf4f9ff },
+          { y: 12, r: 0.7, col: 0x334155 },
+          { y: 13, r: 0.3, col: 0xf4f9ff }
+        ].forEach((sp, sIdx) => {
+          const b = Math.ceil(sp.r);
+          for (let dx = -b; dx <= b; dx++) {
+            for (let dz = -b; dz <= b; dz++) {
+              if (Math.hypot(dx, dz) > sp.r) continue;
+              addVoxel(solidVoxels, twX + dx * 0.9, sp.y, twZ + dz * 0.9, sp.col, twD + 1.4 + sIdx * 0.16, {
+                allowOverlap: true, sx: 0.92, sy: 1.0, sz: 0.92, variance: 0.02
+              });
+            }
+          }
+        });
+        addVoxel(glossyVoxels, twX, 14.0, twZ, 0xffd24c, twD + 2.1, {
+          allowOverlap: true, exactColor: true, sx: 0.42, sy: 0.95, sz: 0.42
+        });
+
+        // Helper for charming 2-story Alpine Townhouses
+        function addTownhouse(cx, cz, wallHex1, wallHex2, awningHex1, awningHex2, delayBase, heightFloors = 4) {
+          for (let dy = 0; dy < heightFloors; dy++) {
+            for (let dx = -1; dx <= 1; dx++) {
+              for (let dz = -1; dz <= 1; dz++) {
+                const isShell = Math.abs(dx) === 1 || Math.abs(dz) === 1;
+                if (!isShell) continue;
+                const isWin = (dy === 1 || dy === 3) && (dz === 1 && dx === 0 || dx === -1 && dz === 0 || dx === 1 && dz === 0);
+                if (isWin) {
+                  addVoxel(emissiveVoxels, cx + dx, 1 + dy, cz + dz, 0xffd275, delayBase + dy * 0.16 + 0.35, {
+                    allowOverlap: true, exactColor: true, isWindow: true
+                  });
+                } else {
+                  const col = (dy === 0) ? 0x64748b : (dy % 2 === 0 ? wallHex1 : wallHex2);
+                  addVoxel(solidVoxels, cx + dx, 1 + dy, cz + dz, col, delayBase + dy * 0.16, {
+                    allowOverlap: true, variance: 0.025, flyY: 5.0
+                  });
+                }
+              }
+            }
+          }
+          // Striped festive front awning
+          for (let dx = -1; dx <= 1; dx++) {
+            addVoxel(solidVoxels, cx + dx, 2.25, cz + 1.55, Math.abs(dx) % 2 === 0 ? awningHex1 : awningHex2, delayBase + 0.55, {
+              allowOverlap: true, exactColor: true, sx: 0.98, sy: 0.32, sz: 0.82
+            });
+          }
+          // Snowy gable roof
+          for (let r = 0; r < 2; r++) {
+            const ry = 1 + heightFloors + r;
+            const halfW = 1 - r;
+            for (let dx = -halfW - 1; dx <= halfW + 1; dx++) {
+              for (let dz = -1.5; dz <= 1.5; dz += 1) {
+                const isEdge = Math.abs(dx) === halfW + 1;
+                addVoxel(solidVoxels, cx + dx, ry, cz + dz, isEdge ? 0x475569 : 0xf4f9ff, delayBase + 0.85 + r * 0.18, {
+                  allowOverlap: true, variance: 0.02, sy: isEdge ? 0.82 : 1.0
+                });
+              }
+            }
+          }
+          addVoxel(solidVoxels, cx, heightFloors + 2.75, cz, 0xf7fbff, delayBase + 1.25, {
+            allowOverlap: true, sx: 1.05, sy: 0.55, sz: 3.1, variance: 0.015
+          });
+        }
+
+        // 2) Bakery & Sweet Shop Townhouse at (16.4, 3.0)
+        addTownhouse(16.4, 3.0, 0xe8d8c4, 0xd8bfa3, 0xd6243a, 0xf8fafc, 3.1, 5);
+        // 3) Blue Nordic Toy Emporium at (-16.6, 6.2)
+        addTownhouse(-16.6, 6.2, 0x7ca2c4, 0x6289ad, 0x1e8f5a, 0xf8fafc, 3.4, 5);
+        // 4) Cocoa Cafe Cottage at (10.6, 15.0)
+        addTownhouse(10.6, 15.0, 0x8ea88d, 0x749073, 0xd97706, 0xfff8e7, 3.7, 4);
+
+        // 5) Two Festive Winter Market Stalls near Midtown Plaza
+        function addMarketStall(mx, mz, roofA, roofB, delayBase) {
+          for (let dx = -1; dx <= 1; dx++) {
+            addVoxel(solidVoxels, mx + dx, 1.0, mz, 0x7a4e2c, delayBase, { allowOverlap: true, sx: 0.96, sy: 0.9, sz: 0.85 });
+            addVoxel(solidVoxels, mx + dx, 2.55, mz, dx % 2 === 0 ? roofA : roofB, delayBase + 0.25, { allowOverlap: true, exactColor: true, sx: 1.0, sy: 0.34, sz: 1.35 });
+          }
+          addVoxel(solidVoxels, mx - 1.2, 1.75, mz, 0x5c381c, delayBase + 0.14, { allowOverlap: true, sx: 0.22, sy: 1.6, sz: 0.22 });
+          addVoxel(solidVoxels, mx + 1.2, 1.75, mz, 0x5c381c, delayBase + 0.14, { allowOverlap: true, sx: 0.22, sy: 1.6, sz: 0.22 });
+          addVoxel(glossyVoxels, mx, 1.62, mz, 0xffd24c, delayBase + 0.34, { allowOverlap: true, exactColor: true, sx: 0.42, sy: 0.42, sz: 0.42 });
+          addVoxel(glossyVoxels, mx - 0.55, 1.6, mz, 0xe82a44, delayBase + 0.38, { allowOverlap: true, exactColor: true, sx: 0.34, sy: 0.38, sz: 0.34 });
+        }
+        addMarketStall(-6.8, 13.8, 0xd6243a, 0xffffff, 3.85);
+        addMarketStall(2.8, -14.8, 0x1e8f5a, 0xf6c945, 4.0);
+
+        // 6) Cute 2nd Mini Snowman near Toy Emporium
+        const msmX = -12.6, msmZ = 9.4, msmD = 3.6;
+        addVoxel(solidVoxels, msmX, 1.1, msmZ, 0xf5faff, msmD, { allowOverlap: true, sx: 1.15, sy: 1.1, sz: 1.15, variance: 0.015 });
+        addVoxel(solidVoxels, msmX, 2.0, msmZ, 0xf7fbff, msmD + 0.16, { allowOverlap: true, sx: 0.85, sy: 0.82, sz: 0.85, variance: 0.015 });
+        addVoxel(solidVoxels, msmX, 1.62, msmZ, 0x2563eb, msmD + 0.12, { allowOverlap: true, exactColor: true, sx: 0.96, sy: 0.2, sz: 0.96 });
+        addVoxel(solidVoxels, msmX + 0.38, 1.98, msmZ + 0.38, 0xf97316, msmD + 0.26, { allowOverlap: true, exactColor: true, sx: 0.18, sy: 0.18, sz: 0.42 });
+
+        // G3. OUTER METROPOLIS RING - ZONE 3 (SPACIOUS BOULEVARD, CATHEDRAL, STATION, ARCHWAY, 10 TOWNHOUSES)
+        // 7) Grand Twin-Spire Winter Cathedral at (0, -25.4)
+        const catX = 0, catZ = -25.4, catD = 4.25;
+        for (let dy = 0; dy < 5; dy++) {
+          for (let dx = -3; dx <= 3; dx++) {
+            for (let dz = -2; dz <= 2; dz++) {
+              const isShell = Math.abs(dx) === 3 || Math.abs(dz) === 2;
+              if (!isShell) continue;
+              const isRose = (dz === 2 && dx === 0 && dy >= 2 && dy <= 3);
+              const isSideWin = (Math.abs(dx) === 3 && Math.abs(dz) <= 1 && dy === 2);
+              const isDoor = (dz === 2 && Math.abs(dx) <= 1 && dy <= 1);
+              if (isRose || isSideWin) {
+                addVoxel(emissiveVoxels, catX + dx, 1 + dy, catZ + dz, isRose ? 0xffe49e : 0xffca6b, catD + dy * 0.16 + 0.35, {
+                  allowOverlap: true, exactColor: true, isWindow: true
+                });
+              } else if (isDoor) {
+                addVoxel(solidVoxels, catX + dx, 1 + dy, catZ + dz, 0x4b2f1b, catD + dy * 0.14, { allowOverlap: true, variance: 0.02 });
+              } else {
+                addVoxel(solidVoxels, catX + dx, 1 + dy, catZ + dz, dy === 0 ? 0x64748b : (dy % 2 === 0 ? 0xe7dfd5 : 0xd6cabd), catD + dy * 0.15, {
+                  allowOverlap: true, variance: 0.025, flyY: 5.5
+                });
+              }
+            }
+          }
+        }
+        // Vaulted snow roof
+        for (let r = 0; r < 3; r++) {
+          const halfD = 2 - r;
+          for (let dx = -3; dx <= 3; dx++) {
+            for (let dz = -halfD; dz <= halfD; dz++) {
+              addVoxel(solidVoxels, catX + dx, 6 + r, catZ + dz, Math.abs(dz) === halfD ? 0x334155 : 0xf4f9ff, catD + 0.85 + r * 0.16, {
+                allowOverlap: true, variance: 0.02
+              });
+            }
+          }
+        }
+        // Twin Spires
+        [-3, 3].forEach((sxOff) => {
+          for (let dy = 0; dy < 4; dy++) {
+            addVoxel(solidVoxels, catX + sxOff, 6 + dy, catZ + 1.5, dy % 2 === 0 ? 0xe7dfd5 : 0xcfbda9, catD + 1.2 + dy * 0.12, {
+              allowOverlap: true, sx: 1.5, sy: 1.0, sz: 1.5, variance: 0.02
+            });
+          }
+          addVoxel(solidVoxels, catX + sxOff, 10.6, catZ + 1.5, 0x334155, catD + 1.75, { allowOverlap: true, sx: 1.25, sy: 1.2, sz: 1.25 });
+          addVoxel(solidVoxels, catX + sxOff, 11.7, catZ + 1.5, 0xf5faff, catD + 1.9, { allowOverlap: true, sx: 0.85, sy: 1.1, sz: 0.85 });
+          addVoxel(glossyVoxels, catX + sxOff, 12.8, catZ + 1.5, 0xffd24c, catD + 2.05, { allowOverlap: true, exactColor: true, sx: 0.34, sy: 1.0, sz: 0.34 });
+        });
+
+        // 8) Central Train Station Hall at (22.8, -11.4)
+        const stX = 22.8, stZ = -11.4, stD = 4.4;
+        for (let dy = 0; dy < 4; dy++) {
+          for (let dx = -2; dx <= 2; dx++) {
+            for (let dz = -2; dz <= 2; dz++) {
+              const isShell = Math.abs(dx) === 2 || Math.abs(dz) === 2;
+              if (!isShell) continue;
+              const isWin = dy === 2 && (Math.abs(dx) === 1 || Math.abs(dz) === 1);
+              if (isWin) {
+                addVoxel(emissiveVoxels, stX + dx, 1 + dy, stZ + dz, 0xffd275, stD + dy * 0.14 + 0.3, {
+                  allowOverlap: true, exactColor: true, isWindow: true
+                });
+              } else {
+                addVoxel(solidVoxels, stX + dx, 1 + dy, stZ + dz, dy === 0 ? 0x525d6b : 0x9b4840, stD + dy * 0.14, {
+                  allowOverlap: true, variance: 0.025
+                });
+              }
+            }
+          }
+        }
+        for (let r = 0; r < 2; r++) {
+          for (let dx = -2.4; dx <= 2.4; dx += 0.96) {
+            for (let dz = -2 + r; dz <= 2 - r; dz++) {
+              addVoxel(solidVoxels, stX + dx, 5 + r, stZ + dz, r === 0 ? 0x3b4859 : 0xf4f9ff, stD + 0.72 + r * 0.18, {
+                allowOverlap: true, variance: 0.02
+              });
+            }
+          }
+        }
+        addVoxel(solidVoxels, stX, 6.75, stZ, 0xf7fbff, stD + 1.0, { allowOverlap: true, sx: 5.2, sy: 0.55, sz: 1.2 });
+
+        // 9) Grand South Entrance Brick Archway at (0, 25.0)
+        const arX = 0, arZ = 25.0, arD = 4.15;
+        [-2.2, 2.2].forEach((px) => {
+          for (let dy = 0; dy < 4; dy++) {
+            addVoxel(solidVoxels, arX + px, 1 + dy, arZ, dy % 2 === 0 ? 0xa33b3b : 0x8d3030, arD + dy * 0.12, {
+              allowOverlap: true, sx: 1.2, sy: 1.0, sz: 1.2, variance: 0.02
+            });
+          }
+        });
+        for (let dx = -2.4; dx <= 2.4; dx += 0.8) {
+          addVoxel(solidVoxels, arX + dx, 5.2, arZ, 0xa33b3b, arD + 0.65, { allowOverlap: true, sx: 0.9, sy: 0.95, sz: 1.25 });
+          addVoxel(solidVoxels, arX + dx, 5.9, arZ, 0xf5faff, arD + 0.78, { allowOverlap: true, sx: 0.88, sy: 0.35, sz: 1.3 });
+        }
+        addVoxel(glossyVoxels, arX, 6.45, arZ, 0xffd24c, arD + 0.95, { allowOverlap: true, exactColor: true, sx: 0.75, sy: 0.75, sz: 0.4 });
+
+        // 10) Ten Spaciously Arranged Outer-Boulevard Alpine Townhouses (varied heights 4-7 stories!)
+        addTownhouse( 24.4,  1.6, 0xd8a79c, 0xc48e82, 0xd6243a, 0xffffff, 4.15, 6);
+        addTownhouse( 23.6, 10.6, 0x94b49f, 0x7a9a86, 0xe6a825, 0xfff8e7, 4.4, 5);
+        addTownhouse( 17.6, 19.4, 0xe3d1a8, 0xd1bc8d, 0x1e8f5a, 0xffffff, 4.6, 6);
+        addTownhouse(  8.8, 24.2, 0xa992b3, 0x8f7899, 0xd6243a, 0xf8fafc, 4.8, 4);
+        addTownhouse(-24.4,  3.2, 0x7da6b8, 0x628b9e, 0xd97706, 0xffffff, 4.25, 7);
+        addTownhouse(-22.8, 13.4, 0xe8cab1, 0xd5b296, 0x2563eb, 0xffffff, 4.5, 5);
+        addTownhouse(-23.0, -4.6, 0xb8c4cc, 0x9caab3, 0xc92a3e, 0xf8fafc, 4.7, 6);
+        addTownhouse(-11.2, -23.0, 0xd69f7e, 0xbf8868, 0x1e8f5a, 0xffe8a3, 4.85, 5);
+        addTownhouse( 11.4, -22.8, 0x82b2b8, 0x67989e, 0xd6243a, 0xffffff, 5.0, 6);
+        addTownhouse( 19.2, -19.8, 0xead8c0, 0xd7c2a6, 0x1e8f5a, 0xffffff, 5.15, 4);
+
+        // 11) Four Extra Winter Market Stalls around outer promenade
+        addMarketStall( 18.2, 13.8, 0xd6243a, 0xfde68a, 4.9);
+        addMarketStall( -6.4, 23.6, 0x2563eb, 0xffffff, 5.05);
+        addMarketStall(-19.6, -20.2, 0x1e8f5a, 0xffffff, 5.15);
+        addMarketStall(  6.2, -19.2, 0xe6a825, 0xd6243a, 5.25);
 
         // H. GRAND VOXEL CHRISTMAS TREE (HELIX VORTEX ASSEMBLY 2.3s -> 6.8s)
         for (let y = 1; y <= 5; y++) {
@@ -1665,24 +1951,24 @@
 
       function drawRoofCarving() {
         carveCtx.clearRect(0, 0, 768, 192);
-        carveCtx.font = 'italic 700 72px "Playfair Display", Georgia, serif';
+        carveCtx.font = 'italic 700 58px "Playfair Display", Georgia, serif';
         carveCtx.textAlign = 'left';
         carveCtx.textBaseline = 'middle';
 
         const text = 'Thanh Tiền';
         const tw = carveCtx.measureText(text).width;
-        const startX = (768 - (tw + 74)) / 2;
+        const startX = (768 - (tw + 66)) / 2;
 
-        // Đổ bóng nhẹ cho chữ có độ chìm xuống tuyết
-        carveCtx.fillStyle = 'rgba(95, 10, 22, 0.32)';
-        carveCtx.fillText(text, startX + 2.5, 101.5);
+        // Subtle recessed shadow in snow
+        carveCtx.fillStyle = 'rgba(95, 10, 22, 0.3)';
+        carveCtx.fillText(text, startX + 2, 100.5);
 
-        // Chữ đỏ ruby nổi trên nền tuyết trắng
+        // Delicate ruby red text on white snow roof
         carveCtx.fillStyle = '#c81d32';
-        carveCtx.fillText(text, startX, 99);
+        carveCtx.fillText(text, startX, 98.5);
 
-        // Vẽ hoa hồng kế bên chữ
-        drawRoseIcon(carveCtx, startX + tw + 40, 98);
+        // Small rose icon beside text
+        drawRoseIcon(carveCtx, startX + tw + 36, 98);
         carveTex.needsUpdate = true;
       }
 
@@ -1692,7 +1978,7 @@
       }
 
       const cabinCarving = new THREE.Mesh(
-        new THREE.PlaneGeometry(4.2, 0.96),
+        new THREE.PlaneGeometry(2.75, 0.64),
         new THREE.MeshStandardMaterial({
           map: carveTex,
           transparent: true,
@@ -1822,9 +2108,9 @@
       // =========================================================================
       const satellites = [];
       const satSpecs = [
-        { r: 19.8, y: 10.5, ang: 0.4, spd: 0.085, crystalCol: 0x67e8f9 },
-        { r: 21.5, y: 5.8,  ang: 2.5, spd: 0.068, crystalCol: 0xffe07d },
-        { r: 20.2, y: 13.8, ang: 4.5, spd: 0.075, crystalCol: 0xc084fc }
+        { r: 35.8, y: 13.5, ang: 0.4, spd: 0.068, crystalCol: 0x67e8f9 },
+        { r: 38.2, y: 7.4,  ang: 2.5, spd: 0.056, crystalCol: 0xffe07d },
+        { r: 36.6, y: 17.6, ang: 4.5, spd: 0.062, crystalCol: 0xc084fc }
       ];
       satSpecs.forEach((sp) => {
         const g = new THREE.Group();
@@ -1848,6 +2134,63 @@
         scene.add(g);
         satellites.push({ group: g, crystal: crys, ...sp });
       });
+
+      // =========================================================================
+      // 11B. GIANT ROTATING VOXEL FERRIS WHEEL AT (-23.2, -12.6)
+      // =========================================================================
+      const ferrisGroup = new THREE.Group();
+      ferrisGroup.position.set(-23.2, 1.0, -12.6);
+      ferrisGroup.rotation.y = 0.65;
+      ferrisGroup.scale.set(0.001, 0.001, 0.001);
+      scene.add(ferrisGroup);
+
+      // A-frame support legs
+      [-0.75, 0.75].forEach((zp) => {
+        const legL = makeVoxelPart(0.45, 7.2, 0.45, 0x334155, -1.6, 3.2, zp);
+        legL.rotation.z = -0.28;
+        const legR = makeVoxelPart(0.45, 7.2, 0.45, 0x334155, 1.6, 3.2, zp);
+        legR.rotation.z = 0.28;
+        ferrisGroup.add(legL, legR);
+      });
+
+      const ferrisWheelRot = new THREE.Group();
+      ferrisWheelRot.position.set(0, 6.4, 0);
+      ferrisGroup.add(ferrisWheelRot);
+
+      const ferrisRimBulbs = [];
+      const gondolaColors = [0xd6243a, 0x2563eb, 0x1e9b64, 0xf59e0b, 0x9b3ae0, 0xec4899, 0x0ea5e9, 0xf43f5e];
+      const WHEEL_R = 4.6;
+      const SPOKES = 8;
+      const ferrisRingMesh = new THREE.Mesh(
+        new THREE.TorusGeometry(WHEEL_R, 0.16, 8, 32),
+        new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.45, metalness: 0.35 })
+      );
+      ferrisWheelRot.add(ferrisRingMesh);
+
+      const ferrisGondolas = [];
+      for (let i = 0; i < SPOKES; i++) {
+        const a = (i / SPOKES) * Math.PI * 2;
+        const spoke = makeVoxelPart(0.14, WHEEL_R * 2, 0.14, 0xcbd5e1, 0, 0, 0);
+        spoke.rotation.z = a;
+        ferrisWheelRot.add(spoke);
+
+        const gx = Math.cos(a) * WHEEL_R;
+        const gy = Math.sin(a) * WHEEL_R;
+        const cab = new THREE.Group();
+        cab.position.set(gx, gy, 0);
+        const box = makeVoxelPart(0.88, 0.88, 0.88, gondolaColors[i % gondolaColors.length], 0, -0.45, 0);
+        const cap = makeVoxelPart(0.96, 0.16, 0.96, 0xffffff, 0, 0.02, 0);
+        cab.add(box, cap);
+        ferrisWheelRot.add(cab);
+        ferrisGondolas.push(cab);
+
+        const bulbMat = new THREE.MeshBasicMaterial({ color: 0xffe49e });
+        const bulb = new THREE.Mesh(boxGeo, bulbMat);
+        bulb.scale.set(0.28, 0.28, 0.28);
+        bulb.position.set(gx, gy, 0.35);
+        ferrisWheelRot.add(bulb);
+        ferrisRimBulbs.push({ mesh: bulb, mat: bulbMat });
+      }
 
       // =========================================================================
       // 12. 3D CRYSTAL SNOW GLOBE DOME + LUXURY PEDESTAL (TOGGLEABLE)
@@ -1889,20 +2232,20 @@
         side: THREE.FrontSide
       });
 
-      const globeDome = new THREE.Mesh(new THREE.SphereGeometry(17.6, 48, 36), globeGlassMat);
-      globeDome.position.set(0, 7.6, 0);
+      const globeDome = new THREE.Mesh(new THREE.SphereGeometry(36.2, 48, 36), globeGlassMat);
+      globeDome.position.set(0, 9.8, 0);
       globeGroup.add(globeDome);
 
       const baseRedMat = new THREE.MeshStandardMaterial({ color: 0x7d1222, roughness: 0.35, metalness: 0.25 });
       const baseGoldMat = new THREE.MeshStandardMaterial({ color: 0xf4c245, roughness: 0.25, metalness: 0.78 });
-      const pedTop = new THREE.Mesh(new THREE.CylinderGeometry(14.0, 15.6, 2.2, 48), baseRedMat);
-      pedTop.position.set(0, -6.2, 0);
-      const pedGoldRing1 = new THREE.Mesh(new THREE.TorusGeometry(14.1, 0.32, 12, 64), baseGoldMat);
+      const pedTop = new THREE.Mesh(new THREE.CylinderGeometry(30.6, 33.4, 2.8, 48), baseRedMat);
+      pedTop.position.set(0, -8.2, 0);
+      const pedGoldRing1 = new THREE.Mesh(new THREE.TorusGeometry(30.7, 0.38, 12, 64), baseGoldMat);
       pedGoldRing1.rotation.x = Math.PI / 2;
-      pedGoldRing1.position.set(0, -5.1, 0);
-      const pedGoldRing2 = new THREE.Mesh(new THREE.TorusGeometry(15.65, 0.36, 12, 64), baseGoldMat);
+      pedGoldRing1.position.set(0, -6.8, 0);
+      const pedGoldRing2 = new THREE.Mesh(new THREE.TorusGeometry(33.45, 0.44, 12, 64), baseGoldMat);
       pedGoldRing2.rotation.x = Math.PI / 2;
-      pedGoldRing2.position.set(0, -7.3, 0);
+      pedGoldRing2.position.set(0, -9.6, 0);
       globeGroup.add(pedTop, pedGoldRing1, pedGoldRing2);
 
       let globeEnabled = false;
@@ -1973,6 +2316,93 @@
         camShakePower = Math.max(camShakePower, 0.22);
       }
 
+      // =========================================================================
+      // 13B. DAYTIME WINTER MAGIC: SNOW-BLOSSOM PRISM CONFETTI + SOARING WHITE DOVES
+      // =========================================================================
+      const dayPrismPalettes = [
+        [0xffffff, 0xe0f2fe, 0xbae6fd, 0xfde68a],
+        [0xfce7f3, 0xffffff, 0xa7f3d0, 0xbfdbfe],
+        [0xfffbeb, 0xfecdd3, 0xe0e7ff, 0xffffff]
+      ];
+
+      const DOVE_COUNT = 9;
+      const doveList = [];
+      const doveWhiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6, metalness: 0.05 });
+      for (let i = 0; i < DOVE_COUNT; i++) {
+        const g = new THREE.Group();
+        const body = new THREE.Mesh(boxGeo, doveWhiteMat);
+        body.scale.set(0.28, 0.22, 0.56);
+        const wingL = new THREE.Mesh(boxGeo, doveWhiteMat);
+        wingL.scale.set(0.62, 0.08, 0.3);
+        wingL.position.set(-0.34, 0.06, 0);
+        const wingR = new THREE.Mesh(boxGeo, doveWhiteMat);
+        wingR.scale.set(0.62, 0.08, 0.3);
+        wingR.position.set(0.34, 0.06, 0);
+        const tail = new THREE.Mesh(boxGeo, doveWhiteMat);
+        tail.scale.set(0.22, 0.08, 0.28);
+        tail.position.set(0, 0.02, -0.36);
+        g.add(body, wingL, wingR, tail);
+        g.visible = false;
+        scene.add(g);
+        doveList.push({
+          group: g, wingL, wingR, active: false,
+          life: 0, maxLife: 4.5, ang: 0, r: 0, y: 0, spd: 1.0, phase: rand() * Math.PI * 2
+        });
+      }
+
+      function spawnDaytimePrismBurst(cx, cy, cz) {
+        const pal = dayPrismPalettes[Math.floor(Math.random() * dayPrismPalettes.length)];
+        const count = 42;
+        for (let k = 0; k < count; k++) {
+          const idx = fwCursor;
+          const p = fwPool[idx];
+          fwCursor = (fwCursor + 1) % FW_COUNT;
+
+          const theta = Math.random() * Math.PI * 2;
+          const up = 2.6 + Math.random() * 4.2;
+          const out = 2.2 + Math.random() * 4.8;
+
+          p.active = true;
+          p.x = cx; p.y = cy; p.z = cz;
+          p.vx = Math.cos(theta) * out;
+          p.vy = up;
+          p.vz = Math.sin(theta) * out;
+          p.life = 0;
+          p.maxLife = 2.4 + Math.random() * 1.4;
+          p.size = 0.16 + Math.random() * 0.14;
+          p.gravity = 1.45;
+          p.drag = 0.42;
+
+          fwMesh.setColorAt(idx, new THREE.Color(pal[Math.floor(Math.random() * pal.length)]));
+        }
+        if (fwMesh.instanceColor) fwMesh.instanceColor.needsUpdate = true;
+      }
+
+      function releaseDaytimeDoves() {
+        for (let i = 0; i < DOVE_COUNT; i++) {
+          const d = doveList[i];
+          d.active = true;
+          d.life = 0;
+          d.maxLife = 4.6 + Math.random() * 1.8;
+          d.ang = (i / DOVE_COUNT) * Math.PI * 2 + Math.random() * 0.35;
+          d.r = 2.8 + Math.random() * 3.5;
+          d.y = 9.5 + Math.random() * 3.5;
+          d.spd = 0.95 + Math.random() * 0.45;
+          d.group.visible = true;
+        }
+      }
+
+      function launchCelebrationEffect() {
+        if (isDarkMode) {
+          launchFestiveFireworkSalvo();
+        } else {
+          const ang = Math.random() * Math.PI * 2;
+          const r = 7.5 + Math.random() * 6.5;
+          spawnDaytimePrismBurst(Math.cos(ang) * r, 15.8 + Math.random() * 4.5, Math.sin(ang) * r);
+          if (Math.random() < 0.65) releaseDaytimeDoves();
+        }
+      }
+
       function launchFestiveFireworkSalvo() {
         const ang = Math.random() * Math.PI * 2;
         const r = 10.5 + Math.random() * 6.5;
@@ -2000,7 +2430,7 @@
 
       const lanterns = Array.from({ length: LANTERN_COUNT }, (_, i) => {
         const ang = (i / LANTERN_COUNT) * Math.PI * 2 + randRange(-0.2, 0.2);
-        const rad = randRange(13.5, 25.0);
+        const rad = randRange(29.0, 44.0);
         return {
           ang, rad,
           y: randRange(-2, 34),
@@ -2247,9 +2677,10 @@
         daySkyGroup.visible = !dark;
         nightSkyGroup.visible = dark;
         aurora3DGroup.visible = dark;
+        if (!dark) lanternMesh.visible = false;
 
         snowMat.color.setHex(dark ? 0xffffff : 0xd6ebff);
-        snowMat.opacity = dark ? 0.88 : 0.74;
+        snowMat.opacity = dark ? 0.88 : 0.76;
 
         if (dark) {
           hemiLight.color.setHex(0x2d4a7c);
@@ -2263,14 +2694,26 @@
         } else {
           hemiLight.color.setHex(0xe8f4ff);
           hemiLight.groundColor.setHex(0x6c8299);
-          hemiLight.intensity = 0.92;
+          hemiLight.intensity = 0.94;
           dirLight.color.setHex(0xfff5e0);
           dirLight.intensity = 1.28;
           dirLight.position.set(18, 34, 16);
           fillLight.color.setHex(0x9ac6ff);
           fillLight.intensity = 0.4;
+          // No artificial night glow sprites during crisp daylight
+          starHalo.scale.set(0.01, 0.01, 1);
+          lampHalos.forEach((h) => { h.sprite.scale.set(0.01, 0.01, 1); });
+          lampLights.forEach((l) => { l.light.intensity = 0; });
+          treeWarmLight.intensity = 0;
+          cabinLight.intensity = 0;
+          trainLight.intensity = 0;
+          starLight.intensity = 0;
+        }
+        if (typeof window.__xmasCopyReady !== 'undefined' && window.__xmasCopyReady) {
+          updateThemeDependentCopy();
         }
       }
+      window.__xmasCopyReady = false;
       applyTheme(isDarkMode);
 
       themeBtn.addEventListener('click', (e) => {
@@ -2302,7 +2745,7 @@
         const newFit = getOptimalCamRadius();
         const zoomRatio = targetRadius / Math.max(1, baseFitRadius);
         baseFitRadius = newFit;
-        targetRadius = clamp(baseFitRadius * zoomRatio, 22, 92);
+        targetRadius = clamp(baseFitRadius * zoomRatio, 24, 148);
       }
 
       syncViewportSize();
@@ -2335,8 +2778,8 @@
 
         const nowMs = performance.now();
         if (hasStarted && activePointers.size === 0 && (nowMs - lastTapTime) < 320) {
-          launchFestiveFireworkSalvo();
-          setTimeout(launchFestiveFireworkSalvo, 180);
+          launchCelebrationEffect();
+          setTimeout(launchCelebrationEffect, 180);
           lastTapTime = 0;
         } else {
           lastTapTime = nowMs;
@@ -2398,7 +2841,7 @@
         cinematicActive = false;
         if (hasStarted) startMusic();
         dismissHint();
-        targetRadius = clamp(targetRadius * (e.deltaY > 0 ? 1.07 : 0.93), 22, 92);
+        targetRadius = clamp(targetRadius * (e.deltaY > 0 ? 1.07 : 0.93), 24, 148);
       }, { passive: false });
 
       // =========================================================================
@@ -2423,14 +2866,17 @@
       let autoFireworkTimer = 0;
       let snowMode = 1;
       let currentXmasLang = 'vi';
-      const BUILD_POP_DUR = 0.56;
-      const BUILD_DONE_AT = 9.2;
+      const BUILD_POP_DUR = 0.82;
+      const BUILD_DONE_AT = 12.2;
+      const BUILD_SPEED_SCALE = 0.74;
 
       function resetAllVoxelsToHidden() {
         const hideMesh = (mesh, list) => {
           const dummy = new THREE.Object3D();
           for (let i = 0; i < list.length; i++) {
             const v = list[i];
+            v._settled = false;
+            v._dayColored = false;
             dummy.position.set(v.x, v.y, v.z);
             dummy.scale.set(0.0001, 0.0001, 0.0001);
             dummy.updateMatrix();
@@ -2459,6 +2905,7 @@
         penguinGroup.scale.set(0.001, 0.001, 0.001);
         trainCars.forEach((c) => c.mesh.scale.set(0.001, 0.001, 0.001));
         satellites.forEach((s) => s.group.scale.set(0.001, 0.001, 0.001));
+        ferrisGroup.scale.set(0.001, 0.001, 0.001);
         for (let i = 0; i < DUST_COUNT; i++) dustPool[i].active = false;
         starLight.intensity = 0;
         starHalo.scale.set(0.01, 0.01, 1);
@@ -2475,12 +2922,12 @@
         skyBeamMat.opacity = 0;
         weavingComets.forEach((c) => { c.sprite.visible = false; });
 
-        // Epic cinematic camera start
+        // Epic cinematic camera start (smooth zoom out to full-island overview!)
         cinematicActive = true;
         camTheta = -0.85;
         camPhi = 1.32;
         targetPhi = 1.32;
-        targetRadius = clamp(baseFitRadius * 0.72, 24, 78);
+        targetRadius = clamp(baseFitRadius * 0.68, 28, 92);
 
         brandPill.classList.remove('visible');
         hintPill.classList.remove('visible', 'fade-out');
@@ -2494,8 +2941,13 @@
         introTimers.push(setTimeout(() => {
           introOverlay.classList.add('exit');
           isBuilding = true;
-          triggerFlash(isDarkMode ? 0.55 : 0.35);
-          spawnFireworkBurst(0, 8.6, 0, 0, false);
+          if (isDarkMode) {
+            triggerFlash(0.55);
+            spawnFireworkBurst(0, 8.6, 0, 0, false);
+          } else {
+            spawnDaytimePrismBurst(0, 8.6, 0);
+            releaseDaytimeDoves();
+          }
         }, 2150));
 
         introTimers.push(setTimeout(() => {
@@ -2554,9 +3006,9 @@
       if (fireworkBtn) {
         fireworkBtn.addEventListener('click', (e) => {
           e.stopPropagation();
-          launchFestiveFireworkSalvo();
-          setTimeout(launchFestiveFireworkSalvo, 220);
-          setTimeout(launchFestiveFireworkSalvo, 460);
+          launchCelebrationEffect();
+          setTimeout(launchCelebrationEffect, 240);
+          if (isDarkMode) setTimeout(launchCelebrationEffect, 500);
         });
       }
 
@@ -2572,8 +3024,8 @@
         if (!hasStarted) {
           hasStarted = true;
           startOverlay.classList.add('hidden');
-          userMuted = false;
-          startMusic();
+          // Do not auto-start music from Replay before user clicks Explore or Audio
+          userMuted = true;
         }
         playIntroAndBuild();
       });
@@ -2589,62 +3041,79 @@
           const v = list[i];
           const localT = (elapsed - v.delay) / BUILD_POP_DUR;
 
+          // Skip voxels that have not started flying yet (already hidden in resetAllVoxelsToHidden)
           if (localT <= 0) {
-            if (elapsed < BUILD_DONE_AT) {
-              animDummy.position.set(v.x, v.y, v.z);
-              animDummy.rotation.set(0, 0, 0);
-              animDummy.scale.set(0.0001, 0.0001, 0.0001);
-              animDummy.updateMatrix();
-              mesh.setMatrixAt(i, animDummy.matrix);
-              matrixDirty = true;
-            }
             continue;
           }
 
-          if (localT < 1.0 || elapsed < BUILD_DONE_AT) {
+          // Update matrix ONLY while flying, then snap once & mark settled to stop per-frame GPU uploads
+          if (!v._settled) {
             const clamped = Math.min(1, localT);
-            const pop = easeOutBack(clamped);
-            const inv = 1 - easeOutCubic(clamped);
+            const pop = clamped >= 1 ? 1 : easeOutBack(clamped);
+            const inv = clamped >= 1 ? 0 : (1 - easeOutCubic(clamped));
 
-            // Dramatic Galactic Vortex Swirl Assembly!
-            const swirl = inv * v.swirlRad;
-            const cA = Math.cos(swirl), sA = Math.sin(swirl);
-            const rExpand = 1 + inv * v.radialFly;
-            const px = (v.x * cA - v.z * sA) * rExpand;
-            const pz = (v.x * sA + v.z * cA) * rExpand;
-            const py = v.y + inv * v.flyY;
+            if (clamped >= 1) {
+              animDummy.position.set(v.x, v.y, v.z);
+              animDummy.rotation.set(0, 0, 0);
+              animDummy.scale.set(v.sx, v.sy, v.sz);
+              v._settled = true;
+            } else {
+              const swirl = inv * v.swirlRad;
+              const cA = Math.cos(swirl), sA = Math.sin(swirl);
+              const rExpand = 1 + inv * v.radialFly;
+              const px = (v.x * cA - v.z * sA) * rExpand;
+              const pz = (v.x * sA + v.z * cA) * rExpand;
+              const py = v.y + inv * v.flyY;
 
-            animDummy.position.set(px, py, pz);
-            animDummy.rotation.set(inv * 0.9, inv * v.spin * Math.PI, inv * 0.6);
-            animDummy.scale.set(v.sx * pop, v.sy * pop, v.sz * pop);
+              animDummy.position.set(px, py, pz);
+              animDummy.rotation.set(inv * 0.9, inv * v.spin * Math.PI, inv * 0.6);
+              animDummy.scale.set(v.sx * pop, v.sy * pop, v.sz * pop);
+            }
             animDummy.updateMatrix();
             mesh.setMatrixAt(i, animDummy.matrix);
             matrixDirty = true;
           }
 
           if (isEmissive && localT >= 1.0) {
-            if (v.isGarland) {
-              const wave = 0.6 + 0.45 * Math.sin(time * 5.2 - v.y * 0.95);
-              const boost = (isDarkMode ? (0.78 + 0.58 * wave) : (0.86 + 0.25 * wave)) + beat * 0.28;
-              tempCol.copy(v.baseColor).multiplyScalar(boost);
-              mesh.setColorAt(i, tempCol);
-              colorDirty = true;
-            } else if (v.twinkle) {
-              const tw = 0.55 + 0.45 * Math.sin(time * v.twinkleSpeed + v.twinklePhase);
-              const boost = (isDarkMode ? (0.65 + 0.62 * tw) : (0.78 + 0.24 * tw)) + beat * 0.22;
-              tempCol.copy(v.baseColor).multiplyScalar(boost);
-              mesh.setColorAt(i, tempCol);
-              colorDirty = true;
-            } else if (v.isStar) {
-              const pulse = 0.96 + 0.18 * Math.sin(time * 4.5) + beat * 0.24;
-              tempCol.copy(v.baseColor).multiplyScalar(pulse);
-              mesh.setColorAt(i, tempCol);
-              colorDirty = true;
-            } else if (v.isWindow) {
-              const flick = 0.92 + 0.08 * Math.sin(time * 5.2 + v.x);
-              tempCol.copy(v.baseColor).multiplyScalar(isDarkMode ? flick * 1.18 : flick * 0.92);
-              mesh.setColorAt(i, tempCol);
-              colorDirty = true;
+            if (!isDarkMode) {
+              // Upload static daytime unlit glass/bulb colors ONCE per day switch
+              if (!v._dayColored) {
+                if (v.isStar) {
+                  tempCol.copy(v.baseColor).multiplyScalar(0.94);
+                } else if (v.isWindow) {
+                  tempCol.setHex(0xb8d4ea);
+                } else {
+                  tempCol.copy(v.baseColor).multiplyScalar(0.68);
+                }
+                mesh.setColorAt(i, tempCol);
+                v._dayColored = true;
+                colorDirty = true;
+              }
+            } else {
+              v._dayColored = false;
+              if (v.isGarland) {
+                const wave = 0.6 + 0.45 * Math.sin(time * 5.2 - v.y * 0.95);
+                const boost = (0.78 + 0.58 * wave) + beat * 0.28;
+                tempCol.copy(v.baseColor).multiplyScalar(boost);
+                mesh.setColorAt(i, tempCol);
+                colorDirty = true;
+              } else if (v.twinkle) {
+                const tw = 0.55 + 0.45 * Math.sin(time * v.twinkleSpeed + v.twinklePhase);
+                const boost = (0.65 + 0.62 * tw) + beat * 0.22;
+                tempCol.copy(v.baseColor).multiplyScalar(boost);
+                mesh.setColorAt(i, tempCol);
+                colorDirty = true;
+              } else if (v.isStar) {
+                const pulse = 0.96 + 0.18 * Math.sin(time * 4.5) + beat * 0.24;
+                tempCol.copy(v.baseColor).multiplyScalar(pulse);
+                mesh.setColorAt(i, tempCol);
+                colorDirty = true;
+              } else if (v.isWindow) {
+                const flick = 0.92 + 0.08 * Math.sin(time * 5.2 + v.x);
+                tempCol.copy(v.baseColor).multiplyScalar(flick * 1.18);
+                mesh.setColorAt(i, tempCol);
+                colorDirty = true;
+              }
             }
           }
         }
@@ -2676,7 +3145,7 @@
         const time = now * 0.001;
         const beat = getMusicBeatPulse(time);
 
-        if (isBuilding) buildTime += dt;
+        if (isBuilding) buildTime += dt * (buildTime < BUILD_DONE_AT ? BUILD_SPEED_SCALE : 1.0);
 
         // 0. 3D Aurora Uniforms
         auroraUniforms.uTime.value = time;
@@ -2706,14 +3175,14 @@
           coreLight.intensity = 0;
         }
 
-        // 2. Camera Choreography + Subtle Cinema Shake
+        // 2. Camera Choreography + Smooth Zoom-Out to Full-Island Overview
         if (cinematicActive && isBuilding) {
-          const p = clamp(buildTime / 9.4, 0, 1);
+          const p = clamp(buildTime / 11.4, 0, 1);
           const ep = easeInOutCubic(p);
-          camTheta = -0.85 + ep * 2.05;
-          // Dramatic low-angle look up during tree build, then settle to heroic overview
-          targetPhi = 1.32 - Math.sin(p * Math.PI) * 0.26 - ep * 0.14;
-          targetRadius = baseFitRadius * (0.72 + 0.30 * ep);
+          camTheta = -0.85 + ep * 2.1;
+          // Low dramatic angle while building -> gentle zoom out to full panoramic city
+          targetPhi = 1.32 - Math.sin(p * Math.PI) * 0.22 - ep * 0.16;
+          targetRadius = baseFitRadius * (0.68 + 0.38 * ep);
           if (p >= 1) cinematicActive = false;
         } else if (!isDragging) {
           camTheta += 0.13 * dt + thetaVel;
@@ -2799,16 +3268,23 @@
           const lightsIgnite = clamp((buildTime - 5.2) / 1.5, 0, 1);
           const cabinIgnite = clamp((buildTime - 2.35) / 0.6, 0, 1);
 cabinCarving.visible = buildTime >= 3.35;
-          // GRAND STAR IGNITION FINALE (5-WAVE FIREWORKS SYMPHONY!)
+          // GRAND STAR IGNITION FINALE (Night: Fireworks | Day: Snow-Blossom Prism & White Doves)
           if (!starFinaleFired && buildTime >= 7.36) {
             starFinaleFired = true;
-            triggerFlash(isDarkMode ? 0.8 : 0.48);
-            camShakePower = 0.62;
-            spawnFireworkBurst(0, 19.2, 0, 0, true);
-            setTimeout(() => spawnFireworkBurst(-11.5, 20.0, -7.0, 1, false), 220);
-            setTimeout(() => spawnFireworkBurst(11.8, 20.8, 6.2, 2, false), 460);
-            setTimeout(() => spawnFireworkBurst(-6.5, 22.2, 10.5, 3, true), 720);
-            setTimeout(() => spawnFireworkBurst(7.2, 21.8, -10.0, 4, false), 980);
+            if (isDarkMode) {
+              triggerFlash(0.8);
+              camShakePower = 0.62;
+              spawnFireworkBurst(0, 19.2, 0, 0, true);
+              setTimeout(() => spawnFireworkBurst(-12.5, 20.0, -7.5, 1, false), 220);
+              setTimeout(() => spawnFireworkBurst(12.8, 20.8, 6.8, 2, false), 460);
+              setTimeout(() => spawnFireworkBurst(-7.5, 22.2, 11.2, 3, true), 720);
+              setTimeout(() => spawnFireworkBurst(8.2, 21.8, -10.5, 4, false), 980);
+            } else {
+              spawnDaytimePrismBurst(0, 19.2, 0);
+              setTimeout(() => spawnDaytimePrismBurst(-10.5, 18.2, -6.0), 260);
+              setTimeout(() => spawnDaytimePrismBurst(10.5, 18.4, 5.5), 520);
+              releaseDaytimeDoves();
+            }
           }
 
           // Double Expanding Shockwave Rings
@@ -2825,21 +3301,50 @@ cabinCarving.visible = buildTime >= 3.35;
             shockMat2.opacity = 0;
           }
 
-          const starFlash = starIgnite > 0 && starIgnite < 1 ? Math.sin(starIgnite * Math.PI) * 3.5 : 0;
-          const starBase = isDarkMode ? 2.9 : 0.9;
-          starLight.intensity = (starBase * easeOutCubic(starIgnite) + starFlash) * (0.9 + 0.1 * Math.sin(time * 4.5) + beat * 0.28);
-          const haloSc = easeOutBack(starIgnite) * ((isDarkMode ? 7.2 : 4.2) + beat * 1.8);
-          starHalo.scale.set(Math.max(0.01, haloSc), Math.max(0.01, haloSc), 1);
+          if (isDarkMode) {
+            const starFlash = starIgnite > 0 && starIgnite < 1 ? Math.sin(starIgnite * Math.PI) * 3.5 : 0;
+            starLight.intensity = (2.9 * easeOutCubic(starIgnite) + starFlash) * (0.9 + 0.1 * Math.sin(time * 4.5) + beat * 0.28);
+            const haloSc = easeOutBack(starIgnite) * (7.2 + beat * 1.8);
+            starHalo.scale.set(Math.max(0.01, haloSc), Math.max(0.01, haloSc), 1);
 
-          treeWarmLight.intensity = (isDarkMode ? 2.0 : 0.32) * easeOutCubic(lightsIgnite) * (1 + beat * 0.25);
-          cabinLight.intensity = (isDarkMode ? 2.1 : 0.42) * easeOutCubic(cabinIgnite) * (0.94 + 0.06 * Math.sin(time * 5.0));
+            treeWarmLight.intensity = 2.0 * easeOutCubic(lightsIgnite) * (1 + beat * 0.25);
+            cabinLight.intensity = 2.1 * easeOutCubic(cabinIgnite) * (0.94 + 0.06 * Math.sin(time * 5.0));
 
-          for (let i = 0; i < lampLights.length; i++) {
-            const l = lampLights[i];
-            const lp = clamp((buildTime - l.delay) / 0.5, 0, 1);
-            l.light.intensity = (isDarkMode ? 1.5 : 0.28) * easeOutCubic(lp);
-            const hs = easeOutBack(lp) * (isDarkMode ? 2.8 : 1.3);
-            lampHalos[i].sprite.scale.set(Math.max(0.01, hs), Math.max(0.01, hs), 1);
+            for (let i = 0; i < lampLights.length; i++) {
+              const l = lampLights[i];
+              const lp = clamp((buildTime - l.delay) / 0.5, 0, 1);
+              l.light.intensity = 2.0 * easeOutCubic(lp);
+            }
+            for (let i = 0; i < lampHalos.length; i++) {
+              const h = lampHalos[i];
+              const hp = clamp((buildTime - h.delay) / 0.5, 0, 1);
+              const hs = easeOutBack(hp) * 2.8;
+              h.sprite.scale.set(Math.max(0.01, hs), Math.max(0.01, hs), 1);
+            }
+          } else {
+            starLight.intensity = 0;
+            starHalo.scale.set(0.01, 0.01, 1);
+            treeWarmLight.intensity = 0;
+            cabinLight.intensity = 0;
+            for (let i = 0; i < lampLights.length; i++) {
+              lampLights[i].light.intensity = 0;
+            }
+            for (let i = 0; i < lampHalos.length; i++) {
+              lampHalos[i].sprite.scale.set(0.01, 0.01, 1);
+            }
+          }
+
+          // Rotating Giant Voxel Ferris Wheel pop-in & spin
+          if (buildTime >= 5.2) {
+            const fwPop = easeOutBack(clamp((buildTime - 5.2) / 1.1, 0, 1));
+            ferrisGroup.scale.setScalar(Math.max(0.001, fwPop));
+            ferrisWheelRot.rotation.z = time * 0.24;
+            for (let g = 0; g < ferrisGondolas.length; g++) {
+              ferrisGondolas[g].rotation.z = -ferrisWheelRot.rotation.z;
+            }
+            for (let b = 0; b < ferrisRimBulbs.length; b++) {
+              ferrisRimBulbs[b].mesh.visible = isDarkMode;
+            }
           }
 
           // Floating Satellite Mini-Islands pop-in & gentle orbit
@@ -2873,10 +3378,10 @@ cabinCarving.visible = buildTime >= 3.35;
               car.mesh.lookAt(Math.cos(nextA) * R_TRACK, 0.72, Math.sin(nextA) * R_TRACK);
               car.mesh.scale.setScalar(Math.max(0.001, trainPop * 0.95));
             }
-            // Headlight point light & chugging steam
+            // Headlight point light (night only) & chugging steam
             const headA = baseArc + 0.14;
             trainLight.position.set(Math.cos(headA) * R_TRACK, 1.7, Math.sin(headA) * R_TRACK);
-            trainLight.intensity = (isDarkMode ? 1.8 : 0.35) * Math.min(1, trainPop);
+            trainLight.intensity = isDarkMode ? (1.8 * Math.min(1, trainPop)) : 0;
 
             trainSteamAccum += dt;
             if (trainSteamAccum >= 0.12 && trainPop > 0.7) {
@@ -2909,12 +3414,12 @@ cabinCarving.visible = buildTime >= 3.35;
             penguinGroup.scale.setScalar(Math.max(0.001, penPop * 0.92));
           }
 
-          // Periodic celebratory fireworks after full assembly
-          if (buildTime > 12.2) {
+          // Periodic ambient celebration after full assembly (Night: Fireworks | Day: Prism & Doves)
+          if (buildTime > 12.6) {
             autoFireworkTimer += dt;
-            if (autoFireworkTimer >= 6.4) {
+            if (autoFireworkTimer >= (isDarkMode ? 6.4 : 9.0)) {
               autoFireworkTimer = 0;
-              launchFestiveFireworkSalvo();
+              launchCelebrationEffect();
             }
           }
         }
@@ -2979,6 +3484,33 @@ cabinCarving.visible = buildTime >= 3.35;
         }
         if (fwDirty) fwMesh.instanceMatrix.needsUpdate = true;
 
+        // 5B. Update Soaring Daytime White Doves
+        for (let i = 0; i < DOVE_COUNT; i++) {
+          const d = doveList[i];
+          if (!d.active) continue;
+          d.life += dt;
+          if (d.life >= d.maxLife) {
+            d.active = false;
+            d.group.visible = false;
+            continue;
+          }
+          const frac = d.life / d.maxLife;
+          d.ang += d.spd * dt;
+          d.r += 2.2 * dt;
+          d.y += 2.4 * dt;
+          const dx = Math.cos(d.ang) * d.r;
+          const dz = Math.sin(d.ang) * d.r;
+          const nx = Math.cos(d.ang + 0.08) * (d.r + 0.16);
+          const nz = Math.sin(d.ang + 0.08) * (d.r + 0.16);
+          d.group.position.set(dx, d.y + Math.sin(time * 3 + d.phase) * 0.4, dz);
+          d.group.lookAt(nx, d.y + 0.2, nz);
+          const flap = Math.sin(time * 16 + d.phase) * 0.65;
+          d.wingL.rotation.z = flap;
+          d.wingR.rotation.z = -flap;
+          const sc = frac < 0.15 ? frac / 0.15 : (frac > 0.8 ? (1 - frac) / 0.2 : 1);
+          d.group.scale.setScalar(Math.max(0.01, sc * 1.15));
+        }
+
         // 6. Floating Wish Lanterns (visible in Night Mode after build)
         const showLanterns = isDarkMode && isBuilding && buildTime > 7.5;
         lanternMesh.visible = showLanterns;
@@ -3028,15 +3560,15 @@ cabinCarving.visible = buildTime >= 3.35;
           santaGroup.scale.set(sScale, sScale, sScale);
 
           const orbitT = (buildTime - 7.7) * 0.44;
-          const orbitR = 13.8 + Math.sin(orbitT * 2.0) * 1.1;
+          const orbitR = 26.8 + Math.sin(orbitT * 2.0) * 1.8;
           const ox = Math.cos(orbitT) * orbitR;
           const oz = Math.sin(orbitT) * orbitR;
-          const oy = 15.2 + Math.sin(orbitT * 2.0) * 1.7;
+          const oy = 20.4 + Math.sin(orbitT * 2.0) * 2.0;
 
           const nextT = orbitT + 0.05;
-          const nextR = 13.8 + Math.sin(nextT * 2.0) * 1.1;
+          const nextR = 26.8 + Math.sin(nextT * 2.0) * 1.8;
           santaGroup.position.set(ox, oy, oz);
-          santaGroup.lookAt(Math.cos(nextT) * nextR, 15.2 + Math.sin(nextT * 2.0) * 1.7, Math.sin(nextT) * nextR);
+          santaGroup.lookAt(Math.cos(nextT) * nextR, 20.4 + Math.sin(nextT * 2.0) * 2.0, Math.sin(nextT) * nextR);
 
           santaArm.rotation.z = -0.35 + Math.sin(time * 6.5) * 0.45;
           for (let d = 0; d < reindeerList.length; d++) {
@@ -3091,12 +3623,12 @@ cabinCarving.visible = buildTime >= 3.35;
             s.y -= s.vy * speedMult * dt;
             s.x += wind * dt;
             if (s.y < -6) {
-              s.y = 28;
-              s.x = randRange(-19, 19);
-              s.z = randRange(-19, 19);
+              s.y = 36;
+              s.x = randRange(-34, 34);
+              s.z = randRange(-34, 34);
             }
-            if (s.x > 19) s.x -= 38;
-            if (s.x < -19) s.x += 38;
+            if (s.x > 34) s.x -= 68;
+            if (s.x < -34) s.x += 68;
 
             const sx = s.x + Math.sin(time * s.swaySpd + s.phase) * s.swayR;
             const sz = s.z + Math.cos(time * s.swaySpd * 0.8 + s.phase) * s.swayR * 0.6;
@@ -3178,17 +3710,19 @@ cabinCarving.visible = buildTime >= 3.35;
           brand: 'Giáng sinh',
           eyebrow: '✦ TOMORROW Winter',
           welcomeTitle: 'Giáng Sinh An Lành',
-          startBtn: 'Bật nhạc & Khám phá',
+          startBtn: 'Khám phá',
           quietBtn: 'Ngắm lặng lẽ',
-          introKicker: 'XỨ SỞ MÙA ĐÔNG',
+          introKicker: 'THÀNH PHỐ MÙA ĐÔNG',
           introSub: 'Mùa Đông Không Lạnh',
           audioTitle: 'Bật / Tắt nhạc Last Christmas',
           fireworkTitle: 'Bắn pháo hoa Giáng sinh',
+          dayMagicTitle: 'Tung hoa tuyết & thả chim bồ câu',
           globeTitle: 'Bật / Tắt Quả cầu tuyết pha lê 3D',
           snowTitle: 'Đổi hiệu ứng tuyết rơi',
           replayTitle: 'Phát lại lắp ráp 3D',
           themeTitle: 'Đổi giao diện Ngày / Đêm',
           hint: 'Kéo xoay · Nhấp đúp bắn pháo hoa',
+          hintDay: 'Kéo xoay · Nhấp đúp tung hoa tuyết',
           cdToday: '🎄 Chúc Giáng sinh an lành!',
           cdPrefix: '🎄 Còn',
           cdDay: 'ngày'
@@ -3197,17 +3731,19 @@ cabinCarving.visible = buildTime >= 3.35;
           brand: 'Christmas',
           eyebrow: '✦ TOMORROW Winter',
           welcomeTitle: 'Merry Christmas',
-          startBtn: 'Play Music & Explore',
+          startBtn: 'Explore',
           quietBtn: 'Quiet View',
-          introKicker: 'WINTER WONDERLAND',
+          introKicker: 'WINTER CHRISTMAS CITY',
           introSub: 'A Warm Winter Night',
           audioTitle: 'Toggle Last Christmas Music',
           fireworkTitle: 'Launch Christmas Fireworks',
+          dayMagicTitle: 'Release Snow Blossoms & Doves',
           globeTitle: 'Toggle 3D Crystal Snow Globe',
           snowTitle: 'Cycle Snowfall Intensity',
           replayTitle: 'Replay 3D Assembly',
           themeTitle: 'Toggle Day / Night Theme',
           hint: 'Drag to orbit · Double-tap for fireworks',
+          hintDay: 'Drag to orbit · Double-tap for snow blossoms',
           cdToday: '🎄 Wishing you a Merry Christmas!',
           cdPrefix: '🎄',
           cdDay: 'd left'
@@ -3216,22 +3752,32 @@ cabinCarving.visible = buildTime >= 3.35;
           brand: '圣诞夜',
           eyebrow: '✦ TOMORROW 冬日',
           welcomeTitle: '圣诞快乐',
-          startBtn: '开启音乐并探索',
+          startBtn: '探索',
           quietBtn: '静静欣赏',
-          introKicker: '冬日奇境',
+          introKicker: '冬日圣诞之城',
           introSub: '温暖冬夜 · 星光圣诞',
           audioTitle: '开启 / 关闭圣诞音乐',
           fireworkTitle: '燃放圣诞烟花',
+          dayMagicTitle: '绽放冰晶花雨与白鸽',
           globeTitle: '开启 / 关闭 3D 水晶雪球',
           snowTitle: '切换雪花密度',
           replayTitle: '重播 3D 拼装动画',
           themeTitle: '切换昼夜光影',
           hint: '拖动旋转 · 双击燃放烟花',
+          hintDay: '拖动旋转 · 双击释放冰晶白鸽',
           cdToday: '🎄 祝您圣诞快乐，平安喜乐！',
           cdPrefix: '🎄 距圣诞',
           cdDay: '天'
         }
       };
+
+      function updateThemeDependentCopy() {
+        const t = XMAS_I18N[currentXmasLang] || XMAS_I18N.vi;
+        const setTip = (id, v) => { const el = document.getElementById(id); if (el) { el.title = v; el.setAttribute('aria-label', v); } };
+        setTip('fireworkBtn', isDarkMode ? t.fireworkTitle : t.dayMagicTitle);
+        const hintEl = document.getElementById('hintPill');
+        if (hintEl) hintEl.textContent = isDarkMode ? t.hint : t.hintDay;
+      }
 
       function updateXmasCountdown() {
         const t = XMAS_I18N[currentXmasLang] || XMAS_I18N.vi;
@@ -3284,14 +3830,14 @@ cabinCarving.visible = buildTime >= 3.35;
         const introSubEl = document.querySelector('.intro-sub');
         if (introSubEl) introSubEl.textContent = t.introSub;
         setTip('audioBtn', t.audioTitle);
-        setTip('fireworkBtn', t.fireworkTitle);
         setTip('globeBtn', t.globeTitle);
         setTip('snowBtn', t.snowTitle);
         setTip('replayBtn', t.replayTitle);
         setTip('themeBtn', t.themeTitle);
-        setTxt('hintPill', t.hint);
+        updateThemeDependentCopy();
         updateXmasCountdown();
       }
+      window.__xmasCopyReady = true;
 
       window.addEventListener('tomorrow:lang-change', (e) => {
         if (e && e.detail && e.detail.lang) applyXmasLang(e.detail.lang);

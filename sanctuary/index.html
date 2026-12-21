@@ -381,18 +381,28 @@
             justify-content: space-between;
             gap: 10px;
             flex-wrap: wrap;
-            margin-bottom: 8px;
+            margin-bottom: 10px;
+            width: 100%;
+        }
+
+        .header-meta-right {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
         }
 
         .date-badge {
             display: inline-flex;
             align-items: center;
             gap: 7px;
-            padding: 5px 14px;
+            height: 30px;
+            padding: 0 14px;
             border-radius: 20px;
             font-size: 10.5px;
             font-weight: 700;
             letter-spacing: 0.7px;
+            line-height: 1;
             text-transform: uppercase;
             color: var(--dyn-accent);
             background: var(--badge-bg);
@@ -404,10 +414,13 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 5px 12px;
+            height: 30px;
+            padding: 0 12px;
             border-radius: 20px;
             font-size: 11px;
             font-weight: 700;
+            line-height: 1;
+            white-space: nowrap;
             color: var(--label-color);
             background: var(--chip-bg);
             border: 1px solid var(--divider-color);
@@ -1564,13 +1577,19 @@
         /* TAB 2: INSTRUMENTS, BREATH, SAND & MIXER  */
         /* ========================================= */
         .zen-header-imm-btn {
-            padding: 7px 13px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            height: 30px;
+            padding: 0 12px;
             border-radius: 99px;
             border: 1px solid var(--dyn-border);
             background: var(--badge-bg);
             color: var(--dyn-accent);
-            font-size: 11.5px;
+            font-size: 11px;
             font-weight: 700;
+            line-height: 1;
             cursor: pointer;
             white-space: nowrap;
             flex-shrink: 0;
@@ -2838,16 +2857,22 @@
         body.immersive-zen #card-tab-2 .breath-halo-ring { width: 236px; height: 236px; opacity: 0.72; }
         body.immersive-zen #card-tab-2 .breath-controls { justify-content: center; }
 
-        /* Tab 3 Immersive Oracle Stage */
+        /* Tab 3 Immersive Oracle Stage - always clear below floating .immersive-dock */
+        body.immersive-zen #card-tab-3.active-card {
+            justify-content: flex-start !important;
+            overflow-y: auto !important;
+            padding-top: max(76px, calc(env(safe-area-inset-top, 0px) + 68px)) !important;
+            padding-bottom: max(28px, calc(env(safe-area-inset-bottom, 0px) + 20px)) !important;
+        }
         body.immersive-zen #card-tab-3 .oracle-topics,
         body.immersive-zen #card-tab-3 .oracle-custom-wrap { display: none !important; }
         body.immersive-zen #card-tab-3 .oracle-stage {
             width: 100%;
             max-width: min(980px, 100%);
-            max-height: calc(100dvh - 104px);
-            overflow-y: auto;
-            transform: translate3d(0, var(--zen-shift-y, 0px), 0);
-            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            max-height: none !important;
+            overflow: visible !important;
+            transform: none !important;
+            margin: 0 auto;
         }
 
         #zen-viewport-probes {
@@ -3518,12 +3543,14 @@
                 <div class="text-group">
                     <div class="header-meta-row">
                         <span class="date-badge"><span class="badge-dot"></span> TOMORROW - AN TRÚ</span>
-                        <span class="lunar-clock-pill" id="sanctuary-clock-pill">Khoảng Lặng An Trú</span>
+                        <div class="header-meta-right">
+                            <span class="lunar-clock-pill" id="sanctuary-clock-pill">Khoảng Lặng An Trú</span>
+                            <button class="zen-header-imm-btn immersive-toggle-btn" id="sanctuary-immersive-btn">⛶ Toàn cảnh</button>
+                        </div>
                     </div>
                     <h2 class="main-title">Dâng Hương & Gửi Lời Nguyện</h2>
                     <p class="sub-title">Thắp hương trầm, dâng hoa tịnh và gửi trọn niềm an yên trong khoảnh khắc này.</p>
                 </div>
-                <button class="zen-header-imm-btn immersive-toggle-btn" id="sanctuary-immersive-btn">⛶ Toàn cảnh</button>
             </div>
 
             <!-- TOMORROW TIME-CAPSULE ARRIVAL -->
@@ -4062,12 +4089,14 @@
                 <div class="text-group">
                     <div class="header-meta-row">
                         <span class="date-badge"><span class="badge-dot"></span> TOMORROW - THANH ÂM TĨNH TẠI</span>
-                        <span class="lunar-clock-pill" id="practice-footprint-pill">Dấu ấn tĩnh tâm: Mới bắt đầu</span>
+                        <div class="header-meta-right">
+                            <span class="lunar-clock-pill" id="practice-footprint-pill">Dấu ấn tĩnh tâm: Mới bắt đầu</span>
+                            <button class="zen-header-imm-btn immersive-toggle-btn" id="tab2-immersive-btn">⛶ Toàn cảnh</button>
+                        </div>
                     </div>
                     <h2 class="main-title">Thanh Âm Tĩnh Tại</h2>
                     <p class="sub-title">Nơi nhịp mõ, tiếng chuông và hơi thở lắng đọng.</p>
                 </div>
-                <button class="zen-header-imm-btn immersive-toggle-btn" id="tab2-immersive-btn">⛶ Toàn cảnh</button>
             </div>
 
             <div class="tab2-zen-audio-stage">
