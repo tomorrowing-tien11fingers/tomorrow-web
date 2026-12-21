@@ -143,57 +143,8 @@
       transition: opacity 0.22s ease-out;
     }
 
-    /* Soft Ambient Aurora Veil (complements 3D Shader Aurora) */
-    .aurora-layer {
-      position: absolute;
-      inset: -12% -10% 35% -10%;
-      pointer-events: none;
-      z-index: 1;
-      opacity: var(--aurora-opacity);
-      transition: opacity 0.9s ease;
-      filter: blur(44px);
-      overflow: hidden;
-    }
-
-    .aurora-ribbon {
-      position: absolute;
-      border-radius: 50%;
-      mix-blend-mode: screen;
-      animation: auroraDrift 18s ease-in-out infinite alternate;
-    }
-
-    .aurora-ribbon.r1 {
-      top: 4%;
-      left: 8%;
-      width: 68%;
-      height: 56%;
-      background: radial-gradient(ellipse, rgba(52, 211, 153, 0.38) 0%, rgba(16, 185, 129, 0.12) 45%, transparent 72%);
-    }
-
-    .aurora-ribbon.r2 {
-      top: 0%;
-      right: 6%;
-      width: 62%;
-      height: 52%;
-      background: radial-gradient(ellipse, rgba(56, 189, 248, 0.34) 0%, rgba(129, 140, 248, 0.16) 48%, transparent 74%);
-      animation-delay: -6s;
-      animation-duration: 22s;
-    }
-
-    .aurora-ribbon.r3 {
-      top: 12%;
-      left: 28%;
-      width: 52%;
-      height: 44%;
-      background: radial-gradient(ellipse, rgba(167, 139, 250, 0.26) 0%, transparent 68%);
-      animation-delay: -11s;
-      animation-duration: 26s;
-    }
-
-    @keyframes auroraDrift {
-      0% { transform: translate3d(-4%, -2%, 0) scale(1) rotate(-3deg); }
-      100% { transform: translate3d(5%, 6%, 0) scale(1.1) rotate(3deg); }
-    }
+    /* CSS blur aurora removed to eliminate full-screen WebGL overdraw; 3D shader aurora handles night sky */
+    .aurora-layer { display: none; }
 
     /* FLOATING EDITORIAL WELCOME CARD */
     .start-overlay {
@@ -641,32 +592,41 @@
 
     @media (max-width: 600px) {
       .app-shell { border-radius: 0; }
-      .start-overlay { padding: 16px 14px max(78px, calc(env(safe-area-inset-bottom, 0px) + 64px)); }
-      .welcome-card { padding: 18px 18px 16px; border-radius: 22px; }
-      .welcome-title { font-size: 24px; }
+      .start-overlay { padding: 14px 12px max(78px, calc(env(safe-area-inset-bottom, 0px) + 60px)); }
+      .welcome-card { padding: 18px 16px 16px; border-radius: 22px; }
+      .welcome-title { font-size: 23px; }
       .start-play-btn, .quiet-enter-btn { height: 44px; font-size: 13px; padding: 0 16px; }
       .brand-pill {
         top: max(10px, env(safe-area-inset-top));
-        left: 10px;
-        height: 32px;
+        left: 8px;
+        height: 34px;
         padding: 0 10px;
         font-size: 10px;
+        max-width: 108px;
+        overflow: hidden;
       }
       .brand-pill .sep, #brandHolidayLabel { display: none; }
       .corner-controls {
         top: max(10px, env(safe-area-inset-top));
-        right: 10px;
-        gap: 5px;
+        right: 8px;
+        gap: 4px;
       }
-      .icon-btn { width: 32px; height: 32px; }
+      .icon-btn { width: 34px; height: 34px; flex-shrink: 0; }
       .icon-btn svg { width: 14px; height: 14px; }
       .festive-dock {
         right: 10px;
         bottom: max(14px, env(safe-area-inset-bottom));
-        max-width: calc(100vw - 130px);
+        max-width: calc(100vw - 134px);
+        align-items: flex-end;
       }
-      .countdown-chip { font-size: 10.5px; padding: 5px 10px; }
-      .hint-pill { font-size: 9.8px; }
+      .countdown-chip { font-size: 10.5px; padding: 5px 10px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+      .hint-pill {
+        font-size: 9.8px;
+        line-height: 1.3;
+        white-space: normal;
+        text-align: right;
+        max-width: 100%;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -677,11 +637,6 @@
 </head>
 <body>
   <div class="app-shell" id="appShell">
-    <div class="aurora-layer" aria-hidden="true">
-      <div class="aurora-ribbon r1"></div>
-      <div class="aurora-ribbon r2"></div>
-      <div class="aurora-ribbon r3"></div>
-    </div>
     <div id="canvas-container"></div>
     <div class="vignette-layer"></div>
     <div class="flash-layer" id="flashLayer"></div>
@@ -822,16 +777,23 @@
       const isEmbedded = (window.self !== window.top);
       if (isEmbedded) document.documentElement.classList.add('is-embedded');
 
+      const isMobile = window.innerWidth < 768;
+
       function applyShellHeight() {
-        const rawH = window.innerHeight || document.documentElement.clientHeight || 620;
+        const rawH = (window.visualViewport && window.visualViewport.height)
+          ? window.visualViewport.height
+          : (window.innerHeight || document.documentElement.clientHeight || 620);
         if (isEmbedded) {
           const maxEmbedH = window.innerWidth < 640 ? 600 : 640;
           appShell.style.height = `${clamp(rawH, 420, maxEmbedH)}px`;
         } else {
-          appShell.style.height = `${rawH}px`;
+          appShell.style.height = `${Math.round(rawH)}px`;
         }
       }
       applyShellHeight();
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', applyShellHeight, { passive: true });
+      }
 
       // =========================================================================
       // 3. AUDIO CONTROLLER (LAST CHRISTMAS + 107.6 BPM BEAT SYNC)
@@ -918,13 +880,13 @@
       // =========================================================================
       const scene = new THREE.Scene();
       const FOV_DEG = 41;
-      const camera = new THREE.PerspectiveCamera(FOV_DEG, 1, 0.5, 280);
+      const camera = new THREE.PerspectiveCamera(FOV_DEG, 1, 0.5, 460);
 
-      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-      const maxDpr = window.innerWidth < 768 ? 1.25 : 1.5;
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
-      renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      const renderer = new THREE.WebGLRenderer({ antialias: !isMobile, alpha: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.0 : 1.25));
+      renderer.shadowMap.enabled = !isMobile;
+      renderer.shadowMap.type = THREE.PCFShadowMap;
+      renderer.shadowMap.autoUpdate = true;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.1;
       container.appendChild(renderer.domElement);
@@ -936,9 +898,9 @@
         const vFovHalf = (FOV_DEG * 0.5) * (Math.PI / 180);
         const tanV = Math.tan(vFovHalf);
         const tanH = tanV * aspect;
-        const halfHeight = 23.0;
-        const halfWidth = 24.8;
-        return clamp(Math.max(halfHeight / tanV, halfWidth / tanH), 46, 134);
+        const halfHeight = 33.0;
+        const halfWidth = 42.0;
+        return clamp(Math.max(halfHeight / tanV, halfWidth / tanH), 24, 220);
       }
 
       function createVoxelBevelTexture() {
@@ -1021,7 +983,7 @@
       fillLight.position.set(-16, 12, -14);
       scene.add(fillLight);
 
-      const starLight = new THREE.PointLight(0xffd260, 0, 38, 1.4);
+      const starLight = new THREE.PointLight(0xffd260, 0, 42, 1.4);
       starLight.position.set(0, 18.2, 0);
       scene.add(starLight);
 
@@ -1029,15 +991,14 @@
       starHalo.position.set(0, 17.9, 0);
       scene.add(starHalo);
 
-      const treeWarmLight = new THREE.PointLight(0xffb44c, 0, 24, 1.5);
+      const treeWarmLight = new THREE.PointLight(0xffb44c, 0, 28, 1.45);
       treeWarmLight.position.set(0, 9.0, 0);
       scene.add(treeWarmLight);
 
-      const cabinLight = new THREE.PointLight(0xff9d36, 0, 15, 1.6);
-      cabinLight.position.set(8.0, 2.8, -3.5);
-      scene.add(cabinLight);
+      const cityAmbientLight = new THREE.PointLight(0xffb866, 0, 72, 1.35);
+      cityAmbientLight.position.set(0, 12.5, 0);
+      scene.add(cityAmbientLight);
 
-      const lampLights = [];
       const lampHalos = [];
 
       // =========================================================================
@@ -1052,7 +1013,7 @@
       };
 
       function createAuroraCurtain(radius, height, yPos, thetaStart, thetaLen, seedShift) {
-        const geo = new THREE.CylinderGeometry(radius, radius * 1.06, height, 72, 10, true, thetaStart, thetaLen);
+        const geo = new THREE.CylinderGeometry(radius, radius * 1.06, height, 36, 6, true, thetaStart, thetaLen);
         const mat = new THREE.ShaderMaterial({
           uniforms: {
             uTime: auroraUniforms.uTime,
@@ -1133,8 +1094,7 @@
       coreRing1.rotation.x = Math.PI * 0.35;
       coreRing2.rotation.x = -Math.PI * 0.28;
       coreRing2.rotation.y = Math.PI * 0.25;
-      const coreLight = new THREE.PointLight(0xffd875, 2.2, 28, 1.45);
-      magicCoreGroup.add(coreCrystal, coreHeart, coreHalo, coreRing1, coreRing2, coreLight);
+      magicCoreGroup.add(coreCrystal, coreHeart, coreHalo, coreRing1, coreRing2);
 
       // Vertical Celestial Sky Beam (Fires at Assembly Opening & Star Ignition)
       const skyBeamMat = new THREE.MeshBasicMaterial({
@@ -1182,6 +1142,7 @@
       // =========================================================================
       // 8. GRAND VOXEL WONDERLAND BUILDER (ISLAND + VILLAGE + TREE + TRACK)
       // =========================================================================
+      const terrainVoxels = [];
       const solidVoxels = [];
       const glossyVoxels = [];
       const emissiveVoxels = [];
@@ -1224,14 +1185,111 @@
 
       function buildVoxelWorld() {
         seed = 20261225;
+        terrainVoxels.length = 0;
         solidVoxels.length = 0;
         glossyVoxels.length = 0;
         emissiveVoxels.length = 0;
         occupied.clear();
 
         // A. FLOATING VOXEL SNOWY ISLAND (SPACIOUS 3-ZONE WINTER METROPOLIS: ISLAND_R = 32.0)
+        // Outer flat snow tiles outside roads, ponds, and buildings merge into 2x1x2 blocks in terrainVoxels (castShadow=false)
         const ISLAND_R = 32.0;
-        for (let y = -7; y <= 0; y++) {
+        const buildingFootprints = [
+          [8.4, -5.6, 4.2], [-14.2, -10.4, 3.6], [16.4, 3.0, 3.4], [-16.6, 6.2, 3.4],
+          [10.6, 15.0, 3.4], [0, -25.4, 5.2], [22.8, -11.4, 4.6], [-23.2, -12.6, 4.5],
+          [0, 25.0, 4.2], [24.4, 1.6, 3.4], [23.6, 10.6, 3.4], [17.6, 19.4, 3.4],
+          [8.8, 24.2, 3.4], [-24.4, 3.2, 3.4], [-22.8, 13.4, 3.4], [-23.0, -4.6, 3.4],
+          [-11.2, -23.0, 3.4], [11.4, -22.8, 3.4], [19.2, -19.8, 3.4],
+          [-6.8, 13.8, 2.8], [2.8, -14.8, 2.8], [18.2, 13.8, 2.8], [-6.4, 23.6, 2.8],
+          [-19.6, -20.2, 2.8], [6.2, -19.2, 2.8]
+        ];
+
+        function isInsideIslandTop(x, z) {
+          const dist = Math.hypot(x, z);
+          const organicEdge = Math.sin(x * 0.24) * 1.15 + Math.cos(z * 0.24) * 1.15;
+          return dist <= ISLAND_R + organicEdge * 0.72;
+        }
+        function isRoadOrWater(x, z) {
+          const dist = Math.hypot(x, z);
+          if (Math.hypot(x - 1.6, z - 9.7) < 2.2) return true;
+          if (Math.hypot((x + 11.8) * 0.72, z - 22.8) < 3.4) return true;
+          const ang = Math.atan2(z, x);
+          if (dist >= 8.0 && dist <= 8.9 && Math.abs(Math.sin(ang * 14)) > 0.22) return true;
+          if (dist >= 12.8 && dist <= 14.0 && Math.abs(Math.sin(ang * 22)) > 0.18) return true;
+          if (dist >= 20.6 && dist <= 21.9 && Math.abs(Math.sin(ang * 28)) > 0.16) return true;
+          if ((Math.abs(x) <= 0.95 || Math.abs(z) <= 0.95) && dist >= 8.6 && dist <= 27.6) return true;
+          return false;
+        }
+        function isNearBuilding(x, z) {
+          for (let i = 0; i < buildingFootprints.length; i++) {
+            const fp = buildingFootprints[i];
+            if (Math.abs(x - fp[0]) < fp[2] && Math.abs(z - fp[1]) < fp[2]) return true;
+          }
+          return false;
+        }
+        function isFlatOuterSnow(x, z) {
+          return isInsideIslandTop(x, z) && Math.hypot(x, z) >= 9.5 && !isRoadOrWater(x, z) && !isNearBuilding(x, z);
+        }
+
+        function emitTopCell(x, z) {
+          if (!isInsideIslandTop(x, z)) return;
+          const dist = Math.hypot(x, z);
+          const pondDist = Math.hypot(x - 1.6, z - 9.7);
+          if (pondDist < 2.2) {
+            addVoxel(glossyVoxels, x, 0.05, z, rand() > 0.35 ? 0x8be2ff : 0xbef5ff, 1.35 + pondDist * 0.08, {
+              variance: 0.02, sy: 0.94, flyY: -4.5, swirlRad: 1.2, radialFly: 0.4
+            });
+            return;
+          }
+          const canalDist = Math.hypot((x + 11.8) * 0.72, z - 22.8);
+          if (canalDist < 3.4) {
+            addVoxel(glossyVoxels, x, 0.05, z, rand() > 0.35 ? 0x8be2ff : 0xc4f7ff, 1.85 + canalDist * 0.05, {
+              variance: 0.02, sy: 0.94, flyY: -4.5, swirlRad: 1.1, radialFly: 0.4
+            });
+            return;
+          }
+          const ang = Math.atan2(z, x);
+          const onOldTownRing = dist >= 8.0 && dist <= 8.9 && Math.abs(Math.sin(ang * 14)) > 0.22;
+          const onMidtownAve = dist >= 12.8 && dist <= 14.0 && Math.abs(Math.sin(ang * 22)) > 0.18;
+          const onOuterBlvd = dist >= 20.6 && dist <= 21.9 && Math.abs(Math.sin(ang * 28)) > 0.16;
+          const onCrossAve = (Math.abs(x) <= 0.95 || Math.abs(z) <= 0.95) && dist >= 8.6 && dist <= 27.6;
+          const color = (onOldTownRing || onMidtownAve || onOuterBlvd || onCrossAve)
+            ? (rand() > 0.42 ? 0xd5deea : 0xc4cfde)
+            : (rand() > 0.35 ? 0xf5faff : 0xe4f0fc);
+          const delay = 0.06 + 7 * 0.14 + (dist / ISLAND_R) * 0.72 + rand() * 0.08;
+          addVoxel(terrainVoxels, x, 0, z, color, delay, {
+            allowOverlap: true, variance: 0.03, sx: 1.0, sy: 1.02, sz: 1.0, flyY: -6.2, swirlRad: 1.35, radialFly: 0.52
+          });
+        }
+
+        // y = 0 surface with 2x1x2 merged outer flat snow blocks
+        const topBound = Math.ceil(ISLAND_R) + 2;
+        for (let bx = -topBound; bx <= topBound; bx += 2) {
+          for (let bz = -topBound; bz <= topBound; bz += 2) {
+            if (
+              isFlatOuterSnow(bx, bz) &&
+              isFlatOuterSnow(bx + 1, bz) &&
+              isFlatOuterSnow(bx, bz + 1) &&
+              isFlatOuterSnow(bx + 1, bz + 1)
+            ) {
+              const cx = bx + 0.5, cz = bz + 0.5;
+              const dist = Math.hypot(cx, cz);
+              const color = rand() > 0.35 ? 0xf5faff : 0xe4f0fc;
+              const delay = 0.06 + 7 * 0.14 + (dist / ISLAND_R) * 0.72 + rand() * 0.08;
+              addVoxel(terrainVoxels, cx, 0, cz, color, delay, {
+                allowOverlap: true, variance: 0.025, sx: 2.02, sy: 1.02, sz: 2.02, flyY: -6.2, swirlRad: 1.35, radialFly: 0.52
+              });
+            } else {
+              emitTopCell(bx, bz);
+              emitTopCell(bx + 1, bz);
+              emitTopCell(bx, bz + 1);
+              emitTopCell(bx + 1, bz + 1);
+            }
+          }
+        }
+
+        // y = -7..-1 rocky & soil cliff underside -> terrainVoxels (castShadow=false)
+        for (let y = -7; y <= -1; y++) {
           const depth = -y;
           const maxR = ISLAND_R - depth * 2.55;
           const isDeepRock = y <= -2;
@@ -1244,40 +1302,11 @@
               const organicEdge = Math.sin(x * 0.24) * 1.15 + Math.cos(z * 0.24) * 1.15;
               if (dist > maxR + organicEdge * 0.72) continue;
 
-              const isShell = (y === 0) || (dist > maxR - (isDeepRock ? 3.2 : 1.9)) || (y === -7);
+              const isShell = (dist > maxR - (isDeepRock ? 3.2 : 1.9)) || (y === -7);
               if (!isShell) continue;
 
-              // Frozen shimmering inner ice pond at (1.6, 9.7) - cleanly outside railway
-              const pondDist = Math.hypot(x - 1.6, z - 9.7);
-              if (y === 0 && pondDist < 2.2) {
-                addVoxel(glossyVoxels, x, 0.05, z, rand() > 0.35 ? 0x8be2ff : 0xbef5ff, 1.35 + pondDist * 0.08, {
-                  variance: 0.02, sy: 0.94, flyY: -4.5, swirlRad: 1.2, radialFly: 0.4
-                });
-                continue;
-              }
-
-              // Grand Outer Frozen Skating Canal Plaza at (-11.8, 22.8)
-              const canalDist = Math.hypot((x + 11.8) * 0.72, z - 22.8);
-              if (y === 0 && canalDist < 3.4) {
-                addVoxel(glossyVoxels, x, 0.05, z, rand() > 0.35 ? 0x8be2ff : 0xc4f7ff, 1.85 + canalDist * 0.05, {
-                  variance: 0.02, sy: 0.94, flyY: -4.5, swirlRad: 1.1, radialFly: 0.4
-                });
-                continue;
-              }
-
-              let color = 0xf2f8ff;
-              if (y === 0) {
-                const ang = Math.atan2(z, x);
-                const onOldTownRing = dist >= 8.0 && dist <= 8.9 && Math.abs(Math.sin(ang * 14)) > 0.22;
-                const onMidtownAve = dist >= 12.8 && dist <= 14.0 && Math.abs(Math.sin(ang * 22)) > 0.18;
-                const onOuterBlvd = dist >= 20.6 && dist <= 21.9 && Math.abs(Math.sin(ang * 28)) > 0.16;
-                const onCrossAve = (Math.abs(x) <= 0.95 || Math.abs(z) <= 0.95) && dist >= 8.6 && dist <= 27.6;
-                if (onOldTownRing || onMidtownAve || onOuterBlvd || onCrossAve) {
-                  color = rand() > 0.42 ? 0xd5deea : 0xc4cfde;
-                } else {
-                  color = rand() > 0.35 ? 0xf5faff : 0xe4f0fc;
-                }
-              } else if (y === -1) {
+              let color = 0x7a8594;
+              if (y === -1) {
                 color = dist > maxR - 1.4 ? 0x5c8f47 : 0x7c5436;
               } else if (y === -2 || y === -3) {
                 color = rand() > 0.28 ? 0x785032 : 0x654128;
@@ -1286,8 +1315,8 @@
               }
 
               const delay = 0.06 + (y + 7) * 0.14 + (dist / ISLAND_R) * 0.72 + rand() * 0.08;
-              addVoxel(solidVoxels, x, y, z, color, delay, {
-                variance: 0.03, sx: bSize, sy: 1.02, sz: bSize, flyY: -6.2, swirlRad: 1.35, radialFly: 0.52
+              addVoxel(terrainVoxels, x, y, z, color, delay, {
+                allowOverlap: true, variance: 0.03, sx: bSize, sy: 1.02, sz: bSize, flyY: -6.2, swirlRad: 1.35, radialFly: 0.52
               });
             }
           }
@@ -1395,14 +1424,7 @@
           addVoxel(solidVoxels, lp.x, 4.94, lp.z, 0x1f2630, lp.delay + 0.34, { allowOverlap: true, sx: 0.86, sy: 0.22, sz: 0.86 });
           addVoxel(solidVoxels, lp.x, 5.12, lp.z, 0xf2f8ff, lp.delay + 0.38, { allowOverlap: true, sx: 0.72, sy: 0.16, sz: 0.72 });
 
-          // Keep only 2 district PointLights for smooth 60fps shader cost; all 14 lamps keep glow halos
-          if (lpIdx === 0 || lpIdx === 6) {
-            const pl = new THREE.PointLight(0xffd275, 0, 26, 1.5);
-            pl.position.set(lp.x, 5.2, lp.z);
-            scene.add(pl);
-            lampLights.push({ light: pl, delay: lp.delay + 0.3 });
-          }
-
+          // Emissive glass + additive glow halos on all 14 lamps (zero extra PointLights!)
           const hl = makeGlowSprite(0xffd875, 0.01, 0.78);
           hl.position.set(lp.x, 4.5, lp.z);
           scene.add(hl);
@@ -1896,9 +1918,17 @@
         return mesh;
       }
 
-      const solidMesh = createInstancedFromList(solidVoxels, solidMat, true, true);
-      const glossyMesh = createInstancedFromList(glossyVoxels, glossyMat, true, true);
+      const terrainMesh = createInstancedFromList(terrainVoxels, solidMat, false, !isMobile);
+      const solidMesh = createInstancedFromList(solidVoxels, solidMat, !isMobile, !isMobile);
+      const glossyMesh = createInstancedFromList(glossyVoxels, glossyMat, !isMobile, !isMobile);
       const emissiveMesh = createInstancedFromList(emissiveVoxels, emissiveMat, false, false);
+      terrainMesh._settledCount = 0;
+      solidMesh._settledCount = 0;
+      glossyMesh._settledCount = 0;
+      emissiveMesh._settledCount = 0;
+      terrainMesh._allSettled = false;
+      solidMesh._allSettled = false;
+      glossyMesh._allSettled = false;
 // KHẮC TÊN "Thanh Tiền" MÀU ĐỎ + HOA HỒNG TRÊN NÓC NHÀ (KHÔNG HIỆU ỨNG LẮP RÁP)
       const CARVE_CABIN_X = 8.4;
       const CARVE_CABIN_Z = -5.6;
@@ -1994,14 +2024,20 @@
       cabinCarving.rotation.set(-Math.PI / 2, 0, Math.PI / 2);
       cabinCarving.visible = false;
       scene.add(cabinCarving);
+      const voxelPartMatCache = new Map();
       function makeVoxelPart(w, h, d, hex, x, y, z, emissive = false) {
-        const mat = emissive
-          ? new THREE.MeshBasicMaterial({ color: hex })
-          : new THREE.MeshStandardMaterial({ color: hex, roughness: 0.76, metalness: 0.1 });
+        const key = `${hex}_${emissive}`;
+        let mat = voxelPartMatCache.get(key);
+        if (!mat) {
+          mat = emissive
+            ? new THREE.MeshBasicMaterial({ color: hex })
+            : new THREE.MeshStandardMaterial({ color: hex, roughness: 0.76, metalness: 0.1 });
+          voxelPartMatCache.set(key, mat);
+        }
         const m = new THREE.Mesh(boxGeo, mat);
         m.scale.set(w, h, d);
         m.position.set(x, y, z);
-        if (!emissive) { m.castShadow = true; m.receiveShadow = true; }
+        if (!emissive && !isMobile) { m.castShadow = true; m.receiveShadow = true; }
         return m;
       }
 
@@ -2072,8 +2108,7 @@
         trainGroup.add(c.mesh);
       });
 
-      const trainLight = new THREE.PointLight(0xffe699, 0, 9.5, 1.7);
-      scene.add(trainLight);
+      // Headlight halo sprite handles night illumination without extra PointLight cost
 
       // Train steam puffs
       const TRAIN_STEAM_COUNT = 12;
@@ -2254,7 +2289,7 @@
       // =========================================================================
       // 13. 3D VOXEL FIREWORKS ENGINE (SPHERICAL + WILLOW CASCADES!)
       // =========================================================================
-      const FW_COUNT = 360;
+      const FW_COUNT = isMobile ? 180 : 360;
       const fwMesh = new THREE.InstancedMesh(boxGeo, new THREE.MeshBasicMaterial({ color: 0xffffff }), FW_COUNT);
       fwMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       scene.add(fwMesh);
@@ -2423,7 +2458,7 @@
       // =========================================================================
       // 14. FLOATING WISH LANTERNS (ĐÈN TRỜI ƯỚC NGUYỆN)
       // =========================================================================
-      const LANTERN_COUNT = 22;
+      const LANTERN_COUNT = isMobile ? 12 : 22;
       const lanternMesh = new THREE.InstancedMesh(boxGeo, new THREE.MeshBasicMaterial({ color: 0xffffff }), LANTERN_COUNT);
       lanternMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       scene.add(lanternMesh);
@@ -2500,10 +2535,7 @@
         g.add(makeVoxelPart(0.45, 0.11, 0.11, 0x1a1e24, 0, 1.20, 0.82));
         if (isRudolph) {
           g.add(makeVoxelPart(0.24, 0.24, 0.24, 0xff2244, 0, 1.12, 1.12, true));
-          const rLight = new THREE.PointLight(0xff2848, 2.0, 8.5);
-          rLight.position.set(0, 1.12, 1.25);
-          g.add(rLight);
-          const rHalo = makeGlowSprite(0xff3355, 2.2, 0.9);
+          const rHalo = makeGlowSprite(0xff3355, 2.4, 0.92);
           rHalo.position.set(0, 1.12, 1.22);
           g.add(rHalo);
         } else {
@@ -2540,7 +2572,7 @@
       santaGroup.scale.set(0.001, 0.001, 0.001);
 
       // Stardust Trail (shared by Santa Sleigh + Weaving Comets)
-      const DUST_COUNT = 160;
+      const DUST_COUNT = isMobile ? 80 : 160;
       const dustMesh = new THREE.InstancedMesh(boxGeo, new THREE.MeshBasicMaterial({ color: 0xffffff }), DUST_COUNT);
       dustMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       scene.add(dustMesh);
@@ -2577,7 +2609,7 @@
       }
 
       // 3D Voxel Snow
-      const SNOW_COUNT = 280;
+      const SNOW_COUNT = isMobile ? 130 : 280;
       const snowMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.86 });
       const snowMesh = new THREE.InstancedMesh(boxGeo, snowMat, SNOW_COUNT);
       snowMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -2638,7 +2670,7 @@
       voxelMoon.position.set(-28, 33, -30);
       nightSkyGroup.add(voxelMoon);
 
-      const SKY_STAR_COUNT = 220;
+      const SKY_STAR_COUNT = isMobile ? 110 : 220;
       const skyStarMesh = new THREE.InstancedMesh(boxGeo, new THREE.MeshBasicMaterial({ color: 0xffffff }), SKY_STAR_COUNT);
       const skyStars = [];
       const starDummy = new THREE.Object3D();
@@ -2703,12 +2735,11 @@
           // No artificial night glow sprites during crisp daylight
           starHalo.scale.set(0.01, 0.01, 1);
           lampHalos.forEach((h) => { h.sprite.scale.set(0.01, 0.01, 1); });
-          lampLights.forEach((l) => { l.light.intensity = 0; });
           treeWarmLight.intensity = 0;
-          cabinLight.intensity = 0;
-          trainLight.intensity = 0;
+          cityAmbientLight.intensity = 0;
           starLight.intensity = 0;
         }
+        if (renderer.shadowMap.enabled) renderer.shadowMap.needsUpdate = true;
         if (typeof window.__xmasCopyReady !== 'undefined' && window.__xmasCopyReady) {
           updateThemeDependentCopy();
         }
@@ -2745,7 +2776,7 @@
         const newFit = getOptimalCamRadius();
         const zoomRatio = targetRadius / Math.max(1, baseFitRadius);
         baseFitRadius = newFit;
-        targetRadius = clamp(baseFitRadius * zoomRatio, 24, 148);
+        targetRadius = clamp(baseFitRadius * zoomRatio, 24, 220);
       }
 
       syncViewportSize();
@@ -2806,7 +2837,7 @@
           const pts = Array.from(activePointers.values());
           const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
           if (lastPinchDist > 0) {
-            targetRadius = clamp(targetRadius * (lastPinchDist / dist), 22, 92);
+            targetRadius = clamp(targetRadius * (lastPinchDist / dist), 24, 220);
           }
           lastPinchDist = dist;
           return;
@@ -2841,7 +2872,7 @@
         cinematicActive = false;
         if (hasStarted) startMusic();
         dismissHint();
-        targetRadius = clamp(targetRadius * (e.deltaY > 0 ? 1.07 : 0.93), 24, 148);
+        targetRadius = clamp(targetRadius * (e.deltaY > 0 ? 1.07 : 0.93), 24, 220);
       }, { passive: false });
 
       // =========================================================================
@@ -2872,6 +2903,8 @@
 
       function resetAllVoxelsToHidden() {
         const hideMesh = (mesh, list) => {
+          mesh._settledCount = 0;
+          mesh._allSettled = false;
           const dummy = new THREE.Object3D();
           for (let i = 0; i < list.length; i++) {
             const v = list[i];
@@ -2884,6 +2917,7 @@
           }
           mesh.instanceMatrix.needsUpdate = true;
         };
+        hideMesh(terrainMesh, terrainVoxels);
         hideMesh(solidMesh, solidVoxels);
         hideMesh(glossyMesh, glossyVoxels);
         hideMesh(emissiveMesh, emissiveVoxels);
@@ -2910,10 +2944,12 @@
         starLight.intensity = 0;
         starHalo.scale.set(0.01, 0.01, 1);
         treeWarmLight.intensity = 0;
-        cabinLight.intensity = 0;
-        trainLight.intensity = 0;
-        lampLights.forEach((l) => { l.light.intensity = 0; });
+        cityAmbientLight.intensity = 0;
         lampHalos.forEach((h) => { h.sprite.scale.set(0.01, 0.01, 1); });
+        if (renderer.shadowMap.enabled) {
+          renderer.shadowMap.autoUpdate = true;
+          renderer.shadowMap.needsUpdate = true;
+        }
 
         groundRingMat1.opacity = 0;
         groundRingMat2.opacity = 0;
@@ -2922,12 +2958,12 @@
         skyBeamMat.opacity = 0;
         weavingComets.forEach((c) => { c.sprite.visible = false; });
 
-        // Epic cinematic camera start (smooth zoom out to full-island overview!)
+        // Epic cinematic camera start (smooth pull-back to full-island panoramic overview!)
         cinematicActive = true;
         camTheta = -0.85;
-        camPhi = 1.32;
-        targetPhi = 1.32;
-        targetRadius = clamp(baseFitRadius * 0.68, 28, 92);
+        camPhi = 1.24;
+        targetPhi = 1.24;
+        targetRadius = clamp(baseFitRadius * 0.65, 24, 220);
 
         brandPill.classList.remove('visible');
         hintPill.classList.remove('visible', 'fade-out');
@@ -2998,7 +3034,7 @@
             for (let i = 0; i < 24; i++) {
               spawnStardust({ x: (Math.random() - 0.5) * 16, y: 4 + Math.random() * 14, z: (Math.random() - 0.5) * 16 }, 1.2, 1.3);
             }
-            targetRadius = Math.max(targetRadius, baseFitRadius * 1.08);
+            targetRadius = clamp(Math.max(targetRadius, baseFitRadius * 1.28), 24, 220);
           }
         });
       }
@@ -3034,6 +3070,9 @@
       const tempCol = new THREE.Color();
 
       function updateInstancedBuild(mesh, list, elapsed, time, isEmissive, beat) {
+        // Early return for non-emissive meshes once every block has settled
+        if (!isEmissive && mesh._allSettled) return;
+
         let matrixDirty = false;
         let colorDirty = false;
 
@@ -3041,12 +3080,8 @@
           const v = list[i];
           const localT = (elapsed - v.delay) / BUILD_POP_DUR;
 
-          // Skip voxels that have not started flying yet (already hidden in resetAllVoxelsToHidden)
-          if (localT <= 0) {
-            continue;
-          }
+          if (localT <= 0) continue;
 
-          // Update matrix ONLY while flying, then snap once & mark settled to stop per-frame GPU uploads
           if (!v._settled) {
             const clamped = Math.min(1, localT);
             const pop = clamped >= 1 ? 1 : easeOutBack(clamped);
@@ -3057,6 +3092,10 @@
               animDummy.rotation.set(0, 0, 0);
               animDummy.scale.set(v.sx, v.sy, v.sz);
               v._settled = true;
+              mesh._settledCount = (mesh._settledCount || 0) + 1;
+              if (mesh._settledCount >= list.length) {
+                mesh._allSettled = true;
+              }
             } else {
               const swirl = inv * v.swirlRad;
               const cA = Math.cos(swirl), sA = Math.sin(swirl);
@@ -3127,6 +3166,8 @@
       // =========================================================================
       let lastTime = performance.now();
       let dustEmitAccum = 0;
+      let starTwinkleAccum = 0;
+      let shadowFrameCounter = 0;
       const worldSleighPos = new THREE.Vector3();
       const locoWorldPos = new THREE.Vector3();
 
@@ -3163,26 +3204,23 @@
           coreHeart.rotation.y = -time * 1.3;
           coreRing1.rotation.z = time * 0.95;
           coreRing2.rotation.z = -time * 0.72;
-          coreLight.intensity = isDarkMode ? 2.4 : 1.1;
         } else if (buildTime < 0.75) {
           const dissolve = 1 - easeOutCubic(buildTime / 0.75);
           magicCoreGroup.visible = true;
           magicCoreGroup.scale.setScalar(Math.max(0.001, dissolve * 1.8));
           coreCrystal.rotation.y += dt * 10;
-          coreLight.intensity = dissolve * 4.0;
         } else {
           magicCoreGroup.visible = false;
-          coreLight.intensity = 0;
         }
 
-        // 2. Camera Choreography + Smooth Zoom-Out to Full-Island Overview
+        // 2. Camera Choreography + Wider Panoramic Zoom-Out
         if (cinematicActive && isBuilding) {
           const p = clamp(buildTime / 11.4, 0, 1);
           const ep = easeInOutCubic(p);
           camTheta = -0.85 + ep * 2.1;
-          // Low dramatic angle while building -> gentle zoom out to full panoramic city
-          targetPhi = 1.32 - Math.sin(p * Math.PI) * 0.22 - ep * 0.16;
-          targetRadius = baseFitRadius * (0.68 + 0.38 * ep);
+          // Gently pull up & out from 0.65 -> 1.22 so full island + outer satellites sit comfortably inside viewport
+          targetPhi = 1.24 - Math.sin(p * Math.PI) * 0.14 - ep * 0.20;
+          targetRadius = clamp(baseFitRadius * (0.65 + 0.57 * ep), 24, 220);
           if (p >= 1) cinematicActive = false;
         } else if (!isDragging) {
           camTheta += 0.13 * dt + thetaVel;
@@ -3260,9 +3298,19 @@
             weavingComets.forEach((c) => { c.sprite.visible = false; });
           }
 
+          updateInstancedBuild(terrainMesh, terrainVoxels, buildTime, time, false, beat);
           updateInstancedBuild(solidMesh, solidVoxels, buildTime, time, false, beat);
           updateInstancedBuild(glossyMesh, glossyVoxels, buildTime, time, false, beat);
           updateInstancedBuild(emissiveMesh, emissiveVoxels, buildTime, time, true, beat);
+
+          // Throttle shadow-map re-renders to every 4th frame after assembly completes
+          if (renderer.shadowMap.enabled && buildTime > BUILD_DONE_AT + 1.0) {
+            renderer.shadowMap.autoUpdate = false;
+            shadowFrameCounter++;
+            if (shadowFrameCounter % 4 === 0) {
+              renderer.shadowMap.needsUpdate = true;
+            }
+          }
 
           const starIgnite = clamp((buildTime - 7.05) / 0.75, 0, 1);
           const lightsIgnite = clamp((buildTime - 5.2) / 1.5, 0, 1);
@@ -3308,13 +3356,8 @@ cabinCarving.visible = buildTime >= 3.35;
             starHalo.scale.set(Math.max(0.01, haloSc), Math.max(0.01, haloSc), 1);
 
             treeWarmLight.intensity = 2.0 * easeOutCubic(lightsIgnite) * (1 + beat * 0.25);
-            cabinLight.intensity = 2.1 * easeOutCubic(cabinIgnite) * (0.94 + 0.06 * Math.sin(time * 5.0));
+            cityAmbientLight.intensity = 2.2 * easeOutCubic(cabinIgnite) * (0.94 + 0.06 * Math.sin(time * 4.2));
 
-            for (let i = 0; i < lampLights.length; i++) {
-              const l = lampLights[i];
-              const lp = clamp((buildTime - l.delay) / 0.5, 0, 1);
-              l.light.intensity = 2.0 * easeOutCubic(lp);
-            }
             for (let i = 0; i < lampHalos.length; i++) {
               const h = lampHalos[i];
               const hp = clamp((buildTime - h.delay) / 0.5, 0, 1);
@@ -3325,10 +3368,7 @@ cabinCarving.visible = buildTime >= 3.35;
             starLight.intensity = 0;
             starHalo.scale.set(0.01, 0.01, 1);
             treeWarmLight.intensity = 0;
-            cabinLight.intensity = 0;
-            for (let i = 0; i < lampLights.length; i++) {
-              lampLights[i].light.intensity = 0;
-            }
+            cityAmbientLight.intensity = 0;
             for (let i = 0; i < lampHalos.length; i++) {
               lampHalos[i].sprite.scale.set(0.01, 0.01, 1);
             }
@@ -3378,10 +3418,7 @@ cabinCarving.visible = buildTime >= 3.35;
               car.mesh.lookAt(Math.cos(nextA) * R_TRACK, 0.72, Math.sin(nextA) * R_TRACK);
               car.mesh.scale.setScalar(Math.max(0.001, trainPop * 0.95));
             }
-            // Headlight point light (night only) & chugging steam
-            const headA = baseArc + 0.14;
-            trainLight.position.set(Math.cos(headA) * R_TRACK, 1.7, Math.sin(headA) * R_TRACK);
-            trainLight.intensity = isDarkMode ? (1.8 * Math.min(1, trainPop)) : 0;
+            // Headlight glow sprite handles night beam; chugging steam stays active
 
             trainSteamAccum += dt;
             if (trainSteamAccum >= 0.12 && trainPop > 0.7) {
@@ -3655,16 +3692,21 @@ cabinCarving.visible = buildTime >= 3.35;
             if (cl.group.position.x > 48) cl.group.position.x = -48;
           }
         } else {
-          for (let i = 0; i < SKY_STAR_COUNT; i++) {
-            const st = skyStars[i];
-            const tw = 0.55 + 0.45 * Math.sin(time * st.speed + st.phase);
-            const sc = st.size * tw;
-            starDummy.position.set(st.x, st.y, st.z);
-            starDummy.scale.set(sc, sc, sc);
-            starDummy.updateMatrix();
-            skyStarMesh.setMatrixAt(i, starDummy.matrix);
+          // Throttle sky star twinkle updates to ~20 FPS
+          starTwinkleAccum += dt;
+          if (starTwinkleAccum >= 0.05) {
+            starTwinkleAccum = 0;
+            for (let i = 0; i < SKY_STAR_COUNT; i++) {
+              const st = skyStars[i];
+              const tw = 0.55 + 0.45 * Math.sin(time * st.speed + st.phase);
+              const sc = st.size * tw;
+              starDummy.position.set(st.x, st.y, st.z);
+              starDummy.scale.set(sc, sc, sc);
+              starDummy.updateMatrix();
+              skyStarMesh.setMatrixAt(i, starDummy.matrix);
+            }
+            skyStarMesh.instanceMatrix.needsUpdate = true;
           }
-          skyStarMesh.instanceMatrix.needsUpdate = true;
           voxelMoon.rotation.y += 0.08 * dt;
 
           for (let s = 0; s < shootingStars.length; s++) {
