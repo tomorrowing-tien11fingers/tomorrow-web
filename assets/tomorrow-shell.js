@@ -410,6 +410,77 @@
     return bestMatch;
   }
 
+  function getAutoThemeByHour() {
+    const h = new Date().getHours();
+    return h >= 18 || h < 6 ? 'dark' : 'light';
+  }
+
+  function getCurrentThemeWindowKey() {
+    const d = new Date();
+    const h = d.getHours();
+    const period = h >= 6 && h < 18 ? 'day' : 'night';
+    const dayDate = new Date(d);
+    if (h < 6) {
+      dayDate.setDate(dayDate.getDate() - 1);
+    }
+    const y = dayDate.getFullYear();
+    const m = String(dayDate.getMonth() + 1).padStart(2, '0');
+    const day = String(dayDate.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}_${period}`;
+  }
+
+  function isReloadNavigation() {
+    try {
+      const navEntries =
+        window.performance &&
+        typeof window.performance.getEntriesByType === 'function'
+          ? window.performance.getEntriesByType('navigation')
+          : null;
+      if (navEntries && navEntries.length) {
+        return navEntries[0].type === 'reload';
+      }
+      if (window.performance && window.performance.navigation) {
+        return window.performance.navigation.type === 1;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function clearStoredManualTheme() {
+    try {
+      window.localStorage.removeItem(THEME_STORAGE_KEY);
+    } catch (_) {}
+    try {
+      window.sessionStorage.removeItem(THEME_STORAGE_KEY);
+    } catch (_) {}
+  }
+
+  function saveManualTheme(theme) {
+    const normalized = theme === 'dark' ? 'dark' : 'light';
+    const payload = JSON.stringify({
+      theme: normalized,
+      windowKey: getCurrentThemeWindowKey()
+    });
+    safeStorageSet(THEME_STORAGE_KEY, payload);
+  }
+
+  function readActiveManualTheme() {
+    const raw = safeStorageGet(THEME_STORAGE_KEY);
+    if (!raw) return null;
+    try {
+      const parsed = JSON.parse(raw);
+      if (
+        parsed &&
+        (parsed.theme === 'dark' || parsed.theme === 'light') &&
+        parsed.windowKey === getCurrentThemeWindowKey()
+      ) {
+        return parsed.theme;
+      }
+    } catch (_) {}
+    clearStoredManualTheme();
+    return null;
+  }
+
   function resolveDarkTheme() {
     const docEl = document.documentElement;
     const explicit =
@@ -419,13 +490,10 @@
     if (explicit === 'light') return 'light';
     if (docEl.classList.contains('dark')) return 'dark';
 
-    const saved = safeStorageGet(THEME_STORAGE_KEY);
-    if (saved === 'dark' || saved === 'light') return saved;
+    const manual = readActiveManualTheme();
+    if (manual) return manual;
 
-    return window.matchMedia &&
-      window.matchMedia('(prefers-color-scheme: dark)').matches
-      ? 'dark'
-      : 'light';
+    return getAutoThemeByHour();
   }
 
   function getTabLabel(tab, lang) {
@@ -2259,7 +2327,9 @@
     let suppressThemeSync = false;
     function setGlobalTheme(nextTheme, opts = {}) {
       const normalized = nextTheme === 'dark' ? 'dark' : 'light';
-      safeStorageSet(THEME_STORAGE_KEY, normalized);
+      if (opts.persist !== false) {
+        saveManualTheme(normalized);
+      }
       const currentAttr = document.documentElement.getAttribute('data-theme');
       const livePageBtn = detectPageOwnedThemeControl() || pageThemeEl;
 
@@ -2292,7 +2362,7 @@
         window.setTimeout(() => {
           const cur = document.documentElement.getAttribute('data-theme');
           if (cur === 'dark' || cur === 'light') {
-            safeStorageSet(THEME_STORAGE_KEY, cur);
+            saveManualTheme(cur);
           }
           syncThemeIcon();
         }, 30);
@@ -2500,19 +2570,34 @@
       btnEl.addEventListener('click', () => {
         playShellTap(600);
         const next = resolveDarkTheme() === 'dark' ? 'light' : 'dark';
-        setGlobalTheme(next, { notifyPage: true });
+        setGlobalTheme(next, { notifyPage: true, persist: true });
       });
     });
 
-    // Apply saved global theme across pages on mount
-    const savedGlobalTheme = safeStorageGet(THEME_STORAGE_KEY);
-    if (savedGlobalTheme === 'dark' || savedGlobalTheme === 'light') {
-      window.setTimeout(() => {
-        if (document.documentElement.getAttribute('data-theme') !== savedGlobalTheme) {
-          setGlobalTheme(savedGlobalTheme, { notifyPage: true, fromBoot: true });
-        }
-      }, 60);
+    // F5 / Reload resets silently back to auto-by-hour; tab switches keep manual override within the same 06:00/18:00 window
+    if (isReloadNavigation()) {
+      clearStoredManualTheme();
     }
+    const bootTargetTheme = readActiveManualTheme() || getAutoThemeByHour();
+    window.setTimeout(() => {
+      if (document.documentElement.getAttribute('data-theme') !== bootTargetTheme) {
+        setGlobalTheme(bootTargetTheme, { notifyPage: true, persist: false });
+      }
+    }, 60);
+
+    // Silently revert to auto-by-hour when crossing 06:00 or 18:00
+    let lastWindowKey = getCurrentThemeWindowKey();
+    window.setInterval(() => {
+      const nowKey = getCurrentThemeWindowKey();
+      if (nowKey !== lastWindowKey) {
+        lastWindowKey = nowKey;
+        clearStoredManualTheme();
+        const autoNext = getAutoThemeByHour();
+        if (document.documentElement.getAttribute('data-theme') !== autoNext) {
+          setGlobalTheme(autoNext, { notifyPage: true, persist: false });
+        }
+      }
+    }, 60000);
 
     [mobileRouteBtn, tabletMoreBtn, floatMenuBtn].forEach((btn) => {
       btn.addEventListener('click', () => {
