@@ -778,6 +778,7 @@
       if (isEmbedded) document.documentElement.classList.add('is-embedded');
 
       const isMobile = window.innerWidth < 768;
+      const isTablet = !isMobile && window.innerWidth < 1024;
 
       function applyShellHeight() {
         const rawH = (window.visualViewport && window.visualViewport.height)
@@ -903,8 +904,8 @@
         const vFovHalf = (FOV_DEG * 0.5) * (Math.PI / 180);
         const tanV = Math.tan(vFovHalf);
         const tanH = tanV * aspect;
-        const halfHeight = 33.0;
-        const halfWidth = 42.0;
+        const halfHeight = 35.0;
+        const halfWidth = 43.0;
         return clamp(Math.max(halfHeight / tanV, halfWidth / tanH), 24, 220);
       }
 
@@ -988,16 +989,16 @@
       fillLight.position.set(-16, 12, -14);
       scene.add(fillLight);
 
-      const starLight = new THREE.PointLight(0xffd260, 0, 42, 1.4);
-      starLight.position.set(0, 18.2, 0);
+      const starLight = new THREE.PointLight(0xffd260, 0, 50, 1.35);
+      starLight.position.set(0, 24.0, 0);
       scene.add(starLight);
 
       const starHalo = makeGlowSprite(0xffe07d, 0.01, 0.92);
-      starHalo.position.set(0, 17.9, 0);
+      starHalo.position.set(0, 24.0, 0);
       scene.add(starHalo);
 
-      const treeWarmLight = new THREE.PointLight(0xffb44c, 0, 28, 1.45);
-      treeWarmLight.position.set(0, 9.0, 0);
+      const treeWarmLight = new THREE.PointLight(0xffb44c, 0, 34, 1.4);
+      treeWarmLight.position.set(0, 12.5, 0);
       scene.add(treeWarmLight);
 
       const cityAmbientLight = new THREE.PointLight(0xffb866, 0, 72, 1.35);
@@ -1110,8 +1111,8 @@
         depthWrite: false,
         side: THREE.DoubleSide
       });
-      const skyBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 2.4, 72, 24, 1, true), skyBeamMat);
-      skyBeam.position.set(0, 34, 0);
+      const skyBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 2.8, 88, 24, 1, true), skyBeamMat);
+      skyBeam.position.set(0, 42, 0);
       scene.add(skyBeam);
 
       // Ground Magic Runes / Rings
@@ -1128,10 +1129,10 @@
       // Double Expanding Shockwave Rings on Star Ignition
       const shockMat1 = new THREE.MeshBasicMaterial({ color: 0xffe999, transparent: true, opacity: 0, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
       const shockMat2 = new THREE.MeshBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
-      const starShock1 = new THREE.Mesh(new THREE.RingGeometry(0.8, 1.35, 48), shockMat1);
-      const starShock2 = new THREE.Mesh(new THREE.RingGeometry(0.7, 1.05, 48), shockMat2);
-      starShock1.position.set(0, 17.8, 0);
-      starShock2.position.set(0, 17.8, 0);
+      const starShock1 = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.55, 48), shockMat1);
+      const starShock2 = new THREE.Mesh(new THREE.RingGeometry(0.75, 1.15, 48), shockMat2);
+      starShock1.position.set(0, 24.0, 0);
+      starShock2.position.set(0, 24.0, 0);
       starShock1.rotation.x = Math.PI / 2;
       starShock2.rotation.x = Math.PI / 2.6;
       scene.add(starShock1, starShock2);
@@ -1186,7 +1187,9 @@
         });
       }
 
-      const R_TRACK = 6.9;
+      const R_TRACK = 7.15;
+      const FLAG_X = 12.8;
+      const FLAG_Z = -13.0;
 
       function buildVoxelWorld() {
         seed = 20261225;
@@ -1206,7 +1209,7 @@
           [8.8, 24.2, 3.4], [-24.4, 3.2, 3.4], [-22.8, 13.4, 3.4], [-23.0, -4.6, 3.4],
           [-11.2, -23.0, 3.4], [11.4, -22.8, 3.4], [19.2, -19.8, 3.4],
           [-6.8, 13.8, 2.8], [2.8, -14.8, 2.8], [18.2, 13.8, 2.8], [-6.4, 23.6, 2.8],
-          [-19.6, -20.2, 2.8], [6.2, -19.2, 2.8]
+          [-19.6, -20.2, 2.8], [6.2, -19.2, 2.8], [FLAG_X, FLAG_Z, 2.8]
         ];
 
         function isInsideIslandTop(x, z) {
@@ -1216,7 +1219,7 @@
         }
         function isRoadOrWater(x, z) {
           const dist = Math.hypot(x, z);
-          if (Math.hypot(x - 1.6, z - 9.7) < 2.2) return true;
+          if (Math.hypot(x - 1.6, z - 10.15) < 2.2) return true;
           if (Math.hypot((x + 11.8) * 0.72, z - 22.8) < 3.4) return true;
           const ang = Math.atan2(z, x);
           if (dist >= 8.0 && dist <= 8.9 && Math.abs(Math.sin(ang * 14)) > 0.22) return true;
@@ -1239,7 +1242,7 @@
         function emitTopCell(x, z) {
           if (!isInsideIslandTop(x, z)) return;
           const dist = Math.hypot(x, z);
-          const pondDist = Math.hypot(x - 1.6, z - 9.7);
+          const pondDist = Math.hypot(x - 1.6, z - 10.15);
           if (pondDist < 2.2) {
             addVoxel(glossyVoxels, x, 0.05, z, rand() > 0.35 ? 0x8be2ff : 0xbef5ff, 1.35 + pondDist * 0.08, {
               variance: 0.02, sy: 0.94, flyY: -4.5, swirlRad: 1.2, radialFly: 0.4
@@ -1752,30 +1755,36 @@
         addMarketStall(-19.6, -20.2, 0x1e8f5a, 0xffffff, 5.15);
         addMarketStall(  6.2, -19.2, 0xe6a825, 0xd6243a, 5.25);
 
-        // H. GRAND VOXEL CHRISTMAS TREE (HELIX VORTEX ASSEMBLY 2.3s -> 6.8s)
-        for (let y = 1; y <= 5; y++) {
+        // H. GRAND VOXEL CHRISTMAS TREE (TALLER & FULLER: y = 4 -> 22, BASE R = 5.9)
+        for (let y = 1; y <= 6; y++) {
           for (let x = 0; x <= 1; x++) {
             for (let z = 0; z <= 1; z++) {
               const col = (x + y + z) % 2 === 0 ? 0x6d4525 : 0x5b371b;
-              addVoxel(solidVoxels, x - 0.5, y, z - 0.5, col, 2.15 + (y - 1) * 0.12, { variance: 0.03, flyY: -3.5, swirlRad: 1.0 });
+              addVoxel(solidVoxels, x - 0.5, y, z - 0.5, col, 2.15 + (y - 1) * 0.11, { variance: 0.03, flyY: -3.5, swirlRad: 1.0 });
             }
           }
         }
 
         const tierRadii = [
-          { y: 4,  r: 5.1, snow: 0.28 },
-          { y: 5,  r: 4.5, snow: 0.18 },
-          { y: 6,  r: 3.7, snow: 0.12 },
-          { y: 7,  r: 4.3, snow: 0.32 },
-          { y: 8,  r: 3.6, snow: 0.20 },
-          { y: 9,  r: 2.9, snow: 0.14 },
-          { y: 10, r: 3.4, snow: 0.34 },
-          { y: 11, r: 2.7, snow: 0.22 },
-          { y: 12, r: 2.1, snow: 0.15 },
-          { y: 13, r: 2.4, snow: 0.36 },
-          { y: 14, r: 1.7, snow: 0.24 },
-          { y: 15, r: 1.1, snow: 0.25 },
-          { y: 16, r: 0.5, snow: 0.00 }
+          { y: 4,  r: 5.9,  snow: 0.30 },
+          { y: 5,  r: 5.3,  snow: 0.22 },
+          { y: 6,  r: 4.5,  snow: 0.14 },
+          { y: 7,  r: 5.2,  snow: 0.32 },
+          { y: 8,  r: 4.55, snow: 0.22 },
+          { y: 9,  r: 3.85, snow: 0.14 },
+          { y: 10, r: 4.5,  snow: 0.34 },
+          { y: 11, r: 3.85, snow: 0.24 },
+          { y: 12, r: 3.2,  snow: 0.15 },
+          { y: 13, r: 3.75, snow: 0.34 },
+          { y: 14, r: 3.15, snow: 0.24 },
+          { y: 15, r: 2.5,  snow: 0.16 },
+          { y: 16, r: 2.95, snow: 0.35 },
+          { y: 17, r: 2.35, snow: 0.24 },
+          { y: 18, r: 1.85, snow: 0.18 },
+          { y: 19, r: 1.95, snow: 0.36 },
+          { y: 20, r: 1.4,  snow: 0.26 },
+          { y: 21, r: 0.95, snow: 0.20 },
+          { y: 22, r: 0.55, snow: 0.00 }
         ];
 
         const lightColors = [0xffe785, 0xffb347, 0xfff8dc, 0xff5470, 0x5ce1ff];
@@ -1786,37 +1795,37 @@
           const y = tier.y;
           const R = tier.r;
           const bound = Math.ceil(R) + 1;
-          const baseDelay = 2.75 + tIdx * 0.23;
+          const baseDelay = 2.6 + tIdx * 0.21;
 
           for (let x = -bound; x <= bound; x++) {
             for (let z = -bound; z <= bound; z++) {
               const dist = Math.hypot(x, z);
               if (dist > R + 0.15) continue;
-              if (dist < R - 1.9 && y < 14) continue;
+              if (dist < R - 1.95 && y < 20) continue;
 
               const isOuter = dist > R - 1.05;
               const angleNorm = (Math.atan2(z, x) + Math.PI) / (Math.PI * 2);
-              const spiralDelay = baseDelay + angleNorm * 0.38 + rand() * 0.08;
+              const spiralDelay = baseDelay + angleNorm * 0.36 + rand() * 0.07;
 
               const roll = rand();
-              if (isOuter && y >= 5 && y <= 14 && roll < 0.11) {
+              if (isOuter && y >= 5 && y <= 20 && roll < 0.115) {
                 const lCol = lightColors[Math.floor(rand() * lightColors.length)];
-                addVoxel(emissiveVoxels, x, y, z, lCol, spiralDelay + 0.32, {
-                  exactColor: true, twinkle: true, sx: 0.86, sy: 0.86, sz: 0.86, flyY: 6.5, swirlRad: 2.2, radialFly: 0.9
+                addVoxel(emissiveVoxels, x, y, z, lCol, spiralDelay + 0.3, {
+                  exactColor: true, twinkle: true, sx: 0.86, sy: 0.86, sz: 0.86, flyY: 7.2, swirlRad: 2.4, radialFly: 0.95
                 });
-              } else if (isOuter && y >= 4 && y <= 13 && roll < 0.195) {
+              } else if (isOuter && y >= 4 && y <= 19 && roll < 0.20) {
                 const oCol = ornamentColors[Math.floor(rand() * ornamentColors.length)];
-                addVoxel(glossyVoxels, x, y, z, oCol, spiralDelay + 0.28, {
-                  variance: 0.02, sx: 0.94, sy: 0.94, sz: 0.94, flyY: 6.0, swirlRad: 2.0, radialFly: 0.85
+                addVoxel(glossyVoxels, x, y, z, oCol, spiralDelay + 0.26, {
+                  variance: 0.02, sx: 0.94, sy: 0.94, sz: 0.94, flyY: 6.6, swirlRad: 2.15, radialFly: 0.88
                 });
               } else {
                 const pCol = pineShades[Math.floor(rand() * pineShades.length)];
                 addVoxel(solidVoxels, x, y, z, pCol, spiralDelay, {
-                  variance: 0.04, flyY: 5.2, swirlRad: 1.85, radialFly: 0.7
+                  variance: 0.04, flyY: 5.8, swirlRad: 1.95, radialFly: 0.72
                 });
                 if (isOuter && rand() < tier.snow) {
                   addVoxel(solidVoxels, x, y + 0.65, z, 0xf2f8ff, spiralDelay + 0.16, {
-                    allowOverlap: true, variance: 0.02, sx: 0.92, sy: 0.32, sz: 0.92, flyY: 6.0
+                    allowOverlap: true, variance: 0.02, sx: 0.92, sy: 0.32, sz: 0.92, flyY: 6.4
                   });
                 }
               }
@@ -1824,33 +1833,33 @@
           }
         });
 
-        // SPIRAL GOLDEN FAIRY-LIGHT GARLAND SWEEPING UP THE TREE
-        const GARLAND_STEPS = 84;
+        // SPIRAL GOLDEN FAIRY-LIGHT GARLAND SWEEPING UP THE TALLER TREE
+        const GARLAND_STEPS = 128;
         for (let i = 0; i < GARLAND_STEPS; i++) {
           const f = i / (GARLAND_STEPS - 1);
-          const gy = 4.25 + f * 11.55;
-          const gr = (5.3 * (1 - f * 0.85)) + Math.sin(f * Math.PI * 4) * 0.32;
-          const ga = f * Math.PI * 2 * 4.5;
+          const gy = 4.2 + f * 17.3;
+          const gr = (6.12 * (1 - f * 0.88)) + Math.sin(f * Math.PI * 6) * 0.28;
+          const ga = f * Math.PI * 2 * 6.0;
           const gx = Math.cos(ga) * gr;
           const gz = Math.sin(ga) * gr;
           const gCol = i % 3 === 0 ? 0xfff5bd : (i % 3 === 1 ? 0xffcb47 : 0xffdf7a);
-          addVoxel(emissiveVoxels, gx, gy, gz, gCol, 5.7 + f * 1.25, {
+          addVoxel(emissiveVoxels, gx, gy, gz, gCol, 5.5 + f * 1.65, {
             allowOverlap: true, exactColor: true, twinkle: true, isGarland: true,
-            sx: 0.33, sy: 0.33, sz: 0.33, flyY: 3.5, swirlRad: 1.5
+            sx: 0.34, sy: 0.34, sz: 0.34, flyY: 4.0, swirlRad: 1.65
           });
         }
 
-        // I. WRAPPED GIFTS (ALL KEPT CLEANLY INSIDE R <= 5.2)
+        // I. WRAPPED GIFTS (ALL KEPT CLEANLY INSIDE R <= 5.3, CLEAR OF R_TRACK = 7.15)
         const giftSpecs = [
-          { x: -3.4, z:  2.8, w: 2, h: 2, d: 2, box: 0xd9263e, rib: 0xffd24c },
-          { x:  3.1, z:  3.0, w: 2, h: 2, d: 2, box: 0x267be0, rib: 0xf4f8ff },
+          { x: -3.5, z:  2.8, w: 2, h: 2, d: 2, box: 0xd9263e, rib: 0xffd24c },
+          { x:  3.2, z:  3.0, w: 2, h: 2, d: 2, box: 0x267be0, rib: 0xf4f8ff },
           { x:  0.0, z:  4.2, w: 2, h: 1, d: 2, box: 0xe6a825, rib: 0xc92238 },
           { x: -3.8, z: -2.4, w: 2, h: 2, d: 2, box: 0x1e9b64, rib: 0xffdc70 },
           { x:  2.2, z: -4.0, w: 2, h: 2, d: 2, box: 0x9b3ae0, rib: 0xffe07d },
           { x: -1.4, z: -4.2, w: 2, h: 1, d: 2, box: 0xe04868, rib: 0xffffff },
           { x:  4.5, z:  0.6, w: 2, h: 2, d: 2, box: 0x1c9999, rib: 0xffd24c },
           { x: -4.6, z:  0.4, w: 2, h: 1, d: 2, box: 0xe86c2c, rib: 0xfff0c2 },
-          { x: -3.4, z:  2.8, y0: 3, w: 1, h: 1, d: 1, box: 0x249c68, rib: 0xffe066 }
+          { x: -3.5, z:  2.8, y0: 3, w: 1, h: 1, d: 1, box: 0x249c68, rib: 0xffe066 }
         ];
         giftSpecs.forEach((g, gIdx) => {
           const yStart = g.y0 || 1;
@@ -1875,26 +1884,54 @@
           addVoxel(glossyVoxels, g.x + 0.26, bowY, g.z, g.rib, baseD + 0.22, { allowOverlap: true, exactColor: true, sx: 0.34, sy: 0.28, sz: 0.28 });
         });
 
-        // J. GRAND PEAK STAR (7.05s -> 7.45s)
-        const starDelay = 7.05;
+        // J. GRAND PEAK STAR (CENTER y = 24.0, TIPS TO ~25.4, DELAY 7.55s -> 7.95s)
+        const starDelay = 7.55;
+        const starCY = 24.0;
         const starBlocks = [
-          [0, 17.85, 0, 1.15, 1.15, 1.15, 0xfff9d0],
-          [0, 18.92, 0, 0.76, 1.05, 0.76, 0xffdb4d],
-          [0, 16.85, 0, 0.76, 0.88, 0.76, 0xffcf33],
-          [-1.02, 17.85, 0, 1.0, 0.76, 0.76, 0xffdb4d],
-          [ 1.02, 17.85, 0, 1.0, 0.76, 0.76, 0xffdb4d],
-          [0, 17.85, -1.02, 0.76, 0.76, 1.0, 0xffdb4d],
-          [0, 17.85,  1.02, 0.76, 0.76, 1.0, 0xffdb4d],
-          [-0.7, 18.55, 0, 0.5, 0.5, 0.5, 0xffe670],
-          [ 0.7, 18.55, 0, 0.5, 0.5, 0.5, 0xffe670],
-          [-0.7, 17.15, 0, 0.5, 0.5, 0.5, 0xffc830],
-          [ 0.7, 17.15, 0, 0.5, 0.5, 0.5, 0xffc830]
+          [0, starCY, 0, 1.48, 1.48, 1.48, 0xfff9d0],
+          [0, starCY + 1.32, 0, 0.94, 1.32, 0.94, 0xffdb4d],
+          [0, starCY - 1.24, 0, 0.94, 1.12, 0.94, 0xffcf33],
+          [-1.3, starCY, 0, 1.24, 0.94, 0.94, 0xffdb4d],
+          [ 1.3, starCY, 0, 1.24, 0.94, 0.94, 0xffdb4d],
+          [0, starCY, -1.3, 0.94, 0.94, 1.24, 0xffdb4d],
+          [0, starCY,  1.3, 0.94, 0.94, 1.24, 0xffdb4d],
+          [-0.88, starCY + 0.88, 0, 0.64, 0.64, 0.64, 0xffe670],
+          [ 0.88, starCY + 0.88, 0, 0.64, 0.64, 0.64, 0xffe670],
+          [-0.88, starCY - 0.88, 0, 0.64, 0.64, 0.64, 0xffc830],
+          [ 0.88, starCY - 0.88, 0, 0.64, 0.64, 0.64, 0xffc830]
         ];
         starBlocks.forEach(([sx, sy, sz, w, h, d, col], idx) => {
           addVoxel(emissiveVoxels, sx, sy, sz, col, starDelay + idx * 0.032, {
-            allowOverlap: true, exactColor: true, isStar: true, sx: w, sy: h, sz: d, flyY: 9.0, swirlRad: 3.14
+            allowOverlap: true, exactColor: true, isStar: true, sx: w, sy: h, sz: d, flyY: 10.5, swirlRad: 3.14
           });
         });
+
+        // K. CEREMONIAL VIETNAMESE FLAGPOLE (TALLER THAN TREE: FINIAL AT y = 29.5)
+        const fpDelay = 4.65;
+        // 3-step ceremonial stone pedestal
+        addVoxel(solidVoxels, FLAG_X, 0.92, FLAG_Z, 0xcbd5e1, fpDelay, { allowOverlap: true, sx: 4.2, sy: 0.78, sz: 4.2, variance: 0.02 });
+        addVoxel(solidVoxels, FLAG_X, 1.52, FLAG_Z, 0xe2e8f0, fpDelay + 0.14, { allowOverlap: true, sx: 3.1, sy: 0.68, sz: 3.1, variance: 0.02 });
+        addVoxel(solidVoxels, FLAG_X, 2.08, FLAG_Z, 0xf1f5f9, fpDelay + 0.28, { allowOverlap: true, sx: 2.0, sy: 0.56, sz: 2.0, variance: 0.02 });
+        addVoxel(glossyVoxels, FLAG_X, 1.32, FLAG_Z, 0xd4af37, fpDelay + 0.22, { allowOverlap: true, exactColor: true, sx: 4.28, sy: 0.14, sz: 4.28 });
+        addVoxel(glossyVoxels, FLAG_X, 1.88, FLAG_Z, 0xd4af37, fpDelay + 0.34, { allowOverlap: true, exactColor: true, sx: 3.18, sy: 0.14, sz: 3.18 });
+        // Corner gold bollards on pedestal
+        [[-1.7, -1.7], [1.7, -1.7], [-1.7, 1.7], [1.7, 1.7]].forEach(([bx, bz]) => {
+          addVoxel(glossyVoxels, FLAG_X + bx, 1.55, FLAG_Z + bz, 0xf0c243, fpDelay + 0.38, { allowOverlap: true, exactColor: true, sx: 0.28, sy: 0.68, sz: 0.28 });
+        });
+        // Pole shaft (y = 2.4 -> 28.4)
+        for (let seg = 0; seg < 26; seg++) {
+          const py = 2.8 + seg;
+          const taper = seg < 10 ? 0.38 : (seg < 20 ? 0.32 : 0.26);
+          addVoxel(glossyVoxels, FLAG_X, py, FLAG_Z, seg % 2 === 0 ? 0xf1f5f9 : 0xe2e8f0, fpDelay + 0.42 + seg * 0.055, {
+            allowOverlap: true, exactColor: true, sx: taper, sy: 1.04, sz: taper, flyY: 5.5, swirlRad: 0.75
+          });
+        }
+        // Golden collar ring + lotus-orb finial (peak y = 29.5)
+        addVoxel(glossyVoxels, FLAG_X, 28.45, FLAG_Z, 0xffd24c, fpDelay + 1.9, { allowOverlap: true, exactColor: true, sx: 0.56, sy: 0.28, sz: 0.56 });
+        addVoxel(emissiveVoxels, FLAG_X, 29.02, FLAG_Z, 0xffe478, fpDelay + 2.02, {
+          allowOverlap: true, exactColor: true, isStar: true, sx: 0.72, sy: 0.72, sz: 0.72, flyY: 6.0, swirlRad: 1.8
+        });
+        addVoxel(glossyVoxels, FLAG_X, 29.48, FLAG_Z, 0xffcf33, fpDelay + 2.1, { allowOverlap: true, exactColor: true, sx: 0.3, sy: 0.42, sz: 0.3 });
       }
 
       buildVoxelWorld();
@@ -2029,6 +2066,89 @@
       cabinCarving.rotation.set(-Math.PI / 2, 0, Math.PI / 2);
       cabinCarving.visible = false;
       scene.add(cabinCarving);
+
+      // Authentic Standard Vietnamese Flag (2:3 ratio, #DA251D field, #FFFF00 5-pointed star)
+      // GPU ShaderMaterial wind ripple anchored at the pole edge (uv.x = 0)
+      function createVietnamFlagTexture() {
+        const W = 768, H = 512; // exact 3:2 ratio
+        const c = document.createElement('canvas');
+        c.width = W; c.height = H;
+        const g = c.getContext('2d');
+        g.fillStyle = '#DA251D';
+        g.fillRect(0, 0, W, H);
+        const cx = W * 0.5, cy = H * 0.5;
+        const outerR = H * 0.30;
+        const innerR = outerR * (Math.sin(Math.PI / 10) / Math.sin(3 * Math.PI / 10));
+        g.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const r = i % 2 === 0 ? outerR : innerR;
+          const ang = -Math.PI / 2 + (i * Math.PI) / 5;
+          const px = cx + Math.cos(ang) * r;
+          const py = cy + Math.sin(ang) * r;
+          if (i === 0) g.moveTo(px, py);
+          else g.lineTo(px, py);
+        }
+        g.closePath();
+        g.fillStyle = '#FFFF00';
+        g.fill();
+        const tex = new THREE.CanvasTexture(c);
+        tex.anisotropy = 4;
+        return tex;
+      }
+
+      const vnFlagTex = createVietnamFlagTexture();
+      const vnFlagUniforms = {
+        uMap: { value: vnFlagTex },
+        uTime: { value: 0 },
+        uUnfurl: { value: 0 },
+        uBright: { value: 1.0 }
+      };
+      const vnFlagGeo = new THREE.PlaneGeometry(6.0, 4.0, 28, 18); // exact 3:2 width:height
+      vnFlagGeo.translate(3.0, 0, 0); // anchor left edge flush to pole (x = 0)
+      const vnFlagMat = new THREE.ShaderMaterial({
+        uniforms: vnFlagUniforms,
+        vertexShader: `
+          uniform float uTime;
+          uniform float uUnfurl;
+          varying vec2 vUv;
+          varying float vWave;
+          void main() {
+            vUv = uv;
+            vec3 p = position;
+            float pin = smoothstep(0.0, 0.14, uv.x);
+            float billow = sin(uv.x * 6.8 - uTime * 4.2) * 0.42 * pin;
+            float ripple = sin(uv.x * 13.0 + uv.y * 4.0 - uTime * 6.5) * 0.15 * pin * uv.x;
+            float flutter = cos(uv.x * 5.2 - uTime * 3.1) * 0.08 * pin;
+            float w = (billow + ripple) * uUnfurl;
+            p.x *= (0.12 + 0.88 * uUnfurl);
+            p.y += flutter * uUnfurl - (1.0 - uUnfurl) * uv.x * 0.55;
+            p.z += w;
+            vWave = w;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform sampler2D uMap;
+          uniform float uBright;
+          varying vec2 vUv;
+          varying float vWave;
+          void main() {
+            vec4 tex = texture2D(uMap, vUv);
+            float shade = clamp(0.92 + vWave * 0.32, 0.72, 1.14);
+            gl_FragColor = vec4(tex.rgb * shade * uBright, 1.0);
+          }
+        `,
+        side: THREE.DoubleSide
+      });
+      const vnFlagMesh = new THREE.Mesh(vnFlagGeo, vnFlagMat);
+      vnFlagMesh.position.set(FLAG_X, 26.15, FLAG_Z);
+      vnFlagMesh.rotation.y = -0.35;
+      vnFlagMesh.visible = false;
+      scene.add(vnFlagMesh);
+
+      const flagFinialHalo = makeGlowSprite(0xffe07d, 0.01, 0.78);
+      flagFinialHalo.position.set(FLAG_X, 29.02, FLAG_Z);
+      scene.add(flagFinialHalo);
       const voxelPartMatCache = new Map();
       function makeVoxelPart(w, h, d, hex, x, y, z, emissive = false) {
         const key = `${hex}_${emissive}`;
@@ -2272,18 +2392,18 @@
         side: THREE.FrontSide
       });
 
-      const globeDome = new THREE.Mesh(new THREE.SphereGeometry(36.2, 48, 36), globeGlassMat);
-      globeDome.position.set(0, 9.8, 0);
+      const globeDome = new THREE.Mesh(new THREE.SphereGeometry(39.0, 48, 36), globeGlassMat);
+      globeDome.position.set(0, 11.2, 0);
       globeGroup.add(globeDome);
 
       const baseRedMat = new THREE.MeshStandardMaterial({ color: 0x7d1222, roughness: 0.35, metalness: 0.25 });
       const baseGoldMat = new THREE.MeshStandardMaterial({ color: 0xf4c245, roughness: 0.25, metalness: 0.78 });
-      const pedTop = new THREE.Mesh(new THREE.CylinderGeometry(30.6, 33.4, 2.8, 48), baseRedMat);
+      const pedTop = new THREE.Mesh(new THREE.CylinderGeometry(32.8, 35.8, 2.8, 48), baseRedMat);
       pedTop.position.set(0, -8.2, 0);
-      const pedGoldRing1 = new THREE.Mesh(new THREE.TorusGeometry(30.7, 0.38, 12, 64), baseGoldMat);
+      const pedGoldRing1 = new THREE.Mesh(new THREE.TorusGeometry(32.9, 0.4, 12, 64), baseGoldMat);
       pedGoldRing1.rotation.x = Math.PI / 2;
       pedGoldRing1.position.set(0, -6.8, 0);
-      const pedGoldRing2 = new THREE.Mesh(new THREE.TorusGeometry(33.45, 0.44, 12, 64), baseGoldMat);
+      const pedGoldRing2 = new THREE.Mesh(new THREE.TorusGeometry(35.85, 0.46, 12, 64), baseGoldMat);
       pedGoldRing2.rotation.x = Math.PI / 2;
       pedGoldRing2.position.set(0, -9.6, 0);
       globeGroup.add(pedTop, pedGoldRing1, pedGoldRing2);
@@ -2294,7 +2414,7 @@
       // =========================================================================
       // 13. 3D VOXEL FIREWORKS ENGINE (SPHERICAL + WILLOW CASCADES!)
       // =========================================================================
-      const FW_COUNT = isMobile ? 180 : 360;
+      const FW_COUNT = isMobile ? 240 : (isTablet ? 360 : 520);
       const fwMesh = new THREE.InstancedMesh(boxGeo, new THREE.MeshBasicMaterial({ color: 0xffffff }), FW_COUNT);
       fwMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       scene.add(fwMesh);
@@ -2445,15 +2565,40 @@
 
       function launchFestiveFireworkSalvo() {
         const ang = Math.random() * Math.PI * 2;
-        const r = 10.5 + Math.random() * 6.5;
+        const r = 11.5 + Math.random() * 8.5;
         spawnFireworkBurst(
           Math.cos(ang) * r,
-          18.2 + Math.random() * 5.8,
+          24.0 + Math.random() * 8.0,
           Math.sin(ang) * r,
           Math.floor(Math.random() * fwPalettes.length),
           Math.random() < 0.35
         );
       }
+
+      // Choreographed 10-second grand Night-Mode fireworks finale cues (frame-driven, zero stray timers)
+      const FINALE_CUES = [
+        { t: 0.05, x:   0.0, y: 27.5, z:   0.0, pal: 0, willow: true },
+        { t: 0.45, x: -14.5, y: 24.5, z:  -6.5, pal: 1, willow: false },
+        { t: 0.45, x:  14.5, y: 25.0, z:   6.5, pal: 2, willow: false },
+        { t: 1.15, x: -10.5, y: 29.0, z:  12.0, pal: 3, willow: true },
+        { t: 1.65, x:  13.5, y: 31.0, z: -13.5, pal: 0, willow: false },
+        { t: 2.25, x:  -2.5, y: 28.5, z: -14.5, pal: 4, willow: false },
+        { t: 2.75, x:   6.5, y: 26.5, z:  14.0, pal: 1, willow: true },
+        { t: 3.35, x: -16.5, y: 25.5, z:   3.5, pal: 2, willow: false },
+        { t: 3.55, x:  16.5, y: 26.5, z:  -3.5, pal: 3, willow: false },
+        { t: 4.25, x:   0.0, y: 31.5, z:   4.0, pal: 0, willow: true },
+        { t: 4.95, x: -12.0, y: 27.0, z: -12.0, pal: 4, willow: false },
+        { t: 5.35, x:  12.0, y: 29.5, z:  11.5, pal: 2, willow: true },
+        { t: 6.05, x:  -8.0, y: 30.0, z:   9.0, pal: 1, willow: false },
+        { t: 6.45, x:  15.0, y: 32.0, z: -12.0, pal: 0, willow: true },
+        { t: 7.15, x:   0.0, y: 29.0, z: -11.0, pal: 3, willow: false },
+        { t: 7.75, x: -15.5, y: 28.5, z:  -2.0, pal: 0, willow: true },
+        { t: 7.75, x:  15.5, y: 28.5, z:   2.0, pal: 4, willow: true },
+        { t: 8.55, x:  -9.5, y: 32.0, z:  10.5, pal: 2, willow: false },
+        { t: 8.85, x:   9.5, y: 32.5, z: -10.5, pal: 1, willow: false },
+        { t: 9.35, x:   0.0, y: 30.5, z:   0.0, pal: 0, willow: true }
+      ];
+      let finaleCueIdx = 0;
 
       function triggerFlash(opacity = 0.78) {
         flashLayer.style.opacity = String(opacity);
@@ -2463,7 +2608,7 @@
       // =========================================================================
       // 14. FLOATING WISH LANTERNS (ĐÈN TRỜI ƯỚC NGUYỆN)
       // =========================================================================
-      const LANTERN_COUNT = isMobile ? 12 : 22;
+      const LANTERN_COUNT = isMobile ? 12 : (isTablet ? 16 : 22);
       const lanternMesh = new THREE.InstancedMesh(boxGeo, new THREE.MeshBasicMaterial({ color: 0xffffff }), LANTERN_COUNT);
       lanternMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       scene.add(lanternMesh);
@@ -2577,7 +2722,7 @@
       santaGroup.scale.set(0.001, 0.001, 0.001);
 
       // Stardust Trail (shared by Santa Sleigh + Weaving Comets)
-      const DUST_COUNT = isMobile ? 80 : 160;
+      const DUST_COUNT = isMobile ? 80 : (isTablet ? 120 : 160);
       const dustMesh = new THREE.InstancedMesh(boxGeo, new THREE.MeshBasicMaterial({ color: 0xffffff }), DUST_COUNT);
       dustMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       scene.add(dustMesh);
@@ -2614,7 +2759,7 @@
       }
 
       // 3D Voxel Snow
-      const SNOW_COUNT = isMobile ? 130 : 280;
+      const SNOW_COUNT = isMobile ? 130 : (isTablet ? 210 : 280);
       const snowMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.86 });
       const snowMesh = new THREE.InstancedMesh(boxGeo, snowMat, SNOW_COUNT);
       snowMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -2689,7 +2834,7 @@
       const moonBaseYaw = voxelMoon.rotation.y;
       nightSkyGroup.add(voxelMoon);
 
-      const SKY_STAR_COUNT = isMobile ? 110 : 220;
+      const SKY_STAR_COUNT = isMobile ? 110 : (isTablet ? 165 : 220);
       const skyStarMesh = new THREE.InstancedMesh(boxGeo, new THREE.MeshBasicMaterial({ color: 0xffffff }), SKY_STAR_COUNT);
       const skyStars = [];
       const starDummy = new THREE.Object3D();
@@ -2753,6 +2898,7 @@
           fillLight.intensity = 0.4;
           // No artificial night glow sprites during crisp daylight
           starHalo.scale.set(0.01, 0.01, 1);
+          flagFinialHalo.scale.set(0.01, 0.01, 1);
           lampHalos.forEach((h) => { h.sprite.scale.set(0.01, 0.01, 1); });
           treeWarmLight.intensity = 0;
           cityAmbientLight.intensity = 0;
@@ -2774,7 +2920,7 @@
       // =========================================================================
       // 16. ORBIT CAMERA + CINEMATIC CRANE SWEEP + INTERACTION
       // =========================================================================
-      const targetCenter = new THREE.Vector3(0, 7.2, 0);
+      const targetCenter = new THREE.Vector3(0, 10.2, 0);
       let camTheta = 0.42;
       let camPhi = 1.18;
       let targetPhi = 1.18;
@@ -2949,11 +3095,15 @@
         isBuilding = false;
         buildTime = 0;
         starFinaleFired = false;
+        finaleCueIdx = 0;
         autoFireworkTimer = 0;
         camShakePower = 0;
 
         resetAllVoxelsToHidden();
-		cabinCarving.visible = false;
+        cabinCarving.visible = false;
+        vnFlagMesh.visible = false;
+        vnFlagUniforms.uUnfurl.value = 0;
+        flagFinialHalo.scale.set(0.01, 0.01, 1);
         santaGroup.scale.set(0.001, 0.001, 0.001);
         penguinGroup.scale.set(0.001, 0.001, 0.001);
         trainCars.forEach((c) => c.mesh.scale.set(0.001, 0.001, 0.001));
@@ -3068,7 +3218,7 @@
       }
 
       window.addEventListener('keydown', (e) => {
-        if (!hasStarted && e.key === 'Enter') {
+        if (!hasStarted && (e.key === 'Enter' || e.code === 'Space' || e.key === ' ')) {
           e.preventDefault();
           triggerStart(true);
         }
@@ -3119,9 +3269,10 @@
               const swirl = inv * v.swirlRad;
               const cA = Math.cos(swirl), sA = Math.sin(swirl);
               const rExpand = 1 + inv * v.radialFly;
+              const arcLift = Math.sin(clamped * Math.PI) * 1.45;
               const px = (v.x * cA - v.z * sA) * rExpand;
               const pz = (v.x * sA + v.z * cA) * rExpand;
-              const py = v.y + inv * v.flyY;
+              const py = v.y + inv * v.flyY + arcLift;
 
               animDummy.position.set(px, py, pz);
               animDummy.rotation.set(inv * 0.9, inv * v.spin * Math.PI, inv * 0.6);
@@ -3207,10 +3358,12 @@
 
         if (isBuilding) buildTime += dt * (buildTime < BUILD_DONE_AT ? BUILD_SPEED_SCALE : 1.0);
 
-        // 0. 3D Aurora Uniforms
+        // 0. 3D Aurora & Vietnamese Flag Uniforms
         auroraUniforms.uTime.value = time;
-        const auroraBoost = (buildTime > 7.3 && buildTime < 11.5) ? 0.45 : 0;
+        const auroraBoost = (buildTime > 7.8 && buildTime < 12.2) ? 0.45 : 0;
         auroraUniforms.uIntensity.value = 0.72 + beat * 0.28 + auroraBoost;
+        vnFlagUniforms.uTime.value = time;
+        vnFlagUniforms.uBright.value = isDarkMode ? 0.86 : 1.0;
 
         // 1. Pre-Start Magic Crystal Core
         if (!isBuilding) {
@@ -3287,18 +3440,18 @@
           if (buildTime < 1.8) {
             beamOp = Math.sin((buildTime / 1.8) * Math.PI) * 0.42;
             skyBeam.scale.set(0.7 + buildTime * 0.5, 1, 0.7 + buildTime * 0.5);
-          } else if (buildTime >= 7.32 && buildTime <= 9.6) {
-            const bf = (buildTime - 7.32) / 2.28;
+          } else if (buildTime >= 7.82 && buildTime <= 10.2) {
+            const bf = (buildTime - 7.82) / 2.38;
             beamOp = Math.sin(bf * Math.PI) * (isDarkMode ? 0.58 : 0.35);
-            skyBeam.scale.set(0.55 + bf * 1.4, 1, 0.55 + bf * 1.4);
+            skyBeam.scale.set(0.55 + bf * 1.45, 1, 0.55 + bf * 1.45);
           }
           skyBeamMat.opacity = beamOp;
 
-          // 3 Orbiting Magic Comets weaving the tree (2.5s -> 7.35s)
-          if (buildTime >= 2.5 && buildTime <= 7.38) {
-            const cf = (buildTime - 2.5) / 4.88;
-            const cy = 2.0 + cf * 16.0;
-            const cr = (7.2 * (1 - cf * 0.86)) + 0.9;
+          // 3 Orbiting Magic Comets weaving the taller tree (2.5s -> 7.88s)
+          if (buildTime >= 2.5 && buildTime <= 7.88) {
+            const cf = (buildTime - 2.5) / 5.38;
+            const cy = 2.0 + cf * 22.4;
+            const cr = (8.4 * (1 - cf * 0.86)) + 1.0;
             for (let k = 0; k < weavingComets.length; k++) {
               const cm = weavingComets[k];
               cm.sprite.visible = true;
@@ -3332,34 +3485,44 @@
             }
           }
 
-          const starIgnite = clamp((buildTime - 7.05) / 0.75, 0, 1);
-          const lightsIgnite = clamp((buildTime - 5.2) / 1.5, 0, 1);
+          const starIgnite = clamp((buildTime - 7.55) / 0.8, 0, 1);
+          const lightsIgnite = clamp((buildTime - 5.2) / 1.6, 0, 1);
           const cabinIgnite = clamp((buildTime - 2.35) / 0.6, 0, 1);
-cabinCarving.visible = buildTime >= 3.35;
-          // GRAND STAR IGNITION FINALE (Night: Fireworks | Day: Snow-Blossom Prism & White Doves)
-          if (!starFinaleFired && buildTime >= 7.36) {
+          cabinCarving.visible = buildTime >= 3.35;
+
+          // Synchronized Ceremonial Vietnamese Flag hoist & unfurl (6.45s -> 8.15s)
+          if (buildTime >= 6.45) {
+            const fp = clamp((buildTime - 6.45) / 1.7, 0, 1);
+            const efp = easeOutCubic(fp);
+            const uf = Math.min(1.04, easeOutBack(fp));
+            vnFlagMesh.visible = true;
+            vnFlagMesh.position.y = 22.8 + efp * 3.35;
+            vnFlagUniforms.uUnfurl.value = uf;
+          } else {
+            vnFlagMesh.visible = false;
+            vnFlagUniforms.uUnfurl.value = 0;
+          }
+
+          // GRAND STAR IGNITION BURST (Night: Opening salvo | Day: Snow-Blossom Prism & White Doves)
+          if (!starFinaleFired && buildTime >= 7.86) {
             starFinaleFired = true;
             if (isDarkMode) {
-              triggerFlash(0.8);
-              camShakePower = 0.62;
-              spawnFireworkBurst(0, 19.2, 0, 0, true);
-              setTimeout(() => spawnFireworkBurst(-12.5, 20.0, -7.5, 1, false), 220);
-              setTimeout(() => spawnFireworkBurst(12.8, 20.8, 6.8, 2, false), 460);
-              setTimeout(() => spawnFireworkBurst(-7.5, 22.2, 11.2, 3, true), 720);
-              setTimeout(() => spawnFireworkBurst(8.2, 21.8, -10.5, 4, false), 980);
+              triggerFlash(0.75);
+              camShakePower = 0.55;
+              spawnFireworkBurst(0, 25.0, 0, 0, true);
             } else {
-              spawnDaytimePrismBurst(0, 19.2, 0);
-              setTimeout(() => spawnDaytimePrismBurst(-10.5, 18.2, -6.0), 260);
-              setTimeout(() => spawnDaytimePrismBurst(10.5, 18.4, 5.5), 520);
+              spawnDaytimePrismBurst(0, 24.8, 0);
+              setTimeout(() => spawnDaytimePrismBurst(-11.5, 22.8, -6.5), 260);
+              setTimeout(() => spawnDaytimePrismBurst(11.5, 23.2, 6.0), 520);
               releaseDaytimeDoves();
             }
           }
 
           // Double Expanding Shockwave Rings
-          if (buildTime >= 7.34 && buildTime <= 9.0) {
-            const sf = (buildTime - 7.34) / 1.66;
-            const s1 = 1 + easeOutCubic(sf) * 21;
-            const s2 = 1 + easeOutCubic(Math.max(0, sf - 0.08)) * 18;
+          if (buildTime >= 7.84 && buildTime <= 9.5) {
+            const sf = (buildTime - 7.84) / 1.66;
+            const s1 = 1 + easeOutCubic(sf) * 24;
+            const s2 = 1 + easeOutCubic(Math.max(0, sf - 0.08)) * 20;
             starShock1.scale.setScalar(s1);
             starShock2.scale.setScalar(s2);
             shockMat1.opacity = (1 - sf) * (isDarkMode ? 0.88 : 0.58);
@@ -3371,11 +3534,15 @@ cabinCarving.visible = buildTime >= 3.35;
 
           if (isDarkMode) {
             const starFlash = starIgnite > 0 && starIgnite < 1 ? Math.sin(starIgnite * Math.PI) * 3.5 : 0;
-            starLight.intensity = (2.9 * easeOutCubic(starIgnite) + starFlash) * (0.9 + 0.1 * Math.sin(time * 4.5) + beat * 0.28);
-            const haloSc = easeOutBack(starIgnite) * (7.2 + beat * 1.8);
+            starLight.intensity = (3.1 * easeOutCubic(starIgnite) + starFlash) * (0.9 + 0.1 * Math.sin(time * 4.5) + beat * 0.28);
+            const haloSc = easeOutBack(starIgnite) * (9.6 + beat * 2.2);
             starHalo.scale.set(Math.max(0.01, haloSc), Math.max(0.01, haloSc), 1);
 
-            treeWarmLight.intensity = 2.0 * easeOutCubic(lightsIgnite) * (1 + beat * 0.25);
+            const finialP = clamp((buildTime - 6.65) / 0.6, 0, 1);
+            const finialSc = easeOutBack(finialP) * (4.2 + beat * 0.9);
+            flagFinialHalo.scale.set(Math.max(0.01, finialSc), Math.max(0.01, finialSc), 1);
+
+            treeWarmLight.intensity = 2.2 * easeOutCubic(lightsIgnite) * (1 + beat * 0.25);
             cityAmbientLight.intensity = 2.2 * easeOutCubic(cabinIgnite) * (0.94 + 0.06 * Math.sin(time * 4.2));
 
             for (let i = 0; i < lampHalos.length; i++) {
@@ -3387,6 +3554,7 @@ cabinCarving.visible = buildTime >= 3.35;
           } else {
             starLight.intensity = 0;
             starHalo.scale.set(0.01, 0.01, 1);
+            flagFinialHalo.scale.set(0.01, 0.01, 1);
             treeWarmLight.intensity = 0;
             cityAmbientLight.intensity = 0;
             for (let i = 0; i < lampHalos.length; i++) {
@@ -3457,22 +3625,33 @@ cabinCarving.visible = buildTime >= 3.35;
             }
           }
 
-          // Skating Voxel Penguin on Frozen Pond (1.6, 0.55, 9.7)
+          // Skating Voxel Penguin on Frozen Pond (1.6, 0.55, 10.15)
           if (buildTime >= 4.2) {
             const penPop = easeOutBack(clamp((buildTime - 4.2) / 0.7, 0, 1));
             const pt = time * 1.15;
             const px = 1.6 + Math.sin(pt) * 1.05;
-            const pz = 9.7 + Math.sin(pt * 2.0) * 0.68;
+            const pz = 10.15 + Math.sin(pt * 2.0) * 0.68;
             const nx = 1.6 + Math.sin(pt + 0.06) * 1.05;
-            const nz = 9.7 + Math.sin((pt + 0.06) * 2.0) * 0.68;
+            const nz = 10.15 + Math.sin((pt + 0.06) * 2.0) * 0.68;
             penguinGroup.position.set(px, 0.55 + Math.abs(Math.sin(time * 7)) * 0.05, pz);
             penguinGroup.lookAt(nx, 0.55, nz);
             penguinGroup.rotation.z = Math.cos(pt) * 0.16;
             penguinGroup.scale.setScalar(Math.max(0.001, penPop * 0.92));
           }
 
-          // Periodic ambient celebration after full assembly (Night: Fireworks | Day: Prism & Doves)
-          if (buildTime > 12.6) {
+          // Grand 10-Second Night-Mode Fireworks Finale (BUILD_DONE_AT -> BUILD_DONE_AT + 10.0s)
+          if (!isDarkMode && buildTime >= BUILD_DONE_AT + 0.5 && finaleCueIdx < FINALE_CUES.length) {
+            finaleCueIdx = FINALE_CUES.length;
+          } else if (isDarkMode && buildTime >= BUILD_DONE_AT && finaleCueIdx < FINALE_CUES.length) {
+            while (finaleCueIdx < FINALE_CUES.length && buildTime >= BUILD_DONE_AT + FINALE_CUES[finaleCueIdx].t) {
+              const cue = FINALE_CUES[finaleCueIdx++];
+              spawnFireworkBurst(cue.x, cue.y, cue.z, cue.pal, cue.willow);
+              if (cue.t < 0.1 || cue.t > 9.0) triggerFlash(0.45);
+            }
+          }
+
+          // Transition smoothly back to subtle ambient celebration after finale
+          if (buildTime > (isDarkMode ? BUILD_DONE_AT + 10.6 : BUILD_DONE_AT + 0.5)) {
             autoFireworkTimer += dt;
             if (autoFireworkTimer >= (isDarkMode ? 6.4 : 9.0)) {
               autoFireworkTimer = 0;
@@ -3619,15 +3798,15 @@ cabinCarving.visible = buildTime >= 3.35;
           santaGroup.scale.set(sScale, sScale, sScale);
 
           const orbitT = (buildTime - 7.7) * 0.44;
-          const orbitR = 26.8 + Math.sin(orbitT * 2.0) * 1.8;
+          const orbitR = 28.5 + Math.sin(orbitT * 2.0) * 1.6;
           const ox = Math.cos(orbitT) * orbitR;
           const oz = Math.sin(orbitT) * orbitR;
-          const oy = 20.4 + Math.sin(orbitT * 2.0) * 2.0;
+          const oy = 31.4 + Math.sin(orbitT * 2.0) * 1.8;
 
           const nextT = orbitT + 0.05;
-          const nextR = 26.8 + Math.sin(nextT * 2.0) * 1.8;
+          const nextR = 28.5 + Math.sin(nextT * 2.0) * 1.6;
           santaGroup.position.set(ox, oy, oz);
-          santaGroup.lookAt(Math.cos(nextT) * nextR, 20.4 + Math.sin(nextT * 2.0) * 2.0, Math.sin(nextT) * nextR);
+          santaGroup.lookAt(Math.cos(nextT) * nextR, 31.4 + Math.sin(nextT * 2.0) * 1.8, Math.sin(nextT) * nextR);
 
           santaArm.rotation.z = -0.35 + Math.sin(time * 6.5) * 0.45;
           for (let d = 0; d < reindeerList.length; d++) {
