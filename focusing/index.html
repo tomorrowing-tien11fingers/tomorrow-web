@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>TOMORROW - Focus Engine</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -95,7 +95,7 @@
             flex-direction: column;
             justify-content: flex-start;
             align-items: center;
-            padding: 16px 24px 44px;
+            padding: max(16px, env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-right, 0px)) max(44px, env(safe-area-inset-bottom, 0px)) max(24px, env(safe-area-inset-left, 0px));
             color: var(--title-color);
             overflow-x: clip;
         }
@@ -105,7 +105,7 @@
             max-width: 880px;
             display: flex;
             flex-direction: column;
-            gap: 14px;
+            gap: 16px;
             position: relative;
             z-index: 10;
         }
@@ -246,11 +246,15 @@
         }
 
         .mode-pill {
-            padding: 8px 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 9px 6px;
             border-radius: 15px;
             color: var(--desc-color);
             font-size: 11.5px;
             font-weight: 700;
+            line-height: 1.25;
             cursor: pointer;
             transition: all 0.25s cubic-bezier(0.25, 1, 0.5, 1);
             position: relative;
@@ -361,6 +365,25 @@
             transition: opacity 0.3s ease;
         }
 
+        .odometer-wrap.has-hundreds {
+            height: 54px;
+        }
+        .odometer-wrap.has-hundreds .digit-col {
+            width: 28px;
+            height: 54px;
+        }
+        .odometer-wrap.has-hundreds .digit-cell {
+            font-size: 42px;
+            height: 54px;
+            line-height: 54px;
+        }
+        .odometer-wrap.has-hundreds .colon-sep {
+            font-size: 36px;
+            height: 54px;
+            line-height: 48px;
+            padding: 0 1px;
+        }
+
         .colon-sep.blink {
             animation: blinkColon 1s infinite ease-in-out;
         }
@@ -429,6 +452,21 @@
         }
 
         .time-slider::-webkit-slider-thumb:active {
+            transform: scale(1.22);
+        }
+
+        .time-slider::-moz-range-thumb {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--rgb-accent);
+            cursor: pointer;
+            border: 2.5px solid var(--card-surface);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+            transition: transform 0.15s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .time-slider::-moz-range-thumb:active {
             transform: scale(1.22);
         }
 
@@ -531,24 +569,31 @@
             }
         }
 
+        @media (max-width: 960px) {
+            .mode-pills {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 7px;
+            }
+            .mode-pill {
+                padding: 10px 8px;
+                font-size: 12px;
+            }
+        }
+
         @media (max-width: 839px) {
             .glass-wrapper { max-width: 480px; }
+            .top-meta-bar { justify-content: center; }
         }
 
         @media (max-width: 767px) {
-            body { padding: 10px 12px 28px; }
-            .glass-card { border-radius: 22px; }
+            body { padding: max(12px, env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px)) max(96px, calc(env(safe-area-inset-bottom, 0px) + 84px)) max(14px, env(safe-area-inset-left, 0px)); }
+            .glass-wrapper { gap: 14px; }
+            .glass-card { border-radius: 24px; padding: 26px 18px 24px; }
         }
 
         @media (max-width: 520px) {
             .mode-pills {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 6px;
                 margin-bottom: 20px;
-            }
-            .mode-pill {
-                padding: 9px 6px;
-                font-size: 12px;
             }
             .btn {
                 padding: 13px 12px;
@@ -563,8 +608,14 @@
         @media (max-width: 420px) {
             .glass-card { padding: 22px 16px 20px; }
             .dial-container { width: 214px; height: 214px; }
-            .digit-cell { font-size: 50px; }
-            .digit-col { width: 32px; }
+            .odometer-wrap { height: 58px; }
+            .digit-col { width: 32px; height: 58px; }
+            .digit-cell { font-size: 50px; height: 58px; line-height: 58px; }
+            .colon-sep { font-size: 42px; height: 58px; line-height: 52px; padding: 0 2px; }
+            .odometer-wrap.has-hundreds { height: 46px; }
+            .odometer-wrap.has-hundreds .digit-col { width: 24px; height: 46px; }
+            .odometer-wrap.has-hundreds .digit-cell { font-size: 36px; height: 46px; line-height: 46px; }
+            .odometer-wrap.has-hundreds .colon-sep { font-size: 30px; height: 46px; line-height: 42px; }
         }
     </style>
     <style id="tomorrow-vt-optin">@view-transition{navigation:auto;}</style>
@@ -773,7 +824,7 @@
             if (!el || el.dataset.val === digitStr) return;
             el.dataset.val = digitStr;
             const num = parseInt(digitStr, 10) || 0;
-            el.style.transform = `translateY(-${num * 68}px)`;
+            el.style.transform = `translateY(-${num * 100}%)`;
         }
 
         // 2. SOUND ENGINE (TICK & TIBETAN SINGING BOWL HARMONIC CHIME)
@@ -852,14 +903,17 @@
             const secs = remainingSeconds % 60;
 
             const hCol = document.getElementById('m-hundreds');
+            const odoWrap = document.querySelector('.odometer-wrap');
             if (mins >= 100) {
                 hCol.style.display = 'block';
+                if (odoWrap) odoWrap.classList.add('has-hundreds');
                 const mStr = String(mins).padStart(3, '0');
                 scrollDigit('m-hundreds', mStr[0]);
                 scrollDigit('m-tens', mStr[1]);
                 scrollDigit('m-units', mStr[2]);
             } else {
                 hCol.style.display = 'none';
+                if (odoWrap) odoWrap.classList.remove('has-hundreds');
                 const mStr = String(mins).padStart(2, '0');
                 scrollDigit('m-tens', mStr[0]);
                 scrollDigit('m-units', mStr[1]);
@@ -920,6 +974,7 @@
 
         function applyFocusLang(lang) {
             currentLang = resolveFocusLang(lang);
+            document.documentElement.lang = currentLang;
             const f = trFocus();
             pills.forEach((p, idx) => {
                 if (f.presets[idx]) p.textContent = f.presets[idx];
@@ -934,7 +989,7 @@
             const cycleEl = document.querySelector('.session-Cycle');
             if (cycleEl) cycleEl.title = f.cycleTitle;
             pillarLabel.textContent = currentMode === 'break'
-                ? f.breakPillars[0]
+                ? f.breakPillars[pillarIdx % f.breakPillars.length]
                 : f.focusPillars[pillarIdx % f.focusPillars.length];
             updateStatusHeader(currentTimerState);
         }
@@ -1067,7 +1122,7 @@
                 themeIcon.innerHTML = `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>`;
             }
             updateSliderFill();
-            updateMinimalistRGB(performance.now());
+            renderMinimalistRGBFrame(performance.now());
         }
 
         function evaluateAutoTheme() {
@@ -1081,7 +1136,7 @@
         themeToggleBtn.addEventListener('click', () => {
             const now = Date.now();
             playSoftTick();
-            if (now - lastThemeTap < 350) {
+            if (!document.documentElement.classList.contains('tomorrow-shell-mounted') && now - lastThemeTap < 350) {
                 manualThemeOverride = false;
                 themeToggleBtn.classList.add('auto-mode');
                 evaluateAutoTheme();
@@ -1093,6 +1148,13 @@
             lastThemeTap = now;
         });
 
+        window.addEventListener('tomorrow:theme-change', (e) => {
+            if (e && e.detail && (e.detail.theme === 'dark' || e.detail.theme === 'light')) {
+                manualThemeOverride = true;
+                applyThemeUI(e.detail.theme === 'dark');
+            }
+        });
+
         function hslToRgb(h, s, l) {
             s /= 100; l /= 100;
             const k = n => (n + h / 30) % 12;
@@ -1101,7 +1163,7 @@
             return [Math.round(255 * f(0)), Math.round(255 * f(8)), Math.round(255 * f(4))];
         }
 
-        function updateMinimalistRGB(timestamp) {
+        function renderMinimalistRGBFrame(timestamp) {
             const t = timestamp * 0.001;
             const h1 = (t * 10) % 360;
             const h2 = (h1 + 90) % 360;
@@ -1124,6 +1186,10 @@
                 root.setProperty('--rgb-ambient-1', `rgba(${r}, ${g}, ${b}, 0.1)`);
                 root.setProperty('--rgb-ambient-2', `rgba(${r2}, ${g2}, ${b2}, 0.08)`);
             }
+        }
+
+        function updateMinimalistRGB(timestamp) {
+            renderMinimalistRGBFrame(timestamp);
             requestAnimationFrame(updateMinimalistRGB);
         }
 

@@ -145,7 +145,7 @@
             align-items: center;
             overflow-x: clip;
             color: var(--text-color);
-            padding: 14px 24px max(36px, env(safe-area-inset-bottom));
+            padding: max(14px, env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-right, 0px)) max(36px, env(safe-area-inset-bottom, 0px)) max(24px, env(safe-area-inset-left, 0px));
             position: relative;
             text-rendering: optimizeLegibility;
         }
@@ -2713,7 +2713,7 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
+            justify-content: safe center;
             background: radial-gradient(circle at 50% 45%, rgba(250, 245, 236, 0.98) 0%, rgba(238, 230, 218, 0.98) 100%);
             box-shadow: none;
             backdrop-filter: none;
@@ -2721,7 +2721,9 @@
             animation: none;
             transform: none;
             z-index: 9500;
-            overflow: hidden;
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
         }
         [data-theme="dark"] body.immersive-zen .glass-card.active-card {
             background: radial-gradient(circle at 50% 45%, rgba(28, 22, 20, 0.98) 0%, rgba(11, 9, 10, 0.99) 100%);
@@ -3273,8 +3275,8 @@
         }
 
         @media (max-width: 767px) {
-            body { padding: 8px 10px max(24px, env(safe-area-inset-bottom)); }
-            .wrapper { gap: 12px; }
+            body { padding: max(10px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) max(96px, calc(env(safe-area-inset-bottom, 0px) + 84px)) max(12px, env(safe-area-inset-left, 0px)); }
+            .wrapper { gap: 14px; }
 
             /* Compositor Optimization on Mobile: Keep backdrop-filter strictly on .glass-card and .nav-bar */
             .sanctuary-pill, .pond-pill, .pond-rain-btn, .icon-toggle, .lang-switch {
@@ -3307,10 +3309,12 @@
                 scroll-snap-type: x mandatory;
                 -webkit-overflow-scrolling: touch;
                 scrollbar-width: none;
-                padding: 3px 10px;
+                padding: 3px 12px;
                 max-width: 100%;
                 width: 100%;
                 gap: 7px;
+                -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 10px, #000 calc(100% - 14px), transparent 100%);
+                mask-image: linear-gradient(90deg, transparent 0, #000 10px, #000 calc(100% - 14px), transparent 100%);
             }
             .mode-switcher::-webkit-scrollbar,
             .starter-row::-webkit-scrollbar,
@@ -3329,18 +3333,19 @@
             .pond-actions { width: 100%; justify-content: flex-end; flex-wrap: wrap; }
             .nav-bar { width: 100%; border-radius: 24px; padding: 4px; }
             .nav-btn {
-                padding: 9px 1px;
+                padding: 9px 4px;
                 font-size: clamp(10.5px, 2.9vw, 12.2px);
                 letter-spacing: -0.01em;
                 border-radius: 20px;
-                overflow: visible;
-                text-overflow: clip;
+                min-width: 0;
+                overflow: hidden;
+                text-overflow: ellipsis;
                 white-space: nowrap;
             }
             .nav-indicator { border-radius: 20px; top: 4px; left: 4px; height: calc(100% - 8px); width: calc((100% - 8px) / 4); }
             .icon-toggle { width: 38px; height: 38px; }
 
-            .glass-card { padding: 18px 14px 18px; gap: 14px; border-radius: 22px; }
+            .glass-card { padding: 20px 15px 18px; gap: 15px; border-radius: 24px; }
             .sanctuary-stage { height: 256px; border-radius: 18px; }
             .sanctuary-hud {
                 position: static;
@@ -3366,7 +3371,7 @@
 
             .prayer-bottom-bar { flex-direction: column; align-items: stretch; }
             .hold-core-wrap { align-items: stretch; margin-left: 0; }
-            .hold-btn { width: 100%; }
+            .hold-btn { width: 100%; min-width: 0; }
             .prayer-hint { text-align: center; }
 
             .pond-viewport { height: 272px; border-radius: 18px; }
@@ -3379,7 +3384,7 @@
                 justify-content: space-between;
                 gap: 6px;
             }
-            .pond-hud-right { flex-wrap: nowrap; gap: 5px; flex-shrink: 0; }
+            .pond-hud-right { flex-wrap: wrap; max-width: 100%; gap: 5px; }
             .pond-pill, .pond-rain-btn { padding: 4px 8px; font-size: 10px; white-space: nowrap; }
             #pond-bless-pill { bottom: 8px; left: 8px; padding: 3px 8px; font-size: 9.5px; opacity: 0.9; }
             body.immersive-zen .glass-card.active-card { padding: max(60px, env(safe-area-inset-top, 0px) + 52px) 12px max(16px, env(safe-area-inset-bottom, 0px) + 12px); }
@@ -3392,7 +3397,7 @@
             .oracle-stage { padding: 20px 15px; border-radius: 20px; }
             .oracle-preview-frame { max-width: 100%; }
             .oracle-flip-inner { border-radius: 18px; }
-            .oracle-preview-img { border-radius: 18px; max-height: 44vh; }
+            .oracle-preview-img { border-radius: 18px; max-height: 44vh; max-height: 44dvh; }
             .breath-panel { justify-content: center; text-align: center; }
             .breath-controls { justify-content: center; }
             .sand-tray { height: 148px; }
@@ -6056,7 +6061,9 @@
             const navBtns = document.querySelectorAll('.nav-btn');
             d.nav.forEach((lbl, i) => { if (navBtns[i]) navBtns[i].textContent = lbl; });
             soundToggleBtn.title = d.soundTitle;
+            soundToggleBtn.setAttribute('aria-label', d.soundTitle);
             themeToggleBtn.title = d.themeTitle;
+            themeToggleBtn.setAttribute('aria-label', d.themeTitle);
 
             // Tab 0
             document.querySelector('#card-tab-0 .date-badge').innerHTML = `<span class="badge-dot"></span> ${d.tab0Badge}`;
@@ -7211,7 +7218,7 @@
         let lastThemeTap = 0;
         themeToggleBtn.addEventListener('click', () => {
             const now = Date.now();
-            if (now - lastThemeTap < 350) {
+            if (!document.documentElement.classList.contains('tomorrow-shell-mounted') && now - lastThemeTap < 350) {
                 manualThemeOverride = false;
                 themeToggleBtn.classList.add('auto-mode');
                 const h = new Date().getHours();
@@ -7222,6 +7229,13 @@
                 applyThemeUI(!isDarkMode);
             }
             lastThemeTap = now;
+        });
+
+        window.addEventListener('tomorrow:theme-change', (e) => {
+            if (e && e.detail && (e.detail.theme === 'dark' || e.detail.theme === 'light')) {
+                manualThemeOverride = true;
+                applyThemeUI(e.detail.theme === 'dark');
+            }
         });
 
         function hslToRgb(h, s, l) {
@@ -7276,7 +7290,7 @@
             const btns = document.querySelectorAll('.nav-btn');
             const activeBtn = btns[index];
             if (!slider || !activeBtn) return;
-            const pad = window.innerWidth <= 720 ? 4 : 5;
+            const pad = window.innerWidth <= 767 ? 4 : 5;
             slider.style.width = `${activeBtn.offsetWidth}px`;
             slider.style.transform = `translateX(${activeBtn.offsetLeft - pad}px)`;
         }

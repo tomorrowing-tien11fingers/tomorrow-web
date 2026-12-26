@@ -6,10 +6,12 @@
   const VT_STYLE_ID = 'tomorrow-shell-vt-style';
   const LANG_COMPAT_STYLE_ID = 'tomorrow-shell-lang-compat-style';
   const THEME_COMPAT_STYLE_ID = 'tomorrow-shell-theme-compat-style';
+  const HOST_LAYOUT_STYLE_ID = 'tomorrow-shell-host-layout-style';
   const LANG_STORAGE_KEY = 'tomorrow_shell_lang_v1';
   const SANCTUARY_LANG_KEY = 'tomorrow_lang';
   const COUNTDOWN_LANG_KEY = 'tomorrow_countdown_lang_v1';
   const THEME_STORAGE_KEY = 'tomorrow_shell_theme_v1';
+  const SHEET_ANCHOR_KEY = 'tomorrow_shell_sheet_anchor_v1';
   const FALLBACK_BASE_PREFIX = '/tomorrow-web';
   const SUPPORTED_LANGS = ['vi', 'en', 'zh-CN'];
 
@@ -90,7 +92,10 @@
       langBadge: 'VI',
       langTitle: 'Ngôn ngữ: Tiếng Việt (nhấn để đổi)',
       activeTag: 'Đang mở',
-      menuPill: 'Menu'
+      menuPill: 'Menu',
+      anchorToTop: 'Ghim menu lên trên',
+      anchorToBottom: 'Đưa menu xuống dưới',
+      scrollTop: 'Lên đầu trang'
     },
     en: {
       navAria: 'TOMORROW Navigation',
@@ -106,7 +111,10 @@
       langBadge: 'EN',
       langTitle: 'Language: English (click to switch)',
       activeTag: 'Active',
-      menuPill: 'Menu'
+      menuPill: 'Menu',
+      anchorToTop: 'Dock menu at top',
+      anchorToBottom: 'Dock menu near bottom',
+      scrollTop: 'Back to top'
     },
     'zh-CN': {
       navAria: 'TOMORROW 导航',
@@ -122,7 +130,10 @@
       langBadge: '中文',
       langTitle: '语言：简体中文（点击切换）',
       activeTag: '当前',
-      menuPill: '菜单'
+      menuPill: '菜单',
+      anchorToTop: '将菜单固定在顶部',
+      anchorToBottom: '将菜单移至底部上方',
+      scrollTop: '返回顶部'
     }
   };
 
@@ -367,6 +378,44 @@
       }
       html.tomorrow-shell-mounted:not(.tomorrow-shell-fullscreen) .top-meta-bar:not(:has(.status-pill:not([style*="display: none"]))) {
         display: none !important;
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  function ensureHostLayoutStyles() {
+    if (document.getElementById(HOST_LAYOUT_STYLE_ID)) return;
+    const style = document.createElement('style');
+    style.id = HOST_LAYOUT_STYLE_ID;
+    style.textContent = `
+      html.tomorrow-shell-mounted > body > #tomorrow-shell-host {
+        position: relative !important;
+        display: flex !important;
+        justify-content: center !important;
+        align-self: center !important;
+        flex: 0 0 auto !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: max(2px, 0.3vh) auto 18px !important;
+        padding: 0 !important;
+        z-index: 950;
+      }
+      @media (max-width: 767px) {
+        html.tomorrow-shell-mounted > body > #tomorrow-shell-host {
+          margin: 2px auto 14px !important;
+        }
+      }
+      html.tomorrow-shell-mounted > body > #tomorrow-shell-host[data-fullscreen="true"] {
+        position: fixed !important;
+        top: auto !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        width: 100% !important;
+        height: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+        z-index: 960;
       }
     `;
     document.head.appendChild(style);
@@ -705,7 +754,9 @@
         align-self: center;
         width: auto;
         max-width: 100%;
-        margin: 2px auto 14px;
+        flex-shrink: 0;
+        --vv-bottom-gap: 0px;
+        margin: 2px auto 18px;
         font-family: 'Plus Jakarta Sans', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
@@ -1107,9 +1158,19 @@
 
       :host([data-fullscreen="true"]) .corner-float-dock {
         top: auto;
-        bottom: max(16px, env(safe-area-inset-bottom, 0px));
+        bottom: max(28px, calc(env(safe-area-inset-bottom, 0px) + 18px));
+        margin-bottom: var(--vv-bottom-gap, 0px);
         left: max(16px, env(safe-area-inset-left, 0px));
         transform: translate3d(0, 10px, 0) scale(0.94);
+      }
+
+      :host([data-dock-pos="bottom-right"]:not([data-fullscreen="true"])) .corner-float-dock {
+        top: auto;
+        left: auto;
+        right: max(16px, env(safe-area-inset-right, 0px));
+        bottom: max(26px, calc(env(safe-area-inset-bottom, 0px) + 16px));
+        margin-bottom: var(--vv-bottom-gap, 0px);
+        transform: translate3d(0, 12px, 0) scale(0.94);
       }
 
       .corner-float-dock.visible {
@@ -1118,8 +1179,16 @@
         transform: translate3d(0, 0, 0) scale(1);
       }
 
-      :host([data-fullscreen="true"]) .corner-float-dock.visible {
+      :host([data-fullscreen="true"]) .corner-float-dock.visible,
+      :host([data-dock-pos="bottom-right"]) .corner-float-dock.visible {
         transform: translate3d(0, 0, 0) scale(1);
+      }
+
+      .corner-float-dock.retracted {
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+        transform: translate3d(0, 16px, 0) scale(0.92) !important;
       }
 
       :host([data-keyboard-open="true"]) .corner-float-dock,
@@ -1245,26 +1314,26 @@
         }
       }
 
-      /* MOBILE: Compact flow header + non-overlapping bottom-right corner thumb controls */
+      /* MOBILE: Compact flow header + elevated non-overlapping corner thumb controls */
       @media (max-width: 767px) {
         :host {
           position: relative;
           top: auto;
           max-width: 100%;
-          margin: 0 auto 10px;
+          margin: 0 auto 14px;
         }
 
         .dock-capsule {
-          padding: 4px 5px;
+          padding: 4px 6px;
           gap: 5px;
-          backdrop-filter: blur(12px) saturate(160%);
-          -webkit-backdrop-filter: blur(12px) saturate(160%);
+          backdrop-filter: blur(14px) saturate(165%);
+          -webkit-backdrop-filter: blur(14px) saturate(165%);
         }
 
         .brand-link {
-          font-size: 11.5px;
-          letter-spacing: 0.08em;
-          padding: 5px 7px;
+          font-size: 11px;
+          letter-spacing: 0.07em;
+          padding: 5px 6px;
           gap: 5px;
         }
 
@@ -1274,6 +1343,9 @@
 
         .mobile-route-btn {
           display: inline-flex;
+          max-width: 142px;
+          padding: 0 9px;
+          font-size: 11.5px;
         }
 
         .pill-btn {
@@ -1290,24 +1362,31 @@
           top: auto;
           left: auto;
           right: max(14px, env(safe-area-inset-right, 0px));
-          bottom: max(14px, env(safe-area-inset-bottom, 0px));
+          bottom: max(28px, calc(env(safe-area-inset-bottom, 0px) + 18px));
+          margin-bottom: var(--vv-bottom-gap, 0px);
           padding: 4px;
-          gap: 5px;
-          backdrop-filter: blur(12px) saturate(165%);
-          -webkit-backdrop-filter: blur(12px) saturate(165%);
+          gap: 4px;
+          backdrop-filter: blur(16px) saturate(170%);
+          -webkit-backdrop-filter: blur(16px) saturate(170%);
           transform: translate3d(0, 14px, 0) scale(0.94);
         }
 
         :host([data-fullscreen="true"]) .corner-float-dock {
-          left: max(14px, env(safe-area-inset-left, 0px));
+          left: max(12px, env(safe-area-inset-left, 0px));
           right: auto;
-          bottom: max(14px, env(safe-area-inset-bottom, 0px));
+          bottom: max(30px, calc(env(safe-area-inset-bottom, 0px) + 20px));
+          margin-bottom: var(--vv-bottom-gap, 0px);
         }
 
         .float-menu-btn {
-          width: 38px;
-          height: 38px;
+          width: 36px;
+          height: 36px;
           padding: 0;
+        }
+
+        .float-top-btn {
+          width: 32px;
+          height: 32px;
         }
 
         :host(:not([data-fullscreen="true"])) .float-menu-route {
@@ -1316,7 +1395,9 @@
 
         :host([data-fullscreen="true"]) .float-menu-btn {
           width: auto;
+          height: 34px;
           padding: 0 11px;
+          font-size: 11.5px;
         }
       }
 
@@ -1539,6 +1620,46 @@
         transform: scale(0.92);
       }
 
+      .sheet-anchor-btn {
+        display: none;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        border: 1px solid rgba(120, 120, 128, 0.16);
+        background: rgba(120, 120, 128, 0.08);
+        color: var(--desc-color, #48484a);
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+      }
+
+      :host([data-theme="dark"]) .sheet-anchor-btn {
+        color: #cbd5e1;
+        background: rgba(255, 255, 255, 0.08);
+        border-color: rgba(255, 255, 255, 0.12);
+      }
+
+      .sheet-anchor-btn:hover {
+        border-color: var(--rgb-border, var(--dyn-border, rgba(0, 122, 255, 0.35)));
+        color: var(--rgb-accent, var(--dyn-accent, #007aff));
+      }
+
+      .sheet-anchor-btn:active {
+        transform: scale(0.9);
+      }
+
+      .sheet-anchor-btn svg {
+        width: 13px;
+        height: 13px;
+        transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      :host([data-sheet-anchor="top"]) .sheet-anchor-btn svg {
+        transform: rotate(180deg);
+      }
+
       .sheet-section-label {
         font-size: 9.5px;
         font-weight: 800;
@@ -1750,53 +1871,115 @@
       }
 
       @media (max-width: 767px) {
+        .sheet-anchor-btn {
+          display: inline-flex;
+        }
+
         .sheet-backdrop,
         :host([data-fullscreen="true"]) .sheet-backdrop {
           align-items: flex-end;
           justify-content: center;
-          padding: 0;
-          background: rgba(15, 23, 42, 0.14);
+          padding-top: max(16px, env(safe-area-inset-top, 0px));
+          padding-right: 12px;
+          padding-left: 12px;
+          padding-bottom: max(36px, calc(env(safe-area-inset-bottom, 0px) + 26px));
+          background: rgba(15, 23, 42, 0.22);
+          backdrop-filter: blur(4px);
+          -webkit-backdrop-filter: blur(4px);
+        }
+
+        :host([data-sheet-anchor="bottom"]) .sheet-panel,
+        :host([data-fullscreen="true"][data-sheet-anchor="bottom"]) .sheet-panel {
+          margin-bottom: var(--vv-bottom-gap, 0px);
+        }
+
+        :host([data-sheet-anchor="top"]) .sheet-backdrop,
+        :host([data-fullscreen="true"][data-sheet-anchor="top"]) .sheet-backdrop {
+          align-items: flex-start;
+          padding-top: max(64px, calc(env(safe-area-inset-top, 0px) + 56px));
+          padding-right: 12px;
+          padding-left: 12px;
+          padding-bottom: max(24px, env(safe-area-inset-bottom, 0px));
         }
 
         :host([data-theme="dark"]) .sheet-backdrop,
         :host([data-theme="dark"][data-fullscreen="true"]) .sheet-backdrop {
-          background: rgba(0, 0, 0, 0.18);
+          background: rgba(0, 0, 0, 0.36);
         }
 
         .sheet-panel,
         :host([data-fullscreen="true"]) .sheet-panel,
         :host([data-menu-layout]) .sheet-panel {
           width: 100%;
-          max-width: 440px;
-          max-height: min(76dvh, 100dvh);
-          border-radius: 24px 24px 0 0;
-          padding: 10px 14px calc(16px + env(safe-area-inset-bottom, 0px));
-          backdrop-filter: blur(14px) saturate(165%);
-          -webkit-backdrop-filter: blur(14px) saturate(165%);
+          max-width: 420px;
+          max-height: min(74dvh, calc(100dvh - 110px));
+          border-radius: 26px;
+          padding: 12px 14px 14px;
+          background: rgba(255, 255, 255, 0.94);
+          backdrop-filter: blur(22px) saturate(185%);
+          -webkit-backdrop-filter: blur(22px) saturate(185%);
+          border: 1px solid rgba(15, 23, 42, 0.1);
+          box-shadow:
+            0 20px 48px rgba(15, 23, 42, 0.18),
+            0 2px 8px rgba(15, 23, 42, 0.06),
+            inset 0 1px 1px rgba(255, 255, 255, 0.96);
           transform-origin: bottom center;
-          transform: translate3d(0, 20px, 0);
+          transform: translate3d(0, 18px, 0) scale(0.96);
+          transition: transform 0.28s cubic-bezier(0.22, 1.12, 0.36, 1), opacity 0.2s ease;
+        }
+
+        :host([data-sheet-anchor="top"]) .sheet-panel,
+        :host([data-fullscreen="true"][data-sheet-anchor="top"]) .sheet-panel {
+          transform-origin: top center;
+          transform: translate3d(0, -14px, 0) scale(0.96);
+        }
+
+        .sheet-backdrop.open .sheet-panel,
+        :host([data-menu-layout]) .sheet-backdrop.open .sheet-panel,
+        :host([data-fullscreen="true"]) .sheet-backdrop.open .sheet-panel,
+        :host([data-sheet-anchor="top"]) .sheet-backdrop.open .sheet-panel,
+        :host([data-fullscreen="true"][data-sheet-anchor="top"]) .sheet-backdrop.open .sheet-panel {
+          transform: translate3d(0, 0, 0) scale(1);
+        }
+
+        :host([data-theme="dark"]) .sheet-panel,
+        :host([data-theme="dark"][data-fullscreen="true"]) .sheet-panel {
+          background: rgba(20, 22, 30, 0.95);
+          border-color: rgba(255, 255, 255, 0.14);
+          box-shadow:
+            0 24px 56px rgba(0, 0, 0, 0.56),
+            0 2px 10px rgba(0, 0, 0, 0.3),
+            inset 0 1px 1px rgba(255, 255, 255, 0.1);
         }
 
         .sheet-header {
           margin-bottom: 10px;
+          gap: 8px;
         }
 
         .sheet-header-actions {
           width: auto !important;
+          gap: 5px;
         }
 
         .sheet-grid {
           grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-          gap: 7px !important;
+          gap: 8px !important;
         }
 
         .sheet-grabber {
           display: block;
+          margin: 0 auto 10px;
+        }
+
+        :host([data-sheet-anchor="top"]) .sheet-grabber {
+          display: none;
         }
 
         .sheet-item {
           min-height: 46px;
-          padding: 8px 10px;
+          padding: 8px 11px;
+          border-radius: 14px;
         }
 
         .sheet-item-label {
@@ -1816,6 +1999,7 @@
       .mobile-route-btn:focus-visible,
       .float-menu-btn:focus-visible,
       .float-top-btn:focus-visible,
+      .sheet-anchor-btn:focus-visible,
       .sheet-close-btn:focus-visible,
       .sheet-lang-opt:focus-visible,
       .sheet-subtab-btn:focus-visible,
@@ -1855,6 +2039,7 @@
     const pageThemeEl = detectPageOwnedThemeControl();
 
     document.documentElement.classList.add('tomorrow-shell-mounted');
+    ensureHostLayoutStyles();
     ensureHiddenDuplicateLangControls();
     ensureHiddenDuplicateThemeControls();
 
@@ -1867,6 +2052,12 @@
     let isSheetOpen = false;
     let previousFocus = null;
     let lastViewportMode = getViewportMode();
+    let lastScrollY = window.scrollY || window.pageYOffset || 0;
+    let isScrollRetracted = false;
+    let preferredSheetAnchor = (() => {
+      const saved = safeStorageGet(SHEET_ANCHOR_KEY);
+      return saved === 'bottom' || saved === 'top' ? saved : null;
+    })();
 
     const prefetchedUrls = new Set();
 
@@ -1901,7 +2092,13 @@
       const isFullscreen = bodyStyle.overflowY === 'hidden';
       if (!isFullscreen) {
         if (getViewportMode() === 'mobile') {
-          body.style.paddingBottom = 'max(76px, calc(env(safe-area-inset-bottom, 0px) + 64px))';
+          const prevInline = body.style.paddingBottom;
+          if (!prevInline) {
+            const computedBottom = parseFloat(bodyStyle.paddingBottom) || 0;
+            if (computedBottom < 96) {
+              body.style.paddingBottom = 'max(96px, calc(env(safe-area-inset-bottom, 0px) + 84px))';
+            }
+          }
         } else {
           body.style.paddingBottom = '';
         }
@@ -2062,6 +2259,13 @@
     sheetThemeBtn.style.height = '28px';
     sheetHeaderActions.appendChild(sheetThemeBtn);
 
+    const sheetAnchorBtn = document.createElement('button');
+    sheetAnchorBtn.type = 'button';
+    sheetAnchorBtn.className = 'sheet-anchor-btn';
+    sheetAnchorBtn.innerHTML =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline><line x1="6" y1="6" x2="18" y2="6"></line></svg>';
+    sheetHeaderActions.appendChild(sheetAnchorBtn);
+
     const sheetCloseBtn = document.createElement('button');
     sheetCloseBtn.type = 'button';
     sheetCloseBtn.className = 'sheet-close-btn';
@@ -2148,14 +2352,56 @@
       syncTitle: syncDocumentMetadata
     };
 
+    function applySheetAnchor(anchor) {
+      const normalized = anchor === 'bottom' ? 'bottom' : 'top';
+      host.setAttribute('data-sheet-anchor', normalized);
+      const t = UI_STRINGS[currentLang] || UI_STRINGS.vi;
+      const tip = normalized === 'top' ? t.anchorToBottom : t.anchorToTop;
+      sheetAnchorBtn.setAttribute('aria-label', tip);
+      sheetAnchorBtn.title = tip;
+    }
+
+    function syncVisualViewportGap() {
+      try {
+        if (!window.visualViewport || getViewportMode() !== 'mobile') {
+          host.style.setProperty('--vv-bottom-gap', '0px');
+          return;
+        }
+        const vv = window.visualViewport;
+        const rawGap = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+        // Ignore large gaps (virtual keyboard is handled by data-keyboard-open); lift only for bottom browser toolbars.
+        const safeGap = rawGap <= 150 ? Math.round(rawGap) : 0;
+        host.style.setProperty('--vv-bottom-gap', safeGap + 'px');
+      } catch (_) {}
+    }
+
+    function isSubmitButtonNearBottomRight() {
+      try {
+        const vw = window.innerWidth || 0;
+        const vh = window.innerHeight || 0;
+        if (!vw || !vh) return false;
+        const targets = document.querySelectorAll('form button[type="submit"], #submit-btn, .char-counter');
+        for (const el of targets) {
+          const r = el.getBoundingClientRect();
+          if (r.width === 0 || r.height === 0) continue;
+          const overlapsY = r.bottom > vh - 104 && r.top < vh;
+          const overlapsX = r.right > vw - 132;
+          if (overlapsY && overlapsX) return true;
+        }
+      } catch (_) {}
+      return false;
+    }
+
     function syncMenuGutterLayout() {
       if (isFullscreenFixed) {
         host.setAttribute('data-menu-layout', 'shiori-wide');
+        host.removeAttribute('data-dock-pos');
         return;
       }
       const mode = getViewportMode();
       if (mode === 'mobile') {
         host.setAttribute('data-menu-layout', 'mobile-sheet');
+        host.setAttribute('data-dock-pos', 'bottom-right');
         return;
       }
       const container = document.querySelector(
@@ -2164,6 +2410,11 @@
       const leftGutter = container
         ? Math.max(0, Math.floor(container.getBoundingClientRect().left))
         : 0;
+      if (leftGutter >= 96) {
+        host.setAttribute('data-dock-pos', 'top-left');
+      } else {
+        host.setAttribute('data-dock-pos', 'bottom-right');
+      }
       if (leftGutter >= 184) {
         host.setAttribute('data-menu-layout', 'shiori-wide');
       } else if (mode === 'desktop' && leftGutter >= 68) {
@@ -2181,18 +2432,42 @@
 
       if (zenActive) {
         cornerFloatDock.classList.remove('visible');
+        cornerFloatDock.classList.remove('retracted');
         return;
       }
 
       if (isFullscreenFixed) {
         cornerFloatDock.classList.add('visible');
+        cornerFloatDock.classList.remove('retracted');
         return;
       }
 
       const y = window.scrollY || window.pageYOffset || 0;
-      const scrolled = y > 84;
+      const mode = getViewportMode();
+      const threshold = mode === 'mobile' ? 160 : 84;
+      const scrolled = y > threshold;
+      const delta = y - lastScrollY;
+      lastScrollY = y;
+
+      if (!scrolled) {
+        isScrollRetracted = false;
+      } else if (mode === 'mobile') {
+        if (delta > 8) {
+          isScrollRetracted = true;
+        } else if (delta < -6) {
+          isScrollRetracted = false;
+        }
+      } else {
+        isScrollRetracted = false;
+      }
+
+      const blockedByForm =
+        mode === 'mobile' && scrolled && isSubmitButtonNearBottomRight();
+
       cornerFloatDock.classList.toggle('visible', scrolled);
-      if (isSheetOpen && y <= 24 && getViewportMode() === 'desktop') {
+      cornerFloatDock.classList.toggle('retracted', scrolled && (isScrollRetracted || blockedByForm));
+
+      if (isSheetOpen && y <= 24 && mode === 'desktop') {
         closeSheet();
       }
     }
@@ -2400,9 +2675,19 @@
       });
     }
 
-    function openSheet() {
+    function openSheet(anchorOverride) {
       if (isSheetOpen) return;
       syncMenuGutterLayout();
+      syncVisualViewportGap();
+      if (getViewportMode() === 'mobile') {
+        const chosenAnchor =
+          preferredSheetAnchor ||
+          anchorOverride ||
+          (isFullscreenFixed ? 'bottom' : 'top');
+        applySheetAnchor(chosenAnchor);
+      } else {
+        host.removeAttribute('data-sheet-anchor');
+      }
       renderSheetSubTabs();
       isSheetOpen = true;
       host.setAttribute('data-sheet-open', 'true');
@@ -2423,6 +2708,8 @@
       if (!isSheetOpen) return;
       isSheetOpen = false;
       host.removeAttribute('data-sheet-open');
+      sheetPanel.style.transform = '';
+      sheetPanel.style.transition = '';
       backdrop.classList.remove('open');
       backdrop.setAttribute('aria-hidden', 'true');
       mobileRouteBtn.setAttribute('aria-expanded', 'false');
@@ -2460,6 +2747,19 @@
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><line x1="4" y1="6.5" x2="20" y2="6.5"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17.5" x2="20" y2="17.5"></line></svg><span class="float-menu-route">' +
         activeLabel +
         '</span>';
+
+      if (floatTopBtn) {
+        floatTopBtn.setAttribute('aria-label', t.scrollTop);
+        floatTopBtn.title = t.scrollTop;
+      }
+
+      if (mode === 'mobile') {
+        const curAnchor =
+          host.getAttribute('data-sheet-anchor') ||
+          preferredSheetAnchor ||
+          (isFullscreenFixed ? 'bottom' : 'top');
+        applySheetAnchor(curAnchor);
+      }
 
       syncDocumentMetadata();
 
@@ -2579,11 +2879,9 @@
       clearStoredManualTheme();
     }
     const bootTargetTheme = readActiveManualTheme() || getAutoThemeByHour();
-    window.setTimeout(() => {
-      if (document.documentElement.getAttribute('data-theme') !== bootTargetTheme) {
-        setGlobalTheme(bootTargetTheme, { notifyPage: true, persist: false });
-      }
-    }, 60);
+    if (document.documentElement.getAttribute('data-theme') !== bootTargetTheme) {
+      setGlobalTheme(bootTargetTheme, { notifyPage: true, persist: false });
+    }
 
     // Silently revert to auto-by-hour when crossing 06:00 or 18:00
     let lastWindowKey = getCurrentThemeWindowKey();
@@ -2599,13 +2897,80 @@
       }
     }, 60000);
 
-    [mobileRouteBtn, tabletMoreBtn, floatMenuBtn].forEach((btn) => {
-      btn.addEventListener('click', () => {
-        playShellTap(isSheetOpen ? 520 : 660);
-        if (isSheetOpen) closeSheet();
-        else openSheet();
-      });
+    mobileRouteBtn.addEventListener('click', () => {
+      playShellTap(isSheetOpen ? 520 : 660);
+      if (isSheetOpen) closeSheet();
+      else openSheet('top');
     });
+
+    tabletMoreBtn.addEventListener('click', () => {
+      playShellTap(isSheetOpen ? 520 : 660);
+      if (isSheetOpen) closeSheet();
+      else openSheet('top');
+    });
+
+    floatMenuBtn.addEventListener('click', () => {
+      playShellTap(isSheetOpen ? 520 : 660);
+      if (isSheetOpen) closeSheet();
+      else openSheet('bottom');
+    });
+
+    sheetAnchorBtn.addEventListener('click', () => {
+      playShellTap(700);
+      const cur = host.getAttribute('data-sheet-anchor') === 'bottom' ? 'bottom' : 'top';
+      const next = cur === 'top' ? 'bottom' : 'top';
+      preferredSheetAnchor = next;
+      safeStorageSet(SHEET_ANCHOR_KEY, next);
+      applySheetAnchor(next);
+    });
+
+    // Mobile swipe-to-dismiss on the floating sheet header/grabber
+    let sheetDragStartY = 0;
+    let sheetDragDeltaY = 0;
+    let isDraggingSheet = false;
+
+    const beginSheetDrag = (e) => {
+      if (getViewportMode() !== 'mobile' || !isSheetOpen) return;
+      if (e.target && e.target.closest('button, a')) return;
+      if (!e.touches || !e.touches.length) return;
+      sheetDragStartY = e.touches[0].clientY;
+      sheetDragDeltaY = 0;
+      isDraggingSheet = true;
+      sheetPanel.style.transition = 'none';
+    };
+
+    const moveSheetDrag = (e) => {
+      if (!isDraggingSheet || !e.touches || !e.touches.length) return;
+      const dy = e.touches[0].clientY - sheetDragStartY;
+      const anchor = host.getAttribute('data-sheet-anchor') === 'top' ? 'top' : 'bottom';
+      const validDy = anchor === 'top' ? Math.min(0, dy) : Math.max(0, dy);
+      sheetDragDeltaY = validDy;
+      sheetPanel.style.transform = `translate3d(0, ${validDy}px, 0) scale(1)`;
+    };
+
+    const endSheetDrag = () => {
+      if (!isDraggingSheet) return;
+      isDraggingSheet = false;
+      sheetPanel.style.transition = '';
+      if (Math.abs(sheetDragDeltaY) > 54) {
+        closeSheet();
+      } else {
+        sheetPanel.style.transform = '';
+      }
+      sheetDragDeltaY = 0;
+    };
+
+    [grabber, sheetHeader].forEach((el) => {
+      el.addEventListener('touchstart', beginSheetDrag, { passive: true });
+      el.addEventListener('touchmove', moveSheetDrag, { passive: true });
+      el.addEventListener('touchend', endSheetDrag, { passive: true });
+      el.addEventListener('touchcancel', endSheetDrag, { passive: true });
+    });
+
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', syncVisualViewportGap, { passive: true });
+      window.visualViewport.addEventListener('scroll', syncVisualViewportGap, { passive: true });
+    }
 
     floatTopBtn.addEventListener('click', () => {
       playShellTap(680);

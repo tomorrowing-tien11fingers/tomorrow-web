@@ -10,11 +10,11 @@
     </script>
 
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>TOMORROW - Gửi Lại Hôm Qua</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Noto+Serif+SC:wght@700;800&family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
         .icon-toggle, .nav-btn, .tag-btn, .ritual-pill, .hold-btn, .action-btn, .reset-btn, .graphic-container, .dot-btn, .sky-action-btn {
@@ -128,7 +128,7 @@
             align-items: center;
             overflow-x: clip;
             color: var(--text-color);
-            padding: 16px 24px 40px;
+            padding: max(16px, env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-right, 0px)) max(40px, env(safe-area-inset-bottom, 0px)) max(24px, env(safe-area-inset-left, 0px));
             position: relative;
             text-rendering: optimizeLegibility;
         }
@@ -535,7 +535,7 @@
             background: var(--surface-bg);
             border: 1.5px solid var(--surface-border);
             border-radius: 24px;
-            padding: 20px 22px 44px;
+            padding: 20px 22px 48px;
             font-size: 15px;
             font-weight: 500;
             line-height: 1.65;
@@ -567,11 +567,16 @@
             color: var(--label-color);
             pointer-events: none;
             letter-spacing: 0.3px;
+            white-space: nowrap;
         }
 
         .depth-indicator {
             color: var(--dyn-accent);
             font-weight: 700;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
         /* RITUAL SELECTOR + HOLD CORE */
@@ -1250,14 +1255,14 @@
         }
 
         @media (max-width: 767px) {
-            body { padding: 10px 12px 24px; }
-            .wrapper { gap: 12px; }
+            body { padding: max(12px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) max(96px, calc(env(safe-area-inset-bottom, 0px) + 84px)) max(12px, env(safe-area-inset-left, 0px)); }
+            .wrapper { gap: 14px; }
             .nav-bar { border-radius: 24px; padding: 4px; }
-            .nav-btn { padding: 10px 4px; font-size: 12px; border-radius: 20px; }
+            .nav-btn { padding: 10px 6px; font-size: 12px; border-radius: 20px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
             .nav-indicator { border-radius: 20px; top: 4px; left: 4px; height: calc(100% - 8px); width: calc((100% - 8px) / 3); }
             .icon-toggle { width: 40px; height: 40px; }
 
-            .glass-card { padding: 18px 14px 16px; gap: 14px; border-radius: 22px; }
+            .glass-card { padding: 20px 15px 18px; gap: 15px; border-radius: 24px; }
             .card-header { align-items: center; gap: 12px; }
             .graphic-container { width: 50px; height: 50px; }
 
@@ -1268,18 +1273,20 @@
                 scroll-snap-type: x mandatory;
                 -webkit-overflow-scrolling: touch;
                 scrollbar-width: none;
-                padding-bottom: 2px;
+                padding: 2px 6px 4px;
+                -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 10px, #000 calc(100% - 14px), transparent 100%);
+                mask-image: linear-gradient(90deg, transparent 0, #000 10px, #000 calc(100% - 14px), transparent 100%);
             }
             .category-row::-webkit-scrollbar,
             .ritual-pills::-webkit-scrollbar { display: none; }
             .tag-btn, .ritual-pill { flex: 0 0 auto; scroll-snap-align: center; white-space: nowrap; }
 
-            .note-textarea { min-height: 140px; padding: 16px 16px 42px; font-size: 16px; border-radius: 18px; }
-            .textarea-meta { left: 16px; right: 16px; bottom: 12px; }
+            .note-textarea { min-height: 148px; padding: 16px 16px 48px; font-size: 16px; border-radius: 18px; }
+            .textarea-meta { left: 16px; right: 16px; bottom: 13px; }
 
             .ritual-panel { flex-direction: column; align-items: stretch; }
             .hold-core-wrap { align-items: stretch; }
-            .hold-btn { width: 100%; }
+            .hold-btn { width: 100%; min-width: 0; }
             .hold-hint { text-align: center; max-width: none; }
 
             .sky-viewport { height: 260px; border-radius: 18px; }
@@ -1289,7 +1296,7 @@
             .reflection-box { padding: 18px 15px 16px; border-radius: 18px; }
             .reflection-actions { flex-direction: column; align-items: stretch; }
             .action-group { justify-content: space-between; }
-            .action-btn { justify-content: center; flex: 1; padding: 10px; font-size: 12px; }
+            .action-btn { justify-content: center; flex: 1; min-width: 0; white-space: nowrap; padding: 10px; font-size: 12px; }
 
             .mixer-grid { grid-template-columns: 1fr; gap: 10px; }
         }
@@ -2408,7 +2415,7 @@
         let lastThemeTap = 0;
         themeToggleBtn.addEventListener('click', () => {
             const now = Date.now();
-            if (now - lastThemeTap < 350) {
+            if (!document.documentElement.classList.contains('tomorrow-shell-mounted') && now - lastThemeTap < 350) {
                 manualThemeOverride = false;
                 themeToggleBtn.classList.add('auto-mode');
                 const hour = new Date().getHours();
@@ -2419,6 +2426,13 @@
                 applyThemeUI(!isDarkMode);
             }
             lastThemeTap = now;
+        });
+
+        window.addEventListener('tomorrow:theme-change', (e) => {
+            if (e && e.detail && (e.detail.theme === 'dark' || e.detail.theme === 'light')) {
+                manualThemeOverride = true;
+                applyThemeUI(e.detail.theme === 'dark');
+            }
         });
 
         function hslToRgb(h, s, l) {
