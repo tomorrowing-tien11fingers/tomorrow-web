@@ -2067,13 +2067,19 @@
       voxelSun.add(makeVoxelPart(5.8, 10.6, 5.8, 0xffe26b, 0, 0, 0, true));
       voxelSun.add(makeVoxelPart(5.8, 5.8, 10.6, 0xffe26b, 0, 0, 0, true));
       voxelSun.add(makeGlowSprite(0xffe07d, 52, 0.62));
-      voxelSun.position.set(185, -32, -245);
+      voxelSun.position.set(185, -82, -245);
       daySkyGroup.add(voxelSun);
 
       const voxelClouds = [];
       function createVoxelCloud(ang, rad, y, scale, speed) {
         const g = new THREE.Group();
-        const cMat = new THREE.MeshBasicMaterial({ color: 0xf4f9ff, transparent: true, opacity: 0.9 });
+        const cMat = new THREE.MeshBasicMaterial({
+          color: 0xf8fbff,
+          transparent: true,
+          opacity: 0.88,
+          toneMapped: false,
+          depthWrite: false
+        });
         [
           [0, 0, 0, 3.8, 1.3, 2.2],
           [-1.6, -0.25, 0.2, 2.1, 0.9, 1.6],
@@ -2091,11 +2097,11 @@
         daySkyGroup.add(g);
         voxelClouds.push({ group: g, ang, rad, speed, baseY: y, phase: rand() * Math.PI * 2 });
       }
-      createVoxelCloud(-2.35, 305, -24, 5.6, 0.012);
-      createVoxelCloud(-1.15, 335, -14, 6.4, 0.009);
-      createVoxelCloud(-0.25, 295, -32, 5.0, 0.014);
-      createVoxelCloud(1.35, 325, -20, 5.8, 0.011);
-      createVoxelCloud(2.65, 345, -12, 6.6, 0.008);
+      createVoxelCloud(-2.35, 310, -96, 4.0, 0.012);
+      createVoxelCloud(-1.15, 335, -88, 4.6, 0.009);
+      createVoxelCloud(-0.25, 300, -108, 3.6, 0.014);
+      createVoxelCloud(1.35, 325, -92, 4.2, 0.011);
+      createVoxelCloud(2.65, 345, -86, 4.8, 0.008);
 
       const nightSkyGroup = new THREE.Group();
       skyBackdropGroup.add(nightSkyGroup);
@@ -2110,7 +2116,7 @@
       voxelMoon.add(makeVoxelPart(1.6, 1.6, 1.0, 0xb8cae6, 1.9, -1.4, 3.7, true));
       voxelMoon.add(makeVoxelPart(1.2, 1.2, 1.0, 0xcddbf0, 0.6, 2.1, 3.7, true));
       voxelMoon.add(makeGlowSprite(0xb8d4ff, 44, 0.48));
-      voxelMoon.position.set(-185, -36, -245);
+      voxelMoon.position.set(-185, -82, -245);
       voxelMoon.lookAt(0, 0, 0);
       const moonBaseYaw = voxelMoon.rotation.y;
       nightSkyGroup.add(voxelMoon);

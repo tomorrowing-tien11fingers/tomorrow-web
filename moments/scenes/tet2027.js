@@ -187,7 +187,7 @@
         return m;
       }
       function basicMat(hex, opts = {}) {
-        const key = `b_${hex}_${opts.op ?? 1}_${opts.double ? 1 : 0}`;
+        const key = `b_${hex}_${opts.op ?? 1}_${opts.double ? 1 : 0}_${opts.toneMapped === false ? 0 : 1}_${opts.depthWrite === false ? 0 : 1}`;
         if (matCache.has(key)) return matCache.get(key);
         const cfg = { color: hex };
         if (opts.op !== undefined && opts.op < 1) {
@@ -195,6 +195,8 @@
           cfg.opacity = opts.op;
         }
         if (opts.double) cfg.side = THREE.DoubleSide;
+        if (opts.toneMapped === false) cfg.toneMapped = false;
+        if (opts.depthWrite === false) cfg.depthWrite = false;
         const m = new THREE.MeshBasicMaterial(cfg);
         matCache.set(key, m);
         return m;
@@ -1716,17 +1718,17 @@
       skyBackdropGroup.add(daySkyGroup);
 
       const springSun = new THREE.Group();
-      springSun.add(new THREE.Mesh(new THREE.IcosahedronGeometry(12.5, 1), basicMat(0xfff0a0)));
+      springSun.add(new THREE.Mesh(new THREE.IcosahedronGeometry(12.5, 1), basicMat(0xfff4ad, { toneMapped: false })));
       springSun.add(makeGlowSprite(0xffd86b, 62, 0.65));
-      springSun.position.set(178, -28, -245);
+      springSun.position.set(178, -76, -245);
       daySkyGroup.add(springSun);
 
       const springClouds = [];
       function createLowPolyCloud(ang, rad, y, sc, spd) {
         const g = new THREE.Group();
-        const cm = basicMat(0xfffaf0, { op: 0.9 });
+        const cm = basicMat(0xffffff, { op: 0.86, toneMapped: false, depthWrite: false });
         [[0, 0, 0, 2.6], [-2.1, -0.4, 0.2, 1.75], [2.2, -0.35, -0.1, 1.9], [0.6, 1.1, 0, 1.6]].forEach(([cx, cy, cz, cr]) => {
-          const puff = new THREE.Mesh(new THREE.IcosahedronGeometry(cr, 0), cm);
+          const puff = new THREE.Mesh(new THREE.IcosahedronGeometry(cr, 1), cm);
           puff.scale.set(1.25, 0.72, 0.9);
           puff.position.set(cx, cy, cz);
           g.add(puff);
@@ -1737,20 +1739,20 @@
         daySkyGroup.add(g);
         springClouds.push({ group: g, ang, rad, spd, baseY: y, phase: rand() * Math.PI * 2 });
       }
-      createLowPolyCloud(-2.4, 305, -24, 5.2, 0.011);
-      createLowPolyCloud(-1.2, 335, -14, 6.2, 0.008);
-      createLowPolyCloud(-0.2, 298, -32, 4.8, 0.013);
-      createLowPolyCloud(1.3, 325, -20, 5.6, 0.01);
-      createLowPolyCloud(2.7, 345, -12, 6.4, 0.007);
+      createLowPolyCloud(-2.4, 310, -86, 3.6, 0.011);
+      createLowPolyCloud(-1.2, 335, -78, 4.2, 0.008);
+      createLowPolyCloud(-0.2, 300, -98, 3.3, 0.013);
+      createLowPolyCloud(1.3, 325, -82, 3.8, 0.01);
+      createLowPolyCloud(2.7, 345, -76, 4.4, 0.007);
 
       const nightSkyGroup = new THREE.Group();
       skyBackdropGroup.add(nightSkyGroup);
 
       // Golden Tet spring full moon (far away at r ~ 305)
       const tetMoon = new THREE.Group();
-      tetMoon.add(new THREE.Mesh(new THREE.IcosahedronGeometry(11.5, 1), basicMat(0xfff1c9)));
+      tetMoon.add(new THREE.Mesh(new THREE.IcosahedronGeometry(11.5, 1), basicMat(0xfff4d4, { toneMapped: false })));
       tetMoon.add(makeGlowSprite(0xffd27a, 54, 0.55));
-      tetMoon.position.set(-178, -34, -245);
+      tetMoon.position.set(-178, -76, -245);
       nightSkyGroup.add(tetMoon);
 
       const skyStarMesh = new THREE.InstancedMesh(new THREE.OctahedronGeometry(1, 0), basicMat(0xffffff), SKY_STAR_COUNT);
