@@ -165,7 +165,7 @@
       const matCache = new Map();
       const extraTextures = [];
       function stdMat(hex, roughness = 0.78, metalness = 0.04, opts = {}) {
-        const key = `s_${hex}_${roughness}_${metalness}_${opts.emissive || 0}_${opts.flat === false ? 0 : 1}_${opts.double ? 1 : 0}_${opts.op ?? 1}`;
+        const key = `s_${hex}_${roughness}_${metalness}_${opts.emissive || 0}_${opts.emissiveIntensity ?? 0.6}_${opts.flat === false ? 0 : 1}_${opts.double ? 1 : 0}_${opts.op ?? 1}`;
         if (matCache.has(key)) return matCache.get(key);
         const cfg = {
           color: hex,
@@ -307,10 +307,9 @@
         return tex;
       }
 
-      function createCoupletTexture(lines, bg = '#9e1917', fg = '#ffe07d') {
-        const c = document.createElement('canvas');
-        c.width = 160; c.height = 512;
+      function paintCoupletCanvas(c, lines, bg, fg) {
         const g = c.getContext('2d');
+        g.clearRect(0, 0, 160, 512);
         g.fillStyle = bg;
         g.fillRect(0, 0, 160, 512);
         g.strokeStyle = fg;
@@ -321,14 +320,26 @@
         g.fillStyle = fg;
         g.textAlign = 'center';
         g.textBaseline = 'middle';
-        g.font = 'bold 46px "Playfair Display", Georgia, serif';
+        g.font = 'bold 44px "Playfair Display", "Noto Serif SC", Georgia, serif';
         const step = 380 / Math.max(1, lines.length);
         lines.forEach((word, i) => {
           g.fillText(word, 80, 96 + i * step);
         });
+      }
+
+      const fontRedrawCallbacks = [];
+      function registerFontRedraw(fn) {
+        fontRedrawCallbacks.push(fn);
+      }
+
+      function createCoupletTexture(lines, bg = '#9e1917', fg = '#ffe07d') {
+        const c = document.createElement('canvas');
+        c.width = 160; c.height = 512;
+        paintCoupletCanvas(c, lines, bg, fg);
         const tex = new THREE.CanvasTexture(c);
         tex.anisotropy = 2;
         extraTextures.push(tex);
+        registerFontRedraw(() => { paintCoupletCanvas(c, lines, bg, fg); tex.needsUpdate = true; });
         return tex;
       }
 
@@ -356,10 +367,66 @@
         return tex;
       }
 
-      function createPlaqueTexture(text, subText) {
+      function createYinYangRoofTexture() {
         const c = document.createElement('canvas');
-        c.width = 512; c.height = 144;
+        c.width = 256; c.height = 256;
         const g = c.getContext('2d');
+        g.fillStyle = '#9d2f22';
+        g.fillRect(0, 0, 256, 256);
+        const cols = 8, cw = 256 / cols;
+        for (let i = 0; i < cols; i++) {
+          const x = i * cw;
+          // Raised convex tile ridge (ngói dương)
+          const grad = g.createLinearGradient(x, 0, x + cw, 0);
+          grad.addColorStop(0.0, '#7e2318');
+          grad.addColorStop(0.28, '#c64b36');
+          grad.addColorStop(0.55, '#b63d2c');
+          grad.addColorStop(0.85, '#86251a');
+          grad.addColorStop(1.0, '#6c1b12');
+          g.fillStyle = grad;
+          g.fillRect(x, 0, cw, 256);
+          // Subtle horizontal overlap shadow bands
+          for (let r = 0; r < 6; r++) {
+            const ry = r * (256 / 6);
+            g.fillStyle = 'rgba(42, 10, 6, 0.24)';
+            g.fillRect(x, ry, cw, 4);
+            g.fillStyle = 'rgba(255, 200, 150, 0.08)';
+            g.fillRect(x + 2, ry + 4, cw - 4, 3);
+          }
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(3.5, 1.5);
+        extraTextures.push(tex);
+        return tex;
+      }
+
+      function createWatermelonTexture() {
+        const c = document.createElement('canvas');
+        c.width = 128; c.height = 64;
+        const g = c.getContext('2d');
+        g.fillStyle = '#248f44';
+        g.fillRect(0, 0, 128, 64);
+        g.fillStyle = '#114d23';
+        for (let i = 0; i < 8; i++) {
+          const x = i * 16;
+          g.beginPath();
+          g.moveTo(x + 2, 0);
+          g.bezierCurveTo(x + 6, 20, x - 2, 44, x + 3, 64);
+          g.lineTo(x + 10, 64);
+          g.bezierCurveTo(x + 5, 44, x + 13, 20, x + 9, 0);
+          g.closePath();
+          g.fill();
+        }
+        const tex = new THREE.CanvasTexture(c);
+        extraTextures.push(tex);
+        return tex;
+      }
+
+      function paintPlaqueCanvas(c, text, subText) {
+        const g = c.getContext('2d');
+        g.clearRect(0, 0, 512, 144);
         g.fillStyle = '#7c1414';
         g.fillRect(0, 0, 512, 144);
         g.strokeStyle = '#ffd562';
@@ -375,9 +442,16 @@
           g.fillStyle = '#ffd88a';
           g.fillText(subText, 256, 106);
         }
+      }
+
+      function createPlaqueTexture(text, subText) {
+        const c = document.createElement('canvas');
+        c.width = 512; c.height = 144;
+        paintPlaqueCanvas(c, text, subText);
         const tex = new THREE.CanvasTexture(c);
         tex.anisotropy = 4;
         extraTextures.push(tex);
+        registerFontRedraw(() => { paintPlaqueCanvas(c, text, subText); tex.needsUpdate = true; });
         return tex;
       }
 
@@ -410,14 +484,12 @@
         g.restore();
       }
 
-      // Personal signature texture for the Flower Boat wooden hull ("Thanh Tiền" + red rose)
-      function createBoatSignatureTexture() {
+      function paintBoatSignatureCanvas(c) {
         const W = 512, H = 160;
-        const c = document.createElement('canvas');
-        c.width = W; c.height = H;
         const g = c.getContext('2d');
-        // Transparent dark carved plaque with delicate gold bevel border
-        g.fillStyle = 'rgba(56, 26, 16, 0.94)';
+        g.clearRect(0, 0, W, H);
+        // Dark carved rosewood plaque with refined gold bevel border
+        g.fillStyle = 'rgba(56, 24, 15, 0.96)';
         g.beginPath();
         g.roundRect ? g.roundRect(10, 14, W - 20, H - 28, 22) : g.rect(10, 14, W - 20, H - 28);
         g.fill();
@@ -440,12 +512,22 @@
 
         // Small tasteful red rose icon on right
         drawSmallRose(g, 434, 80, 28);
+      }
 
+      // Personal signature texture for the Flower Boat wooden hull ("Thanh Tiền" + red rose)
+      function createBoatSignatureTexture() {
+        const c = document.createElement('canvas');
+        c.width = 512; c.height = 160;
+        paintBoatSignatureCanvas(c);
         const tex = new THREE.CanvasTexture(c);
         tex.anisotropy = 4;
         extraTextures.push(tex);
+        registerFontRedraw(() => { paintBoatSignatureCanvas(c); tex.needsUpdate = true; });
         return tex;
       }
+
+      const roofTileTex = createYinYangRoofTexture();
+      const watermelonTex = createWatermelonTexture();
 
       // =========================================================================
       // 4. FLOATING LOW-POLY ISLAND TERRAIN (CARVED RIVER BASIN) + MINI-ISLANDS
@@ -460,8 +542,8 @@
       }
 
       function buildTerrainTopMesh() {
-        const grid = isMobile ? 32 : 42;
-        const size = ISLAND_R * 2.15;
+        const grid = isMobile ? 40 : 52;
+        const size = ISLAND_R * 2.12;
         const geo = new THREE.PlaneGeometry(size, size, grid, grid);
         geo.rotateX(-Math.PI / 2);
         const pos = geo.attributes.position;
@@ -482,38 +564,38 @@
 
           const rz = riverZ(x);
           const dRiv = Math.abs(z - rz);
-          let y = Math.sin(x * 0.16) * Math.cos(z * 0.16) * 0.24;
+          let y = 0.24 + Math.sin(x * 0.16) * Math.cos(z * 0.16) * 0.2;
 
           // Flat raised terrace for House & Flagpole
           const dHouse = Math.hypot((x - HOUSE_X) * 0.85, (z - HOUSE_Z) * 1.25);
-          if (dHouse < 8.5) y = 0.28;
+          if (dHouse < 8.5) y = 0.34;
           const dFlag = Math.hypot(x - FLAG_X, z - FLAG_Z);
-          if (dFlag < 5.0) y = 0.22;
+          if (dFlag < 5.0) y = 0.28;
           const dMai = Math.hypot(x - MAI_X, z - MAI_Z);
-          if (dMai < 5.8) y = 0.14;
+          if (dMai < 5.8) y = 0.22;
 
-          // Carve winding river basin across front half
-          if (dRiv < RIVER_HALF_W + 1.4 && r < maxR - 0.6) {
-            if (dRiv < RIVER_HALF_W - 0.4) {
-              y = -1.25;
-              col.setHex(0x3a6f6b); // jade riverbed
-            } else if (dRiv < RIVER_HALF_W + 0.5) {
-              const t = (dRiv - (RIVER_HALF_W - 0.4)) / 0.9;
-              y = -1.25 + t * 1.28;
-              col.setHex(0xc9a87c); // warm riverbank sand
+          // Carve deep, crisp winding emerald-jade river basin across front half
+          if (dRiv < RIVER_HALF_W + 2.0 && r < maxR - 0.5) {
+            if (dRiv < RIVER_HALF_W + 0.2) {
+              y = -1.6;
+              col.setHex(0x165e5d); // deep jade riverbed
+            } else if (dRiv < RIVER_HALF_W + 1.15) {
+              const t = (dRiv - (RIVER_HALF_W + 0.2)) / 0.95;
+              y = -1.6 + t * 1.78;
+              col.setHex(t < 0.55 ? 0x2c8c82 : 0xc9af82); // teal shallows -> warm sand edge
             } else {
-              y *= 0.4;
-              col.setHex(0x8a9c5a); // bank moss
+              y = Math.max(0.18, y);
+              col.setHex(0x70b153); // lush mossy riverbank
             }
-          } else if (r > maxR - 1.6) {
-            y -= (r - (maxR - 1.6)) * 0.35;
-            col.setHex(0x8c7054); // earthy cliff lip
+          } else if (r > maxR - 0.75) {
+            y -= (r - (maxR - 0.75)) * 0.45;
+            col.setHex(0x9a7856); // tight warm cliff lip
           } else {
             const gRoll = Math.sin(x * 0.31 + z * 0.22);
-            if (dMai < 6.0) col.setHex(0x88c05f);
-            else if (gRoll > 0.35) col.setHex(0x7fb956);
-            else if (gRoll < -0.35) col.setHex(0x669f4c);
-            else col.setHex(0x73ac52);
+            if (dMai < 6.0) col.setHex(0x88c45c);
+            else if (gRoll > 0.35) col.setHex(0x78b950);
+            else if (gRoll < -0.35) col.setHex(0x5fa044);
+            else col.setHex(0x6db04a);
           }
 
           pos.setY(i, y);
@@ -526,7 +608,7 @@
 
         const mat = new THREE.MeshStandardMaterial({
           vertexColors: true,
-          roughness: 0.88,
+          roughness: 0.86,
           metalness: 0.02,
           flatShading: true
         });
@@ -541,7 +623,7 @@
       function buildIslandUnderside() {
         const g = new THREE.Group();
         const segs = 22;
-        const rimGeo = new THREE.CylinderGeometry(ISLAND_R + 0.1, ISLAND_R * 0.84, 3.0, segs, 1);
+        const rimGeo = new THREE.CylinderGeometry(ISLAND_R + 0.08, ISLAND_R * 0.84, 3.0, segs, 1, true);
         const rp = rimGeo.attributes.position;
         for (let i = 0; i < rp.count; i++) {
           const vx = rp.getX(i), vy = rp.getY(i), vz = rp.getZ(i);
@@ -553,11 +635,12 @@
             rp.setX(i, vx * s);
             rp.setZ(i, vz * s);
           }
+          if (vy > 0) rp.setY(i, vy - 0.15);
           if (vy < 0) rp.setY(i, vy + (rand() - 0.5) * 0.9);
         }
         rimGeo.computeVertexNormals();
-        const rim = new THREE.Mesh(rimGeo, stdMat(0x8e6442, 0.92, 0.02));
-        rim.position.y = -1.6;
+        const rim = new THREE.Mesh(rimGeo, stdMat(0x8e6442, 0.92, 0.02, { double: true }));
+        rim.position.y = -1.58;
         g.add(rim);
 
         const rockGeo = new THREE.ConeGeometry(ISLAND_R * 0.84, 12.2, 18, 3);
@@ -626,14 +709,23 @@
         uIsDark: { value: isDarkMode ? 1.0 : 0.0 }
       };
       function buildRiverMesh() {
-        const segX = 56, segZ = 8;
-        const geo = new THREE.PlaneGeometry(54, RIVER_HALF_W * 2.1, segX, segZ);
+        const segX = 64, segZ = 10;
+        const geo = new THREE.PlaneGeometry(ISLAND_R * 2.02, RIVER_HALF_W * 2.55, segX, segZ);
         geo.rotateX(-Math.PI / 2);
         const pos = geo.attributes.position;
         for (let i = 0; i < pos.count; i++) {
-          const vx = pos.getX(i);
-          const vz = pos.getZ(i);
-          pos.setZ(i, riverZ(vx) + vz);
+          let vx = pos.getX(i);
+          let vz = riverZ(vx) + pos.getZ(i);
+          const ang = Math.atan2(vz, vx);
+          const maxR = ISLAND_R + Math.sin(ang * 5.0) * 1.15 + Math.cos(ang * 3.0 + 0.6) * 1.35 - 0.85;
+          const rr = Math.hypot(vx, vz);
+          if (rr > maxR) {
+            const sc = maxR / rr;
+            vx *= sc;
+            vz *= sc;
+            pos.setX(i, vx);
+          }
+          pos.setZ(i, vz);
         }
         geo.computeVertexNormals();
         const mat = new THREE.ShaderMaterial({
@@ -645,8 +737,8 @@
             void main() {
               vUv = uv;
               vec3 p = position;
-              float w = sin(p.x * 0.65 - uTime * 2.1 + p.z * 0.35) * 0.08
-                      + cos(p.x * 1.15 + uTime * 1.7 - p.z * 0.9) * 0.05;
+              float w = sin(p.x * 0.65 - uTime * 2.1 + p.z * 0.35) * 0.06
+                      + cos(p.x * 1.15 + uTime * 1.7 - p.z * 0.9) * 0.04;
               p.y += w;
               vRipple = w;
               gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
@@ -658,34 +750,34 @@
             varying vec2 vUv;
             varying float vRipple;
             void main() {
-              float edgeFade = smoothstep(0.0, 0.14, vUv.x) * smoothstep(1.0, 0.86, vUv.x);
-              float bank = smoothstep(0.0, 0.18, vUv.y) * smoothstep(1.0, 0.82, vUv.y);
-              vec3 deepDay = vec3(0.08, 0.48, 0.50);
-              vec3 shallowDay = vec3(0.28, 0.82, 0.78);
-              vec3 deepNight = vec3(0.04, 0.18, 0.28);
-              vec3 shallowNight = vec3(0.14, 0.46, 0.52);
+              float edgeFade = smoothstep(0.0, 0.08, vUv.x) * smoothstep(1.0, 0.92, vUv.x);
+              float bank = smoothstep(0.0, 0.2, vUv.y) * smoothstep(1.0, 0.8, vUv.y);
+              vec3 deepDay = vec3(0.04, 0.48, 0.52);
+              vec3 shallowDay = vec3(0.22, 0.84, 0.80);
+              vec3 deepNight = vec3(0.04, 0.20, 0.34);
+              vec3 shallowNight = vec3(0.14, 0.52, 0.60);
               vec3 deep = mix(deepDay, deepNight, uIsDark);
               vec3 shallow = mix(shallowDay, shallowNight, uIsDark);
-              float band = smoothstep(-0.08, 0.1, vRipple);
-              vec3 col = mix(deep, shallow, 0.25 + 0.55 * bank + 0.25 * band);
+              float band = smoothstep(-0.06, 0.08, vRipple);
+              vec3 col = mix(deep, shallow, 0.3 + 0.5 * bank + 0.2 * band);
               float glint = pow(max(0.0, sin(vUv.x * 46.0 - uTime * 2.8 + vUv.y * 12.0)), 14.0);
               vec3 glintCol = mix(vec3(1.0, 0.96, 0.82), vec3(1.0, 0.82, 0.45), uIsDark);
-              col += glintCol * glint * (0.28 + 0.22 * uIsDark);
-              float foam = (1.0 - bank) * 0.42;
-              col = mix(col, vec3(0.88, 0.98, 0.96), foam * (1.0 - uIsDark * 0.6));
-              gl_FragColor = vec4(col, edgeFade * 0.92);
+              col += glintCol * glint * (0.32 + 0.26 * uIsDark);
+              float foam = (1.0 - bank) * 0.48;
+              col = mix(col, vec3(0.88, 0.99, 0.97), foam * (1.0 - uIsDark * 0.55));
+              gl_FragColor = vec4(col, edgeFade * 0.94);
             }
           `,
           transparent: true,
           depthWrite: false
         });
         const m = new THREE.Mesh(geo, mat);
-        m.position.y = -0.18;
+        m.position.y = -0.05;
         return m;
       }
       const riverMesh = buildRiverMesh();
       scene.add(riverMesh);
-      registerAsm(riverMesh, 0.95, 1.15, 'pop', -0.18);
+      registerAsm(riverMesh, 0.95, 1.15, 'pop', -0.05);
 
       // Arched Wooden Red-Lacquer Footbridge at x = BRIDGE_X
       const bridgeGroup = new THREE.Group();
@@ -728,11 +820,11 @@
       registerAsm(bridgeGroup, 1.65, 1.1, 'rise', 0.0);
 
       // Floating Lotus River Lanterns (Den Hoa Dang - Night Mode)
-      const lotusGeo = new THREE.ConeGeometry(0.34, 0.24, 6);
+      const lotusGeo = new THREE.ConeGeometry(0.36, 0.25, 7);
       lotusGeo.rotateX(Math.PI);
       const lotusMesh = new THREE.InstancedMesh(
         lotusGeo,
-        basicMat(0xffd27d),
+        basicMat(0xffffff),
         LOTUS_COUNT
       );
       lotusMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -746,7 +838,7 @@
           phase: rand() * Math.PI * 2,
           sc: randRange(0.85, 1.25)
         });
-        const col = i % 3 === 0 ? 0xff7aa2 : (i % 3 === 1 ? 0xffca60 : 0xffb3c6);
+        const col = i % 3 === 0 ? 0xff7aa2 : (i % 3 === 1 ? 0xffd25c : 0xffb3c6);
         lotusMesh.setColorAt(i, new THREE.Color(col));
       }
       if (lotusMesh.instanceColor) lotusMesh.instanceColor.needsUpdate = true;
@@ -772,9 +864,11 @@
       flagpoleGroup.add(ped1, ped2, ped3, pedGold);
 
       // Corner brass bollards
+      const bollardGeo = new THREE.CylinderGeometry(0.14, 0.18, 0.75, 6);
+      const bollardMat = stdMat(0xd4af37, 0.32, 0.68);
       for (let i = 0; i < 4; i++) {
         const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
-        const b = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 0.75, 6), stdMat(0xd4af37, 0.32, 0.68));
+        const b = new THREE.Mesh(bollardGeo, bollardMat);
         b.position.set(Math.cos(a) * 2.85, 1.15, Math.sin(a) * 2.85);
         flagpoleGroup.add(b);
       }
@@ -782,13 +876,35 @@
       // Tapered tall ceremonial pole (y = 2.5 -> 27.6, clearly taller than Mai tree 18.4!)
       const poleShaft = enableShadows(new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.30, 25.1, 12), stdMat(0xf1f5f9, 0.35, 0.55)));
       poleShaft.position.y = 15.05;
-      const poleCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.24, 0.42, 10), stdMat(0xffd24c, 0.3, 0.7));
-      poleCollar.position.y = 27.6;
-      const finialOrb = new THREE.Mesh(new THREE.SphereGeometry(0.46, 12, 10), stdMat(0xffe066, 0.22, 0.75, { emissive: 0xffc83b, emissiveIntensity: 0.45 }));
-      finialOrb.position.y = 28.18;
-      const finialTip = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.62, 8), stdMat(0xffcf33, 0.25, 0.78));
-      finialTip.position.y = 28.72;
-      flagpoleGroup.add(poleShaft, poleCollar, finialOrb, finialTip);
+      const poleCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.24, 0.38, 10), stdMat(0xffd24c, 0.3, 0.7));
+      poleCollar.position.y = 27.58;
+      // Sculpted two-tier golden lotus finial (đài sen vàng)
+      const lotusPetalGeo = new THREE.ConeGeometry(0.19, 0.62, 5);
+      const lotusGoldMat = stdMat(0xffd24c, 0.24, 0.78, { emissive: 0xffb830, emissiveIntensity: 0.28 });
+      const lotusInnerMat = stdMat(0xffe680, 0.22, 0.74, { emissive: 0xffc83b, emissiveIntensity: 0.36 });
+      const finialLotus = new THREE.Group();
+      finialLotus.position.y = 27.86;
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        const outerP = new THREE.Mesh(lotusPetalGeo, lotusGoldMat);
+        outerP.scale.set(1.0, 1.0, 0.42);
+        outerP.position.set(Math.cos(a) * 0.38, 0.08, Math.sin(a) * 0.38);
+        outerP.rotation.y = -a + Math.PI / 2;
+        outerP.rotation.x = 0.88;
+        finialLotus.add(outerP);
+        const ia = a + Math.PI / 6;
+        const innerP = new THREE.Mesh(lotusPetalGeo, lotusInnerMat);
+        innerP.scale.set(0.8, 0.88, 0.38);
+        innerP.position.set(Math.cos(ia) * 0.24, 0.24, Math.sin(ia) * 0.24);
+        innerP.rotation.y = -ia + Math.PI / 2;
+        innerP.rotation.x = 0.52;
+        finialLotus.add(innerP);
+      }
+      const finialOrb = new THREE.Mesh(new THREE.SphereGeometry(0.4, 12, 10), stdMat(0xffe066, 0.22, 0.75, { emissive: 0xffc83b, emissiveIntensity: 0.45 }));
+      finialOrb.position.y = 28.26;
+      const finialTip = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.68, 8), stdMat(0xffcf33, 0.25, 0.78));
+      finialTip.position.y = 28.82;
+      flagpoleGroup.add(poleShaft, poleCollar, finialLotus, finialOrb, finialTip);
 
       const flagFinialHalo = makeGlowSprite(0xffe07d, 0.01, 0.8);
       flagFinialHalo.position.set(0, 28.2, 0);
@@ -932,7 +1048,8 @@
           if (y > 0) p.setX(i, x * (1.0 - Math.pow(1 - nz, 1.8) * 0.04));
         }
         roofGeo.computeVertexNormals();
-        const roofMesh = enableShadows(new THREE.Mesh(roofGeo, stdMat(0xb63d2c, 0.72, 0.05)));
+        const roofMat = new THREE.MeshStandardMaterial({ map: roofTileTex, roughness: 0.74, metalness: 0.05, flatShading: true });
+        const roofMesh = enableShadows(new THREE.Mesh(roofGeo, roofMat));
         roofMesh.position.y = 4.65;
         rg.add(roofMesh);
 
@@ -1178,21 +1295,37 @@
         new THREE.Vector3(0.55, 13.5, 0.35)
       ]);
       cayNeuGroup.add(enableShadows(new THREE.Mesh(new THREE.TubeGeometry(neuCurve, 14, 0.14, 6, false), stdMat(0x528f3b, 0.72))));
-      // Top tuft + woven ring + hanging glowing red lantern
+      // Top tuft + woven ring + bamboo wind chimes (khánh tre) + lucky red charms + glowing red lantern
       const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.95, 1.9, 7), stdMat(0x3b7a2c, 0.82));
       tuft.position.set(0.55, 13.6, 0.35);
       tuft.rotation.z = -0.3;
-      const neuRing = new THREE.Mesh(new THREE.TorusGeometry(0.58, 0.06, 6, 12), stdMat(0xe0b354, 0.7));
+      const neuRing = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.06, 6, 12), stdMat(0xe0b354, 0.7));
       neuRing.rotation.x = Math.PI / 2;
       neuRing.position.set(0.65, 12.1, 0.35);
-      const neuCharm = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.15, 0.04), basicMat(0xda251d));
-      neuCharm.position.set(0.65, 11.1, 0.35);
+      const neuCharms = [];
+      const charmGeo = new THREE.BoxGeometry(0.2, 1.05, 0.04);
+      const chimeGeo = new THREE.CylinderGeometry(0.045, 0.045, 0.72, 6);
+      const chimeMat = stdMat(0xd6a656, 0.65);
+      for (let c = 0; c < 3; c++) {
+        const ca = (c / 3) * Math.PI * 2 + 0.5;
+        const cx = 0.65 + Math.cos(ca) * 0.52;
+        const cz = 0.35 + Math.sin(ca) * 0.52;
+        const ch = new THREE.Mesh(charmGeo, basicMat(c === 1 ? 0xffba08 : 0xda251d));
+        ch.position.set(cx, 11.2 - c * 0.14, cz);
+        ch.rotation.y = -ca;
+        cayNeuGroup.add(ch);
+        neuCharms.push({ mesh: ch, baseRotZ: 0, phase: c * 1.4 });
+        const bChime = new THREE.Mesh(chimeGeo, chimeMat);
+        bChime.position.set(0.65 + Math.cos(ca + 0.55) * 0.44, 11.45, 0.35 + Math.sin(ca + 0.55) * 0.44);
+        cayNeuGroup.add(bChime);
+        neuCharms.push({ mesh: bChime, baseRotZ: 0, phase: c * 1.9 + 0.7 });
+      }
       const neuLantern = new THREE.Mesh(new THREE.SphereGeometry(0.36, 8, 6), basicMat(0xff3b30));
       neuLantern.scale.set(0.92, 1.2, 0.92);
-      neuLantern.position.set(1.05, 12.25, 0.35);
+      neuLantern.position.set(1.18, 12.22, 0.35);
       const neuHalo = makeGlowSprite(0xff6b35, 3.2, 0.72);
       neuHalo.position.copy(neuLantern.position);
-      cayNeuGroup.add(tuft, neuRing, neuCharm, neuLantern, neuHalo);
+      cayNeuGroup.add(tuft, neuRing, neuLantern, neuHalo);
       scene.add(cayNeuGroup);
       registerAsm(cayNeuGroup, 2.55, 1.35, 'rise', 0.08);
 
@@ -1204,22 +1337,28 @@
       const pierDeck = enableShadows(new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.24, 4.8), stdMat(0x805130, 0.85)));
       pierDeck.position.set(0, 0.18, 0);
       pierGroup.add(pierDeck);
+      const pierPostGeo = new THREE.CylinderGeometry(0.14, 0.16, 1.85, 6);
+      const pierPostMat = stdMat(0x4d2e1a, 0.85);
       [[-1.3, 2.0], [1.3, 2.0], [-1.3, -1.6], [1.3, -1.6]].forEach(([px, pz]) => {
-        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 1.85, 6), stdMat(0x4d2e1a, 0.85));
+        const post = new THREE.Mesh(pierPostGeo, pierPostMat);
         post.position.set(px, -0.15, pz);
         pierGroup.add(post);
       });
       scene.add(pierGroup);
       registerAsm(pierGroup, 1.9, 0.95, 'rise', 0.1);
 
+      const wmGeo = new THREE.SphereGeometry(0.24, 8, 6);
+      const wmMat = new THREE.MeshStandardMaterial({ map: watermelonTex, roughness: 0.45, metalness: 0.02, flatShading: true });
+      const cargoGeo = new THREE.DodecahedronGeometry(0.29, 0);
+
       function buildFlowerBoat(withSignature) {
         const bg = new THREE.Group();
         // Curved wooden sampan hull
-        const hullGeo = new THREE.BoxGeometry(5.6, 0.82, 1.85, 10, 2, 4);
+        const hullGeo = new THREE.BoxGeometry(5.8, 0.92, 1.95, 10, 2, 4);
         const hp = hullGeo.attributes.position;
         for (let i = 0; i < hp.count; i++) {
           const x = hp.getX(i), y = hp.getY(i), z = hp.getZ(i);
-          const nx = Math.abs(x) / 2.8;
+          const nx = Math.abs(x) / 2.9;
           const taper = 1.0 - Math.pow(nx, 2.2) * 0.72;
           hp.setZ(i, z * taper);
           if (y > 0) hp.setY(i, y + Math.pow(nx, 2.0) * 0.58);
@@ -1227,6 +1366,7 @@
         }
         hullGeo.computeVertexNormals();
         const hull = enableShadows(new THREE.Mesh(hullGeo, stdMat(0x7d4c2a, 0.76)));
+        hull.position.y = 0.12;
         bg.add(hull);
 
         // Woven bamboo arch canopy (mui thuyen)
@@ -1234,30 +1374,31 @@
         canopyGeo.rotateZ(Math.PI / 2);
         canopyGeo.rotateX(Math.PI / 2);
         const canopy = new THREE.Mesh(canopyGeo, stdMat(0xc8a468, 0.88, 0, { double: true }));
-        canopy.position.set(-1.1, 0.42, 0);
+        canopy.position.set(-1.12, 0.56, 0);
         bg.add(canopy);
 
         // Overflowing cargo: yellow chrysanthemums, orange marigolds, striped watermelons
         const cargoColors = [0xffd000, 0xffbe0b, 0xff7b00, 0xffe066, 0xfb8500];
         for (let i = 0; i < 16; i++) {
-          const fl = new THREE.Mesh(new THREE.DodecahedronGeometry(randRange(0.24, 0.36), 0), stdMat(cargoColors[i % cargoColors.length], 0.58));
-          fl.position.set(randRange(-0.2, 2.0), randRange(0.45, 0.92), randRange(-0.56, 0.56));
+          const fl = new THREE.Mesh(cargoGeo, stdMat(cargoColors[i % cargoColors.length], 0.58));
+          fl.scale.setScalar(randRange(0.84, 1.24));
+          fl.position.set(randRange(-0.2, 2.05), randRange(0.58, 1.04), randRange(-0.56, 0.56));
           bg.add(fl);
         }
-        // Round green watermelons (dua hau)
+        // Round striped green watermelons (dua hau)
         for (let m = 0; m < 4; m++) {
-          const wm = new THREE.Mesh(new THREE.SphereGeometry(0.24, 7, 6), stdMat(0x1f6e33, 0.48));
+          const wm = new THREE.Mesh(wmGeo, wmMat);
           wm.scale.set(1.18, 0.95, 0.95);
-          wm.position.set(0.15 + m * 0.35, 0.56, (m % 2 === 0 ? -0.35 : 0.35));
+          wm.position.set(0.15 + m * 0.36, 0.7, (m % 2 === 0 ? -0.36 : 0.36));
           bg.add(wm);
         }
 
         // Boat bow lantern
         const bLan = new THREE.Mesh(new THREE.SphereGeometry(0.18, 7, 5), basicMat(0xff3b30));
-        bLan.position.set(2.45, 1.05, 0);
+        bLan.position.set(2.55, 1.18, 0);
         bg.add(bLan);
 
-        // Personal Signature Plaque: "Thanh Tiền" + red rose on BOTH sides of hull
+        // Personal Signature Plaque: "Thanh Tiền" + red rose on BOTH sides of hull (clearly above waterline)
         const sigPlanes = [];
         if (withSignature) {
           const sigTex = createBoatSignatureTexture();
@@ -1268,9 +1409,10 @@
             polygonOffsetFactor: -2,
             polygonOffsetUnits: -2
           });
+          const sigGeo = new THREE.PlaneGeometry(2.7, 0.76);
           [-1, 1].forEach((side) => {
-            const pl = new THREE.Mesh(new THREE.PlaneGeometry(2.65, 0.82), sigMat);
-            pl.position.set(0.1, 0.08, side * 0.98);
+            const pl = new THREE.Mesh(sigGeo, sigMat);
+            pl.position.set(0.1, 0.28, side * 1.01);
             if (side < 0) pl.rotation.y = Math.PI;
             pl.visible = false;
             bg.add(pl);
@@ -1283,53 +1425,110 @@
       const heroBoatObj = buildFlowerBoat(true);
       const heroBoat = heroBoatObj.group;
       const boatBaseZ = riverZ(5.6) + 0.1;
-      heroBoat.position.set(5.6, -0.02, boatBaseZ);
+      heroBoat.position.set(5.6, 0.04, boatBaseZ);
       heroBoat.rotation.y = -0.18;
       scene.add(heroBoat);
-      registerAsm(heroBoat, 2.7, 1.25, 'pop', -0.02);
+      registerAsm(heroBoat, 2.7, 1.25, 'pop', 0.04);
 
       // Second smaller sampan gently gliding along the far-left river bend
       const driftBoatObj = buildFlowerBoat(false);
       const driftBoat = driftBoatObj.group;
       driftBoat.scale.setScalar(0.76);
-      driftBoat.position.set(-10.5, -0.06, riverZ(-10.5));
+      driftBoat.position.set(-10.5, -0.02, riverZ(-10.5));
       scene.add(driftBoat);
-      registerAsm(driftBoat, 3.0, 1.15, 'pop', -0.06);
+      registerAsm(driftBoat, 3.0, 1.15, 'pop', -0.02);
 
       // =========================================================================
-      // 10. VILLAGE GATE (CONG LANG), HOI AN LANTERNS & LION DANCE (MUA LAN)
+      // 10. ARCHED VILLAGE GATE (CONG LANG), HOI AN LANTERNS & LION DANCE (MUA LAN)
       // =========================================================================
       const gateGroup = new THREE.Group();
       gateGroup.position.set(GATE_X, 0.1, GATE_Z);
       gateGroup.rotation.y = 0.62;
-      // Twin cream-ochre masonry pillars
-      [-2.1, 2.1].forEach((px) => {
-        const pil = enableShadows(new THREE.Mesh(new THREE.BoxGeometry(1.1, 4.4, 1.1), stdMat(0xe5d3b0, 0.88)));
-        pil.position.set(px, 2.2, 0);
-        gateGroup.add(pil);
+      // Twin stepped cream-ochre masonry pillars with stone plinths
+      [-2.2, 2.2].forEach((px) => {
+        const plinth = enableShadows(new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.48, 1.42), stdMat(0x9a9387, 0.9)));
+        plinth.position.set(px, 0.24, 0);
+        const pil = enableShadows(new THREE.Mesh(new THREE.BoxGeometry(1.12, 4.15, 1.12), stdMat(0xe5d3b0, 0.88)));
+        pil.position.set(px, 2.48, 0);
+        gateGroup.add(plinth, pil);
       });
-      const gateBeam = enableShadows(new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.9, 1.35), stdMat(0xd9c39b, 0.85)));
-      gateBeam.position.set(0, 4.55, 0);
+      // Sculpted curved arch doorway (vòm cổng làng)
+      const archSegGeo = new THREE.BoxGeometry(0.62, 0.52, 1.18);
+      const archMat = stdMat(0xc4b088, 0.86);
+      for (let i = 0; i <= 8; i++) {
+        const a = (i / 8) * Math.PI;
+        const ax = Math.cos(a) * 1.65;
+        const ay = 2.65 + Math.sin(a) * 1.45;
+        const voussoir = enableShadows(new THREE.Mesh(archSegGeo, i === 4 ? stdMat(0xb63d2c, 0.72) : archMat));
+        voussoir.position.set(ax, ay, 0);
+        voussoir.rotation.z = a - Math.PI / 2;
+        gateGroup.add(voussoir);
+      }
+      const gateBeam = enableShadows(new THREE.Mesh(new THREE.BoxGeometry(5.85, 0.86, 1.38), stdMat(0xd9c39b, 0.85)));
+      gateBeam.position.set(0, 4.58, 0);
       gateGroup.add(gateBeam);
       // Red plaque "XUÂN ĐINH MÙI"
-      const gPlaque = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.72), new THREE.MeshBasicMaterial({ map: createPlaqueTexture('XUÂN ĐINH MÙI', '2027'), side: THREE.DoubleSide }));
-      gPlaque.position.set(0, 4.55, 0.72);
+      const gPlaqueMat = new THREE.MeshBasicMaterial({ map: createPlaqueTexture('XUÂN ĐINH MÙI', '2027'), side: THREE.DoubleSide });
+      const gPlaque = new THREE.Mesh(new THREE.PlaneGeometry(2.75, 0.76), gPlaqueMat);
+      gPlaque.position.set(0, 4.58, 0.73);
       gateGroup.add(gPlaque);
-      // Double-tiered terracotta curved roofs
-      const gRoof1 = enableShadows(new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.45, 2.5), stdMat(0xb63d2c, 0.72)));
-      gRoof1.position.set(0, 5.2, 0);
-      const gRoof2 = enableShadows(new THREE.Mesh(new THREE.ConeGeometry(3.2, 1.45, 4), stdMat(0xa53324, 0.72)));
-      gRoof2.scale.set(1.5, 1, 0.7);
-      gRoof2.rotation.y = Math.PI / 4;
-      gRoof2.position.set(0, 6.0, 0);
-      gateGroup.add(gRoof1, gRoof2);
+      // Double-tiered curved terracotta tiled roofs with upturned eaves (đao mái)
+      function makeGateCurvedRoof(w, d, h, yPos) {
+        const rGeo = new THREE.BoxGeometry(w, 0.36, d, 12, 1, 6);
+        const rp = rGeo.attributes.position;
+        for (let i = 0; i < rp.count; i++) {
+          const x = rp.getX(i), y = rp.getY(i), z = rp.getZ(i);
+          const nz = Math.abs(z) / (d * 0.5);
+          const nx = Math.abs(x) / (w * 0.5);
+          const slope = (1.0 - Math.pow(nz, 0.88)) * h;
+          const lift = Math.pow(nz, 2.2) * Math.pow(nx, 2.0) * 0.52;
+          rp.setY(i, y + slope + lift);
+        }
+        rGeo.computeVertexNormals();
+        const m = enableShadows(new THREE.Mesh(rGeo, new THREE.MeshStandardMaterial({ map: roofTileTex, roughness: 0.72, metalness: 0.05, flatShading: true })));
+        m.position.y = yPos;
+        return m;
+      }
+      gateGroup.add(makeGateCurvedRoof(6.8, 2.75, 0.9, 5.15));
+      gateGroup.add(makeGateCurvedRoof(4.4, 2.05, 1.0, 6.08));
+      const gateRidge = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.24, 0.32), stdMat(0xd4a45a, 0.52, 0.2));
+      gateRidge.position.set(0, 7.12, 0);
+      gateGroup.add(gateRidge);
+      // Red firecracker strings hanging inside gate pillars (dây pháo đỏ)
+      const fcGeo = new THREE.CylinderGeometry(0.08, 0.08, 0.16, 6);
+      const fcMat = basicMat(0xda251d);
+      const fcSway = [];
+      [-1.45, 1.45].forEach((fx, fi) => {
+        const strG = new THREE.Group();
+        strG.position.set(fx, 4.12, 0.62);
+        for (let k = 0; k < 6; k++) {
+          const fc = new THREE.Mesh(fcGeo, k === 0 ? basicMat(0xffd24c) : fcMat);
+          fc.position.set(Math.sin(k * 1.1) * 0.07, -k * 0.2 - 0.12, Math.cos(k * 1.1) * 0.05);
+          fc.rotation.z = k % 2 === 0 ? 0.55 : -0.55;
+          strG.add(fc);
+        }
+        gateGroup.add(strG);
+        fcSway.push({ g: strG, phase: fi * 1.8 });
+      });
       scene.add(gateGroup);
       registerAsm(gateGroup, 2.0, 1.35, 'rise', 0.1);
 
-      // Festive Hoi An Silk Lantern Strings
+      // Festive Hoi An Silk Lantern Strings with wooden anchor posts (no floating cords)
       const lanternColors = [0xef233c, 0xffba08, 0xff7f11, 0x06d6a0, 0xec4899];
       const hoiAnLanterns = [];
       const lanternGroup = new THREE.Group();
+      const postGeo = new THREE.CylinderGeometry(0.11, 0.14, 5.0, 6);
+      const postMat = stdMat(0x5c3621, 0.85);
+      const postCoords = [
+        [-3.5, -2.5], [-6.0, -8.5], [6.0, -8.5]
+      ];
+      postCoords.forEach(([px, pz]) => {
+        const post = enableShadows(new THREE.Mesh(postGeo, postMat));
+        post.position.set(px, 2.4, pz);
+        const cap = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.24, 6), stdMat(0xb63d2c, 0.72));
+        cap.position.set(px, 4.95, pz);
+        lanternGroup.add(post, cap);
+      });
       const strings = [
         { from: [GATE_X + 1.5, 4.2, GATE_Z - 1.2], to: [-3.5, 4.6, -2.5], count: 5 },
         { from: [-6.0, 4.8, -8.5], to: [6.0, 4.8, -8.5], count: 7 },
@@ -1374,15 +1573,21 @@
       lhHorn.rotation.x = 0.25;
       const lhJaw = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.28, 0.72), stdMat(0xf4f1ea, 0.8));
       lhJaw.position.set(0, -0.45, 0.35);
-      // Expressive blinking eyes & cheek tufts
+      // Expressive blinking eyes & bouncing brows
+      const lionEyes = [];
+      const lionBrows = [];
       [-0.3, 0.3].forEach((ex) => {
+        const eyeWrap = new THREE.Group();
+        eyeWrap.position.set(ex, 0.16, 0.58);
         const eye = new THREE.Mesh(new THREE.SphereGeometry(0.17, 7, 5), basicMat(0xffffff));
-        eye.position.set(ex, 0.16, 0.58);
         const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.08, 6, 4), basicMat(0x111111));
-        pupil.position.set(ex, 0.16, 0.72);
+        pupil.position.set(0, 0, 0.14);
+        eyeWrap.add(eye, pupil);
         const brow = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.12, 0.18), stdMat(0xfff5db, 0.8));
         brow.position.set(ex, 0.38, 0.58);
-        lionHead.add(eye, pupil, brow);
+        lionHead.add(eyeWrap, brow);
+        lionEyes.push(eyeWrap);
+        lionBrows.push(brow);
       });
       lionHead.add(lhCore, lhHorn, lhJaw);
       lionGroup.add(lionHead);
@@ -1397,6 +1602,10 @@
         lionGroup.add(seg);
         lionSegments.push(seg);
       }
+      const lionTail = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.75, 6), stdMat(0xffe066, 0.55));
+      lionTail.rotation.x = -Math.PI / 2 - 0.3;
+      lionTail.position.set(0, 1.02, -3.28);
+      lionGroup.add(lionTail);
       scene.add(lionGroup);
       registerAsm(lionGroup, 3.2, 1.0, 'pop', 0.25);
 
@@ -1404,17 +1613,18 @@
       const drumGroup = new THREE.Group();
       drumGroup.position.set(-8.1, 0.25, 0.6);
       drumGroup.rotation.y = 0.85;
+      const drumCore = new THREE.Group();
+      drumCore.position.y = 1.05;
       const drumBody = enableShadows(new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.76, 0.82, 12), stdMat(0xc81e1e, 0.52)));
       drumBody.rotation.x = Math.PI / 2;
-      drumBody.position.y = 1.05;
       const drumSkin = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.68, 0.88, 12), stdMat(0xf5e6c8, 0.75));
       drumSkin.rotation.x = Math.PI / 2;
-      drumSkin.position.y = 1.05;
+      drumCore.add(drumBody, drumSkin);
       const stand1 = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.2, 0.16), stdMat(0x522e1b, 0.8));
       stand1.position.set(-0.4, 0.52, 0); stand1.rotation.z = -0.35;
       const stand2 = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.2, 0.16), stdMat(0x522e1b, 0.8));
       stand2.position.set(0.4, 0.52, 0); stand2.rotation.z = 0.35;
-      drumGroup.add(drumBody, drumSkin, stand1, stand2);
+      drumGroup.add(drumCore, stand1, stand2);
       scene.add(drumGroup);
       registerAsm(drumGroup, 3.1, 0.9, 'pop', 0.25);
 
@@ -1424,7 +1634,7 @@
       const sceneryGroup = new THREE.Group();
       const bambooSpots = [
         [-19.5, -13.0], [-18.2, -11.4], [-21.0, -9.2], [18.5, -14.8], [20.2, -12.6],
-        [19.4, -3.5], [21.2, -1.2], [-20.5, 2.0], [16.5, 20.5], [-16.0, 20.0]
+        [19.4, -3.5], [21.2, -1.2], [-20.5, 2.0], [13.2, 18.6], [-12.6, 18.6]
       ];
       const bambooCulmGeo = new THREE.CylinderGeometry(0.11, 0.15, 6.2, 6);
       const bambooInst = new THREE.InstancedMesh(bambooCulmGeo, stdMat(0x4c9544, 0.72), bambooSpots.length * 4);
@@ -1454,7 +1664,7 @@
       // Terracotta flower pots of yellow chrysanthemums & orange marigolds
       const potCoords = [
         [7.6, -9.8], [8.8, -11.4], [15.4, -10.8], [14.2, -13.2],
-        [-7.8, -9.6], [-8.8, -11.2], [-10.0, 7.6], [-13.4, 3.2],
+        [-7.8, -9.6], [-8.8, -11.2], [-14.2, 4.4], [-13.4, 3.0],
         [2.6, 5.4], [5.8, 5.8], [10.4, 1.4], [6.4, 2.8],
         [-4.2, -4.6], [4.2, -4.2], [-2.8, 17.0], [5.2, 17.5]
       ];
@@ -1604,11 +1814,9 @@
       if (petalMesh.instanceColor) petalMesh.instanceColor.needsUpdate = true;
       scene.add(petalMesh);
 
-      // Spring Energy Rings (assembly choreography)
-      const ringMat1 = basicMat(0xffd24c, { op: 0, double: true });
-      ringMat1.transparent = true; ringMat1.blending = THREE.AdditiveBlending; ringMat1.depthWrite = false;
-      const ringMat2 = basicMat(0xff7aa2, { op: 0, double: true });
-      ringMat2.transparent = true; ringMat2.blending = THREE.AdditiveBlending; ringMat2.depthWrite = false;
+      // Spring Energy Rings (assembly choreography — dedicated materials to avoid mutating matCache)
+      const ringMat1 = new THREE.MeshBasicMaterial({ color: 0xffd24c, transparent: true, opacity: 0, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
+      const ringMat2 = new THREE.MeshBasicMaterial({ color: 0xff7aa2, transparent: true, opacity: 0, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false });
       const energyRing1 = new THREE.Mesh(new THREE.RingGeometry(11.8, 12.6, 48), ringMat1);
       const energyRing2 = new THREE.Mesh(new THREE.RingGeometry(14.5, 15.1, 48), ringMat2);
       energyRing1.rotation.x = -Math.PI / 2;
@@ -1786,7 +1994,7 @@
       }
       applyTheme(isDarkMode);
 
-      const targetCenter = new THREE.Vector3(0, 8.8, 0);
+      const targetCenter = new THREE.Vector3(0, 6.4, 0);
       function getOptimalCamRadius() {
         const w = Math.max(1, container.clientWidth);
         const h = Math.max(1, container.clientHeight);
@@ -1794,8 +2002,8 @@
         const vFovHalf = (FOV_DEG * 0.5) * (Math.PI / 180);
         const tanV = Math.tan(vFovHalf);
         const tanH = tanV * aspect;
-        const halfHeight = 32.0;
-        const halfWidth = 39.5;
+        const halfHeight = aspect < 0.85 ? 25.5 : 28.5;
+        const halfWidth = aspect < 0.85 ? 28.5 : 34.5;
         return clamp(Math.max(halfHeight / tanV, halfWidth / tanH), 24, 215);
       }
 
@@ -1901,14 +2109,28 @@
       let hasStarted = false;
       let isBuilding = false;
       let buildTime = 0;
-      let finaleCueIdx = 0;
       let autoFireworkTimer = 0;
       let introTimers = [];
       let allAsmSettled = false;
+      let boatSigShown = false;
+      let finaleReplayOffset = null;
+      let finaleHasPlayedInNight = false;
       const BUILD_DONE_AT = 7.4;
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          if (disposed) return;
+          for (let i = 0; i < fontRedrawCallbacks.length; i++) {
+            try { fontRedrawCallbacks[i](); } catch (_) {}
+          }
+        });
+      }
 
       function resetSceneForBuild() {
         allAsmSettled = false;
+        boatSigShown = false;
+        finaleReplayOffset = null;
+        finaleHasPlayedInNight = false;
         asmGroups.forEach((obj) => {
           obj.userData._asmSettled = false;
           obj.scale.set(0.0001, 0.0001, 0.0001);
@@ -1916,12 +2138,14 @@
         });
         vnFlagMesh.visible = false;
         vnFlagUniforms.uUnfurl.value = 0;
-        heroBoatObj.sigPlanes.forEach((pl) => { pl.visible = false; });
+        for (let i = 0; i < heroBoatObj.sigPlanes.length; i++) heroBoatObj.sigPlanes[i].visible = false;
         miniIslands.forEach((mi) => mi.group.scale.set(0.001, 0.001, 0.001));
         flagFinialHalo.scale.set(0.01, 0.01, 1);
         hearthLight.intensity = 0;
         plazaLight.intensity = 0;
         lotusMesh.visible = false;
+        energyRing1.visible = false;
+        energyRing2.visible = false;
         finaleCueIdx = 0;
         autoFireworkTimer = 0;
         camShakePower = 0;
@@ -2060,8 +2284,10 @@
           if (settledCount >= asmGroups.length) allAsmSettled = true;
         }
 
-        // Golden Spring Energy Rings during opening
+        // Golden Spring Energy Rings during opening (hidden once faded)
         if (isBuilding && buildTime < 3.6) {
+          energyRing1.visible = true;
+          energyRing2.visible = true;
           const rf = buildTime / 3.6;
           const sc = 0.25 + easeOutCubic(Math.min(1, buildTime / 1.4)) * 1.15;
           energyRing1.scale.setScalar(sc);
@@ -2069,9 +2295,11 @@
           const op = (rf < 0.6 ? Math.min(1, buildTime / 0.4) : Math.max(0, 1 - (rf - 0.6) / 0.4));
           ringMat1.opacity = op * 0.65;
           ringMat2.opacity = op * 0.42;
-        } else {
+        } else if (energyRing1.visible || energyRing2.visible) {
           ringMat1.opacity = 0;
           ringMat2.opacity = 0;
+          energyRing1.visible = false;
+          energyRing2.visible = false;
         }
 
         // Synchronized Vietnamese Flag hoist & unfurl (4.15s -> 5.7s)
@@ -2087,9 +2315,14 @@
           vnFlagUniforms.uUnfurl.value = 0;
         }
 
-        // Reveal Boat "Thanh Tiền" Signature cleanly after boat settles
-        const showBoatSig = isBuilding && buildTime >= 3.8;
-        heroBoatObj.sigPlanes.forEach((pl) => { pl.visible = showBoatSig; });
+        // Reveal Boat "Thanh Tiền" Signature cleanly after boat easeOutBack completes (2.7 + 1.25 = 3.95s)
+        const showBoatSig = isBuilding && buildTime >= 3.98;
+        if (showBoatSig !== boatSigShown) {
+          boatSigShown = showBoatSig;
+          for (let i = 0; i < heroBoatObj.sigPlanes.length; i++) {
+            heroBoatObj.sigPlanes[i].visible = showBoatSig;
+          }
+        }
 
         // Throttle shadow-map re-renders after assembly completes
         if (renderer.shadowMap.enabled && isBuilding && buildTime > BUILD_DONE_AT + 1.0) {
@@ -2098,14 +2331,14 @@
           if (shadowFrameCounter % 4 === 0) renderer.shadowMap.needsUpdate = true;
         }
 
-        // Live Ambient Life: Boat bobbing, Drift boat, Lion dance, Drum pulse, Steam, Swallows
+        // Live Ambient Life: Boat bobbing, Drift boat, Lion dance, Drum pulse, Charms, Firecrackers, Steam
         if (isBuilding && buildTime > 2.8) {
-          heroBoat.position.y = -0.02 + Math.sin(time * 1.8) * 0.08;
-          heroBoat.rotation.z = Math.sin(time * 1.35) * 0.035;
-          heroBoat.rotation.x = Math.cos(time * 1.6) * 0.022;
+          heroBoat.position.y = 0.04 + Math.sin(time * 1.8) * 0.06;
+          heroBoat.rotation.z = Math.sin(time * 1.35) * 0.032;
+          heroBoat.rotation.x = Math.cos(time * 1.6) * 0.02;
 
           const dbx = -12.5 + Math.sin(time * 0.25) * 4.5;
-          driftBoat.position.set(dbx, -0.06 + Math.sin(time * 2.1 + 1.2) * 0.06, riverZ(dbx));
+          driftBoat.position.set(dbx, -0.02 + Math.sin(time * 2.1 + 1.2) * 0.05, riverZ(dbx));
           driftBoat.rotation.y = Math.cos(time * 0.25) > 0 ? 0.1 : Math.PI - 0.1;
 
           // Mini-islands gentle orbit
@@ -2117,19 +2350,36 @@
             mi.group.scale.setScalar(Math.max(0.001, pop));
           }
 
-          // Animated Lion Dance + Festival Drum pulse
+          // Animated Lion Dance (with blinking eyes & bouncing brows) + Festival Drum synced pulse
           const beat = Math.abs(Math.sin(time * 5.2));
           lionHead.position.y = 1.42 + beat * 0.34;
           lionHead.rotation.x = -0.1 + Math.sin(time * 5.2) * 0.24;
           lionHead.rotation.y = Math.sin(time * 2.6) * 0.38;
           lhJaw.rotation.x = Math.max(0, Math.sin(time * 7.5)) * 0.32;
+          const blinkCycle = (time % 3.6);
+          const eyeScaleY = (blinkCycle > 3.38 && blinkCycle < 3.52) ? 0.12 : 1.0;
+          for (let e = 0; e < lionEyes.length; e++) {
+            lionEyes[e].scale.y = eyeScaleY;
+            lionBrows[e].position.y = 0.38 + beat * 0.05;
+          }
           for (let s = 0; s < lionSegments.length; s++) {
             const seg = lionSegments[s];
             seg.position.x = Math.sin(time * 3.8 - s * 0.7) * (0.14 + s * 0.08);
             seg.position.y = 0.96 + Math.abs(Math.sin(time * 5.2 - s * 0.55)) * 0.18;
           }
-          const dPulse = 1 + Math.pow(beat, 4) * 0.09;
-          drumBody.scale.set(dPulse, 1, dPulse);
+          lionTail.position.x = Math.sin(time * 3.8 - 2.9) * 0.44;
+          lionTail.rotation.y = Math.sin(time * 5.2) * 0.35;
+          const dPulse = 1 + Math.pow(beat, 4) * 0.1;
+          drumCore.scale.set(dPulse, dPulse, 1 + Math.pow(beat, 4) * 0.04);
+
+          // Swaying Cay Neu charms & bamboo chimes + gate firecracker strings
+          for (let i = 0; i < neuCharms.length; i++) {
+            const nc = neuCharms[i];
+            nc.mesh.rotation.z = nc.baseRotZ + Math.sin(time * 2.1 + nc.phase) * 0.16;
+          }
+          for (let i = 0; i < fcSway.length; i++) {
+            fcSway[i].g.rotation.z = Math.sin(time * 1.9 + fcSway[i].phase) * 0.09;
+          }
 
           // Swaying Hoi An Silk Lanterns
           for (let i = 0; i < hoiAnLanterns.length; i++) {
@@ -2179,7 +2429,7 @@
             lt.x += lt.spd * dt;
             if (lt.x > 22.5) lt.x = -22.5;
             const fade = Math.sin(clamp((lt.x + 22.5) / 45.0, 0, 1) * Math.PI);
-            tmpDummy.position.set(lt.x, -0.05 + Math.sin(time * 2.2 + lt.phase) * 0.04, riverZ(lt.x) + lt.zOff);
+            tmpDummy.position.set(lt.x, 0.08 + Math.sin(time * 2.2 + lt.phase) * 0.04, riverZ(lt.x) + lt.zOff);
             tmpDummy.rotation.set(0, time * 0.5 + lt.phase, 0);
             tmpDummy.scale.setScalar(Math.max(0.01, lt.sc * fade));
             tmpDummy.updateMatrix();
@@ -2259,22 +2509,32 @@
         }
 
         // Grand 10-Second Giao Thua Night Fireworks Finale (frame-driven, zero leaks)
-        if (isBuilding) {
-          if (!isDarkMode && buildTime >= BUILD_DONE_AT + 0.5 && finaleCueIdx < FINALE_CUES.length) {
-            finaleCueIdx = FINALE_CUES.length;
-          } else if (isDarkMode && buildTime >= BUILD_DONE_AT && finaleCueIdx < FINALE_CUES.length) {
-            while (finaleCueIdx < FINALE_CUES.length && buildTime >= BUILD_DONE_AT + FINALE_CUES[finaleCueIdx].t) {
+        if (isBuilding && isDarkMode) {
+          if (finaleReplayOffset === null && buildTime >= BUILD_DONE_AT) {
+            finaleReplayOffset = buildTime;
+            finaleCueIdx = 0;
+            finaleHasPlayedInNight = true;
+          }
+          if (finaleReplayOffset !== null && finaleCueIdx < FINALE_CUES.length) {
+            const finaleT = buildTime - finaleReplayOffset;
+            while (finaleCueIdx < FINALE_CUES.length && finaleT >= FINALE_CUES[finaleCueIdx].t) {
               const cue = FINALE_CUES[finaleCueIdx++];
               spawnFireworkBurst(cue.x, cue.y, cue.z, cue.pal, cue.willow);
               if (cue.t < 0.1 || cue.t > 9.1) triggerFlash(0.45);
             }
           }
-          if (buildTime > (isDarkMode ? BUILD_DONE_AT + 10.6 : BUILD_DONE_AT + 0.6)) {
+          if (finaleReplayOffset !== null && (buildTime - finaleReplayOffset) > 10.6) {
             autoFireworkTimer += dt;
-            if (autoFireworkTimer >= (isDarkMode ? 6.2 : 8.8)) {
+            if (autoFireworkTimer >= 6.2) {
               autoFireworkTimer = 0;
               triggerCelebrationBurst();
             }
+          }
+        } else if (isBuilding && buildTime > BUILD_DONE_AT + 0.6) {
+          autoFireworkTimer += dt;
+          if (autoFireworkTimer >= 8.8) {
+            autoFireworkTimer = 0;
+            triggerCelebrationBurst();
           }
         }
 
@@ -2324,7 +2584,15 @@
           playIntroAndBuild();
         },
         setTheme(dark) {
-          if (!disposed) applyTheme(!!dark);
+          if (disposed) return;
+          const wasDark = isDarkMode;
+          applyTheme(!!dark);
+          if (!wasDark && isDarkMode && isBuilding && buildTime >= BUILD_DONE_AT && !finaleHasPlayedInNight) {
+            finaleReplayOffset = buildTime;
+            finaleCueIdx = 0;
+            finaleHasPlayedInNight = true;
+            autoFireworkTimer = 0;
+          }
         },
         setLang(lang) {
           if (!disposed) currentLang = lang || 'vi';
@@ -2393,7 +2661,13 @@
             if (t && !texs.has(t) && typeof t.dispose === 'function') { texs.add(t); t.dispose(); }
           });
           try {
+            if (renderer.renderLists && typeof renderer.renderLists.dispose === 'function') {
+              renderer.renderLists.dispose();
+            }
             renderer.dispose();
+            if (typeof renderer.forceContextLoss === 'function') {
+              renderer.forceContextLoss();
+            }
             if (renderer.domElement && renderer.domElement.parentNode) {
               renderer.domElement.parentNode.removeChild(renderer.domElement);
             }

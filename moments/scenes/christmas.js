@@ -82,9 +82,10 @@
       let isMusicPlaying = false;
       let userMuted = false;
       let fadeTimer = null;
+      let musicPlayToken = 0;
 
       function fadeVolume(toVol, durationMs, onDone) {
-        if (fadeTimer) if (fadeTimer) { clearInterval(fadeTimer); activeIntervals.delete(fadeTimer); };
+        if (fadeTimer) { clearInterval(fadeTimer); activeIntervals.delete(fadeTimer); }
         const startVol = bgMusic.volume;
         const steps = Math.max(1, Math.round(durationMs / 40));
         let step = 0;
@@ -92,7 +93,7 @@
           step++;
           bgMusic.volume = clamp(startVol + (toVol - startVol) * (step / steps), 0, 1);
           if (step >= steps) {
-            if (fadeTimer) { clearInterval(fadeTimer); activeIntervals.delete(fadeTimer); };
+            if (fadeTimer) { clearInterval(fadeTimer); activeIntervals.delete(fadeTimer); }
             fadeTimer = null;
             if (onDone) onDone();
           }
@@ -101,11 +102,12 @@
 
       function startMusic() {
         if (isMusicPlaying || userMuted) return;
+        const token = ++musicPlayToken;
         bgMusic.volume = 0.01;
         const p = bgMusic.play();
         if (p && typeof p.then === 'function') {
           p.then(() => {
-            if (disposed) { try { bgMusic.pause(); } catch (_) {} return; }
+            if (disposed || token !== musicPlayToken) return;
             isMusicPlaying = true;
             audioBtn.classList.add('playing');
             fadeVolume(TARGET_VOL, 1200);
@@ -1300,6 +1302,7 @@
       }
 
       function drawRoofCarving() {
+        if (disposed) return;
         carveCtx.clearRect(0, 0, 768, 192);
         carveCtx.font = 'italic 700 58px "Playfair Display", Georgia, serif';
         carveCtx.textAlign = 'left';
@@ -3458,7 +3461,13 @@
             }
           });
           try {
+            if (renderer.renderLists && typeof renderer.renderLists.dispose === 'function') {
+              renderer.renderLists.dispose();
+            }
             renderer.dispose();
+            if (typeof renderer.forceContextLoss === 'function') {
+              renderer.forceContextLoss();
+            }
             if (renderer.domElement && renderer.domElement.parentNode) {
               renderer.domElement.parentNode.removeChild(renderer.domElement);
             }
