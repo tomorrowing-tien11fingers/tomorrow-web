@@ -1416,8 +1416,10 @@
           snowBtn.classList.toggle('playing', patch.particleMode > 0);
         }
         if (patch.introState) {
-          introOverlay.classList.remove('show', 'exit');
-          if (patch.introState === 'show') {
+          if (patch.introState === 'reset') {
+            introOverlay.classList.remove('show', 'exit');
+          } else if (patch.introState === 'show') {
+            introOverlay.classList.remove('show', 'exit');
             void introOverlay.offsetWidth;
             introOverlay.classList.add('show');
           } else if (patch.introState === 'exit') {
