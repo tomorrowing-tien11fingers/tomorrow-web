@@ -47,10 +47,10 @@
       labels: { vi: 'Đồng hồ', en: 'Clock', 'zh-CN': '时钟' }
     },
     {
-      id: 'christmas',
-      path: '/christmas/',
+      id: 'moments',
+      path: '/moments/',
       enabled: true,
-      labels: { vi: 'Giáng sinh', en: 'Christmas', 'zh-CN': '圣诞' }
+      labels: { vi: 'Khoảnh khắc', en: 'Moments', 'zh-CN': '时光' }
     },
     {
       id: 'focusing',
@@ -72,7 +72,7 @@
     countdown: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12"/><path d="M6 21h12"/><path d="M8 3v4.2a4 4 0 0 0 1.4 3l2.6 2.3 2.6-2.3a4 4 0 0 0 1.4-3V3"/><path d="M8 21v-4.2a4 4 0 0 1 1.4-3l2.6-2.3 2.6 2.3a4 4 0 0 1 1.4 3V21"/></svg>',
     'let-it-go': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 4.8C15.5 4.6 10.6 7.1 7.6 11.4c-1.7 2.4-2.4 5.2-2.6 8.1 2.9-.2 5.7-.9 8.1-2.6 4.3-3 6.8-7.9 7.1-12.1z"/><path d="M4 20l9-9"/></svg>',
     clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>',
-    christmas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l4.5 6.5h-2.5l4 5.5h-3l3.5 5H5.5l3.5-5H6l4-5.5H7.5L12 2z"/><path d="M12 19v3"/></svg>',
+    moments: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2L12 3z"/><circle cx="18.5" cy="18.5" r="1.5"/></svg>',
     focusing: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>',
     contact: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4.5 7l7.5 6 7.5-6"/></svg>'
   };
@@ -613,6 +613,11 @@
       accentDark: '#60a5fa',
       body: '<circle class="ink" cx="16" cy="16" r="10.8" stroke-width="2.2"/><path class="acc" d="M16 16V9.8M16 16l4.6 2.8" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/><circle class="dot" cx="16" cy="16" r="1.9"/>'
     },
+    '/moments/': {
+      accentLight: '#c2410c',
+      accentDark: '#fbbf24',
+      body: '<path class="acc" d="M16 5.2l2.6 7.4L26 15.2l-7.4 2.6L16 25.2l-2.6-7.4L6 15.2l7.4-2.6L16 5.2Z" stroke-width="2" stroke-linejoin="round"/><circle class="dot" cx="23.2" cy="23.2" r="2.1"/>'
+    },
     '/christmas/': {
       accentLight: '#15803d',
       accentDark: '#4ade80',
@@ -711,7 +716,7 @@
 
   function ensureStandaloneBackdrop(currentRoute) {
     if (window.self !== window.top) return;
-    if (currentRoute === '/christmas/' || currentRoute === '/countdown/') return;
+    if (currentRoute === '/moments/' || currentRoute === '/christmas/' || currentRoute === '/countdown/') return;
     if (document.getElementById(BACKDROP_STYLE_ID)) return;
 
     const htmlBg = window.getComputedStyle(document.documentElement).backgroundColor;

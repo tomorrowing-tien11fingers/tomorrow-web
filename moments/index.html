@@ -1,0 +1,1587 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>TOMORROW - Khoảnh khắc</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style id="tomorrow-vt-optin">@view-transition{navigation:auto;}</style>
+  <style>
+    :root {
+      --bg-grad: linear-gradient(180deg, #5d9ce0 0%, #9ac9f0 46%, #fde7cc 84%, #fff6e8 100%);
+      --shell-border: rgba(180, 92, 40, 0.16);
+      --btn-bg: rgba(255, 252, 246, 0.84);
+      --btn-border: rgba(255, 255, 255, 0.82);
+      --btn-color: #2c1a10;
+      --btn-hover-shadow: 0 8px 22px rgba(184, 72, 32, 0.24);
+      --btn-active-border: rgba(218, 37, 29, 0.56);
+      --btn-active-glow: 0 0 18px rgba(245, 166, 35, 0.36);
+      --vignette: radial-gradient(ellipse at 50% 42%, transparent 52%, rgba(112, 54, 24, 0.2) 100%);
+
+      --intro-title: #4a1912;
+      --intro-sub: rgba(112, 36, 20, 0.9);
+      --intro-line: rgba(184, 72, 32, 0.45);
+      --intro-glow: rgba(255, 242, 210, 0.9);
+      --intro-orb: radial-gradient(circle, rgba(255, 244, 200, 0.78) 0%, rgba(255, 198, 128, 0.28) 45%, transparent 72%);
+
+      --welcome-bg: linear-gradient(155deg, rgba(255, 252, 245, 0.8) 0%, rgba(255, 238, 214, 0.58) 100%);
+      --welcome-border: rgba(255, 255, 255, 0.86);
+      --welcome-shadow: 0 24px 60px rgba(96, 40, 14, 0.2), inset 0 1px 1px rgba(255, 255, 255, 0.94);
+      --welcome-title: #5b1812;
+      --welcome-muted: rgba(88, 38, 20, 0.8);
+      --cta-bg: linear-gradient(135deg, #b91c1c 0%, #da251d 55%, #ea580c 100%);
+      --cta-color: #fffaf0;
+      --cta-shadow: 0 14px 30px -6px rgba(185, 28, 28, 0.42);
+      --dot-color: #f59e0b;
+      --popover-bg: rgba(255, 252, 246, 0.92);
+      --popover-border: rgba(120, 53, 15, 0.14);
+      --popover-active-bg: rgba(218, 37, 29, 0.1);
+      --popover-active-ink: #b91c1c;
+    }
+
+    [data-theme="dark"] {
+      --bg-grad: linear-gradient(180deg, #060919 0%, #0e1638 46%, #191d48 80%, #2a1d3f 100%);
+      --shell-border: rgba(255, 214, 130, 0.18);
+      --btn-bg: rgba(15, 20, 44, 0.78);
+      --btn-border: rgba(255, 214, 130, 0.28);
+      --btn-color: rgba(255, 245, 222, 0.96);
+      --btn-hover-shadow: 0 0 22px rgba(255, 198, 92, 0.36);
+      --btn-active-border: rgba(255, 208, 102, 0.78);
+      --btn-active-glow: 0 0 20px rgba(255, 180, 72, 0.42);
+      --vignette: radial-gradient(ellipse at 50% 42%, transparent 48%, rgba(4, 5, 14, 0.64) 100%);
+
+      --intro-title: #fff4d6;
+      --intro-sub: rgba(255, 224, 178, 0.88);
+      --intro-line: rgba(255, 204, 112, 0.48);
+      --intro-glow: rgba(255, 196, 88, 0.45);
+      --intro-orb: radial-gradient(circle, rgba(255, 204, 112, 0.24) 0%, rgba(218, 37, 29, 0.12) 48%, transparent 72%);
+
+      --welcome-bg: linear-gradient(155deg, rgba(20, 22, 48, 0.72) 0%, rgba(38, 18, 36, 0.56) 100%);
+      --welcome-border: rgba(255, 214, 130, 0.26);
+      --welcome-shadow: 0 28px 70px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 242, 210, 0.18);
+      --welcome-title: #fff4d8;
+      --welcome-muted: rgba(255, 228, 190, 0.82);
+      --cta-bg: linear-gradient(135deg, #fbbf24 0%, #f59e0b 60%, #d97706 100%);
+      --cta-color: #1f1008;
+      --cta-shadow: 0 14px 32px -6px rgba(245, 158, 11, 0.48);
+      --dot-color: #fbbf24;
+      --popover-bg: rgba(15, 20, 42, 0.92);
+      --popover-border: rgba(255, 214, 130, 0.22);
+      --popover-active-bg: rgba(251, 191, 36, 0.16);
+      --popover-active-ink: #fcd34d;
+    }
+
+    /* Christmas Arctic Palette */
+    [data-scene="christmas"] {
+      --bg-grad: linear-gradient(180deg, #2d68ab 0%, #71b2e8 48%, #c9e6ff 84%, #eef7ff 100%);
+      --shell-border: rgba(0, 110, 210, 0.16);
+      --btn-bg: rgba(255, 255, 255, 0.82);
+      --btn-border: rgba(255, 255, 255, 0.76);
+      --btn-color: #142640;
+      --btn-hover-shadow: 0 8px 22px rgba(16, 78, 158, 0.24);
+      --btn-active-border: rgba(0, 122, 255, 0.62);
+      --btn-active-glow: 0 0 18px rgba(0, 122, 255, 0.34);
+      --vignette: radial-gradient(ellipse at 50% 42%, transparent 52%, rgba(28, 76, 138, 0.26) 100%);
+      --intro-title: #10233f;
+      --intro-sub: rgba(22, 46, 82, 0.88);
+      --intro-line: rgba(16, 68, 136, 0.42);
+      --intro-glow: rgba(255, 255, 255, 0.88);
+      --intro-orb: radial-gradient(circle, rgba(255, 255, 255, 0.78) 0%, rgba(160, 212, 255, 0.26) 45%, transparent 72%);
+      --welcome-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.74) 0%, rgba(235, 245, 255, 0.48) 100%);
+      --welcome-border: rgba(255, 255, 255, 0.8);
+      --welcome-shadow: 0 24px 60px rgba(15, 45, 92, 0.2), inset 0 1px 1px rgba(255, 255, 255, 0.94);
+      --welcome-title: #0f2342;
+      --welcome-muted: rgba(20, 44, 78, 0.78);
+      --cta-bg: linear-gradient(135deg, #102342 0%, #1d4a84 100%);
+      --cta-color: #ffffff;
+      --cta-shadow: 0 14px 30px -6px rgba(16, 35, 66, 0.42);
+      --dot-color: #34c759;
+      --popover-bg: rgba(248, 252, 255, 0.94);
+      --popover-border: rgba(16, 68, 136, 0.14);
+      --popover-active-bg: rgba(29, 74, 132, 0.12);
+      --popover-active-ink: #1d4ed8;
+    }
+
+    [data-scene="christmas"][data-theme="dark"] {
+      --bg-grad: linear-gradient(180deg, #01040c 0%, #05122a 46%, #0a1f44 82%, #132d59 100%);
+      --shell-border: rgba(255, 224, 160, 0.16);
+      --btn-bg: rgba(10, 19, 38, 0.74);
+      --btn-border: rgba(255, 224, 160, 0.26);
+      --btn-color: rgba(255, 244, 218, 0.96);
+      --btn-hover-shadow: 0 0 20px rgba(255, 200, 105, 0.36);
+      --btn-active-border: rgba(255, 214, 130, 0.75);
+      --btn-active-glow: 0 0 20px rgba(255, 195, 95, 0.42);
+      --vignette: radial-gradient(ellipse at 50% 42%, transparent 48%, rgba(1, 3, 10, 0.66) 100%);
+      --intro-title: #fff6e3;
+      --intro-sub: rgba(226, 236, 252, 0.86);
+      --intro-line: rgba(255, 218, 148, 0.45);
+      --intro-glow: rgba(255, 214, 130, 0.42);
+      --intro-orb: radial-gradient(circle, rgba(255, 218, 148, 0.2) 0%, rgba(100, 172, 255, 0.1) 48%, transparent 72%);
+      --welcome-bg: linear-gradient(155deg, rgba(11, 22, 46, 0.62) 0%, rgba(6, 12, 28, 0.46) 100%);
+      --welcome-border: rgba(255, 224, 160, 0.24);
+      --welcome-shadow: 0 28px 70px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 245, 220, 0.18);
+      --welcome-title: #fff7e6;
+      --welcome-muted: rgba(224, 236, 255, 0.8);
+      --cta-bg: linear-gradient(135deg, #ffe29a 0%, #f5b947 100%);
+      --cta-color: #161822;
+      --cta-shadow: 0 14px 32px -6px rgba(245, 185, 71, 0.44);
+      --dot-color: #34c759;
+      --popover-bg: rgba(10, 19, 38, 0.94);
+      --popover-border: rgba(255, 224, 160, 0.22);
+      --popover-active-bg: rgba(255, 214, 130, 0.15);
+      --popover-active-ink: #fde68a;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      overflow: hidden;
+      overflow-y: hidden;
+      background: #060919;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #ffffff;
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg-grad);
+      transition: background 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html.is-embedded .app-shell {
+      border-radius: 22px;
+      border: 1px solid var(--shell-border);
+      box-shadow: 0 14px 42px rgba(0, 0, 0, 0.24);
+    }
+
+    #canvas-container {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      touch-action: none;
+      cursor: grab;
+    }
+    #canvas-container:active { cursor: grabbing; }
+
+    .vignette-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      background: var(--vignette);
+      transition: background 0.9s ease;
+    }
+
+    .flash-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 42%, rgba(255, 250, 224, 0.85) 0%, rgba(255, 210, 120, 0.32) 38%, transparent 72%);
+      opacity: 0;
+      transition: opacity 0.24s ease;
+    }
+
+    .scene-loading-pill {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 42;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: var(--btn-bg);
+      border: 1px solid var(--btn-border);
+      color: var(--btn-color);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .scene-loading-pill.show { opacity: 1; }
+
+    /* Welcome Card Overlay */
+    .start-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 20px 16px max(68px, calc(env(safe-area-inset-bottom, 0px) + 52px));
+      background: radial-gradient(circle at 50% 72%, rgba(0, 0, 0, 0.14) 0%, transparent 62%);
+      transition: opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.72s ease;
+    }
+    .start-overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    .welcome-card {
+      width: min(460px, 100%);
+      padding: 24px 26px 22px;
+      border-radius: 26px;
+      background: var(--welcome-bg);
+      backdrop-filter: blur(22px) saturate(140%);
+      -webkit-backdrop-filter: blur(22px) saturate(140%);
+      border: 1px solid var(--welcome-border);
+      box-shadow: var(--welcome-shadow);
+      text-align: center;
+      transition: transform 0.72s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.55s ease,
+                  background 0.6s ease, border-color 0.6s ease, box-shadow 0.6s ease;
+    }
+    .start-overlay.hidden .welcome-card { transform: translateY(16px) scale(0.95); opacity: 0; }
+
+    .welcome-eyebrow {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      color: var(--welcome-muted);
+      margin-bottom: 8px;
+    }
+
+    .welcome-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(24px, 4.2vw, 33px);
+      font-weight: 700;
+      line-height: 1.16;
+      color: var(--welcome-title);
+      margin-bottom: 6px;
+    }
+
+    .welcome-countdown {
+      font-size: 12.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--welcome-muted);
+      margin-bottom: 18px;
+      min-height: 18px;
+    }
+
+    .welcome-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .start-play-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 46px;
+      padding: 0 24px;
+      border-radius: 999px;
+      border: none;
+      background: var(--cta-bg);
+      color: var(--cta-color);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.25px;
+      cursor: pointer;
+      outline: none;
+      box-shadow: var(--cta-shadow);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.26s ease;
+    }
+    .start-play-btn:hover { transform: translateY(-2px) scale(1.02); }
+    .start-play-btn:active { transform: scale(0.96); }
+    .start-play-btn svg { width: 14px; height: 14px; fill: currentColor; }
+
+    .quiet-enter-btn {
+      height: 46px;
+      padding: 0 18px;
+      border-radius: 999px;
+      border: 1px solid var(--welcome-border);
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--welcome-title);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+      transition: transform 0.24s ease, background 0.24s ease;
+    }
+    .quiet-enter-btn:hover { transform: translateY(-1px); background: rgba(255, 255, 255, 0.24); }
+    .quiet-enter-btn:active { transform: scale(0.96); }
+
+    /* Kinetic Editorial Intro */
+    .intro-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 35;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.85s ease, visibility 0.85s ease;
+    }
+    .intro-overlay.show { opacity: 1; visibility: visible; }
+    .intro-overlay.exit { opacity: 0; visibility: hidden; }
+
+    .intro-orb {
+      position: absolute;
+      width: min(560px, 90vw);
+      height: min(560px, 90vw);
+      border-radius: 50%;
+      background: var(--intro-orb);
+      filter: blur(28px);
+      opacity: 0;
+      transform: scale(0.76);
+      transition: opacity 1.1s ease, transform 1.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .intro-overlay.show .intro-orb { opacity: 1; transform: scale(1.06); }
+
+    .intro-content {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 0 24px;
+      transform: translateY(6px);
+      transition: transform 1.1s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.85s ease;
+    }
+    .intro-overlay.show .intro-content { transform: translateY(0); }
+    .intro-overlay.exit .intro-content { transform: translateY(-14px) scale(1.03); opacity: 0; }
+
+    .intro-kicker {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+      color: var(--intro-sub);
+      margin-bottom: 12px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.7s ease 0.1s, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.1s;
+    }
+    .intro-overlay.show .intro-kicker { opacity: 0.92; transform: translateY(0); }
+
+    .intro-title-mask { overflow: hidden; padding: 4px 10px; }
+    .intro-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(32px, 6.8vw, 68px);
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: 0.34em;
+      padding-left: 0.34em;
+      color: var(--intro-title);
+      text-shadow: 0 4px 32px var(--intro-glow);
+      opacity: 0;
+      transform: translateY(105%);
+      filter: blur(6px);
+      transition: transform 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.18s,
+                  opacity 0.85s ease 0.18s,
+                  filter 0.9s ease 0.18s,
+                  letter-spacing 1.5s cubic-bezier(0.16, 1, 0.3, 1) 0.18s,
+                  padding-left 1.5s cubic-bezier(0.16, 1, 0.3, 1) 0.18s;
+    }
+    .intro-overlay.show .intro-title {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+      letter-spacing: 0.22em;
+      padding-left: 0.22em;
+    }
+
+    .intro-divider {
+      width: 0;
+      height: 1px;
+      margin: 16px 0 14px;
+      background: linear-gradient(90deg, transparent, var(--intro-line), transparent);
+      opacity: 0;
+      transition: width 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.42s, opacity 0.6s ease 0.42s;
+    }
+    .intro-overlay.show .intro-divider { width: min(240px, 58vw); opacity: 1; }
+
+    .intro-sub-mask { overflow: hidden; padding: 2px 6px; }
+    .intro-sub {
+      font-size: clamp(12px, 2vw, 16px);
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      padding-left: 0.22em;
+      color: var(--intro-sub);
+      opacity: 0;
+      transform: translateY(100%);
+      transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.56s, opacity 0.8s ease 0.56s;
+    }
+    .intro-overlay.show .intro-sub { opacity: 1; transform: translateY(0); }
+
+    /* Top-left Brand Pill */
+    .brand-pill {
+      position: absolute;
+      top: max(14px, env(safe-area-inset-top));
+      left: 14px;
+      z-index: 25;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 999px;
+      background: var(--btn-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--btn-border);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: var(--btn-color);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+      white-space: nowrap;
+      opacity: 0;
+      transform: translateY(-8px);
+      pointer-events: none;
+      transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+                  background 0.35s ease, border-color 0.35s ease, color 0.35s ease;
+    }
+    .brand-pill.visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
+
+    .brand-dot {
+      width: 6.5px;
+      height: 6.5px;
+      border-radius: 50%;
+      background: var(--dot-color);
+      box-shadow: 0 0 8px var(--dot-color);
+      animation: pulseDot 2.2s infinite ease-in-out;
+      flex-shrink: 0;
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.82); }
+    }
+    .brand-pill .sep { opacity: 0.38; font-weight: 500; }
+
+    /* Top-right Controls + Moment Switcher Popover */
+    .corner-controls {
+      position: absolute;
+      top: max(14px, env(safe-area-inset-top));
+      right: 14px;
+      z-index: 48;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--btn-border);
+      background: var(--btn-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: var(--btn-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      outline: none;
+      position: relative;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                  background 0.35s ease, border-color 0.35s ease,
+                  box-shadow 0.3s ease, color 0.35s ease;
+    }
+    .icon-btn:hover { transform: scale(1.08); box-shadow: var(--btn-hover-shadow); }
+    .icon-btn:active { transform: scale(0.92); }
+    .icon-btn.playing { border-color: var(--btn-active-border); box-shadow: var(--btn-active-glow); }
+    .icon-btn.is-hidden { display: none !important; }
+
+    .icon-btn svg {
+      width: 15px;
+      height: 15px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    #audioBtn .note-slash { transition: opacity 0.25s ease; }
+    #audioBtn.playing .note-slash { opacity: 0; }
+    [data-theme="dark"] #themeBtn svg { transform: rotate(360deg); }
+
+    .switcher-wrap { position: relative; }
+    .switcher-popover {
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      width: min(244px, calc(100vw - 24px));
+      padding: 10px;
+      border-radius: 20px;
+      background: var(--popover-bg);
+      backdrop-filter: blur(22px) saturate(140%);
+      -webkit-backdrop-filter: blur(22px) saturate(140%);
+      border: 1px solid var(--popover-border);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+      color: var(--btn-color);
+      opacity: 0;
+      transform: translateY(-6px) scale(0.96);
+      transform-origin: top right;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .switcher-popover.open { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+
+    .sw-group + .sw-group {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--popover-border);
+    }
+    .sw-group-label {
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      opacity: 0.56;
+      padding: 2px 10px 6px;
+    }
+    .sw-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      color: inherit;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+    .sw-item:hover { background: var(--popover-active-bg); }
+    .sw-item.active {
+      background: var(--popover-active-bg);
+      color: var(--popover-active-ink);
+      font-weight: 700;
+    }
+    .sw-item-icon { font-size: 15px; width: 20px; text-align: center; flex-shrink: 0; }
+    .sw-item-meta { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+    .sw-item-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sw-item-sub { font-size: 10px; font-weight: 500; opacity: 0.62; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sw-check { font-size: 12px; opacity: 0; flex-shrink: 0; }
+    .sw-item.active .sw-check { opacity: 1; }
+
+    /* Bottom-right Countdown / Quote & Hint (clear of bottom-left shell trigger) */
+    .festive-dock {
+      position: absolute;
+      right: max(14px, env(safe-area-inset-right));
+      bottom: max(14px, env(safe-area-inset-bottom));
+      z-index: 25;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .countdown-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: var(--btn-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--btn-border);
+      color: var(--btn-color);
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+      white-space: nowrap;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), background 0.35s ease, color 0.35s ease;
+    }
+    .countdown-chip.visible { opacity: 1; transform: translateY(0); }
+
+    .hint-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--btn-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--btn-border);
+      color: var(--btn-color);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+      opacity: 0;
+      pointer-events: none;
+      white-space: nowrap;
+      transition: opacity 0.8s ease, background 0.35s ease, color 0.35s ease;
+    }
+    .hint-pill.visible { opacity: 0.88; }
+    .hint-pill.fade-out { opacity: 0; }
+
+    @media (max-width: 600px) {
+      .app-shell { border-radius: 0; }
+      .start-overlay { padding: 14px 12px max(78px, calc(env(safe-area-inset-bottom, 0px) + 60px)); }
+      .welcome-card { padding: 18px 16px 16px; border-radius: 22px; }
+      .welcome-title { font-size: 23px; }
+      .start-play-btn, .quiet-enter-btn { height: 44px; font-size: 13px; padding: 0 16px; }
+      .brand-pill {
+        top: max(10px, env(safe-area-inset-top));
+        left: 8px;
+        height: 32px;
+        padding: 0 9px;
+        font-size: 9.8px;
+        max-width: 96px;
+        overflow: hidden;
+      }
+      .brand-pill .sep, #brandHolidayLabel { display: none; }
+      .corner-controls {
+        top: max(10px, env(safe-area-inset-top));
+        right: 8px;
+        gap: 3px;
+      }
+      .icon-btn { width: 31px; height: 31px; flex-shrink: 0; }
+      .icon-btn svg { width: 13.5px; height: 13.5px; }
+      .festive-dock {
+        right: 10px;
+        bottom: max(14px, env(safe-area-inset-bottom));
+        max-width: calc(100vw - 134px);
+        align-items: flex-end;
+      }
+      .countdown-chip { font-size: 10.5px; padding: 5px 10px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+      .hint-pill {
+        font-size: 9.8px;
+        line-height: 1.3;
+        white-space: normal;
+        text-align: right;
+        max-width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .brand-dot { animation: none !important; }
+      .start-play-btn, .quiet-enter-btn, .icon-btn, .countdown-chip, .switcher-popover { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <div id="canvas-container"></div>
+    <div class="vignette-layer"></div>
+    <div class="flash-layer" id="flashLayer"></div>
+    <div class="scene-loading-pill" id="loadingPill">Đang tải không gian 3D...</div>
+
+    <!-- Floating Editorial Welcome Overlay -->
+    <div class="start-overlay" id="startOverlay">
+      <div class="welcome-card">
+        <span class="welcome-eyebrow" id="welcomeEyebrow">✦ TOMORROW</span>
+        <h1 class="welcome-title" id="welcomeTitle">Chúc Mừng Năm Mới 2027</h1>
+        <div class="welcome-countdown" id="welcomeCountdown">...</div>
+        <div class="welcome-actions">
+          <button id="startBtn" class="start-play-btn" type="button" aria-label="Khám phá">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11.02-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14z"></path>
+            </svg>
+            <span id="startBtnLabel">Khám phá</span>
+          </button>
+          <button id="quietBtn" class="quiet-enter-btn" type="button">Ngắm lặng lẽ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Kinetic Editorial Intro -->
+    <div class="intro-overlay" id="introOverlay">
+      <div class="intro-orb"></div>
+      <div class="intro-content">
+        <div class="intro-kicker" id="introKicker">XUÂN ĐINH MÙI 2027</div>
+        <div class="intro-title-mask">
+          <div class="intro-title" id="introTitle">TOMORROW</div>
+        </div>
+        <div class="intro-divider"></div>
+        <div class="intro-sub-mask">
+          <div class="intro-sub" id="introSub">Tết Là Đường Về Nhà</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Shared Audio Element (configured dynamically per scene) -->
+    <audio id="bgMusic" loop preload="none" playsinline webkit-playsinline crossorigin="anonymous"></audio>
+
+    <!-- Top-left Brand Pill -->
+    <div class="brand-pill visible" id="brandPill">
+      <span class="brand-dot"></span>
+      <span>TOMORROW</span>
+      <span class="sep">&bull;</span>
+      <span id="brandHolidayLabel">Tết Đinh Mùi</span>
+    </div>
+
+    <!-- Top-right Minimal Controls + Moment Switcher -->
+    <div class="corner-controls">
+      <button id="audioBtn" class="icon-btn is-hidden" type="button" aria-label="Bật / Tắt nhạc" title="Bật / Tắt nhạc">
+        <svg viewBox="0 0 24 24">
+          <path d="M9 18V5l12-2v13"></path>
+          <circle cx="6" cy="18" r="3"></circle>
+          <circle cx="18" cy="16" r="3"></circle>
+          <line class="note-slash" x1="3" y1="3" x2="21" y2="21"></line>
+        </svg>
+      </button>
+      <button id="fireworkBtn" class="icon-btn" type="button" aria-label="Pháo hoa" title="Pháo hoa">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 2v4"></path>
+          <path d="M12 18v4"></path>
+          <path d="M4.93 4.93l2.83 2.83"></path>
+          <path d="M16.24 16.24l2.83 2.83"></path>
+          <path d="M2 12h4"></path>
+          <path d="M18 12h4"></path>
+          <path d="M4.93 19.07l2.83-2.83"></path>
+          <path d="M16.24 7.76l2.83-2.83"></path>
+        </svg>
+      </button>
+      <button id="globeBtn" class="icon-btn is-hidden" type="button" aria-label="Quả cầu tuyết" title="Quả cầu tuyết">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="10.5" r="7.5"></circle>
+          <path d="M7 18.5h10l1 2.5H6l1-2.5z"></path>
+          <path d="M9.5 7.5a3.5 3.5 0 0 1 4.2-1.2"></path>
+        </svg>
+      </button>
+      <button id="snowBtn" class="icon-btn playing" type="button" aria-label="Hiệu ứng rơi" title="Hiệu ứng rơi">
+        <svg id="particleIcon" viewBox="0 0 24 24">
+          <path d="M12 3c2 3 5 4.5 5 8a5 5 0 1 1-10 0c0-3.5 3-5 5-8z"></path>
+        </svg>
+      </button>
+      <button id="replayBtn" class="icon-btn" type="button" aria-label="Phát lại 3D" title="Phát lại 3D">
+        <svg viewBox="0 0 24 24">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+          <path d="M3 3v5h5"></path>
+        </svg>
+      </button>
+      <button id="themeBtn" class="icon-btn" type="button" aria-label="Đổi Ngày / Đêm" title="Đổi Ngày / Đêm">
+        <svg id="themeIcon" viewBox="0 0 24 24">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+      <div class="switcher-wrap">
+        <button id="switcherBtn" class="icon-btn" type="button" aria-label="Chọn khoảnh khắc" title="Chọn khoảnh khắc" aria-expanded="false">
+          <svg viewBox="0 0 24 24">
+            <rect x="3.5" y="3.5" width="7" height="7" rx="1.8"></rect>
+            <rect x="13.5" y="3.5" width="7" height="7" rx="1.8"></rect>
+            <rect x="3.5" y="13.5" width="7" height="7" rx="1.8"></rect>
+            <rect x="13.5" y="13.5" width="7" height="7" rx="1.8"></rect>
+          </svg>
+        </button>
+        <div class="switcher-popover" id="switcherPopover" role="menu"></div>
+      </div>
+    </div>
+
+    <!-- Bottom-right Countdown / Quote & Hint (clear of bottom-left shell trigger) -->
+    <div class="festive-dock">
+      <div class="hint-pill" id="hintPill">...</div>
+      <div class="countdown-chip" id="countdownChip">...</div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // =========================================================================
+      // HUB CONFIGURATION (2-Group Scene Registry & Manual Pin)
+      // =========================================================================
+      // Set to a scene ID (e.g. 'tet-2027' or 'christmas') to force a default,
+      // or leave as null to use the auto-upcoming event scheduler.
+      const PINNED_SCENE = null;
+
+      // Plug in your GitHub .mp3 link here when ready for Tet 2027 music.
+      // When empty, the audio button hides gracefully with zero console errors.
+      const TET_MUSIC_URL = '';
+
+      window.TOMORROW_MOMENTS_SCENES = window.TOMORROW_MOMENTS_SCENES || {};
+
+      const SCENE_REGISTRY = [
+        // Category 1: 'event' (dated seasonal events with live countdowns)
+        {
+          id: 'tet-2027',
+          category: 'event',
+          icon: '🌼',
+          module: './scenes/tet2027.js',
+          targetDate: '2027-02-06',
+          graceEnd: '2027-02-20',
+          recurring: false,
+          musicUrl: TET_MUSIC_URL,
+          musicFallbacks: [],
+          supportsGlobe: false,
+          particleKind: 'petal',
+          labels: {
+            vi: {
+              name: 'Tết Đinh Mùi 2027',
+              sub: '06/02/2027 - Đảo Xuân Đất Việt',
+              brand: 'Tết Đinh Mùi',
+              eyebrow: '✦ TOMORROW - XUÂN 2027',
+              welcomeTitle: 'Chúc Mừng Năm Mới 2027',
+              introKicker: 'XUÂN ĐINH MÙI 2027',
+              introTitle: 'TOMORROW',
+              introSub: 'Tết Là Đường Về Nhà',
+              startBtn: 'Khám phá',
+              quietBtn: 'Ngắm lặng lẽ',
+              audioTitle: 'Bật / Tắt nhạc Xuân',
+              fireworkTitle: 'Bắn pháo hoa Giao thừa',
+              dayMagicTitle: 'Tung cánh hoa & thả chim én',
+              particleTitle: 'Đổi mật độ hoa rơi',
+              replayTitle: 'Phát lại dựng đảo Xuân',
+              themeTitle: 'Đổi giao diện Ngày / Đêm',
+              hintNight: 'Kéo xoay · Nhấp đúp bắn pháo hoa',
+              hintDay: 'Kéo xoay · Nhấp đúp tung hoa xuân',
+              cdPrefix: '🌼 Còn',
+              cdDay: 'ngày',
+              cdToday: '🧧 Chúc Mừng Năm Mới Đinh Mùi 2027!',
+              cdGrace: '🏮 Chúc Du Xuân An Khang 2027!'
+            },
+            en: {
+              name: 'Tet 2027',
+              sub: 'Feb 6, 2027 - Vietnam Spring Island',
+              brand: 'Tet 2027',
+              eyebrow: '✦ TOMORROW - SPRING 2027',
+              welcomeTitle: 'Happy Lunar New Year',
+              introKicker: 'LUNAR NEW YEAR 2027',
+              introTitle: 'TOMORROW',
+              introSub: 'Tet Is The Way Home',
+              startBtn: 'Explore',
+              quietBtn: 'Quiet View',
+              audioTitle: 'Toggle Spring Music',
+              fireworkTitle: 'Launch New Year Fireworks',
+              dayMagicTitle: 'Release Blossom Confetti & Swallows',
+              particleTitle: 'Cycle Falling Petals',
+              replayTitle: 'Replay 3D Assembly',
+              themeTitle: 'Toggle Day / Night Theme',
+              hintNight: 'Drag to orbit · Double-tap for fireworks',
+              hintDay: 'Drag to orbit · Double-tap for blossoms',
+              cdPrefix: '🌼',
+              cdDay: 'd left',
+              cdToday: '🧧 Happy Lunar New Year 2027!',
+              cdGrace: '🏮 Wishing You a Peaceful Spring!'
+            },
+            'zh-CN': {
+              name: '2027 丁未新春',
+              sub: '2027-02-06 - 越春浮岛',
+              brand: '丁未新春',
+              eyebrow: '✦ TOMORROW - 2027 新春',
+              welcomeTitle: '2027 新春快乐',
+              introKicker: '2027 丁未新春',
+              introTitle: 'TOMORROW',
+              introSub: '年味，是回家的路',
+              startBtn: '探索',
+              quietBtn: '静静欣赏',
+              audioTitle: '开启 / 关闭新春音乐',
+              fireworkTitle: '燃放除夕烟花',
+              dayMagicTitle: '绽放花瓣与春燕',
+              particleTitle: '切换落花密度',
+              replayTitle: '重播 3D 浮岛拼装',
+              themeTitle: '切换昼夜光影',
+              hintNight: '拖动旋转 · 双击燃放烟花',
+              hintDay: '拖动旋转 · 双击绽放春花',
+              cdPrefix: '🌼 距新春',
+              cdDay: '天',
+              cdToday: '🧧 新春快乐，万事如意！',
+              cdGrace: '🏮 元宵安康，阖家团圆！'
+            }
+          }
+        },
+        {
+          id: 'christmas',
+          category: 'event',
+          icon: '🎄',
+          module: './scenes/christmas.js',
+          recurring: true,
+          targetMonth: 12,
+          targetDay: 25,
+          activeStartMonth: 12,
+          activeStartDay: 1,
+          activeEndMonth: 12,
+          activeEndDay: 26,
+          musicUrl: 'https://cdn.jsdelivr.net/gh/Tien11Fingers/noel-music@main/Wham!%20-%20Last%20Christmas%20(Lyrics).mp3',
+          musicFallbacks: [
+            'https://raw.githubusercontent.com/Tien11Fingers/noel-music/main/Wham!%20-%20Last%20Christmas%20(Lyrics).mp3'
+          ],
+          supportsGlobe: true,
+          particleKind: 'snow',
+          labels: {
+            vi: {
+              name: 'Giáng sinh',
+              sub: '25/12 - Thành phố Mùa Đông',
+              brand: 'Giáng sinh',
+              eyebrow: '✦ TOMORROW Winter',
+              welcomeTitle: 'Giáng Sinh An Lành',
+              introKicker: 'THÀNH PHỐ MÙA ĐÔNG',
+              introTitle: 'TOMORROW',
+              introSub: 'Mùa Đông Không Lạnh',
+              startBtn: 'Khám phá',
+              quietBtn: 'Ngắm lặng lẽ',
+              audioTitle: 'Bật / Tắt nhạc Last Christmas',
+              fireworkTitle: 'Bắn pháo hoa Giáng sinh',
+              dayMagicTitle: 'Tung hoa tuyết & thả chim bồ câu',
+              globeTitle: 'Bật / Tắt Quả cầu tuyết pha lê 3D',
+              particleTitle: 'Đổi hiệu ứng tuyết rơi',
+              replayTitle: 'Phát lại lắp ráp 3D',
+              themeTitle: 'Đổi giao diện Ngày / Đêm',
+              hintNight: 'Kéo xoay · Nhấp đúp bắn pháo hoa',
+              hintDay: 'Kéo xoay · Nhấp đúp tung hoa tuyết',
+              cdPrefix: '🎄 Còn',
+              cdDay: 'ngày',
+              cdToday: '🎄 Chúc Giáng sinh an lành!',
+              cdGrace: '🎄 Mùa Giáng sinh an lành!'
+            },
+            en: {
+              name: 'Christmas',
+              sub: 'Dec 25 - Winter City',
+              brand: 'Christmas',
+              eyebrow: '✦ TOMORROW Winter',
+              welcomeTitle: 'Merry Christmas',
+              introKicker: 'WINTER CHRISTMAS CITY',
+              introTitle: 'TOMORROW',
+              introSub: 'A Warm Winter Night',
+              startBtn: 'Explore',
+              quietBtn: 'Quiet View',
+              audioTitle: 'Toggle Last Christmas Music',
+              fireworkTitle: 'Launch Christmas Fireworks',
+              dayMagicTitle: 'Release Snow Blossoms & Doves',
+              globeTitle: 'Toggle 3D Crystal Snow Globe',
+              particleTitle: 'Cycle Snowfall Intensity',
+              replayTitle: 'Replay 3D Assembly',
+              themeTitle: 'Toggle Day / Night Theme',
+              hintNight: 'Drag to orbit · Double-tap for fireworks',
+              hintDay: 'Drag to orbit · Double-tap for snow blossoms',
+              cdPrefix: '🎄',
+              cdDay: 'd left',
+              cdToday: '🎄 Wishing you a Merry Christmas!',
+              cdGrace: '🎄 Warm Christmas wishes!'
+            },
+            'zh-CN': {
+              name: '圣诞夜',
+              sub: '12-25 - 冬日圣诞之城',
+              brand: '圣诞夜',
+              eyebrow: '✦ TOMORROW 冬日',
+              welcomeTitle: '圣诞快乐',
+              introKicker: '冬日圣诞之城',
+              introTitle: 'TOMORROW',
+              introSub: '温暖冬夜 · 星光圣诞',
+              startBtn: '探索',
+              quietBtn: '静静欣赏',
+              audioTitle: '开启 / 关闭圣诞音乐',
+              fireworkTitle: '燃放圣诞烟花',
+              dayMagicTitle: '绽放冰晶花雨与白鸽',
+              globeTitle: '开启 / 关闭 3D 水晶雪球',
+              particleTitle: '切换雪花密度',
+              replayTitle: '重播 3D 拼装动画',
+              themeTitle: '切换昼夜光影',
+              hintNight: '拖动旋转 · 双击燃放烟花',
+              hintDay: '拖动旋转 · 双击释放冰晶白鸽',
+              cdPrefix: '🎄 距圣诞',
+              cdDay: '天',
+              cdToday: '🎄 祝您圣诞快乐，平安喜乐！',
+              cdGrace: '🎄 圣诞快乐，平安喜乐！'
+            }
+          }
+        }
+        // Category 2: 'original' (future custom creative scenes with NO event date/countdown)
+        // Example:
+        // {
+        //   id: 'moon-pavilion',
+        //   category: 'original',
+        //   icon: '🌙',
+        //   module: './scenes/moon-pavilion.js',
+        //   musicUrl: '',
+        //   musicFallbacks: [],
+        //   supportsGlobe: false,
+        //   particleKind: 'petal',
+        //   quote: { vi: 'Một góc tĩnh lặng giữa trời sao', en: 'A quiet corner beneath the stars', 'zh-CN': '星河下的一隅静谧' },
+        //   labels: { vi: { ... }, en: { ... }, 'zh-CN': { ... } }
+        // }
+      ];
+
+      const HUB_UI = {
+        vi: {
+          eventsGroup: 'Sự kiện',
+          originalsGroup: 'Sáng tạo',
+          switcherTitle: 'Chọn khoảnh khắc',
+          loading: 'Đang tải không gian 3D...',
+          loadError: 'Không tải được cảnh 3D.'
+        },
+        en: {
+          eventsGroup: 'Events',
+          originalsGroup: 'Originals',
+          switcherTitle: 'Switch Moment',
+          loading: 'Loading 3D moment...',
+          loadError: 'Could not load 3D scene.'
+        },
+        'zh-CN': {
+          eventsGroup: '节庆',
+          originalsGroup: '原创',
+          switcherTitle: '切换时光场景',
+          loading: '正在加载 3D 场景...',
+          loadError: '无法加载 3D 场景。'
+        }
+      };
+
+      const ICON_SUN = '<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>';
+      const ICON_MOON = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
+      const ICON_SNOW = '<line x1="12" y1="2" x2="12" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line><line x1="19.07" y1="4.93" x2="4.93" y2="19.07"></line>';
+      const ICON_PETAL = '<path d="M12 3c2.4 3 5.2 4.6 5.2 8.2a5.2 5.2 0 1 1-10.4 0C6.8 7.6 9.6 6 12 3z"></path><path d="M12 11v5.5"></path>';
+
+      // =========================================================================
+      // 3-TIER AUTO-ROUTER
+      // =========================================================================
+      function findScene(id) {
+        return SCENE_REGISTRY.find((s) => s.id === id) || null;
+      }
+
+      function parseLocalDate(iso, endOfDay = false) {
+        const [y, m, d] = iso.split('-').map(Number);
+        return endOfDay ? new Date(y, m - 1, d, 23, 59, 59, 999) : new Date(y, m - 1, d, 0, 0, 0, 0);
+      }
+
+      function getEventWindowStatus(sc, now) {
+        if (sc.recurring) {
+          const y = now.getFullYear();
+          const start = new Date(y, sc.activeStartMonth - 1, sc.activeStartDay, 0, 0, 0, 0);
+          const end = new Date(y, sc.activeEndMonth - 1, sc.activeEndDay, 23, 59, 59, 999);
+          const target = new Date(y, sc.targetMonth - 1, sc.targetDay, 0, 0, 0, 0);
+          const isToday = now.getMonth() === (sc.targetMonth - 1) && now.getDate() === sc.targetDay;
+          if (now >= start && now <= end) {
+            return { inWindow: true, isToday, isGrace: now > target, nextTarget: target };
+          }
+          const upcoming = now > target ? new Date(y + 1, sc.targetMonth - 1, sc.targetDay, 0, 0, 0, 0) : target;
+          return { inWindow: false, isToday: false, isGrace: false, nextTarget: upcoming };
+        }
+        const target = parseLocalDate(sc.targetDate, false);
+        const graceEnd = sc.graceEnd ? parseLocalDate(sc.graceEnd, true) : parseLocalDate(sc.targetDate, true);
+        const isToday = (
+          now.getFullYear() === target.getFullYear() &&
+          now.getMonth() === target.getMonth() &&
+          now.getDate() === target.getDate()
+        );
+        if (now >= target && now <= graceEnd) {
+          return { inWindow: true, isToday, isGrace: !isToday, nextTarget: target };
+        }
+        if (now < target) {
+          return { inWindow: false, isToday: false, isGrace: false, nextTarget: target };
+        }
+        return { inWindow: false, isToday: false, isGrace: false, nextTarget: null };
+      }
+
+      function resolveInitialSceneId() {
+        const params = new URLSearchParams(window.location.search);
+        const qScene = params.get('scene');
+        // Tier 1: Direct URL Query (?scene=<id>)
+        if (qScene && findScene(qScene)) return qScene;
+        // Tier 2: Manual Pin
+        if (PINNED_SCENE && findScene(PINNED_SCENE)) return PINNED_SCENE;
+        // Tier 3: Auto-Upcoming Event Scheduler
+        const now = new Date();
+        const events = SCENE_REGISTRY.filter((s) => s.category === 'event');
+        for (let i = 0; i < events.length; i++) {
+          const st = getEventWindowStatus(events[i], now);
+          if (st.inWindow) return events[i].id;
+        }
+        let bestId = null;
+        let bestDiff = Infinity;
+        for (let i = 0; i < events.length; i++) {
+          const st = getEventWindowStatus(events[i], now);
+          if (st.nextTarget) {
+            const diff = st.nextTarget.getTime() - now.getTime();
+            if (diff >= 0 && diff < bestDiff) {
+              bestDiff = diff;
+              bestId = events[i].id;
+            }
+          }
+        }
+        return bestId || SCENE_REGISTRY[0].id;
+      }
+
+      // =========================================================================
+      // SHARED HUB STATE & DOM REFERENCES
+      // =========================================================================
+      const appShell = document.getElementById('appShell');
+      const container = document.getElementById('canvas-container');
+      const flashLayer = document.getElementById('flashLayer');
+      const loadingPill = document.getElementById('loadingPill');
+      const startOverlay = document.getElementById('startOverlay');
+      const startBtn = document.getElementById('startBtn');
+      const startBtnLabel = document.getElementById('startBtnLabel');
+      const quietBtn = document.getElementById('quietBtn');
+      const introOverlay = document.getElementById('introOverlay');
+      const introKicker = document.getElementById('introKicker');
+      const introTitle = document.getElementById('introTitle');
+      const introSub = document.getElementById('introSub');
+      const brandPill = document.getElementById('brandPill');
+      const brandHolidayLabel = document.getElementById('brandHolidayLabel');
+      const audioBtn = document.getElementById('audioBtn');
+      const fireworkBtn = document.getElementById('fireworkBtn');
+      const globeBtn = document.getElementById('globeBtn');
+      const snowBtn = document.getElementById('snowBtn');
+      const particleIcon = document.getElementById('particleIcon');
+      const replayBtn = document.getElementById('replayBtn');
+      const themeBtn = document.getElementById('themeBtn');
+      const themeIcon = document.getElementById('themeIcon');
+      const switcherBtn = document.getElementById('switcherBtn');
+      const switcherPopover = document.getElementById('switcherPopover');
+      const hintPill = document.getElementById('hintPill');
+      const countdownChip = document.getElementById('countdownChip');
+      const welcomeEyebrow = document.getElementById('welcomeEyebrow');
+      const welcomeTitle = document.getElementById('welcomeTitle');
+      const welcomeCountdown = document.getElementById('welcomeCountdown');
+      const bgMusic = document.getElementById('bgMusic');
+
+      if (window.self !== window.top) document.documentElement.classList.add('is-embedded');
+
+      function resolveLang(raw) {
+        const val = String(raw || '').trim().toLowerCase();
+        if (val.startsWith('zh')) return 'zh-CN';
+        if (val.startsWith('en')) return 'en';
+        return 'vi';
+      }
+      function detectLang() {
+        try {
+          const s = localStorage.getItem('tomorrow_shell_lang_v1');
+          if (s) return resolveLang(s);
+        } catch (_) {}
+        return resolveLang((navigator.languages && navigator.languages[0]) || navigator.language || 'vi');
+      }
+      function isNightHour() {
+        const h = new Date().getHours();
+        return h >= 18 || h < 6;
+      }
+
+      let currentLang = detectLang();
+      let isDarkMode = isNightHour();
+      let activeSceneDef = null;
+      let activeSceneApi = null;
+      let hasStarted = false;
+      let loadToken = 0;
+      let hintDismissed = false;
+      let switcherOpen = false;
+      const loadedScripts = new Map();
+
+      function applyShellHeight() {
+        const rawH = (window.visualViewport && window.visualViewport.height)
+          ? window.visualViewport.height
+          : (window.innerHeight || document.documentElement.clientHeight || 620);
+        if (window.self !== window.top) {
+          const maxEmbedH = window.innerWidth < 640 ? 600 : 640;
+          appShell.style.height = `${Math.max(420, Math.min(maxEmbedH, rawH))}px`;
+        } else {
+          appShell.style.height = `${Math.round(rawH)}px`;
+        }
+      }
+      applyShellHeight();
+      window.addEventListener('resize', applyShellHeight, { passive: true });
+      if (window.visualViewport) window.visualViewport.addEventListener('resize', applyShellHeight, { passive: true });
+
+      function applyThemeAttr(dark) {
+        isDarkMode = !!dark;
+        document.documentElement.setAttribute('data-theme', isDarkMode ? 'dark' : 'light');
+        themeIcon.innerHTML = isDarkMode ? ICON_SUN : ICON_MOON;
+        updateSceneCopy();
+        if (activeSceneApi && typeof activeSceneApi.setTheme === 'function') {
+          activeSceneApi.setTheme(isDarkMode);
+        }
+      }
+
+      function configureAudioForScene(def) {
+        try {
+          bgMusic.pause();
+          bgMusic.removeAttribute('src');
+          while (bgMusic.firstChild) bgMusic.removeChild(bgMusic.firstChild);
+          bgMusic.load();
+        } catch (_) {}
+
+        if (def.musicUrl && String(def.musicUrl).trim()) {
+          const s1 = document.createElement('source');
+          s1.src = def.musicUrl;
+          s1.type = 'audio/mpeg';
+          bgMusic.appendChild(s1);
+          if (Array.isArray(def.musicFallbacks)) {
+            def.musicFallbacks.forEach((url) => {
+              if (!url) return;
+              const sf = document.createElement('source');
+              sf.src = url;
+              sf.type = 'audio/mpeg';
+              bgMusic.appendChild(sf);
+            });
+          }
+          bgMusic.preload = 'auto';
+          bgMusic.load();
+          audioBtn.classList.remove('is-hidden');
+          audioBtn.disabled = false;
+          audioBtn.classList.remove('playing');
+        } else {
+          audioBtn.classList.add('is-hidden');
+          audioBtn.disabled = true;
+          audioBtn.classList.remove('playing');
+        }
+      }
+
+      function updateCountdownOrQuote() {
+        if (!activeSceneDef) return;
+        const labels = (activeSceneDef.labels && activeSceneDef.labels[currentLang]) || activeSceneDef.labels.vi;
+        if (activeSceneDef.category === 'original') {
+          const quote = (activeSceneDef.quote && (activeSceneDef.quote[currentLang] || activeSceneDef.quote.vi)) || labels.name;
+          welcomeCountdown.textContent = quote;
+          countdownChip.textContent = quote;
+          return;
+        }
+        const now = new Date();
+        const st = getEventWindowStatus(activeSceneDef, now);
+        let text = '';
+        if (st.isToday) {
+          text = labels.cdToday;
+        } else if (st.isGrace) {
+          text = labels.cdGrace || labels.cdToday;
+        } else if (st.nextTarget) {
+          const diff = Math.max(0, st.nextTarget.getTime() - now.getTime());
+          const days = Math.floor(diff / 86400000);
+          const hrs = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0');
+          const mins = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+          const secs = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+          text = `${labels.cdPrefix} ${days} ${labels.cdDay} · ${hrs}:${mins}:${secs}`;
+        } else {
+          text = labels.name;
+        }
+        welcomeCountdown.textContent = text;
+        countdownChip.textContent = text;
+      }
+
+      function updateSceneCopy() {
+        if (!activeSceneDef) return;
+        const t = (activeSceneDef.labels && activeSceneDef.labels[currentLang]) || activeSceneDef.labels.vi;
+        const hubT = HUB_UI[currentLang] || HUB_UI.vi;
+        const setTip = (el, v) => { if (el && v) { el.title = v; el.setAttribute('aria-label', v); } };
+
+        brandHolidayLabel.textContent = t.brand;
+        welcomeEyebrow.textContent = t.eyebrow;
+        welcomeTitle.textContent = t.welcomeTitle;
+        startBtnLabel.textContent = t.startBtn;
+        quietBtn.textContent = t.quietBtn;
+        introKicker.textContent = t.introKicker;
+        introTitle.textContent = t.introTitle || 'TOMORROW';
+        introSub.textContent = t.introSub;
+
+        setTip(audioBtn, t.audioTitle);
+        setTip(fireworkBtn, isDarkMode ? t.fireworkTitle : t.dayMagicTitle);
+        if (t.globeTitle) setTip(globeBtn, t.globeTitle);
+        setTip(snowBtn, t.particleTitle);
+        setTip(replayBtn, t.replayTitle);
+        setTip(themeBtn, t.themeTitle);
+        setTip(switcherBtn, hubT.switcherTitle);
+
+        loadingPill.textContent = hubT.loading;
+        hintPill.textContent = isDarkMode ? t.hintNight : t.hintDay;
+
+        particleIcon.innerHTML = activeSceneDef.particleKind === 'snow' ? ICON_SNOW : ICON_PETAL;
+        globeBtn.classList.toggle('is-hidden', !activeSceneDef.supportsGlobe);
+
+        updateCountdownOrQuote();
+        renderSwitcherMenu();
+      }
+
+      function renderSwitcherMenu() {
+        const hubT = HUB_UI[currentLang] || HUB_UI.vi;
+        const events = SCENE_REGISTRY.filter((s) => s.category === 'event');
+        const originals = SCENE_REGISTRY.filter((s) => s.category === 'original');
+
+        const buildGroup = (title, items) => {
+          if (!items.length) return '';
+          const rows = items.map((sc) => {
+            const lb = (sc.labels && sc.labels[currentLang]) || sc.labels.vi;
+            const active = activeSceneDef && activeSceneDef.id === sc.id;
+            return `<button class="sw-item${active ? ' active' : ''}" type="button" role="menuitem" data-scene-id="${sc.id}">
+              <span class="sw-item-icon">${sc.icon || '✦'}</span>
+              <span class="sw-item-meta">
+                <span class="sw-item-name">${lb.name}</span>
+                ${lb.sub ? `<span class="sw-item-sub">${lb.sub}</span>` : ''}
+              </span>
+              <span class="sw-check">✓</span>
+            </button>`;
+          }).join('');
+          return `<div class="sw-group"><div class="sw-group-label">${title}</div>${rows}</div>`;
+        };
+
+        switcherPopover.innerHTML = buildGroup(hubT.eventsGroup, events) + buildGroup(hubT.originalsGroup, originals);
+        switcherPopover.querySelectorAll('.sw-item').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const id = btn.getAttribute('data-scene-id');
+            closeSwitcher();
+            if (id && (!activeSceneDef || id !== activeSceneDef.id)) {
+              switchScene(id, { updateUrl: true });
+            }
+          });
+        });
+      }
+
+      function openSwitcher() {
+        switcherOpen = true;
+        switcherPopover.classList.add('open');
+        switcherBtn.setAttribute('aria-expanded', 'true');
+      }
+      function closeSwitcher() {
+        switcherOpen = false;
+        switcherPopover.classList.remove('open');
+        switcherBtn.setAttribute('aria-expanded', 'false');
+      }
+
+      function loadSceneScript(src) {
+        if (loadedScripts.has(src)) return loadedScripts.get(src);
+        const promise = new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = src;
+          s.async = true;
+          s.onload = () => resolve();
+          s.onerror = () => reject(new Error('Failed to load ' + src));
+          document.head.appendChild(s);
+        });
+        loadedScripts.set(src, promise);
+        return promise;
+      }
+
+      function handleSceneUI(patch) {
+        if (!patch) return;
+        if (typeof patch.showBrand === 'boolean') brandPill.classList.toggle('visible', patch.showBrand);
+        if (typeof patch.showCountdown === 'boolean') countdownChip.classList.toggle('visible', patch.showCountdown);
+        if (typeof patch.showHint === 'boolean') {
+          if (patch.showHint && !hintDismissed) {
+            hintPill.classList.remove('fade-out');
+            hintPill.classList.add('visible');
+          } else {
+            hintPill.classList.remove('visible');
+          }
+        }
+        if (patch.dismissHint) {
+          hintDismissed = true;
+          hintPill.classList.remove('visible');
+          hintPill.classList.add('fade-out');
+        }
+        if (typeof patch.audioPlaying === 'boolean') {
+          audioBtn.classList.toggle('playing', patch.audioPlaying);
+        }
+        if (typeof patch.globeEnabled === 'boolean') {
+          globeBtn.classList.toggle('playing', patch.globeEnabled);
+        }
+        if (typeof patch.particleMode === 'number') {
+          snowBtn.classList.toggle('playing', patch.particleMode > 0);
+        }
+        if (patch.introState) {
+          introOverlay.classList.remove('show', 'exit');
+          if (patch.introState === 'show') {
+            void introOverlay.offsetWidth;
+            introOverlay.classList.add('show');
+          } else if (patch.introState === 'exit') {
+            introOverlay.classList.add('exit');
+          }
+        }
+      }
+
+      async function switchScene(sceneId, opts = {}) {
+        const def = findScene(sceneId);
+        if (!def) return;
+        const myToken = ++loadToken;
+        loadingPill.classList.add('show');
+
+        // 1. Dispose previous scene completely (geometries, materials, textures, audio, rAF, timers)
+        if (activeSceneApi && typeof activeSceneApi.dispose === 'function') {
+          try { activeSceneApi.dispose(); } catch (_) {}
+        }
+        activeSceneApi = null;
+        while (container.firstChild) container.removeChild(container.firstChild);
+
+        activeSceneDef = def;
+        hasStarted = false;
+        hintDismissed = false;
+        document.documentElement.setAttribute('data-scene', def.id);
+        startOverlay.classList.remove('hidden');
+        introOverlay.classList.remove('show', 'exit');
+        brandPill.classList.add('visible');
+        countdownChip.classList.remove('visible');
+        hintPill.classList.remove('visible', 'fade-out');
+        globeBtn.classList.remove('playing');
+        snowBtn.classList.add('playing');
+        flashLayer.style.opacity = '0';
+
+        configureAudioForScene(def);
+        updateSceneCopy();
+
+        if (opts.updateUrl !== false) {
+          try {
+            const url = new URL(window.location.href);
+            url.searchParams.set('scene', def.id);
+            window.history.replaceState({}, '', url.toString());
+          } catch (_) {}
+        }
+
+        // 2. Lazy-load scene script on demand
+        try {
+          await loadSceneScript(def.module);
+        } catch (_) {
+          if (myToken === loadToken) {
+            loadingPill.textContent = (HUB_UI[currentLang] || HUB_UI.vi).loadError;
+          }
+          return;
+        }
+        if (myToken !== loadToken) return;
+
+        const factory = window.TOMORROW_MOMENTS_SCENES[def.id];
+        if (!factory || typeof factory.mount !== 'function') {
+          loadingPill.textContent = (HUB_UI[currentLang] || HUB_UI.vi).loadError;
+          return;
+        }
+
+        const isMobile = window.innerWidth < 768;
+        const isTablet = !isMobile && window.innerWidth < 1024;
+        activeSceneApi = factory.mount({
+          container,
+          appShell,
+          flashLayer,
+          bgMusic,
+          isDark: isDarkMode,
+          lang: currentLang,
+          isMobile,
+          isTablet,
+          isEmbedded: window.self !== window.top,
+          musicUrl: def.musicUrl || '',
+          onUI: handleSceneUI
+        });
+
+        loadingPill.classList.remove('show');
+      }
+
+      function triggerStart(withMusic) {
+        if (hasStarted || !activeSceneApi) return;
+        hasStarted = true;
+        startOverlay.classList.add('hidden');
+        if (typeof activeSceneApi.start === 'function') {
+          activeSceneApi.start(!!withMusic);
+        }
+      }
+
+      // =========================================================================
+      // HUB CONTROLS & EVENTS
+      // =========================================================================
+      startBtn.addEventListener('click', (e) => { e.stopPropagation(); triggerStart(true); });
+      quietBtn.addEventListener('click', (e) => { e.stopPropagation(); triggerStart(false); });
+
+      audioBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (activeSceneApi && typeof activeSceneApi.toggleAudio === 'function') {
+          activeSceneApi.toggleAudio();
+        }
+      });
+
+      fireworkBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (activeSceneApi && typeof activeSceneApi.triggerCelebration === 'function') {
+          activeSceneApi.triggerCelebration();
+        }
+      });
+
+      globeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (activeSceneApi && typeof activeSceneApi.toggleGlobe === 'function') {
+          activeSceneApi.toggleGlobe();
+        }
+      });
+
+      snowBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (activeSceneApi && typeof activeSceneApi.cycleParticle === 'function') {
+          activeSceneApi.cycleParticle();
+        }
+      });
+
+      replayBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!hasStarted) {
+          hasStarted = true;
+          startOverlay.classList.add('hidden');
+        }
+        hintDismissed = false;
+        if (activeSceneApi && typeof activeSceneApi.replay === 'function') {
+          activeSceneApi.replay();
+        }
+      });
+
+      themeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        applyThemeAttr(!isDarkMode);
+      });
+
+      switcherBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (switcherOpen) closeSwitcher();
+        else openSwitcher();
+      });
+
+      document.addEventListener('click', (e) => {
+        if (switcherOpen && !switcherPopover.contains(e.target) && e.target !== switcherBtn) {
+          closeSwitcher();
+        }
+      });
+
+      // Silent Enter & Spacebar start shortcut (no UI hint shown)
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && switcherOpen) {
+          closeSwitcher();
+          return;
+        }
+        if (!hasStarted && (e.key === 'Enter' || e.code === 'Space' || e.key === ' ')) {
+          const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+          if (tag === 'input' || tag === 'textarea') return;
+          e.preventDefault();
+          triggerStart(true);
+        }
+      });
+
+      window.addEventListener('tomorrow:lang-change', (e) => {
+        if (e && e.detail && e.detail.lang) {
+          currentLang = resolveLang(e.detail.lang);
+          updateSceneCopy();
+          if (activeSceneApi && typeof activeSceneApi.setLang === 'function') {
+            activeSceneApi.setLang(currentLang);
+          }
+        }
+      });
+
+      // Boot sequence
+      applyThemeAttr(isDarkMode);
+      setInterval(updateCountdownOrQuote, 1000);
+      switchScene(resolveInitialSceneId(), { updateUrl: false });
+    })();
+  </script>
+  <script src="../assets/tomorrow-shell.js" defer></script>
+</body>
+</html>

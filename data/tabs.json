@@ -54,13 +54,13 @@
       }
     },
     {
-      "id": "christmas",
-      "path": "/christmas/",
+      "id": "moments",
+      "path": "/moments/",
       "enabled": true,
       "labels": {
-        "vi": "Giáng sinh",
-        "en": "Christmas",
-        "zh-CN": "圣诞"
+        "vi": "Khoảnh khắc",
+        "en": "Moments",
+        "zh-CN": "时光"
       }
     },
     {
