@@ -4597,16 +4597,17 @@
         const goldMat = stdMat(0xe5b942, 0.3, 0.78);
         const stoneBase = stdMat(0xd4c9b4, 0.84);
         const tier1 = enableShadows(new THREE.Mesh(new THREE.CylinderGeometry(3.35, 3.65, 0.46, 8), stoneBase), true, true);
-        tier1.position.y = 0.23;
+        tier1.rotation.y = Math.PI / 8; tier1.position.y = 0.23;
         const tier2 = enableShadows(new THREE.Mesh(new THREE.CylinderGeometry(2.45, 2.7, 0.56, 8), jadeMat), true, true);
-        tier2.position.y = 0.74;
+        tier2.rotation.y = Math.PI / 8; tier2.position.y = 0.74;
         const rim = new THREE.Mesh(new THREE.TorusGeometry(2.48, 0.1, 6, 8), goldMat);
-        rim.rotation.x = Math.PI / 2; rim.position.y = 1.02;
+        rim.rotation.x = Math.PI / 2; rim.rotation.z = Math.PI / 8; rim.position.y = 1.02;
         const plaqueTex = createPlaqueTexture('ĐINH MÙI', '2027');
         const plqMat = new THREE.MeshBasicMaterial({ map: plaqueTex, side: THREE.DoubleSide });
-        const plqF = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 0.56), plqMat);
-        plqF.position.set(0, 0.72, 2.52);
-        const plqB = plqF.clone(); plqB.position.z = -2.52; plqB.rotation.y = Math.PI;
+        const plqF = new THREE.Mesh(new THREE.PlaneGeometry(1.88, 0.48), plqMat);
+        plqF.position.set(0, 0.72, 2.44);
+        plqF.rotation.x = -0.35;
+        const plqB = plqF.clone(); plqB.position.set(0, 0.72, -2.44); plqB.rotation.set(-0.35, Math.PI, 0);
         // Hero Celestial Zodiac Goat (ivory-gold, crimson brocade saddle!)
         const heroGoat = makeGoatSculpture({ sc: 2.05, saddle: true, coatHex: 0xfffaf0, hornHex: 0xffcf40 });
         heroGoat.group.position.set(0, 1.02, -0.05);
@@ -4661,7 +4662,7 @@
       // --- 15H. INTERACTIVE 8-CHAPTER STORYBOOK TOUR UI ("HÀNH TRÌNH VỀ QUÊ ĂN TẾT") ---
       const STORY_CHAPTERS = [
         {
-          cam: { th: 0.24, phi: 1.12, radMul: 1.0, tx: 0, ty: 20.5, tz: 2.0 },
+          cam: { isPanorama: true, th: 0.24, phi: 1.12, tx: 0, ty: 20.5, tz: 2.0 },
           icon: '🏮',
           act: { vi: 'Tung hoa xuân', en: 'Release blossoms', 'zh-CN': '漫天春花' },
           vi: ['Toàn cảnh quê nhà', 'Gió xuân về trên mái ngói, cả làng Đinh Mùi 2027 rực sáng niềm vui sum vầy.'],
@@ -4669,7 +4670,7 @@
           'zh-CN': ['故乡全景', '春风拂过飞檐屋瓦，2027 丁未新春村庄在团圆喜悦中苏醒。']
         },
         {
-          cam: { th: -0.25, phi: 1.04, radMul: 0.32, tx: HOUSE_X, ty: 3.0, tz: HOUSE_Z + 3.5 },
+          cam: { th: -0.52, phi: 1.08, fitW: 8.6, fitH: 7.4, minD: 22.5, maxD: 50, tx: HOUSE_X - 1.2, ty: 3.0, tz: HOUSE_Z + 3.2 },
           icon: '🍲',
           act: { vi: 'Thổi lửa bếp', en: 'Stoke the hearth', 'zh-CN': '添柴守岁' },
           vi: ['Nhà 3 gian & Nồi bánh chưng', 'Bên bếp lửa hồng 30 Tết, câu chuyện sum vầy kéo dài tới sáng.'],
@@ -4677,15 +4678,15 @@
           'zh-CN': ['祖屋守岁', '红火灶旁年糕飘香，团圆的细语伴着夜色温暖到天明。']
         },
         {
-          cam: { th: 0.14, phi: 1.02, radMul: 0.34, tx: 2.5, ty: 2.2, tz: 23.0 },
+          cam: { th: 0.14, phi: 1.04, fitW: 9.2, fitH: 7.0, minD: 21, maxD: 58, tx: 2.8, ty: 2.3, tz: 22.8 },
           icon: '🛶',
           act: { vi: 'Thả hoa đăng', en: 'Release lanterns', 'zh-CN': '放莲花灯' },
-          vi: ['Chùa Cầu & Chợ hoa trên sông', 'Dòng sông quê lững lờ trôi, chở đầy hoa xuân cập bến nhộn nhịp.'],
+          vi: ['Chùa Cầu & Chợ hoa', 'Dòng sông quê lững lờ trôi, chở đầy hoa xuân cập bến nhộn nhịp.'],
           en: ['Riverside Flower Market', 'Boats brimming with chrysanthemums glide gently beneath the covered bridge.'],
           'zh-CN': ['廊桥花船', '碧波悠悠流过古桥，满载春花的木舟缓缓靠岸。']
         },
         {
-          cam: { th: 0.55, phi: 1.0, radMul: 0.36, tx: DINH_X + 6, ty: 4.0, tz: DINH_Z + 8 },
+          cam: { th: 0.56, phi: 1.02, fitW: 9.4, fitH: 7.4, minD: 23, maxD: 60, tx: DINH_X + 3.0, ty: 3.6, tz: DINH_Z + 6.5 },
           icon: '🎪',
           act: { vi: 'Đẩy đu & Đánh trống', en: 'Push swing & Drum', 'zh-CN': '荡秋千击鼓' },
           vi: ['Đình làng & Hội xuân', 'Cây đu tre vút cao, tiếng hò kéo co rộn rã khắp sân đình đầu năm.'],
@@ -4693,15 +4694,15 @@
           'zh-CN': ['亭院春会', '竹秋千轻扬，拔河呐喊与竹竿舞点燃新年欢腾。']
         },
         {
-          cam: { th: -1.18, phi: 1.04, radMul: 0.40, tx: RICE_X, ty: 2.5, tz: RICE_Z + 2 },
+          cam: { th: -1.14, phi: 1.05, fitW: 8.6, fitH: 6.8, minD: 21, maxD: 56, tx: RICE_X + 0.4, ty: 2.5, tz: RICE_Z + 2.2 },
           icon: '🌾',
           act: { vi: 'Thổi sáo đồng quê', en: 'Play bamboo flute', 'zh-CN': '吹奏竹笛' },
-          vi: ['Đồng lúa xuân & Mục đồng', 'Con trâu chậm rãi bên đồng lúa xanh, tiếng sáo tre ngân vang bờ đê.'],
+          vi: ['Đồng lúa & Mục đồng', 'Con trâu chậm rãi bên đồng lúa xanh, tiếng sáo tre ngân vang bờ đê.'],
           en: ['Emerald Rice Terraces', 'Water buffalo rests beside wind-rippled rice paddies and a bamboo flute.'],
           'zh-CN': ['春田牧笛', '水牛悠然卧在稻田边，牧童竹笛随春风轻轻荡漾。']
         },
         {
-          cam: { th: 1.18, phi: 1.02, radMul: 0.36, tx: KITCHEN_X - 2, ty: 3.8, tz: KITCHEN_Z + 6 },
+          cam: { th: 1.24, phi: 1.04, fitW: 8.2, fitH: 6.8, minD: 21, maxD: 54, tx: 48.5, ty: 3.5, tz: 0.5 },
           icon: '🎡',
           act: { vi: 'Đốt pháo dây', en: 'Light firecrackers', 'zh-CN': '点燃鞭炮' },
           vi: ['Phố ẩm thực & Đèn kéo quân', 'Nồi phở nóng tỏa hương, đèn kéo quân xoay bóng xuân Đinh Mùi 2027.'],
@@ -4709,7 +4710,7 @@
           'zh-CN': ['夜市走马灯', '热腾腾的河粉与彩塑玩具旁，走马灯静静旋转迎春。']
         },
         {
-          cam: { th: -0.78, phi: 1.0, radMul: 0.38, tx: PAGODA_X + 2, ty: 6.2, tz: PAGODA_Z + 2 },
+          cam: { th: -0.74, phi: 1.01, fitW: 8.0, fitH: 7.2, minD: 22, maxD: 54, tx: -34.0, ty: 5.8, tz: -42.2 },
           icon: '🔔',
           act: { vi: 'Thỉnh chuông chùa', en: 'Ring temple bell', 'zh-CN': '敲响古钟' },
           vi: ['Chùa cổ & Đại Hồng Chung', 'Tiếng chuông chùa ngân xa trên đồi cao, gửi ước nguyện một năm bình an.'],
@@ -4717,7 +4718,7 @@
           'zh-CN': ['古寺钟声', '山坡古寺铜钟悠扬回荡，寄托着新一年的平安祝愿。']
         },
         {
-          cam: { th: 0.42, phi: 1.04, radMul: 0.34, tx: GOAT_X + 3, ty: 6.5, tz: GOAT_Z - 2 },
+          cam: { th: 0.72, phi: 1.04, fitW: 6.8, fitH: 6.8, minD: 20, maxD: 44, tx: GOAT_X + 0.8, ty: 3.4, tz: GOAT_Z - 0.6 },
           icon: '🐐',
           act: { vi: 'Mừng xuân Đinh Mùi', en: 'Celebrate 2027', 'zh-CN': '庆贺丁未' },
           vi: ['Linh vật Dê Vàng & Kỳ đài', 'Tượng Dê Đinh Mùi 2027 rạng ngời bên cột cờ Tổ quốc tung bay gió xuân.'],
@@ -4725,6 +4726,17 @@
           'zh-CN': ['金羊与国旗', '2027 丁未金羊雕塑闪耀广场，与高高飘扬的国旗交相辉映。']
         }
       ];
+
+      function computeChapterDist(camSpec) {
+        if (camSpec.isPanorama) return baseFitRadius;
+        const w = Math.max(1, container.clientWidth), h = Math.max(1, container.clientHeight);
+        const aspect = w / h;
+        const tanV = Math.tan((FOV_DEG * 0.5) * (Math.PI / 180));
+        const tanH = tanV * aspect;
+        const byH = (camSpec.fitH || 7.0) / tanV;
+        const byW = (camSpec.fitW || 8.0) / tanH;
+        return clamp(Math.max(byH, byW), camSpec.minD || 18, camSpec.maxD || 64);
+      }
 
       function buildStoryTourUI() {
         const styleEl = document.createElement('style');
@@ -4738,21 +4750,26 @@
           html[data-theme="light"] .tet-fortune-btn{background:linear-gradient(135deg,rgba(205,36,36,.92),rgba(160,22,24,.92));color:#fff4cc;border-color:rgba(255,220,130,.58)}
           .tet-story-btn:hover,.tet-fortune-btn:hover{transform:translateY(-1px)}
           .tet-story-btn:active,.tet-fortune-btn:active{transform:scale(.95)}
-          .tet-story-menu{display:none;flex-direction:column;gap:4px;padding:8px;border-radius:16px;min-width:232px;max-height:52vh;overflow-y:auto;background:rgba(22,16,24,.84);border:1px solid rgba(255,214,120,.28);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 12px 32px rgba(0,0,0,.35)}
-          html[data-theme="light"] .tet-story-menu{background:rgba(255,253,246,.92);border-color:rgba(168,85,32,.24)}
+          .tet-story-menu{display:none;flex-direction:column;gap:3px;padding:7px;border-radius:18px;width:min(248px,calc(100vw - 24px));max-height:48vh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:rgba(22,16,24,.86);border:1px solid rgba(255,214,120,.28);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 14px 36px rgba(0,0,0,.4)}
+          html[data-theme="light"] .tet-story-menu{background:rgba(255,253,246,.94);border-color:rgba(168,85,32,.24)}
           .tet-story-wrap.open .tet-story-menu{display:flex}
-          .tet-story-item{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;border:0;background:transparent;color:#f8ebd2;font-size:12.5px;text-align:left;cursor:pointer;transition:background .18s}
+          .tet-story-item{display:flex;align-items:center;gap:8px;padding:7.5px 10px;border-radius:11px;border:0;background:transparent;color:#f8ebd2;font-size:12.5px;line-height:1.25;text-align:left;cursor:pointer;transition:background .18s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+          .tet-story-item span:last-child{overflow:hidden;text-overflow:ellipsis}
           html[data-theme="light"] .tet-story-item{color:#3f2a1d}
           .tet-story-item:hover{background:rgba(255,214,120,.16)}
-          .tet-story-item.active{background:rgba(218,37,29,.26);color:#ffe082;font-weight:700}
+          .tet-story-item.active{background:rgba(218,37,29,.28);color:#ffe082;font-weight:700}
           html[data-theme="light"] .tet-story-item.active{background:rgba(218,37,29,.12);color:#b91c1c}
-          .tet-story-cap{position:absolute;left:50%;top:calc(62px + env(safe-area-inset-top));transform:translateX(-50%);width:max-content;max-width:min(92vw,680px);padding:7px 12px;border-radius:20px;background:rgba(24,14,18,.68);border:1px solid rgba(255,214,120,.32);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff2cc;font-size:12.5px;line-height:1.35;z-index:24;display:flex;align-items:center;gap:10px;pointer-events:none;opacity:0;transition:opacity .4s ease}
-          html[data-theme="light"] .tet-story-cap{background:rgba(255,252,244,.88);color:#5a2214;border-color:rgba(168,85,32,.24)}
+          .tet-story-cap{position:absolute;left:50%;top:calc(62px + env(safe-area-inset-top));transform:translateX(-50%);width:max-content;max-width:min(92vw,700px);padding:8px 13px;border-radius:20px;background:rgba(24,14,18,.72);border:1px solid rgba(255,214,120,.34);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#fff2cc;font-size:12.5px;line-height:1.38;z-index:24;display:flex;align-items:center;gap:10px;pointer-events:none;opacity:0;transition:opacity .38s ease}
+          html[data-theme="light"] .tet-story-cap{background:rgba(255,252,244,.9);color:#5a2214;border-color:rgba(168,85,32,.24)}
           .tet-story-cap.show{opacity:1;pointer-events:auto}
-          .tet-story-nav{width:28px;height:28px;border-radius:999px;border:1px solid rgba(255,214,120,.32);background:rgba(255,214,120,.12);color:inherit;font-size:16px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+          .tet-story-nav{width:28px;height:28px;border-radius:999px;border:1px solid rgba(255,214,120,.34);background:rgba(255,214,120,.12);color:inherit;font-size:16px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
           .tet-story-nav:hover{background:rgba(255,214,120,.26)}
           .tet-story-text{flex:1;text-align:center;min-width:0}
-          .tet-story-act{padding:5px 11px;border-radius:999px;border:0;background:linear-gradient(135deg,#da251d,#b91c1c);color:#ffe9a8;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;box-shadow:0 3px 12px rgba(218,37,29,.35)}
+          .tet-st-title{font-weight:700;color:#ffe28a}
+          html[data-theme="light"] .tet-st-title{color:#a82418}
+          .tet-st-sep{opacity:.6;margin:0 5px}
+          .tet-st-sub{opacity:.92}
+          .tet-story-act{padding:5.5px 12px;border-radius:999px;border:0;background:linear-gradient(135deg,#da251d,#b91c1c);color:#ffe9a8;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;box-shadow:0 3px 12px rgba(218,37,29,.35)}
           .tet-story-act:active{transform:scale(.96)}
           .tet-fortune-backdrop{position:absolute;inset:0;z-index:35;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(14,6,8,.42);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .32s ease}
           .tet-fortune-backdrop.show{opacity:1;pointer-events:auto}
@@ -4769,13 +4786,29 @@
           .tet-fc-dot{width:10px;height:10px;border-radius:50%;border:1px solid rgba(255,255,255,.55)}
           .tet-fc-redraw{padding:8px 18px;border-radius:999px;border:1px solid rgba(255,226,140,.7);background:linear-gradient(135deg,#f5c451,#d89621);color:#420a0d;font-size:12.5px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.28)}
           .tet-fc-redraw:active{transform:scale(.96)}
+          @media (max-width:1024px){
+            .tet-story-cap{max-width:min(90vw,560px);font-size:12px;padding:7px 12px;gap:8px}
+            .tet-story-btn,.tet-fortune-btn{font-size:12px;padding:7px 12px}
+          }
           @media (max-width:600px){
-            .tet-story-wrap{right:calc(12px + env(safe-area-inset-right));bottom:calc(62px + env(safe-area-inset-bottom))}
+            .tet-story-wrap{right:calc(12px + env(safe-area-inset-right));bottom:max(68px,calc(env(safe-area-inset-bottom,0px) + 58px));gap:7px}
+            .tet-action-row{gap:6px}
             .tet-story-btn span.lbl,.tet-fortune-btn span.lbl{display:none}
-            .tet-story-btn,.tet-fortune-btn{padding:8px 11px}
-            .tet-story-cap{top:calc(54px + env(safe-area-inset-top));font-size:11.5px;padding:6px 10px;gap:6px;flex-wrap:wrap;justify-content:center}
-            .tet-story-text{order:-1;flex-basis:100%}
-            .tet-story-menu{min-width:204px}
+            .tet-story-btn,.tet-fortune-btn{width:38px;height:34px;padding:0;justify-content:center;font-size:15px}
+            .tet-story-menu{width:min(232px,calc(100vw - 24px));max-height:43vh;padding:6px;border-radius:16px}
+            .tet-story-item{padding:6.5px 9px;font-size:11.8px;gap:7px}
+            .tet-story-cap{top:calc(52px + env(safe-area-inset-top));width:calc(100vw - 20px);max-width:390px;padding:8px 10px 7px;border-radius:16px;gap:6px 8px;flex-wrap:wrap;justify-content:center;font-size:11.2px;line-height:1.35}
+            .tet-story-text{order:-1;flex-basis:100%;display:flex;flex-direction:column;gap:2px}
+            .tet-st-title{font-size:12px;letter-spacing:.1px}
+            .tet-st-sep{display:none}
+            .tet-st-sub{font-size:10.8px;line-height:1.34;opacity:.9}
+            .tet-story-nav{width:26px;height:26px;font-size:15px}
+            .tet-story-act{padding:5px 11px;font-size:11px}
+            .tet-fortune-card{padding:20px 16px 16px;border-radius:18px;width:min(330px,90vw)}
+            .tet-fc-title{font-size:20px;margin:0 0 8px}
+            .tet-fc-poem{font-size:12.8px;line-height:1.56;margin:0 0 12px}
+            .tet-fc-meta{gap:7px;margin-bottom:13px;font-size:10.8px}
+            .tet-fc-redraw{padding:7px 16px;font-size:12px}
           }
         `;
         document.head.appendChild(styleEl);
@@ -4877,7 +4910,14 @@
           });
           const cur = STORY_CHAPTERS[activeIdx];
           const pair = cur[currentLang] || cur.vi;
-          textSpan.textContent = `${cur.icon} ${pair[0]} - ${pair[1]}`;
+          textSpan.textContent = '';
+          const tEl = document.createElement('span'); tEl.className = 'tet-st-title';
+          tEl.textContent = `${cur.icon} ${pair[0]}`;
+          const sepEl = document.createElement('span'); sepEl.className = 'tet-st-sep';
+          sepEl.textContent = '-';
+          const sEl = document.createElement('span'); sEl.className = 'tet-st-sub';
+          sEl.textContent = pair[1];
+          textSpan.append(tEl, sepEl, sEl);
           actBtn.textContent = cur.act[currentLang] || cur.act.vi;
           renderFortune();
         }
@@ -4932,22 +4972,22 @@
           activeIdx = (idx + STORY_CHAPTERS.length) % STORY_CHAPTERS.length;
           const ch = STORY_CHAPTERS[activeIdx];
           cinematicActive = false; tributeShow.camOwning = false;
-          storyCam.active = true; storyCam.holdChapter = activeIdx !== 0;
-          storyCam.t = 0; storyCam.dur = 2.6;
+          storyCam.active = true; storyCam.holdChapter = activeIdx !== 0; storyCam.chapterIdx = activeIdx;
+          storyCam.t = 0; storyCam.dur = 2.2;
           storyCam.sTheta = camTheta;
           let dTh = ch.cam.th - (camTheta % (Math.PI * 2));
           if (dTh > Math.PI) dTh -= Math.PI * 2;
           if (dTh < -Math.PI) dTh += Math.PI * 2;
           storyCam.eTheta = camTheta + dTh;
           storyCam.sPhi = camPhi; storyCam.ePhi = ch.cam.phi;
-          storyCam.sRad = camRadius; storyCam.eRad = clamp(baseFitRadius * ch.cam.radMul, 30, 720);
+          storyCam.sRad = camRadius; storyCam.eRad = computeChapterDist(ch.cam);
           storyCam.sTx = targetCenter.x; storyCam.eTx = ch.cam.tx;
           storyCam.sTy = targetCenter.y; storyCam.eTy = ch.cam.ty;
           storyCam.sTz = targetCenter.z; storyCam.eTz = ch.cam.tz;
           refreshLang();
           cap.classList.add('show');
           clearTimeout(capTimer);
-          capTimer = trackTimeout(() => cap.classList.remove('show'), 9500);
+          capTimer = trackTimeout(() => cap.classList.remove('show'), 11000);
           if (playFx && activeIdx > 0) performChapterAction(activeIdx);
           wrap.classList.remove('open');
         }
@@ -5304,8 +5344,16 @@
         camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h);
         const newFit = getOptimalCamRadius();
         const zr = targetRadius / Math.max(1, baseFitRadius);
-        baseFitRadius = newFit; targetRadius = clamp(baseFitRadius * zr, 42, 720);
-        if (!isDragging && !cinematicActive && !storyCam.active) camRadius = targetRadius;
+        baseFitRadius = newFit;
+        if (storyCam.holdChapter && typeof storyCam.chapterIdx === 'number' && STORY_CHAPTERS[storyCam.chapterIdx]) {
+          const chDist = computeChapterDist(STORY_CHAPTERS[storyCam.chapterIdx].cam);
+          targetRadius = chDist;
+          if (storyCam.active) storyCam.eRad = chDist;
+          else if (!isDragging) camRadius = chDist;
+        } else {
+          targetRadius = clamp(baseFitRadius * zr, 18, 720);
+          if (!isDragging && !cinematicActive && !storyCam.active) camRadius = targetRadius;
+        }
         syncPyroScale();
       }
       syncViewportSize(); camRadius = targetRadius;
@@ -5346,7 +5394,7 @@
         if (activePointers.size === 2) {
           const pts = Array.from(activePointers.values());
           const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-          if (lastPinchDist > 0) targetRadius = clamp(targetRadius - (d - lastPinchDist) * 0.34, 32, 720);
+          if (lastPinchDist > 0) targetRadius = clamp(targetRadius - (d - lastPinchDist) * 0.34, 18, 720);
           lastPinchDist = d; return;
         }
         if (!isDragging) return;
@@ -7143,7 +7191,7 @@
           const sp = clamp(storyCam.t / storyCam.dur, 0, 1), se = smootherstep(sp);
           camTheta = lerp(storyCam.sTheta, storyCam.eTheta, se);
           camPhi = lerp(storyCam.sPhi, storyCam.ePhi, se); targetPhi = camPhi;
-          camRadius = clamp(lerp(storyCam.sRad, storyCam.eRad, se), 28, 720); targetRadius = camRadius;
+          camRadius = clamp(lerp(storyCam.sRad, storyCam.eRad, se), 18, 720); targetRadius = camRadius;
           targetCenter.set(
             lerp(storyCam.sTx, storyCam.eTx, se),
             lerp(storyCam.sTy, storyCam.eTy, se),
@@ -7151,7 +7199,7 @@
           );
           if (sp >= 1) storyCam.active = false;
         } else if (!isDragging) {
-          camTheta += (hasStarted ? 0.055 : 0.045) * dt + thetaVel;
+          camTheta += (storyCam.holdChapter ? 0.018 : (hasStarted ? 0.055 : 0.045)) * dt + thetaVel;
           thetaVel *= Math.pow(0.04, dt);
           camPhi += (targetPhi - camPhi) * Math.min(1, dt * 5.8);
           camRadius += (targetRadius - camRadius) * Math.min(1, dt * 5.0);
