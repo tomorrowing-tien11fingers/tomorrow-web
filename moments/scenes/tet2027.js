@@ -3161,13 +3161,29 @@
       if (lotusMesh.instanceColor) lotusMesh.instanceColor.needsUpdate = true;
       lotusMesh.visible = false; lotusFlameMesh.visible = false; islandRoot.add(lotusMesh, lotusFlameMesh);
 
-      const skyLanternMesh = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.4, 0.28, 0.72, 6), basicMat(0xffbd59, { op: 0.88, toneMapped: false }), SKY_LANTERN_COUNT);
+      const skyLanternGeo = new THREE.LatheGeometry([
+        new THREE.Vector2(0.18, -0.38),
+        new THREE.Vector2(0.32, -0.22),
+        new THREE.Vector2(0.42, 0.08),
+        new THREE.Vector2(0.36, 0.34),
+        new THREE.Vector2(0.16, 0.44)
+      ], 7);
+      const skyLanternMesh = new THREE.InstancedMesh(skyLanternGeo, basicMat(0xffffff, { op: 0.84, double: true, toneMapped: false }), SKY_LANTERN_COUNT);
+      const skyLanternFlameMesh = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.16, 0), basicMat(0xfff4bd, { toneMapped: false }), SKY_LANTERN_COUNT);
       skyLanternMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-      const skyLanterns = Array.from({ length: SKY_LANTERN_COUNT }, () => ({ x: randRange(-38, 38), y: randRange(8, 56), z: randRange(-38, 38), spd: randRange(1.0, 2.0), phase: rand() * Math.PI * 2 }));
-      skyLanternMesh.visible = false; scene.add(skyLanternMesh);
+      skyLanternFlameMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      const skyLanternColors = [0xffbd59, 0xff9e5e, 0xffd27a, 0xff7b89];
+      const skyLanterns = Array.from({ length: SKY_LANTERN_COUNT }, (_, i) => {
+        tmpColor.setHex(skyLanternColors[i % skyLanternColors.length]);
+        skyLanternMesh.setColorAt(i, tmpColor);
+        return { x: randRange(-42, 42), y: randRange(8, 60), z: randRange(-42, 42), spd: randRange(0.95, 1.95), sc: randRange(0.92, 1.38), boost: 0, phase: rand() * Math.PI * 2 };
+      });
+      if (skyLanternMesh.instanceColor) skyLanternMesh.instanceColor.needsUpdate = true;
+      skyLanternMesh.visible = skyLanternFlameMesh.visible = false;
+      scene.add(skyLanternMesh, skyLanternFlameMesh);
 
       // =========================================================================
-      // 10. SKY BACKDROP (CRISP WHITE CLOUDS, SUN, PEARL MOON, STARS & SWALLOWS)
+      // 10. SKY BACKDROP (SOFT AIRY CLOUDS, SUN, PEARL MOON, STARS & SWALLOWS)
       // =========================================================================
       const daySkyGroup = new THREE.Group(); skyBackdropGroup.add(daySkyGroup);
       const springSun = new THREE.Group();
@@ -3180,10 +3196,10 @@
       const springClouds = [];
       function createCloud(ang, rad, y, sc, spd) {
         const g = new THREE.Group();
-        const cm = basicMat(0xffffff, { op: 0.86, toneMapped: false, depthWrite: false });
-        [[0, 0, 0, 2.6], [-2.1, -0.4, 0.2, 1.75], [2.2, -0.35, -0.1, 1.9], [0.6, 1.1, 0, 1.6]].forEach(([cx, cy, cz, cr]) => {
+        const cm = basicMat(0xfffdf6, { op: 0.72, toneMapped: false, depthWrite: false });
+        [[0, 0, 0, 2.7], [-2.5, -0.45, 0.2, 1.85], [2.6, -0.4, -0.1, 2.0], [0.5, 0.85, 0, 1.55]].forEach(([cx, cy, cz, cr]) => {
           const puff = new THREE.Mesh(new THREE.IcosahedronGeometry(cr, 1), cm);
-          puff.scale.set(1.25, 0.72, 0.9); puff.position.set(cx, cy, cz); g.add(puff);
+          puff.scale.set(1.65, 0.50, 1.05); puff.position.set(cx, cy, cz); g.add(puff);
         });
         g.position.set(Math.cos(ang) * rad, y, Math.sin(ang) * rad); g.scale.setScalar(sc); g.lookAt(0, y, 0);
         daySkyGroup.add(g);
@@ -4715,11 +4731,15 @@
         styleEl.textContent = `
           .tet-story-wrap{position:absolute;right:calc(16px + env(safe-area-inset-right));bottom:calc(64px + env(safe-area-inset-bottom));z-index:26;display:flex;flex-direction:column;align-items:flex-end;gap:8px;font-family:"Plus Jakarta Sans",sans-serif;pointer-events:none;opacity:0;transition:opacity .5s ease}
           .tet-story-wrap.show{opacity:1;pointer-events:auto}
-          .tet-story-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,214,120,.38);background:rgba(28,18,22,.6);color:#ffe9a8;font-size:12.5px;font-weight:600;cursor:pointer;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 6px 20px rgba(0,0,0,.22);transition:transform .2s,background .2s}
-          html[data-theme="light"] .tet-story-btn{background:rgba(255,252,244,.8);color:#8a2c17;border-color:rgba(168,85,32,.28)}
-          .tet-story-btn:hover{transform:translateY(-1px)}
-          .tet-story-menu{display:none;flex-direction:column;gap:4px;padding:8px;border-radius:16px;min-width:232px;max-height:52vh;overflow-y:auto;background:rgba(22,16,24,.82);border:1px solid rgba(255,214,120,.28);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 12px 32px rgba(0,0,0,.35)}
-          html[data-theme="light"] .tet-story-menu{background:rgba(255,253,246,.9);border-color:rgba(168,85,32,.24)}
+          .tet-action-row{display:flex;align-items:center;gap:8px}
+          .tet-story-btn,.tet-fortune-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,214,120,.38);background:rgba(28,18,22,.62);color:#ffe9a8;font-size:12.5px;font-weight:600;cursor:pointer;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 6px 20px rgba(0,0,0,.22);transition:transform .2s,background .2s}
+          .tet-fortune-btn{border-color:rgba(255,204,102,.52);background:linear-gradient(135deg,rgba(155,22,26,.86),rgba(110,14,18,.86));color:#fff0bd}
+          html[data-theme="light"] .tet-story-btn{background:rgba(255,252,244,.84);color:#8a2c17;border-color:rgba(168,85,32,.28)}
+          html[data-theme="light"] .tet-fortune-btn{background:linear-gradient(135deg,rgba(205,36,36,.92),rgba(160,22,24,.92));color:#fff4cc;border-color:rgba(255,220,130,.58)}
+          .tet-story-btn:hover,.tet-fortune-btn:hover{transform:translateY(-1px)}
+          .tet-story-btn:active,.tet-fortune-btn:active{transform:scale(.95)}
+          .tet-story-menu{display:none;flex-direction:column;gap:4px;padding:8px;border-radius:16px;min-width:232px;max-height:52vh;overflow-y:auto;background:rgba(22,16,24,.84);border:1px solid rgba(255,214,120,.28);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 12px 32px rgba(0,0,0,.35)}
+          html[data-theme="light"] .tet-story-menu{background:rgba(255,253,246,.92);border-color:rgba(168,85,32,.24)}
           .tet-story-wrap.open .tet-story-menu{display:flex}
           .tet-story-item{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;border:0;background:transparent;color:#f8ebd2;font-size:12.5px;text-align:left;cursor:pointer;transition:background .18s}
           html[data-theme="light"] .tet-story-item{color:#3f2a1d}
@@ -4734,10 +4754,25 @@
           .tet-story-text{flex:1;text-align:center;min-width:0}
           .tet-story-act{padding:5px 11px;border-radius:999px;border:0;background:linear-gradient(135deg,#da251d,#b91c1c);color:#ffe9a8;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;box-shadow:0 3px 12px rgba(218,37,29,.35)}
           .tet-story-act:active{transform:scale(.96)}
+          .tet-fortune-backdrop{position:absolute;inset:0;z-index:35;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(14,6,8,.42);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .32s ease}
+          .tet-fortune-backdrop.show{opacity:1;pointer-events:auto}
+          .tet-fortune-card{position:relative;width:min(360px,90vw);padding:24px 22px 20px;border-radius:22px;background:linear-gradient(160deg,#8f1519 0%,#5f0d13 55%,#44080d 100%);border:2px solid rgba(255,216,112,.72);box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 0 0 5px rgba(255,216,112,.14);color:#fff2cc;text-align:center;font-family:"Plus Jakarta Sans",sans-serif;transform:translateY(16px) scale(.94);transition:transform .38s cubic-bezier(.22,1,.36,1)}
+          .tet-fortune-backdrop.show .tet-fortune-card{transform:translateY(0) scale(1)}
+          @keyframes tetShake{0%,100%{transform:rotate(0)}20%{transform:rotate(-5deg)}40%{transform:rotate(5deg)}60%{transform:rotate(-3.5deg)}80%{transform:rotate(3.5deg)}}
+          .tet-fortune-card.shake{animation:tetShake .42s ease}
+          .tet-fc-close{position:absolute;top:10px;right:12px;width:28px;height:28px;border-radius:999px;border:1px solid rgba(255,216,112,.38);background:rgba(255,216,112,.12);color:#ffe9a8;font-size:16px;line-height:1;cursor:pointer}
+          .tet-fc-badge{display:inline-block;padding:4px 12px;border-radius:999px;border:1px solid rgba(255,216,112,.55);background:rgba(255,216,112,.14);color:#ffe17a;font-size:11px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;margin-bottom:10px}
+          .tet-fc-title{font-family:"Playfair Display",serif;font-size:24px;font-weight:700;color:#ffe69b;margin:0 0 10px;letter-spacing:.2px}
+          .tet-fc-poem{font-size:14px;line-height:1.62;color:#fff7e2;margin:0 0 14px;white-space:pre-line}
+          .tet-fc-meta{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:16px;font-size:11.5px;color:#ffdca2}
+          .tet-fc-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(0,0,0,.22);border:1px solid rgba(255,216,112,.28)}
+          .tet-fc-dot{width:10px;height:10px;border-radius:50%;border:1px solid rgba(255,255,255,.55)}
+          .tet-fc-redraw{padding:8px 18px;border-radius:999px;border:1px solid rgba(255,226,140,.7);background:linear-gradient(135deg,#f5c451,#d89621);color:#420a0d;font-size:12.5px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.28)}
+          .tet-fc-redraw:active{transform:scale(.96)}
           @media (max-width:600px){
             .tet-story-wrap{right:calc(12px + env(safe-area-inset-right));bottom:calc(62px + env(safe-area-inset-bottom))}
-            .tet-story-btn span.lbl{display:none}
-            .tet-story-btn{padding:8px 11px}
+            .tet-story-btn span.lbl,.tet-fortune-btn span.lbl{display:none}
+            .tet-story-btn,.tet-fortune-btn{padding:8px 11px}
             .tet-story-cap{top:calc(54px + env(safe-area-inset-top));font-size:11.5px;padding:6px 10px;gap:6px;flex-wrap:wrap;justify-content:center}
             .tet-story-text{order:-1;flex-basis:100%}
             .tet-story-menu{min-width:204px}
@@ -4745,9 +4780,28 @@
         `;
         document.head.appendChild(styleEl);
 
+        const FORTUNES = [
+          { n: '01', hex: '#ffcf40', num: '68', vi: ['Đại Cát', 'Xuân về hoa nở đầy sân,\nLòng an vạn sự, phúc ân gõ nhà.', 'Vàng mai'], en: ['Grand Fortune', 'Blossoms open wide across the yard,\nPeace crowns every step you take.', 'Mai Gold'], 'zh-CN': ['大吉', '春满庭前花竞放，\n心安万事福临门。', '金黄'] },
+          { n: '02', hex: '#e63946', num: '88', vi: ['Hồng Phát', 'Tài lộc dâng tràn như nước biếc,\nCông danh rực rỡ đón xuân sang.', 'Đỏ son'], en: ['Bright Prosperity', 'Wealth flows gently like a spring river,\nYour path shines bright all year long.', 'Crimson'], 'zh-CN': ['鸿运', '财源滚滚如春水，\n锦绣前程迎新年。', '朱红'] },
+          { n: '03', hex: '#2ec4b6', num: '16', vi: ['An Khang', 'Thân tâm thư thái như mây sớm,\nBình an trọn vẹn bốn mùa xanh.', 'Ngọc bích'], en: ['Serene Health', 'Light as morning clouds across the sky,\nHealth and calm stay through all seasons.', 'Jade'], 'zh-CN': ['安康', '身心舒畅如朝云，\n四季常青永平安。', '碧玉'] },
+          { n: '04', hex: '#ff85a1', num: '27', vi: ['Nhân Duyên', 'Gió xuân khẽ gửi hương đào thắm,\nGặp đúng người thương, ấm cả đời.', 'Hồng đào'], en: ['Sweet Harmony', 'Spring winds carry peach blossom grace,\nWarm hearts meet at just the right time.', 'Peach Pink'], 'zh-CN': ['良缘', '春风轻送桃花香，\n良缘相伴暖岁长。', '桃粉'] },
+          { n: '05', hex: '#ffd166', num: '09', vi: ['Thượng Cát', 'Ý lớn thành hình trong nắng mới,\nTừng bước vững vàng chạm ước mơ.', 'Vàng mật'], en: ['High Luck', 'Bold dreams take shape in sunlit spring,\nSteady steps reach every wish.', 'Honey Gold'], 'zh-CN': ['上吉', '鸿图新展沐春阳，\n步履从容圆美梦。', '蜜金'] },
+          { n: '06', hex: '#52b788', num: '39', vi: ['Bình An', 'Đi xa vẫn có đường về ấm,\nBếp lửa đoàn viên sáng góc trời.', 'Xanh lá'], en: ['Deep Peace', 'Wherever you wander, home stays warm,\nThe hearth of reunion lights the dusk.', 'Leaf Green'], 'zh-CN': ['平安', '远行总有归家路，\n团圆灯火照春宵。', '翠绿'] },
+          { n: '07', hex: '#f4a261', num: '79', vi: ['Tài Lộc', 'Thuyền hoa cập bến chở niềm vui,\nNăm mới đắc lộc, cười rạng rỡ.', 'Cam quýt'], en: ['Abundant Joy', 'Flower boats dock full of golden light,\nFortune smiles on your fresh start.', 'Mandarin'], 'zh-CN': ['招财', '花船满载春光归，\n新春纳福笑颜开。', '橘橙'] },
+          { n: '08', hex: '#b8a9f5', num: '18', vi: ['Minh Trí', 'Đèn sách sáng soi đường rộng mở,\nHọc hành đỗ đạt, trí thông minh.', 'Tím lan'], en: ['Clear Wisdom', 'Lanterns brighten every road ahead,\nClarity and growth crown your craft.', 'Orchid'], 'zh-CN': ['聪慧', '灯火长明前路阔，\n学业有成步步高。', '兰紫'] },
+          { n: '09', hex: '#ff6b6b', num: '66', vi: ['Như Ý', 'Cầu được ước thấy không xa lắm,\nChậm rãi mỉm cười, việc hóa suôn.', 'Đỏ đào'], en: ['As Wished', 'What your heart seeks draws gently near,\nWith calm smiles, every path turns smooth.', 'Coral'], 'zh-CN': ['如意', '心愿不远徐徐至，\n从容一笑万事顺。', '珊瑚红'] },
+          { n: '10', hex: '#ffd670', num: '99', vi: ['Viên Mãn', 'Nhà đủ tiếng cười, mâm đủ quả,\nXuân Đinh Mùi đẹp tựa tranh thêu.', 'Vàng ánh'], en: ['Fullness', 'Laughter fills the room, fruit crowns the tray,\nSpring 2027 glows like silk art.', 'Warm Gold'], 'zh-CN': ['圆满', '笑语满堂果满盘，\n丁未新春似锦画。', '暖金'] },
+          { n: '11', hex: '#64dfdf', num: '22', vi: ['Hanh Thông', 'Gió thuận buồm căng qua sóng nhỏ,\nMọi dự định mới nở hoa vàng.', 'Xanh biển'], en: ['Smooth Sailing', 'Tailwinds carry sails across calm waters,\nEvery new venture blooms in gold.', 'Sky Teal'], 'zh-CN': ['顺遂', '顺风扬帆渡碧波，\n新谋新愿皆开花。', '天青'] },
+          { n: '12', hex: '#ff9ebb', num: '52', vi: ['Hạnh Phúc', 'Giữ lấy bình yên từ điều nhỏ,\nMỗi sáng thức dậy lòng thấy xuân.', 'Hồng sen'], en: ['Quiet Happiness', 'Hold peace inside the smallest moments,\nEach morning wakes with spring inside.', 'Lotus Pink'], 'zh-CN': ['幸福', '小满微安皆是福，\n朝朝醒来心有春。', '荷粉'] }
+        ];
+
         const wrap = document.createElement('div'); wrap.className = 'tet-story-wrap';
         const menu = document.createElement('div'); menu.className = 'tet-story-menu';
+        const actRow = document.createElement('div'); actRow.className = 'tet-action-row';
+        const fBtn = document.createElement('button'); fBtn.className = 'tet-fortune-btn'; fBtn.type = 'button';
         const btn = document.createElement('button'); btn.className = 'tet-story-btn'; btn.type = 'button';
+        actRow.append(fBtn, btn);
+
         const cap = document.createElement('div'); cap.className = 'tet-story-cap';
         const prevBtn = document.createElement('button'); prevBtn.className = 'tet-story-nav'; prevBtn.type = 'button'; prevBtn.textContent = '‹';
         const nextBtn = document.createElement('button'); nextBtn.className = 'tet-story-nav'; nextBtn.type = 'button'; nextBtn.textContent = '›';
@@ -4755,12 +4809,67 @@
         const actBtn = document.createElement('button'); actBtn.className = 'tet-story-act'; actBtn.type = 'button';
         cap.append(prevBtn, textSpan, actBtn, nextBtn);
 
-        let activeIdx = 0, capTimer = null;
+        const fBack = document.createElement('div'); fBack.className = 'tet-fortune-backdrop';
+        const fCard = document.createElement('div'); fCard.className = 'tet-fortune-card';
+        const fClose = document.createElement('button'); fClose.className = 'tet-fc-close'; fClose.type = 'button'; fClose.textContent = '×';
+        const fBadge = document.createElement('div'); fBadge.className = 'tet-fc-badge';
+        const fTitle = document.createElement('h3'); fTitle.className = 'tet-fc-title';
+        const fPoem = document.createElement('p'); fPoem.className = 'tet-fc-poem';
+        const fMeta = document.createElement('div'); fMeta.className = 'tet-fc-meta';
+        const fRedraw = document.createElement('button'); fRedraw.className = 'tet-fc-redraw'; fRedraw.type = 'button';
+        fCard.append(fClose, fBadge, fTitle, fPoem, fMeta, fRedraw);
+        fBack.appendChild(fCard);
+
+        let activeIdx = 0, capTimer = null, fortuneIdx = -1, fortuneTimer = null;
         const buttons = [];
         const labelFor = () => (currentLang === 'en' ? 'Story' : (currentLang === 'zh-CN' ? '故事' : 'Hành trình'));
+        const fLabelFor = () => (currentLang === 'en' ? 'Fortune' : (currentLang === 'zh-CN' ? '灵签' : 'Gieo quẻ'));
+
+        function renderFortune() {
+          if (fortuneIdx < 0) return;
+          const ft = FORTUNES[fortuneIdx];
+          const langArr = ft[currentLang] || ft.vi;
+          const bPre = currentLang === 'en' ? 'SLIP' : (currentLang === 'zh-CN' ? '新春签' : 'QUẺ ĐẦU XUÂN');
+          const numLbl = currentLang === 'en' ? 'Lucky No.' : (currentLang === 'zh-CN' ? '幸运数' : 'Số may mắn');
+          const colLbl = currentLang === 'en' ? 'Lucky Color' : (currentLang === 'zh-CN' ? '幸运色' : 'Màu hợp');
+          fBadge.textContent = `${bPre} #${ft.n} - 2027`;
+          fTitle.textContent = langArr[0];
+          fPoem.textContent = langArr[1];
+          fMeta.innerHTML = `<span class="tet-fc-chip"><span class="tet-fc-dot" style="background:${ft.hex}"></span>${colLbl}: <b>${langArr[2]}</b></span><span class="tet-fc-chip">${numLbl}: <b>${ft.num}</b></span>`;
+          fRedraw.textContent = currentLang === 'en' ? 'Draw another' : (currentLang === 'zh-CN' ? '再抽一签' : 'Gieo quẻ khác');
+        }
+        function drawFortune() {
+          if (sfxOn) { unlockAudio(); sfx('fortune', MAI_X, 6, MAI_Z, 1.0); }
+          let next = Math.floor(rand() * FORTUNES.length);
+          if (next === fortuneIdx) next = (next + 1) % FORTUNES.length;
+          fortuneIdx = next;
+          renderFortune();
+          wrap.classList.remove('open');
+          fBack.classList.add('show');
+          fCard.classList.remove('shake'); void fCard.offsetWidth; fCard.classList.add('shake');
+          sparks.material.color.setHex(0xffd24c);
+          for (let i = 0; i < 240; i += 3) {
+            sparkPos[i] = MAI_X; sparkPos[i + 1] = 8.5; sparkPos[i + 2] = MAI_Z;
+            sparkVel[i] = randRange(-5.5, 5.5); sparkVel[i + 1] = randRange(2, 9); sparkVel[i + 2] = randRange(-5.5, 5.5);
+          }
+          ring.position.set(MAI_X, 0.45, MAI_Z); fxAge = 0; sparks.visible = true;
+          if (isDarkMode) {
+            for (let i = 0; i < Math.min(4, SKY_LANTERN_COUNT); i++) {
+              const sl = skyLanterns[Math.floor(rand() * SKY_LANTERN_COUNT)];
+              sl.x = randRange(-18, 18); sl.z = randRange(-16, 12); sl.y = randRange(6, 12); sl.boost = 1.4;
+            }
+          }
+          clearTimeout(fortuneTimer);
+          fortuneTimer = trackTimeout(() => fBack.classList.remove('show'), 14000);
+        }
+        function closeFortune() {
+          clearTimeout(fortuneTimer);
+          fBack.classList.remove('show');
+        }
 
         function refreshLang() {
           btn.innerHTML = `<span>📖</span><span class="lbl">${labelFor()} · ${activeIdx + 1}/8</span>`;
+          fBtn.innerHTML = `<span>🧧</span><span class="lbl">${fLabelFor()}</span>`;
           STORY_CHAPTERS.forEach((ch, idx) => {
             const pair = ch[currentLang] || ch.vi;
             buttons[idx].innerHTML = `<span>${ch.icon}</span><span>${idx + 1}. ${pair[0]}</span>`;
@@ -4770,6 +4879,7 @@
           const pair = cur[currentLang] || cur.vi;
           textSpan.textContent = `${cur.icon} ${pair[0]} - ${pair[1]}`;
           actBtn.textContent = cur.act[currentLang] || cur.act.vi;
+          renderFortune();
         }
 
         function performChapterAction(idx) {
@@ -4857,16 +4967,32 @@
           capTimer = trackTimeout(() => cap.classList.remove('show'), 9500);
         });
         btn.addEventListener('click', (e) => { e.stopPropagation(); wrap.classList.toggle('open'); });
-        wrap.appendChild(menu); wrap.appendChild(btn);
-        container.appendChild(wrap); container.appendChild(cap);
+        fBtn.addEventListener('click', (e) => { e.stopPropagation(); drawFortune(); });
+        fRedraw.addEventListener('click', (e) => { e.stopPropagation(); drawFortune(); });
+        fClose.addEventListener('click', (e) => { e.stopPropagation(); closeFortune(); });
+        fBack.addEventListener('click', (e) => { if (e.target === fBack) closeFortune(); });
+        fCard.addEventListener('click', (e) => e.stopPropagation());
+
+        addTrackedListener(document, 'click', (e) => {
+          if (wrap.classList.contains('open') && !wrap.contains(e.target)) wrap.classList.remove('open');
+        });
+        addTrackedListener(window, 'keydown', (e) => {
+          if (e.key === 'Escape' && fBack.classList.contains('show')) { closeFortune(); return; }
+          if (!wrap.classList.contains('show') || fBack.classList.contains('show')) return;
+          if (e.key === 'ArrowRight') goChapter(activeIdx + 1, true);
+          else if (e.key === 'ArrowLeft') goChapter(activeIdx - 1, true);
+        });
+
+        wrap.appendChild(menu); wrap.appendChild(actRow);
+        container.appendChild(wrap); container.appendChild(cap); container.appendChild(fBack);
         refreshLang();
 
-        zoneD.setStoryVisible = (v) => wrap.classList.toggle('show', !!v);
+        zoneD.setStoryVisible = (v) => { wrap.classList.toggle('show', !!v); if (!v) closeFortune(); };
         zoneD.updateStoryLang = refreshLang;
         zoneD.setChapter = goChapter;
         zoneD.storyDispose = () => {
-          clearTimeout(capTimer);
-          try { styleEl.remove(); wrap.remove(); cap.remove(); } catch (_) {}
+          clearTimeout(capTimer); clearTimeout(fortuneTimer);
+          try { styleEl.remove(); wrap.remove(); cap.remove(); fBack.remove(); } catch (_) {}
         };
       }
 
@@ -5126,7 +5252,7 @@
           daySkyGroup.visible = false; nightSkyGroup.visible = true;
           lotusMesh.visible = lotusFlameMesh.visible = isBuilding && buildTime >= 10.2;
           fairyMesh.visible = isBuilding && buildTime >= 8.0;
-          skyLanternMesh.visible = isBuilding && buildTime >= 10.5;
+          skyLanternMesh.visible = skyLanternFlameMesh.visible = isBuilding && buildTime >= 10.5;
           for (let i = 0; i < swallows.length; i++) swallows[i].group.visible = false;
         } else {
           hemiLight.color.setHex(0xdff0ff); hemiLight.groundColor.setHex(0x6f8e56); hemiLight.intensity = 0.96;
@@ -5135,7 +5261,7 @@
           daySkyGroup.visible = true; nightSkyGroup.visible = false;
           lotusMesh.visible = lotusFlameMesh.visible = false;
           fairyMesh.visible = false;
-          skyLanternMesh.visible = false;
+          skyLanternMesh.visible = skyLanternFlameMesh.visible = false;
           for (let i = 0; i < childSparklers.length; i++) { childSparklers[i].glow.visible = childSparklers[i].core.visible = false; }
           for (let i = 0; i < swallows.length; i++) swallows[i].group.visible = true;
           if (!tributeShow.active) {
@@ -5433,7 +5559,7 @@
         'zh-CN': ['炉火常暖，四季安康。', '春风得意，万事顺遂。', '回家就是过年。', '一枝春花，万千祝福。', '前路顺遂，心中常乐。', '春回大地，阖家团圆。', '新春纳福，岁岁平安。', '无论身在何处，都能回家过年。', '长辈安康，儿孙喜乐。', '花开富贵，福满门庭。']
       };
       const toast = document.createElement('div');
-      toast.style.cssText = 'position:absolute;left:50%;top:18%;transform:translateX(-50%);max-width:82%;padding:10px 20px;border-radius:999px;background:rgba(120,20,20,.58);backdrop-filter:blur(10px);color:#ffe9a8;text-align:center;pointer-events:none;opacity:0;transition:opacity .5s;z-index:20;font-family:"Plus Jakarta Sans",sans-serif;font-size:14px;border:1px solid rgba(255,214,120,.32)';
+      toast.style.cssText = 'position:absolute;left:50%;top:calc(138px + env(safe-area-inset-top));transform:translateX(-50%);max-width:86%;padding:9px 18px;border-radius:999px;background:rgba(120,20,20,.68);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#ffe9a8;text-align:center;pointer-events:none;opacity:0;transition:opacity .45s ease;z-index:25;font-family:"Plus Jakarta Sans",sans-serif;font-size:13.5px;border:1px solid rgba(255,214,120,.36);box-shadow:0 10px 28px rgba(0,0,0,.28)';
       container.appendChild(toast);
 
       const spots = [
@@ -5748,6 +5874,27 @@
         if (!sfxOn || !ac || ac.state !== 'running' || isPageHidden) return;
         const pan = clamp(proj.set(x, y, z).project(camera).x, -0.86, 0.86);
         const now = ac.currentTime;
+        if (kind === 'fortune') {
+          // 3 quick wooden bamboo tube clacks + warm golden auspicious chord (D5 F#5 A5 D6)
+          [0, 0.11, 0.21].forEach((dtOff, idx) => {
+            const osc = ac.createOscillator(), flt = ac.createBiquadFilter();
+            osc.type = 'triangle';
+            const f0 = 310 + idx * 42;
+            osc.frequency.setValueAtTime(f0, now + dtOff);
+            osc.frequency.exponentialRampToValueAtTime(140, now + dtOff + 0.055);
+            flt.type = 'bandpass'; flt.frequency.value = 680 + idx * 120; flt.Q.value = 1.8;
+            osc.connect(flt);
+            routeNode(flt, pan, 0.16 * power, now + dtOff, 0.075, osc, false);
+          });
+          [587.3, 740.0, 880.0, 1174.6].forEach((freq, idx) => {
+            const st = now + 0.32 + idx * 0.08;
+            const osc = ac.createOscillator();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, st);
+            routeNode(osc, pan, (0.095 - idx * 0.012) * power, st, 1.45, osc, true);
+          });
+          return;
+        }
         if (kind === 'bell') {
           const partials = [
             [146.8, 0.22, 5.0], [293.6, 0.14, 3.9], [440.0, 0.08, 3.1],
@@ -6885,7 +7032,7 @@
         storyCam.active = false; storyCam.holdChapter = false;
         if (zoneD.setStoryVisible) zoneD.setStoryVisible(false);
         if (zoneD.countryFireflyMesh) zoneD.countryFireflyMesh.visible = false;
-        lotusMesh.visible = lotusFlameMesh.visible = false; fairyMesh.visible = false; skyLanternMesh.visible = false;
+        lotusMesh.visible = lotusFlameMesh.visible = false; fairyMesh.visible = false; skyLanternMesh.visible = skyLanternFlameMesh.visible = false;
         for (let i = 0; i < childSparklers.length; i++) { childSparklers[i].glow.visible = childSparklers[i].core.visible = false; }
         coreGroup.visible = true; coreGroup.scale.setScalar(1); coreGroup.position.y = 14.0;
         skyBeam.visible = false; beamMat.opacity = 0;
@@ -7379,15 +7526,28 @@
             tmpDummy.updateMatrix(); lotusFlameMesh.setMatrixAt(i, tmpDummy.matrix);
           }
           lotusMesh.instanceMatrix.needsUpdate = true; lotusFlameMesh.instanceMatrix.needsUpdate = true;
-          skyLanternMesh.visible = true;
+          skyLanternMesh.visible = skyLanternFlameMesh.visible = true;
           for (let i = 0; i < SKY_LANTERN_COUNT; i++) {
-            const sl = skyLanterns[i]; sl.y += sl.spd * dt; if (sl.y > 58) sl.y = 6;
-            tmpDummy.position.set(sl.x + Math.sin(time * 0.65 + sl.phase) * 1.8, sl.y, sl.z + Math.cos(time * 0.55 + sl.phase) * 1.4);
-            tmpDummy.rotation.set(0, sl.phase, Math.sin(time + sl.phase) * 0.08); tmpDummy.scale.setScalar(0.95);
+            const sl = skyLanterns[i];
+            sl.y += (sl.spd + (sl.boost || 0) * 1.4) * dt;
+            if (sl.boost) sl.boost = Math.max(0, sl.boost - dt * 0.25);
+            if (sl.y > 68) sl.y = 4 + rand() * 4;
+            const lx = sl.x + Math.sin(time * 0.65 + sl.phase) * 1.8;
+            const lz = sl.z + Math.cos(time * 0.55 + sl.phase) * 1.4;
+            const sw = Math.sin(time * 1.1 + sl.phase) * 0.08;
+            tmpDummy.position.set(lx, sl.y, lz);
+            tmpDummy.rotation.set(0, sl.phase, sw);
+            tmpDummy.scale.setScalar(sl.sc || 1.05);
             tmpDummy.updateMatrix(); skyLanternMesh.setMatrixAt(i, tmpDummy.matrix);
+            const flk = 0.85 + Math.sin(time * 12.0 + sl.phase * 2.3) * 0.25;
+            tmpDummy.position.set(lx, sl.y - 0.14 * (sl.sc || 1.05), lz);
+            tmpDummy.rotation.set(0, time * 0.8, 0);
+            tmpDummy.scale.set(0.85, flk * 1.15, 0.85);
+            tmpDummy.updateMatrix(); skyLanternFlameMesh.setMatrixAt(i, tmpDummy.matrix);
           }
           skyLanternMesh.instanceMatrix.needsUpdate = true;
-        } else { lotusMesh.visible = lotusFlameMesh.visible = false; skyLanternMesh.visible = false; }
+          skyLanternFlameMesh.instanceMatrix.needsUpdate = true;
+        } else { lotusMesh.visible = lotusFlameMesh.visible = false; skyLanternMesh.visible = skyLanternFlameMesh.visible = false; }
         // Gently soften moon halo when sky text shows so fireworks & letters pop cleanly
         if (tetMoonHalo) tetMoonHalo.material.opacity += (((openingShow.active || tributeShow.active) ? 0.14 : 0.26) - tetMoonHalo.material.opacity) * Math.min(1, dt * 2.0);
 
@@ -7460,6 +7620,10 @@
         triggerCelebration() {
           if (disposed) return;
           if (isDarkMode) {
+            for (let i = 0; i < Math.min(8, SKY_LANTERN_COUNT); i++) {
+              const sl = skyLanterns[Math.floor(rand() * SKY_LANTERN_COUNT)];
+              sl.x = randRange(-26, 26); sl.z = randRange(-22, 18); sl.y = randRange(5, 11); sl.boost = 1.6;
+            }
             launchHeroMegaChain(randRange(-14, 14), randRange(50, 58), -14, null, false);
           } else {
             triggerCelebrationBurst();

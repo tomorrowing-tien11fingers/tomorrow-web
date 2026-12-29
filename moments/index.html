@@ -1660,6 +1660,7 @@
 
       let volOpen = false;
       let volHoverTimer = null;
+      let lastVolOpenAt = 0;
       let isAudioPlaying = false;
       let lastNonZeroVol = userVol > 0.02 ? userVol : 0.75;
 
@@ -1676,6 +1677,7 @@
       }
       function openVolPopover() {
         if (audioWrap.classList.contains('is-hidden')) return;
+        if (!volOpen) lastVolOpenAt = performance.now();
         volOpen = true;
         volPopover.classList.add('open');
         volCaret.setAttribute('aria-expanded', 'true');
@@ -1711,7 +1713,8 @@
       });
       volCaret.addEventListener('click', (e) => {
         e.stopPropagation();
-        if (volOpen) closeVolPopover(); else openVolPopover();
+        if (volOpen && performance.now() - lastVolOpenAt > 380) closeVolPopover();
+        else openVolPopover();
       });
       volPopover.addEventListener('click', (e) => e.stopPropagation());
       volRange.addEventListener('input', (e) => {
