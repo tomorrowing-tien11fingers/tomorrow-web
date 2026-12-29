@@ -523,8 +523,116 @@
       transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
-    #audioBtn .note-slash { transition: opacity 0.25s ease; }
-    #audioBtn.playing .note-slash { opacity: 0; }
+    .audio-wrap { position: relative; display: flex; flex-direction: column; align-items: center; }
+    .audio-wrap.is-hidden { display: none !important; }
+    #audioBtn .vol-wave-1, #audioBtn .vol-wave-2, #audioBtn .vol-slash { transition: opacity 0.22s ease; }
+    #audioBtn[data-vol-state="mute"] .vol-wave-1,
+    #audioBtn[data-vol-state="mute"] .vol-wave-2 { opacity: 0; }
+    #audioBtn[data-vol-state="mute"] .vol-slash { opacity: 1; }
+    #audioBtn[data-vol-state="low"] .vol-wave-1 { opacity: 1; }
+    #audioBtn[data-vol-state="low"] .vol-wave-2,
+    #audioBtn[data-vol-state="low"] .vol-slash { opacity: 0; }
+    #audioBtn[data-vol-state="high"] .vol-wave-1,
+    #audioBtn[data-vol-state="high"] .vol-wave-2 { opacity: 1; }
+    #audioBtn[data-vol-state="high"] .vol-slash { opacity: 0; }
+
+    .vol-caret {
+      position: absolute;
+      left: 50%;
+      bottom: -9px;
+      transform: translateX(-50%);
+      width: 22px;
+      height: 11px;
+      padding: 0;
+      border-radius: 999px;
+      border: 1px solid var(--popover-border);
+      background: var(--popover-bg);
+      color: var(--btn-color);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0.78;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 4;
+    }
+    .vol-caret::after { content: ''; position: absolute; inset: -6px -8px -8px -8px; }
+    .vol-caret:hover { opacity: 1; }
+    .vol-caret svg { width: 8px; height: 6px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.22s ease; }
+    .vol-caret[aria-expanded="true"] svg { transform: rotate(180deg); }
+
+    .vol-popover {
+      position: absolute;
+      top: calc(100% + 14px);
+      left: 50%;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      width: min(184px, calc(100vw - 24px));
+      box-sizing: border-box;
+      padding: 10px 13px;
+      border-radius: 999px;
+      background: var(--popover-bg);
+      backdrop-filter: blur(22px) saturate(145%);
+      -webkit-backdrop-filter: blur(22px) saturate(145%);
+      border: 1px solid var(--popover-border);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.28);
+      color: var(--btn-color);
+      opacity: 0;
+      transform: translateX(-50%) translateY(-6px) scale(0.95);
+      transform-origin: top center;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 30;
+    }
+    .vol-popover.open {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+      pointer-events: auto;
+    }
+    .vol-range {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1 1 auto;
+      min-width: 0;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+      background: linear-gradient(90deg, rgba(245, 190, 88, 0.95) 0%, rgba(245, 190, 88, 0.95) var(--vol-pct, 75%), rgba(128, 128, 128, 0.32) var(--vol-pct, 75%), rgba(128, 128, 128, 0.32) 100%);
+    }
+    .vol-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #fff8e6;
+      border: 2px solid #d9822b;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.32);
+      cursor: pointer;
+    }
+    .vol-range::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #fff8e6;
+      border: 2px solid #d9822b;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.32);
+      cursor: pointer;
+    }
+    .vol-val {
+      flex: 0 0 auto;
+      min-width: 34px;
+      text-align: right;
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      opacity: 0.9;
+    }
     [data-theme="dark"] #themeBtn svg { transform: rotate(360deg); }
 
     .switcher-wrap { position: relative; }
@@ -751,14 +859,24 @@
 
     <!-- Top-right Minimal Controls + Moment Switcher -->
     <div class="corner-controls">
-      <button id="audioBtn" class="icon-btn is-hidden" type="button" aria-label="Bật / Tắt nhạc" title="Bật / Tắt nhạc">
-        <svg viewBox="0 0 24 24">
-          <path d="M9 18V5l12-2v13"></path>
-          <circle cx="6" cy="18" r="3"></circle>
-          <circle cx="18" cy="16" r="3"></circle>
-          <line class="note-slash" x1="3" y1="3" x2="21" y2="21"></line>
-        </svg>
-      </button>
+      <div class="audio-wrap is-hidden" id="audioWrap">
+        <button id="audioBtn" class="icon-btn" type="button" data-vol-state="mute" aria-label="Bật / Tắt nhạc" title="Bật / Tắt nhạc">
+          <svg viewBox="0 0 24 24">
+            <path d="M11 5L6 9H3v6h3l5 4V5z"></path>
+            <path class="vol-wave-1" d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path class="vol-wave-2" d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            <line class="vol-slash" x1="22" y1="9" x2="16" y2="15"></line>
+            <line class="vol-slash" x1="16" y1="9" x2="22" y2="15"></line>
+          </svg>
+        </button>
+        <button id="volCaret" class="vol-caret" type="button" aria-label="Âm lượng" aria-expanded="false">
+          <svg viewBox="0 0 16 10"><path d="M3 2.5L8 7.5L13 2.5"></path></svg>
+        </button>
+        <div id="volPopover" class="vol-popover" role="group" aria-label="Âm lượng">
+          <input id="volRange" class="vol-range" type="range" min="0" max="100" step="1" value="75" aria-label="Âm lượng" />
+          <span id="volVal" class="vol-val">75%</span>
+        </div>
+      </div>
       <button id="fireworkBtn" class="icon-btn" type="button" aria-label="Pháo hoa" title="Pháo hoa">
         <svg viewBox="0 0 24 24">
           <path d="M12 2v4"></path>
@@ -825,9 +943,8 @@
       // or leave as null to use the auto-upcoming event scheduler.
       const PINNED_SCENE = null;
 
-      // Plug in your GitHub .mp3 link here when ready for Tet 2027 music.
-      // When empty, the audio button hides gracefully with zero console errors.
-      const TET_MUSIC_URL = '';
+      // Tet 2027 music from GitHub repo (raw.githubusercontent.com serves >20MB files with CORS + Range streaming).
+      const TET_MUSIC_URL = 'https://raw.githubusercontent.com/tomorrowing-tien11fingers/tet-music/main/tet-2027.mp3';
 
       window.TOMORROW_MOMENTS_SCENES = window.TOMORROW_MOMENTS_SCENES || {};
 
@@ -1148,7 +1265,12 @@
       const introSub = document.getElementById('introSub');
       const brandPill = document.getElementById('brandPill');
       const brandHolidayLabel = document.getElementById('brandHolidayLabel');
+      const audioWrap = document.getElementById('audioWrap');
       const audioBtn = document.getElementById('audioBtn');
+      const volCaret = document.getElementById('volCaret');
+      const volPopover = document.getElementById('volPopover');
+      const volRange = document.getElementById('volRange');
+      const volVal = document.getElementById('volVal');
       const fireworkBtn = document.getElementById('fireworkBtn');
       const globeBtn = document.getElementById('globeBtn');
       const snowBtn = document.getElementById('snowBtn');
@@ -1164,6 +1286,11 @@
       const welcomeTitle = document.getElementById('welcomeTitle');
       const welcomeCountdown = document.getElementById('welcomeCountdown');
       const bgMusic = document.getElementById('bgMusic');
+      let userVol = 0.75;
+      try {
+        const savedVol = Number(localStorage.getItem('tomorrow-moments-vol'));
+        if (Number.isFinite(savedVol) && savedVol >= 0 && savedVol <= 1) userVol = savedVol;
+      } catch (_) {}
 
       if (window.self !== window.top) document.documentElement.classList.add('is-embedded');
 
@@ -1248,13 +1375,20 @@
           }
           bgMusic.preload = 'auto';
           bgMusic.load();
+          audioWrap.classList.remove('is-hidden');
           audioBtn.classList.remove('is-hidden');
           audioBtn.disabled = false;
+          isAudioPlaying = false;
           audioBtn.classList.remove('playing');
+          audioBtn.setAttribute('data-vol-state', 'mute');
         } else {
+          audioWrap.classList.add('is-hidden');
           audioBtn.classList.add('is-hidden');
           audioBtn.disabled = true;
+          isAudioPlaying = false;
           audioBtn.classList.remove('playing');
+          audioBtn.setAttribute('data-vol-state', 'mute');
+          volPopover.classList.remove('open');
         }
       }
 
@@ -1314,6 +1448,8 @@
         setTip(replayBtn, t.replayTitle);
         setTip(themeBtn, t.themeTitle);
         setTip(switcherBtn, hubT.switcherTitle);
+        const volLabel = currentLang === 'en' ? 'Volume' : (currentLang === 'zh-CN' ? '音量' : 'Âm lượng');
+        [volCaret, volPopover, volRange].forEach((el) => { if (el) el.setAttribute('aria-label', volLabel); });
 
         loadingPill.textContent = hubT.loading;
         hintPill.textContent = isDarkMode ? t.hintNight : t.hintDay;
@@ -1407,7 +1543,12 @@
           hintPill.classList.add('fade-out');
         }
         if (typeof patch.audioPlaying === 'boolean') {
-          audioBtn.classList.toggle('playing', patch.audioPlaying);
+          isAudioPlaying = patch.audioPlaying;
+          updateVolUI();
+        }
+        if (typeof patch.userVolume === 'number') {
+          userVol = Math.max(0, Math.min(1, patch.userVolume));
+          updateVolUI();
         }
         if (typeof patch.globeEnabled === 'boolean') {
           globeBtn.classList.toggle('playing', patch.globeEnabled);
@@ -1495,6 +1636,7 @@
           isTablet,
           isEmbedded: window.self !== window.top,
           musicUrl: def.musicUrl || '',
+          initialVolume: userVol,
           onUI: handleSceneUI
         });
 
@@ -1516,8 +1658,84 @@
       startBtn.addEventListener('click', (e) => { e.stopPropagation(); triggerStart(true); });
       quietBtn.addEventListener('click', (e) => { e.stopPropagation(); triggerStart(false); });
 
+      let volOpen = false;
+      let volHoverTimer = null;
+      let isAudioPlaying = false;
+      let lastNonZeroVol = userVol > 0.02 ? userVol : 0.75;
+
+      function updateVolUI() {
+        const pct = Math.round(userVol * 100);
+        if (volRange) {
+          volRange.value = String(pct);
+          volRange.style.setProperty('--vol-pct', pct + '%');
+        }
+        if (volVal) volVal.textContent = pct + '%';
+        const state = (!isAudioPlaying || userVol <= 0.005) ? 'mute' : (userVol < 0.55 ? 'low' : 'high');
+        audioBtn.setAttribute('data-vol-state', state);
+        audioBtn.classList.toggle('playing', isAudioPlaying && userVol > 0.005);
+      }
+      function openVolPopover() {
+        if (audioWrap.classList.contains('is-hidden')) return;
+        volOpen = true;
+        volPopover.classList.add('open');
+        volCaret.setAttribute('aria-expanded', 'true');
+        closeSwitcher();
+      }
+      function closeVolPopover() {
+        volOpen = false;
+        volPopover.classList.remove('open');
+        volCaret.setAttribute('aria-expanded', 'false');
+      }
+      function applyUserVolume(v, resumeIfPaused = false) {
+        userVol = Math.max(0, Math.min(1, v));
+        if (userVol > 0.02) lastNonZeroVol = userVol;
+        try { localStorage.setItem('tomorrow-moments-vol', String(userVol.toFixed(2))); } catch (_) {}
+        if (activeSceneApi && typeof activeSceneApi.setUserVolume === 'function') {
+          activeSceneApi.setUserVolume(userVol, resumeIfPaused);
+        } else {
+          try { bgMusic.volume = userVol; } catch (_) {}
+        }
+        updateVolUI();
+      }
+      updateVolUI();
+
+      audioWrap.addEventListener('pointerenter', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        clearTimeout(volHoverTimer);
+        openVolPopover();
+      });
+      audioWrap.addEventListener('pointerleave', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        clearTimeout(volHoverTimer);
+        volHoverTimer = setTimeout(closeVolPopover, 260);
+      });
+      volCaret.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (volOpen) closeVolPopover(); else openVolPopover();
+      });
+      volPopover.addEventListener('click', (e) => e.stopPropagation());
+      volRange.addEventListener('input', (e) => {
+        const val = Number(e.target.value) / 100;
+        applyUserVolume(val, val > 0.01 && hasStarted);
+      });
+
+      let audioPressTimer = null;
+      let audioLongPressed = false;
+      audioBtn.addEventListener('pointerdown', (e) => {
+        audioLongPressed = false;
+        if (e.pointerType !== 'mouse') {
+          clearTimeout(audioPressTimer);
+          audioPressTimer = setTimeout(() => { audioLongPressed = true; openVolPopover(); }, 340);
+        }
+      });
+      audioBtn.addEventListener('pointerup', () => clearTimeout(audioPressTimer));
+      audioBtn.addEventListener('pointercancel', () => clearTimeout(audioPressTimer));
       audioBtn.addEventListener('click', (e) => {
         e.stopPropagation();
+        if (audioLongPressed) { audioLongPressed = false; return; }
+        if (!isAudioPlaying && userVol <= 0.01) {
+          applyUserVolume(lastNonZeroVol, false);
+        }
         if (activeSceneApi && typeof activeSceneApi.toggleAudio === 'function') {
           activeSceneApi.toggleAudio();
         }
@@ -1563,6 +1781,7 @@
 
       switcherBtn.addEventListener('click', (e) => {
         e.stopPropagation();
+        closeVolPopover();
         if (switcherOpen) closeSwitcher();
         else openSwitcher();
       });
@@ -1571,12 +1790,16 @@
         if (switcherOpen && !switcherPopover.contains(e.target) && e.target !== switcherBtn) {
           closeSwitcher();
         }
+        if (volOpen && !audioWrap.contains(e.target)) {
+          closeVolPopover();
+        }
       });
 
       // Silent Enter & Spacebar start shortcut (no UI hint shown)
       window.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && switcherOpen) {
-          closeSwitcher();
+        if (e.key === 'Escape') {
+          if (switcherOpen) closeSwitcher();
+          if (volOpen) closeVolPopover();
           return;
         }
         if (!hasStarted && (e.key === 'Enter' || e.code === 'Space' || e.key === ' ')) {

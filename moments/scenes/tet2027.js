@@ -104,6 +104,7 @@
       const HOUSE_X = -1.0, HOUSE_Z = -17.6;
       const POND_X = 9.8, POND_Z = -13.2;
       const FLAG_X = 20.4, FLAG_Z = -11.4;
+      const GOAT_X = 8.4, GOAT_Z = -4.2;
       const LION_X = 3.8, LION_Z = 7.6;
       const DRUM_X = 0.2, DRUM_Z = 8.4;
       const GATE_X = -7.2, GATE_Z = 13.6;
@@ -141,62 +142,104 @@
       const STEAM_COUNT = isMobile ? 12 : 18;
       const EMBER_COUNT = isMobile ? 14 : 22;
       // Dedicated pools for cinema-grade fireworks (never overwrite text!)
-      const TEXT_SKY_N = isMobile ? 2600 : (isTablet ? 3400 : 4400);
-      const SHAPE_SKY_N = isMobile ? 1800 : (isTablet ? 2400 : 3200);
-      const SHELL_MAX = isMobile ? 900 : (isTablet ? 1300 : 1800);
-      const TRAIL_SEGS = 6;
+      const TEXT_SKY_N = isMobile ? 2800 : (isTablet ? 3600 : 4800);
+      const SHAPE_SKY_N = isMobile ? 2200 : (isTablet ? 3000 : 4000);
+      const SHELL_MAX = isMobile ? 1200 : (isTablet ? 1800 : 2600);
+      const TRAIL_SEGS = isMobile ? 5 : 9;
 
       const BUILD_DONE_AT = 13.6;
-      const BUILD_SPEED_SCALE = 0.86;
+      const BUILD_SPEED_SCALE = 0.78;
       const FINALE_DURATION = 10.0;
 
       // =========================================================================
-      // 2. OPTIONAL AUDIO HOOK (Hidden cleanly when TET_MUSIC_URL is empty)
+      // 2. SMART AUDIO ENGINE (Fade-In/Out + Slider + Grand-Show Ducking + iOS GainNode)
       // =========================================================================
       let isMusicPlaying = false;
+      let isMusicFadingOut = false;
       let userMuted = false;
-      let fadeTimer = null;
       let musicPlayToken = 0;
+      let userVol = (typeof ctx.initialVolume === 'number' && Number.isFinite(ctx.initialVolume)) ? clamp(ctx.initialVolume, 0, 1) : 0.75;
+      let musicFade = 0.0;
+      let targetMusicFade = 0.0;
+      let duckFactor = 1.0;
 
-      function fadeVolume(toVol, durationMs, onDone) {
-        if (fadeTimer) { clearInterval(fadeTimer); activeIntervals.delete(fadeTimer); fadeTimer = null; }
-        const startVol = bgMusic.volume;
-        const steps = Math.max(1, Math.round(durationMs / 40));
-        let step = 0;
-        fadeTimer = trackInterval(() => {
-          step++;
-          bgMusic.volume = clamp(startVol + (toVol - startVol) * (step / steps), 0, 1);
-          if (step >= steps) {
-            clearInterval(fadeTimer);
-            activeIntervals.delete(fadeTimer);
-            fadeTimer = null;
-            if (onDone) onDone();
+      function applyMusicGain() {
+        const eff = clamp(userVol * duckFactor * musicFade, 0, 1);
+        try {
+          if (bgMusic && bgMusic.__tmBridge && bgMusic.__tmBridge.mg) {
+            bgMusic.volume = 1.0;
+            bgMusic.__tmBridge.mg.gain.value = eff;
+          } else if (bgMusic) {
+            bgMusic.volume = eff;
           }
-        }, 40);
+        } catch (_) {}
+      }
+      function updateMusicEnvelope(dt) {
+        if (!hasMusic) return;
+        const isGrandBarrage = (openingShow.active && isDarkMode) || tributeShow.active || megaChainTimer > 0;
+        const targetDuck = isGrandBarrage ? 0.26 : 1.0;
+        const duckRate = targetDuck < duckFactor ? 1.85 : 0.72;
+        duckFactor += (targetDuck - duckFactor) * Math.min(1, dt * duckRate);
+
+        if (isMusicPlaying) {
+          const fadeRate = targetMusicFade > musicFade ? 0.72 : 1.48;
+          musicFade += (targetMusicFade - musicFade) * Math.min(1, dt * fadeRate);
+          if (isMusicFadingOut && musicFade <= 0.015) {
+            musicFade = 0;
+            targetMusicFade = 0;
+            isMusicFadingOut = false;
+            isMusicPlaying = false;
+            applyMusicGain();
+            try { bgMusic.pause(); } catch (_) {}
+            uiPatch({ audioPlaying: false });
+            return;
+          }
+          if (!isMusicFadingOut && Math.abs(targetMusicFade - musicFade) < 0.005) musicFade = targetMusicFade;
+          applyMusicGain();
+        }
       }
       function startMusic() {
-        if (!hasMusic || isMusicPlaying || userMuted || disposed) return;
+        if (!hasMusic || userMuted || disposed) return;
+        if (ac && ac.state === 'suspended') { try { ac.resume().catch(() => {}); } catch (_) {} }
+        if (isMusicPlaying) {
+          isMusicFadingOut = false;
+          targetMusicFade = 1.0;
+          uiPatch({ audioPlaying: true });
+          return;
+        }
         const tok = ++musicPlayToken;
-        bgMusic.volume = 0.01;
+        musicFade = 0.0;
+        targetMusicFade = 1.0;
+        isMusicFadingOut = false;
+        applyMusicGain();
         const p = bgMusic.play();
         if (p && typeof p.then === 'function') {
           p.then(() => {
-            if (disposed || tok !== musicPlayToken) { try { bgMusic.pause(); } catch (_) {} return; }
+            if (disposed || tok !== musicPlayToken || userMuted) {
+              try { bgMusic.pause(); } catch (_) {}
+              return;
+            }
             isMusicPlaying = true;
+            isMusicFadingOut = false;
+            targetMusicFade = 1.0;
             uiPatch({ audioPlaying: true });
-            fadeVolume(0.75, 1100);
+            applyMusicGain();
           }).catch(() => {});
         }
       }
       function stopMusic() {
         if (!hasMusic) return;
         musicPlayToken++;
-        if (!isMusicPlaying) return;
-        fadeVolume(0, 420, () => {
-          try { bgMusic.pause(); } catch (_) {}
-          isMusicPlaying = false;
+        if (!isMusicPlaying) {
+          isMusicFadingOut = false;
+          targetMusicFade = 0;
+          musicFade = 0;
           uiPatch({ audioPlaying: false });
-        });
+          return;
+        }
+        isMusicFadingOut = true;
+        targetMusicFade = 0.0;
+        uiPatch({ audioPlaying: false });
       }
 
       // =========================================================================
@@ -1390,7 +1433,7 @@
       }));
       embMesh.instanceMatrix.needsUpdate = true;
       terrainGroup.add(embMesh);
-      registerInstAsm(embMesh, embItems);
+      gpuBloom(embMesh, embItems);
 
       // Sculpted Mossy Granite Boulders framing both waterfall spillways so water pours over real cliffs!
       const rockMat = stdMat(0x71685d, 0.94);
@@ -1516,7 +1559,7 @@
         shootItems.push({ x: MAI_X + anchor.x + Math.cos(a) * rr, y: 0.14 + anchor.y + randRange(-0.5, 1.3), z: MAI_Z + anchor.z + Math.sin(a) * rr, rx: randRange(-0.5, 0.5), ry: rand() * 6, rz: randRange(-0.7, 0.7), sx: 1, sy: randRange(0.8, 1.3), sz: 1, delay: 6.5 + rand() * 2.2, dur: 0.65, settled: false });
       }
       islandRoot.add(shootMesh);
-      registerInstAsm(shootMesh, shootItems);
+      gpuBloom(shootMesh, shootItems);
 
       const liXiCount = 26;
       const liXiMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(0.3, 0.52, 0.05), basicMat(0xda251d, { toneMapped: false }), liXiCount);
@@ -1531,8 +1574,8 @@
         tasselItems.push({ x: lx, y: ly - 0.44, z: lz, rx: 0, ry, rz: 0, sx: 1, sy: 1, sz: 1, delay: dly + 0.08, dur: 0.55, settled: false });
       }
       islandRoot.add(liXiMesh, tasselMesh);
-      registerInstAsm(liXiMesh, liXiItems);
-      registerInstAsm(tasselMesh, tasselItems);
+      gpuBloom(liXiMesh, liXiItems);
+      gpuBloom(tasselMesh, tasselItems);
 
       // Majestic Cây Đào Phai
       const daoTree = buildGnarledTree({
@@ -2695,7 +2738,7 @@
       });
 
       // =========================================================================
-      // ORGANIZED, REALISTIC FLOWER VILLAGE (LÀNG HOA SA ĐÉC — NO RANDOM BLOBS!)
+      // ORGANIZED, REALISTIC FLOWER VILLAGE (LÀNG HOA SA ĐÉC - NO RANDOM BLOBS!)
       // =========================================================================
       // Build raised wooden garden bed frames in neat rows on the South Peninsula & outer East/West hills
       const bedGroup = new THREE.Group();
@@ -3002,7 +3045,7 @@
       islandRoot.add(willowGroup);
       registerAsm(willowGroup, 4.4, 1.8, 'growY', 0.0);
 
-      // Feathery Curved Bamboo Groves (crossed alpha-cutout bambooLeafTex sprays — ZERO solid cones!)
+      // Feathery Curved Bamboo Groves (crossed alpha-cutout bambooLeafTex sprays - ZERO solid cones!)
       const bSpots = [];
       for (let i = 0; i < 40; i++) {
         const a = (i / 40) * Math.PI * 2 + 0.08;
@@ -4459,63 +4502,211 @@
         }
       }
 
-      // --- 15H. INTERACTIVE 8-CHAPTER GLASSMORPHIC STORY TOUR UI ("HÀNH TRÌNH VỀ QUÊ ĂN TẾT") ---
+      // --- 15G2. LINH VẬT DÊ VÀNG ĐINH MÙI 2027 & ĐÀN DÊ XUÂN ĐỒNG QUÊ ---
+      zoneD.zodiacGoatHead = null;
+      zoneD.zodiacGoatTail = null;
+      zoneD.zodiacGoatGlow = null;
+      zoneD.zodiacBoost = 0;
+      zoneD.flockGoats = [];
+      zoneD.breezeBoost = 0;
+      zoneD.crackleBoost = 0;
+      zoneD.hearthBoost = 0;
+      function makeGoatSculpture(opts = {}) {
+        const g = new THREE.Group();
+        const sc = opts.sc || 1.0;
+        const bodyMat = stdMat(opts.coatHex || 0xfff8e7, 0.72, 0.04);
+        const hornMat = stdMat(opts.hornHex || 0xe5b942, 0.32, 0.72);
+        const hoofMat = stdMat(0x4a3b32, 0.75);
+        const belly = enableShadows(new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.74, 1.56), bodyMat));
+        belly.position.set(0, 0.96, 0);
+        const chest = enableShadows(new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.82, 0.68), bodyMat));
+        chest.position.set(0, 1.16, 0.68);
+        const neck = enableShadows(new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.38, 0.68, 7), bodyMat));
+        neck.position.set(0, 1.54, 0.82); neck.rotation.x = 0.42;
+        if (opts.saddle) {
+          const blanket = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.56, 0.86), stdMat(0xc81e1e, 0.52, 0.08));
+          blanket.position.set(0, 1.12, -0.05);
+          const trim = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.1, 0.9), hornMat);
+          trim.position.set(0, 0.86, -0.05);
+          const collar = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.065, 6, 12), hornMat);
+          collar.rotation.x = Math.PI * 0.42; collar.position.set(0, 1.46, 0.84);
+          const tassel = new THREE.Mesh(new THREE.SphereGeometry(0.09, 6, 5), basicMat(0xda251d, { toneMapped: false }));
+          tassel.position.set(0, 1.18, 1.08);
+          g.add(blanket, trim, collar, tassel);
+        }
+        const headWrap = new THREE.Group(); headWrap.position.set(0, 1.76, 1.02);
+        const cranium = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.42, 0.56), bodyMat); cranium.position.set(0, 0.04, 0.18);
+        const snout = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.28, 0.36), stdMat(0xf5e5d0, 0.72)); snout.position.set(0, -0.08, 0.5);
+        const nose = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.08, 0.06), stdMat(0x3a2a28, 0.6)); nose.position.set(0, -0.02, 0.68);
+        const beard = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.34, 5), bodyMat);
+        beard.rotation.x = Math.PI + 0.18; beard.position.set(0, -0.32, 0.42);
+        const eyeMat = basicMat(0x1f1916);
+        [-0.22, 0.22].forEach((ex) => {
+          const eye = new THREE.Mesh(new THREE.SphereGeometry(0.05, 5, 4), eyeMat);
+          eye.position.set(ex, 0.08, 0.36); headWrap.add(eye);
+          const ear = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.16, 0.28), bodyMat);
+          ear.position.set(ex * 1.45, 0.14, 0.02); ear.rotation.z = ex > 0 ? -0.65 : 0.65;
+          headWrap.add(ear);
+          const s = ex > 0 ? 1 : -1;
+          const hc = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(s * 0.14, 0.22, 0.12),
+            new THREE.Vector3(s * 0.28, 0.62, -0.14),
+            new THREE.Vector3(s * 0.42, 0.52, -0.58),
+            new THREE.Vector3(s * 0.34, 0.22, -0.78)
+          ]);
+          headWrap.add(new THREE.Mesh(new THREE.TubeGeometry(hc, 10, 0.068, 6, false), hornMat));
+        });
+        headWrap.add(cranium, snout, nose, beard);
+        [[-0.28, 0.56], [0.28, 0.56], [-0.28, -0.56], [0.28, -0.56]].forEach(([lx, lz]) => {
+          const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.07, 0.72, 6), bodyMat);
+          leg.position.set(lx, 0.42, lz);
+          const hoof = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.095, 0.16, 6), hoofMat);
+          hoof.position.set(lx, 0.08, lz);
+          g.add(leg, hoof);
+        });
+        const tail = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.34, 5), bodyMat);
+        tail.position.set(0, 1.18, -0.88); tail.rotation.x = -0.68;
+        g.add(belly, chest, neck, headWrap, tail);
+        g.scale.setScalar(sc);
+        return { group: g, headWrap, tail };
+      }
+
+      function buildZodiacGoatAndFlock() {
+        // Monumental Celestial Zodiac Goat (Linh Vật Dê Đinh Mùi 2027) on sunlit Heritage Plaza!
+        const mon = new THREE.Group();
+        const gy = groundY(GOAT_X, GOAT_Z);
+        mon.position.set(GOAT_X, gy + 0.08, GOAT_Z);
+        mon.rotation.y = -0.35;
+        const jadeMat = stdMat(0x0f766e, 0.45, 0.18);
+        const goldMat = stdMat(0xe5b942, 0.3, 0.78);
+        const stoneBase = stdMat(0xd4c9b4, 0.84);
+        const tier1 = enableShadows(new THREE.Mesh(new THREE.CylinderGeometry(3.35, 3.65, 0.46, 8), stoneBase), true, true);
+        tier1.position.y = 0.23;
+        const tier2 = enableShadows(new THREE.Mesh(new THREE.CylinderGeometry(2.45, 2.7, 0.56, 8), jadeMat), true, true);
+        tier2.position.y = 0.74;
+        const rim = new THREE.Mesh(new THREE.TorusGeometry(2.48, 0.1, 6, 8), goldMat);
+        rim.rotation.x = Math.PI / 2; rim.position.y = 1.02;
+        const plaqueTex = createPlaqueTexture('ĐINH MÙI', '2027');
+        const plqMat = new THREE.MeshBasicMaterial({ map: plaqueTex, side: THREE.DoubleSide });
+        const plqF = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 0.56), plqMat);
+        plqF.position.set(0, 0.72, 2.52);
+        const plqB = plqF.clone(); plqB.position.z = -2.52; plqB.rotation.y = Math.PI;
+        // Hero Celestial Zodiac Goat (ivory-gold, crimson brocade saddle!)
+        const heroGoat = makeGoatSculpture({ sc: 2.05, saddle: true, coatHex: 0xfffaf0, hornHex: 0xffcf40 });
+        heroGoat.group.position.set(0, 1.02, -0.05);
+        zoneD.zodiacGoatHead = heroGoat.headWrap;
+        zoneD.zodiacGoatTail = heroGoat.tail;
+        // 4 subtle bronze corner uplights + warm golden aura ring at night
+        const bronzeFx = stdMat(0x4a3b2a, 0.38, 0.78);
+        [[-2.2, -2.2], [2.2, -2.2], [-2.2, 2.2], [2.2, 2.2]].forEach(([ux, uz]) => {
+          const fx = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 0.22, 6), bronzeFx);
+          fx.position.set(ux, 0.56, uz); mon.add(fx);
+          zoneD.addNightHalo(mon, 0xffd270, ux, 0.85, uz, 1.6, 0.44);
+        });
+        zoneD.zodiacGoatGlow = zoneD.addNightHalo(mon, 0xffd86b, 0, 3.6, 0, 7.6, 0.42);
+        mon.add(tier1, tier2, rim, plqF, plqB, heroGoat.group);
+        islandRoot.add(mon);
+        registerAsm(mon, 3.8, 1.85, 'rise', gy + 0.08);
+
+        // Cute Village Goat Paddock & Flock of 5 Grazing/Prancing Goats (SE Meadow!)
+        const padG = new THREE.Group();
+        const fenceMat = stdMat(0x9c7640, 0.88);
+        const cx = 22.0, cz = 47.0;
+        [[-4.2, -2.6, 8.4, 0], [-4.2, 2.6, 8.4, 0], [-4.2, -2.6, 5.2, Math.PI / 2], [4.2, -2.6, 5.2, Math.PI / 2]].forEach(([ox, oz, len, ry]) => {
+          const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, len, 5), fenceMat);
+          bar.rotation.z = Math.PI / 2; bar.rotation.y = ry;
+          const midX = ox + (ry === 0 ? len * 0.5 : 0), midZ = oz + (ry !== 0 ? len * 0.5 : 0);
+          bar.position.set(cx + midX, groundY(cx + midX, cz + midZ) + 0.65, cz + midZ);
+          padG.add(bar);
+        });
+        [[-4.2, -2.6], [0, -2.6], [4.2, -2.6], [-4.2, 2.6], [0, 2.6], [4.2, 2.6]].forEach(([ox, oz]) => {
+          const post = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.09, 1.0, 5), fenceMat);
+          post.position.set(cx + ox, groundY(cx + ox, cz + oz) + 0.5, cz + oz);
+          padG.add(post);
+        });
+        const goatDefs = [
+          [cx - 2.0, cz - 0.8, 0.82, 0xfff8e7, 0.6],
+          [cx + 1.4, cz - 0.6, 0.72, 0xf3e8d2, 2.1],
+          [cx - 0.4, cz + 1.1, 0.54, 0xffffff, 3.8],
+          [cx + 2.4, cz + 1.0, 0.52, 0xfaebd7, 4.9],
+          [cx - 2.8, cz + 1.3, 0.50, 0xfffdf5, 1.2]
+        ];
+        goatDefs.forEach(([gx, gz, sc, col, ph], gi) => {
+          const gt = makeGoatSculpture({ sc, coatHex: col, saddle: false, hornHex: 0xc9a86a });
+          gt.group.position.set(gx, groundY(gx, gz) + 0.04, gz);
+          gt.group.rotation.y = ph;
+          padG.add(gt.group);
+          zoneD.flockGoats.push({ ...gt, bx: gx, bz: gz, phase: ph, rad: gi < 2 ? 0.9 : 1.3 });
+        });
+        islandRoot.add(padG);
+        registerAsm(padG, 4.3, 1.5, 'rise', 0);
+      }
+
+      // --- 15H. INTERACTIVE 8-CHAPTER STORYBOOK TOUR UI ("HÀNH TRÌNH VỀ QUÊ ĂN TẾT") ---
       const STORY_CHAPTERS = [
         {
-          cam: { th: 0.24, phi: 1.12, radMul: 1.0, tx: 0, ty: 15.0, tz: 2.0 },
+          cam: { th: 0.24, phi: 1.12, radMul: 1.0, tx: 0, ty: 20.5, tz: 2.0 },
           icon: '🏮',
-          vi: ['Toàn cảnh quê nhà', 'Gió xuân về trên mái ngói, cả ngôi làng bừng sáng trong niềm vui sum vầy.'],
-          en: ['Village Panorama', 'Spring breezes sweep over curved tiled roofs as the whole village wakes.'],
-          'zh-CN': ['故乡全景', '春风拂过飞檐屋瓦，整个村庄在团圆的喜悦中苏醒。']
+          act: { vi: 'Tung hoa xuân', en: 'Release blossoms', 'zh-CN': '漫天春花' },
+          vi: ['Toàn cảnh quê nhà', 'Gió xuân về trên mái ngói, cả làng Đinh Mùi 2027 rực sáng niềm vui sum vầy.'],
+          en: ['Village Panorama', 'Spring breezes sweep across tiled roofs as the 2027 Goat Year village glows.'],
+          'zh-CN': ['故乡全景', '春风拂过飞檐屋瓦，2027 丁未新春村庄在团圆喜悦中苏醒。']
         },
         {
-          cam: { th: -0.25, phi: 1.04, radMul: 0.34, tx: HOUSE_X, ty: 3.0, tz: HOUSE_Z + 3.5 },
+          cam: { th: -0.25, phi: 1.04, radMul: 0.32, tx: HOUSE_X, ty: 3.0, tz: HOUSE_Z + 3.5 },
           icon: '🍲',
+          act: { vi: 'Thổi lửa bếp', en: 'Stoke the hearth', 'zh-CN': '添柴守岁' },
           vi: ['Nhà 3 gian & Nồi bánh chưng', 'Bên bếp lửa hồng 30 Tết, câu chuyện sum vầy kéo dài tới sáng.'],
           en: ['Family Hearth', 'By the crackling pot of Bánh Chưng, family stories glow until dawn.'],
           'zh-CN': ['祖屋守岁', '红火灶旁年糕飘香，团圆的细语伴着夜色温暖到天明。']
         },
         {
-          cam: { th: 0.14, phi: 1.02, radMul: 0.36, tx: 2.5, ty: 2.2, tz: 23.0 },
+          cam: { th: 0.14, phi: 1.02, radMul: 0.34, tx: 2.5, ty: 2.2, tz: 23.0 },
           icon: '🛶',
+          act: { vi: 'Thả hoa đăng', en: 'Release lanterns', 'zh-CN': '放莲花灯' },
           vi: ['Chùa Cầu & Chợ hoa trên sông', 'Dòng sông quê lững lờ trôi, chở đầy hoa xuân cập bến nhộn nhịp.'],
           en: ['Riverside Flower Market', 'Boats brimming with chrysanthemums glide gently beneath the covered bridge.'],
           'zh-CN': ['廊桥花船', '碧波悠悠流过古桥，满载春花的木舟缓缓靠岸。']
         },
         {
-          cam: { th: 0.55, phi: 1.0, radMul: 0.38, tx: DINH_X + 6, ty: 4.0, tz: DINH_Z + 8 },
+          cam: { th: 0.55, phi: 1.0, radMul: 0.36, tx: DINH_X + 6, ty: 4.0, tz: DINH_Z + 8 },
           icon: '🎪',
+          act: { vi: 'Đẩy đu & Đánh trống', en: 'Push swing & Drum', 'zh-CN': '荡秋千击鼓' },
           vi: ['Đình làng & Hội xuân', 'Cây đu tre vút cao, tiếng hò kéo co rộn rã khắp sân đình đầu năm.'],
           en: ['Village Hall & Games', 'Bamboo swings soar, tug-of-war echoes, and dancers leap in spring joy.'],
           'zh-CN': ['亭院春会', '竹秋千轻扬，拔河呐喊与竹竿舞点燃新年欢腾。']
         },
         {
-          cam: { th: -1.18, phi: 1.04, radMul: 0.42, tx: RICE_X, ty: 2.5, tz: RICE_Z + 2 },
+          cam: { th: -1.18, phi: 1.04, radMul: 0.40, tx: RICE_X, ty: 2.5, tz: RICE_Z + 2 },
           icon: '🌾',
+          act: { vi: 'Thổi sáo đồng quê', en: 'Play bamboo flute', 'zh-CN': '吹奏竹笛' },
           vi: ['Đồng lúa xuân & Mục đồng', 'Con trâu chậm rãi bên đồng lúa xanh, tiếng sáo tre ngân vang bờ đê.'],
           en: ['Emerald Rice Terraces', 'Water buffalo rests beside wind-rippled rice paddies and a bamboo flute.'],
           'zh-CN': ['春田牧笛', '水牛悠然卧在稻田边，牧童竹笛随春风轻轻荡漾。']
         },
         {
-          cam: { th: 1.18, phi: 1.02, radMul: 0.38, tx: KITCHEN_X - 2, ty: 3.8, tz: KITCHEN_Z + 6 },
+          cam: { th: 1.18, phi: 1.02, radMul: 0.36, tx: KITCHEN_X - 2, ty: 3.8, tz: KITCHEN_Z + 6 },
           icon: '🎡',
+          act: { vi: 'Đốt pháo dây', en: 'Light firecrackers', 'zh-CN': '点燃鞭炮' },
           vi: ['Phố ẩm thực & Đèn kéo quân', 'Nồi phở nóng tỏa hương, đèn kéo quân xoay bóng xuân Đinh Mùi 2027.'],
           en: ['Night Bazaar & Lantern', 'Steaming phở, Tò He figurines, and a spinning shadow carousel glow warm.'],
           'zh-CN': ['夜市走马灯', '热腾腾的河粉与彩塑玩具旁，走马灯静静旋转迎春。']
         },
         {
-          cam: { th: -0.78, phi: 1.0, radMul: 0.40, tx: PAGODA_X + 2, ty: 6.2, tz: PAGODA_Z + 2 },
+          cam: { th: -0.78, phi: 1.0, radMul: 0.38, tx: PAGODA_X + 2, ty: 6.2, tz: PAGODA_Z + 2 },
           icon: '🔔',
+          act: { vi: 'Thỉnh chuông chùa', en: 'Ring temple bell', 'zh-CN': '敲响古钟' },
           vi: ['Chùa cổ & Đại Hồng Chung', 'Tiếng chuông chùa ngân xa trên đồi cao, gửi ước nguyện một năm bình an.'],
           en: ['Hilltop Pagoda Bell', 'A bronze temple bell resonates softly, carrying wishes of peace far away.'],
           'zh-CN': ['古寺钟声', '山坡古寺铜钟悠扬回荡，寄托着新一年的平安祝愿。']
         },
         {
-          cam: { th: 0.48, phi: 1.08, radMul: 0.48, tx: FLAG_X - 2, ty: 15.0, tz: FLAG_Z },
-          icon: '🇻🇳',
-          vi: ['Kỳ đài & Cột cờ Tổ quốc', 'Lá cờ đỏ sao vàng tung bay kiêu hãnh giữa bầu trời xuân đất Việt.'],
-          en: ['National Flag Terrace', 'The crimson-and-gold flag ripples high above the festive spring island.'],
-          'zh-CN': ['国旗高台', '红底金星国旗迎着春风高高飘扬在岛屿之巅。']
+          cam: { th: 0.42, phi: 1.04, radMul: 0.34, tx: GOAT_X + 3, ty: 6.5, tz: GOAT_Z - 2 },
+          icon: '🐐',
+          act: { vi: 'Mừng xuân Đinh Mùi', en: 'Celebrate 2027', 'zh-CN': '庆贺丁未' },
+          vi: ['Linh vật Dê Vàng & Kỳ đài', 'Tượng Dê Đinh Mùi 2027 rạng ngời bên cột cờ Tổ quốc tung bay gió xuân.'],
+          en: ['Golden Goat & Flag', 'The 2027 Zodiac Goat shines proudly beside the soaring national flag.'],
+          'zh-CN': ['金羊与国旗', '2027 丁未金羊雕塑闪耀广场，与高高飘扬的国旗交相辉映。']
         }
       ];
 
@@ -4524,39 +4715,45 @@
         styleEl.textContent = `
           .tet-story-wrap{position:absolute;right:calc(16px + env(safe-area-inset-right));bottom:calc(64px + env(safe-area-inset-bottom));z-index:26;display:flex;flex-direction:column;align-items:flex-end;gap:8px;font-family:"Plus Jakarta Sans",sans-serif;pointer-events:none;opacity:0;transition:opacity .5s ease}
           .tet-story-wrap.show{opacity:1;pointer-events:auto}
-          .tet-story-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,214,120,.38);background:rgba(28,18,22,.56);color:#ffe9a8;font-size:12.5px;font-weight:600;cursor:pointer;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 6px 20px rgba(0,0,0,.22);transition:transform .2s,background .2s}
-          html[data-theme="light"] .tet-story-btn{background:rgba(255,252,244,.76);color:#8a2c17;border-color:rgba(168,85,32,.28)}
+          .tet-story-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,214,120,.38);background:rgba(28,18,22,.6);color:#ffe9a8;font-size:12.5px;font-weight:600;cursor:pointer;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 6px 20px rgba(0,0,0,.22);transition:transform .2s,background .2s}
+          html[data-theme="light"] .tet-story-btn{background:rgba(255,252,244,.8);color:#8a2c17;border-color:rgba(168,85,32,.28)}
           .tet-story-btn:hover{transform:translateY(-1px)}
-          .tet-story-menu{display:none;flex-direction:column;gap:4px;padding:8px;border-radius:16px;min-width:225px;max-height:52vh;overflow-y:auto;background:rgba(22,16,24,.78);border:1px solid rgba(255,214,120,.28);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 12px 32px rgba(0,0,0,.35)}
-          html[data-theme="light"] .tet-story-menu{background:rgba(255,253,246,.88);border-color:rgba(168,85,32,.24)}
+          .tet-story-menu{display:none;flex-direction:column;gap:4px;padding:8px;border-radius:16px;min-width:232px;max-height:52vh;overflow-y:auto;background:rgba(22,16,24,.82);border:1px solid rgba(255,214,120,.28);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 12px 32px rgba(0,0,0,.35)}
+          html[data-theme="light"] .tet-story-menu{background:rgba(255,253,246,.9);border-color:rgba(168,85,32,.24)}
           .tet-story-wrap.open .tet-story-menu{display:flex}
           .tet-story-item{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;border:0;background:transparent;color:#f8ebd2;font-size:12.5px;text-align:left;cursor:pointer;transition:background .18s}
           html[data-theme="light"] .tet-story-item{color:#3f2a1d}
           .tet-story-item:hover{background:rgba(255,214,120,.16)}
           .tet-story-item.active{background:rgba(218,37,29,.26);color:#ffe082;font-weight:700}
           html[data-theme="light"] .tet-story-item.active{background:rgba(218,37,29,.12);color:#b91c1c}
-          .tet-story-cap{position:absolute;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);max-width:min(86vw,540px);padding:8px 18px;border-radius:999px;background:rgba(24,14,18,.62);border:1px solid rgba(255,214,120,.3);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff2cc;font-size:13px;line-height:1.35;text-align:center;z-index:24;pointer-events:none;opacity:0;transition:opacity .45s ease}
-          html[data-theme="light"] .tet-story-cap{background:rgba(255,252,244,.82);color:#5a2214;border-color:rgba(168,85,32,.22)}
-          .tet-story-cap.show{opacity:1}
+          .tet-story-cap{position:absolute;left:50%;top:calc(62px + env(safe-area-inset-top));transform:translateX(-50%);width:max-content;max-width:min(92vw,680px);padding:7px 12px;border-radius:20px;background:rgba(24,14,18,.68);border:1px solid rgba(255,214,120,.32);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff2cc;font-size:12.5px;line-height:1.35;z-index:24;display:flex;align-items:center;gap:10px;pointer-events:none;opacity:0;transition:opacity .4s ease}
+          html[data-theme="light"] .tet-story-cap{background:rgba(255,252,244,.88);color:#5a2214;border-color:rgba(168,85,32,.24)}
+          .tet-story-cap.show{opacity:1;pointer-events:auto}
+          .tet-story-nav{width:28px;height:28px;border-radius:999px;border:1px solid rgba(255,214,120,.32);background:rgba(255,214,120,.12);color:inherit;font-size:16px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+          .tet-story-nav:hover{background:rgba(255,214,120,.26)}
+          .tet-story-text{flex:1;text-align:center;min-width:0}
+          .tet-story-act{padding:5px 11px;border-radius:999px;border:0;background:linear-gradient(135deg,#da251d,#b91c1c);color:#ffe9a8;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;box-shadow:0 3px 12px rgba(218,37,29,.35)}
+          .tet-story-act:active{transform:scale(.96)}
           @media (max-width:600px){
             .tet-story-wrap{right:calc(12px + env(safe-area-inset-right));bottom:calc(62px + env(safe-area-inset-bottom))}
             .tet-story-btn span.lbl{display:none}
             .tet-story-btn{padding:8px 11px}
-            .tet-story-cap{top:calc(58px + env(safe-area-inset-top));font-size:12px;padding:7px 14px;max-width:92vw}
-            .tet-story-menu{min-width:196px}
+            .tet-story-cap{top:calc(54px + env(safe-area-inset-top));font-size:11.5px;padding:6px 10px;gap:6px;flex-wrap:wrap;justify-content:center}
+            .tet-story-text{order:-1;flex-basis:100%}
+            .tet-story-menu{min-width:204px}
           }
         `;
         document.head.appendChild(styleEl);
 
-        const wrap = document.createElement('div');
-        wrap.className = 'tet-story-wrap';
-        const menu = document.createElement('div');
-        menu.className = 'tet-story-menu';
-        const btn = document.createElement('button');
-        btn.className = 'tet-story-btn';
-        btn.type = 'button';
-        const cap = document.createElement('div');
-        cap.className = 'tet-story-cap';
+        const wrap = document.createElement('div'); wrap.className = 'tet-story-wrap';
+        const menu = document.createElement('div'); menu.className = 'tet-story-menu';
+        const btn = document.createElement('button'); btn.className = 'tet-story-btn'; btn.type = 'button';
+        const cap = document.createElement('div'); cap.className = 'tet-story-cap';
+        const prevBtn = document.createElement('button'); prevBtn.className = 'tet-story-nav'; prevBtn.type = 'button'; prevBtn.textContent = '‹';
+        const nextBtn = document.createElement('button'); nextBtn.className = 'tet-story-nav'; nextBtn.type = 'button'; nextBtn.textContent = '›';
+        const textSpan = document.createElement('div'); textSpan.className = 'tet-story-text';
+        const actBtn = document.createElement('button'); actBtn.className = 'tet-story-act'; actBtn.type = 'button';
+        cap.append(prevBtn, textSpan, actBtn, nextBtn);
 
         let activeIdx = 0, capTimer = null;
         const buttons = [];
@@ -4569,14 +4766,63 @@
             buttons[idx].innerHTML = `<span>${ch.icon}</span><span>${idx + 1}. ${pair[0]}</span>`;
             buttons[idx].classList.toggle('active', idx === activeIdx);
           });
+          const cur = STORY_CHAPTERS[activeIdx];
+          const pair = cur[currentLang] || cur.vi;
+          textSpan.textContent = `${cur.icon} ${pair[0]} - ${pair[1]}`;
+          actBtn.textContent = cur.act[currentLang] || cur.act.vi;
+        }
+
+        function performChapterAction(idx) {
+          if (sfxOn) unlockAudio();
+          if (idx === 0) {
+            triggerCelebrationBurst();
+            if (isDarkMode) spawnFireworkBurst(randRange(-18, 18), 46, -12, [0xffd76a, 0xfff0b8, 0xffb347], 70, 'kamuro');
+          } else if (idx === 1) {
+            zoneD.hearthBoost = 1.0;
+            const list = WISHES[currentLang] || WISHES.vi;
+            toast.textContent = list[Math.floor(rand() * list.length)];
+            toast.style.opacity = '1'; clearTimeout(wishTimer); wishTimer = trackTimeout(() => { toast.style.opacity = '0'; }, 3800);
+          } else if (idx === 2) {
+            lampAge = 0;
+            for (let i = 0; i < 3; i++) {
+              const li = Math.floor(rand() * LOTUS_COUNT);
+              lotusItems[li].x = HERO_BOAT_BASE_X - 3 + i * 2.4;
+            }
+            if (isDarkMode) pulseRiverFlash(0xffd27a, 0.72);
+            ring.position.set(HERO_BOAT_BASE_X, 0.45, riverZ(HERO_BOAT_BASE_X) - 3.45); fxAge = 0;
+          } else if (idx === 3) {
+            zoneD.swingBoost = 1.25; leap = 1.0;
+            if (sfxOn) sfx('drum', DINH_X, 2, DINH_Z, 1.0);
+          } else if (idx === 4) {
+            zoneD.breezeBoost = 1.4;
+            if (sfxOn) sfx('flute', RICE_X, 2, RICE_Z, 0.95);
+          } else if (idx === 5) {
+            zoneD.crackleBoost = 1.2;
+            if (sfxOn) sfx('crackle', KITCHEN_X, 3, KITCHEN_Z, 0.95);
+            sparks.material.color.setHex(0xffd24c);
+            for (let i = 0; i < 240; i += 3) {
+              sparkPos[i] = LANTERN_PAV_X; sparkPos[i + 1] = 4.2; sparkPos[i + 2] = LANTERN_PAV_Z;
+              sparkVel[i] = randRange(-5, 5); sparkVel[i + 1] = randRange(2, 8); sparkVel[i + 2] = randRange(-5, 5);
+            }
+            ring.position.set(LANTERN_PAV_X, groundY(LANTERN_PAV_X, LANTERN_PAV_Z) + 0.3, LANTERN_PAV_Z); fxAge = 0; sparks.visible = true;
+          } else if (idx === 6) {
+            zoneD.bellSwing = 0.38;
+            if (sfxOn) sfx('bell', BELL_X, 6, BELL_Z, 1.0);
+            const list = WISHES[currentLang] || WISHES.vi;
+            toast.textContent = list[Math.floor(rand() * list.length)];
+            toast.style.opacity = '1'; clearTimeout(wishTimer); wishTimer = trackTimeout(() => { toast.style.opacity = '0'; }, 3800);
+          } else if (idx === 7) {
+            zoneD.zodiacBoost = 1.2;
+            if (isDarkMode) spawnFireworkBurst(GOAT_X, 46, GOAT_Z - 6, [0xffd76a, 0xff3b6b, 0xfff5d6], 70, 'shiniri');
+            else triggerCelebrationBurst();
+          }
         }
 
         function goChapter(idx, playFx = true) {
-          activeIdx = idx;
-          const ch = STORY_CHAPTERS[idx];
-          const pair = ch[currentLang] || ch.vi;
+          activeIdx = (idx + STORY_CHAPTERS.length) % STORY_CHAPTERS.length;
+          const ch = STORY_CHAPTERS[activeIdx];
           cinematicActive = false; tributeShow.camOwning = false;
-          storyCam.active = true; storyCam.holdChapter = idx !== 0;
+          storyCam.active = true; storyCam.holdChapter = activeIdx !== 0;
           storyCam.t = 0; storyCam.dur = 2.6;
           storyCam.sTheta = camTheta;
           let dTh = ch.cam.th - (camTheta % (Math.PI * 2));
@@ -4584,21 +4830,16 @@
           if (dTh < -Math.PI) dTh += Math.PI * 2;
           storyCam.eTheta = camTheta + dTh;
           storyCam.sPhi = camPhi; storyCam.ePhi = ch.cam.phi;
-          storyCam.sRad = camRadius; storyCam.eRad = clamp(baseFitRadius * ch.cam.radMul, 30, 640);
+          storyCam.sRad = camRadius; storyCam.eRad = clamp(baseFitRadius * ch.cam.radMul, 30, 720);
           storyCam.sTx = targetCenter.x; storyCam.eTx = ch.cam.tx;
           storyCam.sTy = targetCenter.y; storyCam.eTy = ch.cam.ty;
           storyCam.sTz = targetCenter.z; storyCam.eTz = ch.cam.tz;
-          cap.textContent = `${ch.icon} ${pair[0]} — ${pair[1]}`;
+          refreshLang();
           cap.classList.add('show');
           clearTimeout(capTimer);
-          capTimer = trackTimeout(() => cap.classList.remove('show'), 6500);
-          if (playFx && idx === 6) {
-            zoneD.bellSwing = 0.28;
-            if (sfxOn) sfx('bell', BELL_X, 6, BELL_Z, 0.9);
-          }
-          if (playFx && idx === 3) zoneD.swingBoost = 0.9;
+          capTimer = trackTimeout(() => cap.classList.remove('show'), 9500);
+          if (playFx && activeIdx > 0) performChapterAction(activeIdx);
           wrap.classList.remove('open');
-          refreshLang();
         }
 
         STORY_CHAPTERS.forEach((_, idx) => {
@@ -4606,6 +4847,14 @@
           item.type = 'button'; item.className = 'tet-story-item';
           item.addEventListener('click', (e) => { e.stopPropagation(); goChapter(idx, true); });
           buttons.push(item); menu.appendChild(item);
+        });
+        prevBtn.addEventListener('click', (e) => { e.stopPropagation(); goChapter(activeIdx - 1, true); });
+        nextBtn.addEventListener('click', (e) => { e.stopPropagation(); goChapter(activeIdx + 1, true); });
+        actBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          performChapterAction(activeIdx);
+          clearTimeout(capTimer);
+          capTimer = trackTimeout(() => cap.classList.remove('show'), 9500);
         });
         btn.addEventListener('click', (e) => { e.stopPropagation(); wrap.classList.toggle('open'); });
         wrap.appendChild(menu); wrap.appendChild(btn);
@@ -4628,15 +4877,43 @@
       buildTetKitchenAndFoodMarket();
       buildSouthBanyanWellAndGate();
       buildEastBridgeOrchardsAndLagoon();
+      buildZodiacGoatAndFlock();
       buildCountrysideWildlifeAndWalkers();
       buildStoryTourUI();
 
       // Unified per-frame animation update for Zone D (ZERO allocations!)
       function updateZoneD(time, dt, windSway) {
+        zoneD.breezeBoost = Math.max(0, (zoneD.breezeBoost || 0) - dt * 0.35);
+        zoneD.crackleBoost = Math.max(0, (zoneD.crackleBoost || 0) - dt * 0.38);
+        zoneD.hearthBoost = Math.max(0, (zoneD.hearthBoost || 0) - dt * 0.32);
+        zoneD.zodiacBoost = Math.max(0, (zoneD.zodiacBoost || 0) - dt * 0.36);
+
         zoneD.riceUniforms.uTime.value = time;
-        zoneD.riceUniforms.uWind.value = 0.72 + windSway * 0.55;
+        zoneD.riceUniforms.uWind.value = (0.72 + windSway * 0.55) * (1 + zoneD.breezeBoost * 1.35);
         zoneD.riceWaterUni.uTime.value = time;
         zoneD.riceWaterUni.uIsDark.value = isDarkMode ? 1.0 : 0.0;
+
+        // Monumental Zodiac Goat 2027 (Đinh Mùi) & 5 grazing/prancing village goats!
+        if (zoneD.zodiacGoatHead) {
+          zoneD.zodiacGoatHead.rotation.x = Math.sin(time * 1.6) * 0.12 - zoneD.zodiacBoost * Math.abs(Math.sin(time * 7.5)) * 0.32;
+          zoneD.zodiacGoatHead.rotation.y = Math.sin(time * 0.85) * 0.24;
+        }
+        if (zoneD.zodiacGoatTail) zoneD.zodiacGoatTail.rotation.z = Math.sin(time * (4.2 + zoneD.zodiacBoost * 7.0)) * 0.38;
+        if (zoneD.zodiacGoatGlow) {
+          const gm = isDarkMode ? (0.34 + Math.sin(time * 2.2) * 0.08 + zoneD.zodiacBoost * 0.35) : (zoneD.zodiacBoost * 0.32);
+          zoneD.zodiacGoatGlow.visible = gm > 0.02;
+          zoneD.zodiacGoatGlow.material.opacity = clamp(gm, 0, 0.85);
+        }
+        for (let i = 0; i < zoneD.flockGoats.length; i++) {
+          const fg = zoneD.flockGoats[i];
+          const a = time * (0.28 + (i % 3) * 0.08) + fg.phase;
+          const gx = clamp(fg.bx + Math.cos(a) * fg.rad * 0.85, 18.6, 25.4);
+          const gz = clamp(fg.bz + Math.sin(a * 0.8) * fg.rad * 0.55, 45.1, 48.9);
+          fg.group.position.set(gx, groundY(gx, gz) + 0.04 + Math.max(0, Math.sin(time * 4.2 + fg.phase)) * (i >= 2 ? 0.14 : 0.03), gz);
+          fg.group.rotation.y = Math.atan2(-Math.sin(a) * fg.rad * 0.85, Math.cos(a * 0.8) * fg.rad * 0.55 * 0.8);
+          fg.headWrap.rotation.x = 0.22 + Math.sin(time * 1.9 + fg.phase) * 0.24;
+          fg.tail.rotation.z = Math.sin(time * 6.5 + fg.phase) * 0.42;
+        }
 
         // Pagoda wishing ribbons, Dinh flags & swaying bronze bell
         for (let i = 0; i < zoneD.wishRibbons.length; i++) {
@@ -4698,14 +4975,15 @@
         if (zoneD.buffaloTail) zoneD.buffaloTail.rotation.z = Math.sin(time * 3.2) * 0.42;
         if (zoneD.buffaloHead) zoneD.buffaloHead.rotation.x = 0.12 + Math.sin(time * 1.1) * 0.14;
         if (zoneD.fluteBoy) zoneD.fluteBoy.group.rotation.x = Math.sin(time * 1.8) * 0.06;
-        if (zoneD.scarecrowArms) zoneD.scarecrowArms.rotation.x = Math.sin(time * 1.4) * 0.08 * windSway;
+        if (zoneD.scarecrowArms) zoneD.scarecrowArms.rotation.x = Math.sin(time * 1.4) * 0.08 * (windSway + zoneD.breezeBoost * 0.9);
 
         // Rotating Đèn Kéo Quân shadow carousel drum + Boiling Kitchen Steam & Fire + Firecrackers!
-        if (zoneD.denKeoQuanDrum) zoneD.denKeoQuanDrum.rotation.y += 0.46 * dt;
+        if (zoneD.denKeoQuanDrum) zoneD.denKeoQuanDrum.rotation.y += (0.46 + zoneD.crackleBoost * 1.65) * dt;
+        const hbm = 1 + zoneD.hearthBoost * 0.75;
         for (let i = 0; i < zoneD.kitchenFireCores.length; i++) {
           const fc = zoneD.kitchenFireCores[i];
-          const s = 0.82 + Math.sin(time * 15.0 + i * 2.1) * 0.22;
-          fc.scale.set(s, 0.9 + Math.cos(time * 18.0 + i) * 0.25, s);
+          const s = (0.82 + Math.sin(time * 15.0 + i * 2.1) * 0.22) * hbm;
+          fc.scale.set(s, (0.9 + Math.cos(time * 18.0 + i) * 0.25) * hbm, s);
         }
         for (let i = 0; i < zoneD.kitchenWrappers.length; i++) {
           const kw = zoneD.kitchenWrappers[i];
@@ -4714,16 +4992,16 @@
         }
         if (zoneD.kitchenSteamMesh && isBuilding && buildTime > 9.0) {
           for (let i = 0; i < zoneD.kitchenSteamPuffs.length; i++) {
-            const sp = zoneD.kitchenSteamPuffs[i], t = (sp.phase + time * 0.36) % 1;
-            tmpDummy.position.set((sp.potIdx === 0 ? 1.4 : 3.2) + Math.sin(time + i) * 0.24, 1.55 + t * 3.2, 0.6);
-            tmpDummy.scale.setScalar((0.5 + t * 1.05) * (1 - t * 0.5));
+            const sp = zoneD.kitchenSteamPuffs[i], t = (sp.phase + time * (0.36 + zoneD.hearthBoost * 0.26)) % 1;
+            tmpDummy.position.set((sp.potIdx === 0 ? 1.4 : 3.2) + Math.sin(time + i) * 0.24, 1.55 + t * (3.2 + zoneD.hearthBoost * 1.8), 0.6);
+            tmpDummy.scale.setScalar((0.5 + t * (1.05 + zoneD.hearthBoost * 0.5)) * (1 - t * 0.5));
             tmpDummy.updateMatrix(); zoneD.kitchenSteamMesh.setMatrixAt(i, tmpDummy.matrix);
           }
           zoneD.kitchenSteamMesh.instanceMatrix.needsUpdate = true;
         }
         for (let i = 0; i < zoneD.firecrackerTips.length; i++) {
           const ft = zoneD.firecrackerTips[i];
-          ft.m.scale.setScalar(0.85 + Math.abs(Math.sin(time * 18.0 + ft.phase)) * 0.65);
+          ft.m.scale.setScalar((0.85 + Math.abs(Math.sin(time * 18.0 + ft.phase)) * 0.65) * (1 + zoneD.crackleBoost * 1.25));
         }
 
         // Well winch, Tea elders, Mother Hen & Chicks
@@ -4862,24 +5140,25 @@
           for (let i = 0; i < swallows.length; i++) swallows[i].group.visible = true;
           if (!tributeShow.active) {
             openingShow.active = false;
+            chainEvents.length = 0; megaChainTimer = 0;
             textSky.clear(); shapeSky.clear(); clearShellPool();
             skyFlashPool.forEach((f) => { f.age = 9; f.sp.visible = false; });
-            rockets.forEach((r) => { r.done = null; r.t = 1; r.s.visible = false; });
+            rockets.forEach((r) => { r.done = null; r.t = 1; r.isHero = false; r.s.visible = false; });
             mortars.forEach((m) => { m.age = 9; m.flash.visible = m.smoke.visible = false; });
           }
         }
         if (renderer.shadowMap.enabled && allAsmSettled) renderer.shadowMap.needsUpdate = true;
       }
 
-      const targetCenter = new THREE.Vector3(0, 15.0, 2.0);
+      const targetCenter = new THREE.Vector3(0, 20.5, 2.0);
       function getOptimalCamRadius() {
         const w = Math.max(1, container.clientWidth), h = Math.max(1, container.clientHeight);
         const aspect = w / h;
         const tanV = Math.tan((FOV_DEG * 0.5) * (Math.PI / 180));
         const tanH = tanV * aspect;
-        const halfHeight = aspect < 0.85 ? 76.0 : 56.0;
-        const halfWidth = aspect < 0.85 ? 118.0 : 88.0;
-        return clamp(Math.max(halfHeight / tanV, halfWidth / tanH), 42, 640);
+        const halfHeight = aspect < 0.85 ? 72.0 : 68.0;
+        const halfWidth = aspect < 0.85 ? 102.0 : 104.0;
+        return clamp(Math.max(halfHeight / tanV, halfWidth / tanH), 42, 720);
       }
       let camTheta = 0.24, camPhi = 1.12, targetPhi = 1.12;
       let baseFitRadius = getOptimalCamRadius();
@@ -4899,7 +5178,7 @@
         camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h);
         const newFit = getOptimalCamRadius();
         const zr = targetRadius / Math.max(1, baseFitRadius);
-        baseFitRadius = newFit; targetRadius = clamp(baseFitRadius * zr, 42, 640);
+        baseFitRadius = newFit; targetRadius = clamp(baseFitRadius * zr, 42, 720);
         if (!isDragging && !cinematicActive && !storyCam.active) camRadius = targetRadius;
         syncPyroScale();
       }
@@ -4909,9 +5188,13 @@
       function dismissHint() { if (!hintDismissed) { hintDismissed = true; uiPatch({ dismissHint: true }); } }
       function triggerCelebrationBurst() {
         if (isDarkMode) {
-          const st = ['chrys', 'willow', 'palm', 'peony', 'ring'][Math.floor(rand() * 5)];
-          spawnFireworkBurst(randRange(-22, 22), randRange(30, 44), randRange(-14, 10), FINALE_PALETTES[Math.floor(rand() * FINALE_PALETTES.length)], 60, st);
-          triggerFlash(0.16, 120);
+          if (megaChainTimer <= 0 && !openingShow.active && !tributeShow.active) {
+            launchHeroMegaChain(randRange(-14, 14), randRange(50, 58), -14, null, false);
+          } else {
+            const st = ['kamuro', 'shiniri', 'senrin', 'colorShift', 'ring'][Math.floor(rand() * 5)];
+            spawnFireworkBurst(randRange(-32, 32), randRange(36, 52), randRange(-14, 10), FINALE_PALETTES[Math.floor(rand() * FINALE_PALETTES.length)], 68, st, 0.9);
+            triggerFlash(0.16, 120);
+          }
         } else {
           for (let i = 0; i < Math.min(55, PETAL_COUNT); i++) {
             const p = petals[Math.floor(rand() * PETAL_COUNT)];
@@ -4937,7 +5220,7 @@
         if (activePointers.size === 2) {
           const pts = Array.from(activePointers.values());
           const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-          if (lastPinchDist > 0) targetRadius = clamp(targetRadius - (d - lastPinchDist) * 0.34, 32, 640);
+          if (lastPinchDist > 0) targetRadius = clamp(targetRadius - (d - lastPinchDist) * 0.34, 32, 720);
           lastPinchDist = d; return;
         }
         if (!isDragging) return;
@@ -5155,7 +5438,8 @@
 
       const spots = [
         ['tree', MAI_X, 8, MAI_Z, 5], ['tree', DAO_X, 6, DAO_Z, 4],
-        ['boat', HERO_BOAT_BASE_X, 2, riverZ(HERO_BOAT_BASE_X) - 3.45, 3.8],
+        ['boat', HERO_BOAT_BASE_X, 1.8, riverZ(HERO_BOAT_BASE_X) - 3.45, 6.0],
+        ['goat', GOAT_X, 3.2, GOAT_Z, 3.8],
         ['lion', LION_X, 2, LION_Z, 2.8], ['pond', POND_X, 0.5, POND_Z, 3.8],
         ['hearth', HOUSE_X - 4.5, 1, HOUSE_Z + 6, 2.4],
         ['pagoda', BELL_X, 4.0, BELL_Z, 5.4],
@@ -5163,11 +5447,16 @@
         ['den', LANTERN_PAV_X, 4.0, LANTERN_PAV_Z, 3.8]
       ].map(([kind, x, y, z, r]) => ({ kind, s: new THREE.Sphere(new THREE.Vector3(x, y, z), r) }));
       const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), hit = new THREE.Vector3();
+      const boatSpot = spots.find((sp) => sp.kind === 'boat');
       function pick(e) {
         if (!hasStarted || buildTime < 9.4) return null;
         const b = renderer.domElement.getBoundingClientRect();
         ndc.set(((e.clientX - b.left) / b.width) * 2 - 1, 1 - ((e.clientY - b.top) / b.height) * 2);
         ray.setFromCamera(ndc, camera);
+        if (heroBoat && heroBoat.visible) {
+          const bh = ray.intersectObject(heroBoat, true);
+          if (bh.length > 0 && boatSpot) return boatSpot;
+        }
         let best = null, near = Infinity;
         for (const sp of spots) if (ray.ray.intersectSphere(sp.s, hit)) { const d = hit.distanceTo(ray.ray.origin); if (d < near) { near = d; best = sp; } }
         return best;
@@ -5176,17 +5465,19 @@
       let pondBoost = 0;
       function touch(sp) {
         const c = sp.s.center;
-        if (sp.kind === 'boat' && buildTime >= BUILD_DONE_AT && camRadius < baseFitRadius * 0.56 && tributeShow.cooldown <= 0 && !tributeShow.active) {
-          startSecretTribute();
+        if (sp.kind === 'boat' && buildTime >= BUILD_DONE_AT && !tributeShow.active) {
+          lampAge = 0;
+          startSecretTribute(false);
           return;
         }
-        sparks.material.color.setHex({ tree: 0xffe14d, boat: 0xffd180, lion: 0xffc400, pond: 0x9fe8ff, hearth: 0xff7a1a, pagoda: 0xffdf7a, swing: 0xff9ec2, den: 0xffc44d }[sp.kind] || 0xffe14d);
+        sparks.material.color.setHex({ tree: 0xffe14d, boat: 0xffd180, goat: 0xffd85e, lion: 0xffc400, pond: 0x9fe8ff, hearth: 0xff7a1a, pagoda: 0xffdf7a, swing: 0xff9ec2, den: 0xffc44d }[sp.kind] || 0xffe14d);
         for (let i = 0; i < 240; i += 3) {
           sparkPos[i] = c.x; sparkPos[i + 1] = c.y; sparkPos[i + 2] = c.z;
           sparkVel[i] = randRange(-4, 4); sparkVel[i + 1] = randRange(1, 7); sparkVel[i + 2] = randRange(-4, 4);
         }
         ring.position.set(c.x, Math.max(0.4, groundY(c.x, c.z) + 0.25), c.z); fxAge = 0; sparks.visible = true;
         if (sp.kind === 'boat') lampAge = 0;
+        if (sp.kind === 'goat') zoneD.zodiacBoost = 1.25;
         if (sp.kind === 'lion') { leap = 0.92; if (sfxOn) sfx('drum', c.x, c.y, c.z); }
         if (sp.kind === 'pond') pondBoost = 1.0;
         if (sp.kind === 'swing') zoneD.swingBoost = 1.0;
@@ -5194,7 +5485,7 @@
           zoneD.bellSwing = 0.34;
           if (sfxOn) sfx('bell', c.x, c.y, c.z, 1.0);
         }
-        if (sp.kind !== 'tree' && sp.kind !== 'pagoda') return;
+        if (sp.kind !== 'tree' && sp.kind !== 'pagoda' && sp.kind !== 'goat') return;
         const list = WISHES[currentLang] || WISHES.vi;
         toast.textContent = list[Math.floor(rand() * list.length)];
         toast.style.opacity = '1';
@@ -5203,9 +5494,9 @@
       addTrackedListener(renderer.domElement, 'pointerdown', (e) => { downX = e.clientX; downY = e.clientY; downAt = performance.now(); });
       function onTap(e) {
         clearTimeout(tapTimer);
-        if (performance.now() - downAt > 300 || Math.hypot(e.clientX - downX, e.clientY - downY) > 8) return;
+        if (performance.now() - downAt > 600 || Math.hypot(e.clientX - downX, e.clientY - downY) > 14) return;
         const sp = pick(e);
-        if (sp) tapTimer = trackTimeout(() => touch(sp), 260);
+        if (sp) tapTimer = trackTimeout(() => touch(sp), 240);
       }
       addTrackedListener(renderer.domElement, 'pointermove', (e) => { if (e.pointerType === 'mouse' && !e.buttons) renderer.domElement.style.cursor = pick(e) ? 'pointer' : ''; });
 
@@ -5304,7 +5595,7 @@
 
       function lateFx(time, dt) {
         const wind = 0.6 + 0.4 * Math.sin(time * 0.7) * Math.sin(time * 0.23);
-        neuGroup.rotation.z = -wind * 0.018;
+        neuGroup.rotation.z = -wind * 0.018 * (1 + (zoneD.breezeBoost || 0) * 1.45);
         scene.fog.color.setHex(isDarkMode ? 0x101531 : 0xcfe0ee);
         scene.fog.density = camera.aspect < 0.85 ? 0.00055 : 0.0012;
 
@@ -5337,45 +5628,78 @@
         }
       }
 
-      // ===== Realistic Outdoor Night-Sky Web Audio API Foley Engine =====
+      // ===== Realistic Low-Lag Outdoor Hanabi Web Audio API Foley Engine =====
       let ac = null, masterGain = null, compNode = null, reverbNode = null, wetGain = null;
-      let pinkBuf = null, brownBuf = null, softCurve = null, sfxOn = false, twTick = -1;
+      let pinkBuf = null, brownBuf = null, crackleBuf = null, softCurve = null, sfxOn = false, twTick = -1;
+      let lastBoomAt = 0, lastLaunchAt = 0, lastCrackleAt = 0;
 
       function makeSoftClipCurve() {
         const samples = 1024, curve = new Float32Array(samples);
         for (let i = 0; i < samples; i++) {
           const x = (i * 2) / samples - 1;
-          curve[i] = Math.tanh(x * 1.85);
+          curve[i] = Math.tanh(x * 1.65);
         }
         return curve;
       }
       function makeOutdoorReverbIR(ctxAudio) {
-        const dur = 2.4, len = Math.floor(ctxAudio.sampleRate * dur);
+        const dur = 2.0, len = Math.floor(ctxAudio.sampleRate * dur);
         const ir = ctxAudio.createBuffer(2, len, ctxAudio.sampleRate);
         for (let ch = 0; ch < 2; ch++) {
           const d = ir.getChannelData(ch);
           let lp = 0;
           for (let i = 0; i < len; i++) {
             const t = i / len;
-            const env = Math.pow(1 - t, 3.1) * (1 - Math.exp(-t * 90));
+            const env = Math.pow(1 - t, 3.6) * (1 - Math.exp(-t * 110));
             const raw = (Math.random() * 2 - 1) * env;
-            lp = lp * 0.72 + raw * 0.28;
-            d[i] = lp * 0.85;
+            lp = lp * 0.78 + raw * 0.22;
+            d[i] = lp * 0.72;
           }
         }
         return ir;
+      }
+      function makeCrackleClusterBuffer(ctxAudio) {
+        const dur = 1.25, len = Math.floor(ctxAudio.sampleRate * dur);
+        const buf = ctxAudio.createBuffer(1, len, ctxAudio.sampleRate);
+        const d = buf.getChannelData(0);
+        const popCount = 18;
+        for (let p = 0; p < popCount; p++) {
+          const start = Math.floor((0.05 + Math.pow(Math.random(), 0.9) * 1.08) * ctxAudio.sampleRate);
+          const popLen = Math.floor((0.008 + Math.random() * 0.018) * ctxAudio.sampleRate);
+          const amp = 0.28 + Math.random() * 0.55;
+          for (let j = 0; j < popLen && start + j < len; j++) {
+            const u = j / popLen;
+            d[start + j] += (Math.random() * 2 - 1) * Math.exp(-u * 9.5) * amp;
+          }
+        }
+        return buf;
       }
       function unlockAudio() {
         const C = window.AudioContext || window.webkitAudioContext;
         if (!C || disposed) return;
         if (!ac) {
           try {
-            ac = new C();
+            // Reuse shared AudioContext attached to bgMusic so switching scenes never breaks Web Audio bridging!
+            if (bgMusic && bgMusic.__tmBridge && bgMusic.__tmBridge.ac && bgMusic.__tmBridge.ac.state !== 'closed') {
+              ac = bgMusic.__tmBridge.ac;
+            } else {
+              ac = new C();
+            }
+            if (bgMusic && !bgMusic.__tmBridge && typeof ac.createMediaElementSource === 'function') {
+              try {
+                const src = ac.createMediaElementSource(bgMusic);
+                const mg = ac.createGain();
+                mg.gain.value = 0.0;
+                src.connect(mg);
+                mg.connect(ac.destination);
+                bgMusic.volume = 1.0;
+                bgMusic.__tmBridge = { ac, src, mg };
+              } catch (_) {}
+            }
             compNode = ac.createDynamicsCompressor();
-            compNode.threshold.value = -14; compNode.knee.value = 18; compNode.ratio.value = 4;
-            masterGain = ac.createGain(); masterGain.gain.value = 0.82;
+            compNode.threshold.value = -16; compNode.knee.value = 18; compNode.ratio.value = 5;
+            masterGain = ac.createGain(); masterGain.gain.value = 0.80;
             reverbNode = ac.createConvolver(); reverbNode.buffer = makeOutdoorReverbIR(ac);
-            wetGain = ac.createGain(); wetGain.gain.value = 0.42;
+            wetGain = ac.createGain(); wetGain.gain.value = 0.30;
             masterGain.connect(compNode);
             masterGain.connect(reverbNode); reverbNode.connect(wetGain); wetGain.connect(compNode);
             compNode.connect(ac.destination);
@@ -5398,35 +5722,36 @@
             let last = 0;
             for (let i = 0; i < nLen; i++) {
               const w = Math.random() * 2 - 1;
-              last = (last + 0.032 * w) / 1.032;
-              bd[i] = clamp(last * 3.4, -1, 1);
+              last = (last + 0.036 * w) / 1.036;
+              bd[i] = clamp(last * 3.6, -1, 1);
             }
+            crackleBuf = makeCrackleClusterBuffer(ac);
           } catch (_) { ac = null; return; }
         }
         if (ac.state === 'suspended') ac.resume().catch(() => {});
+        applyMusicGain();
       }
       function routeNode(node, pan, vol, at, dur, src, sendRev = true) {
         const g = ac.createGain();
         g.gain.setValueAtTime(0.0001, at);
-        g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), at + 0.012);
+        g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), at + 0.01);
         g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
         node.connect(g);
         const target = sendRev ? masterGain : compNode;
         if (ac.createStereoPanner) {
           const p = ac.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(target);
         } else g.connect(target);
-        src.start(at); src.stop(at + dur + 0.06);
+        src.start(at); src.stop(at + dur + 0.05);
       }
       const proj = new THREE.Vector3();
       function sfx(kind, x, y, z, power = 1.0) {
         if (!sfxOn || !ac || ac.state !== 'running' || isPageHidden) return;
-        const pan = clamp(proj.set(x, y, z).project(camera).x, -0.88, 0.88);
+        const pan = clamp(proj.set(x, y, z).project(camera).x, -0.86, 0.86);
         const now = ac.currentTime;
         if (kind === 'bell') {
-          // Resonant Vietnamese Bronze Pagoda Bell (Đại Hồng Chung) with authentic metallic overtones
           const partials = [
-            [146.8, 0.22, 5.2], [293.6, 0.14, 4.1], [440.0, 0.08, 3.3],
-            [554.4, 0.05, 2.7], [880.0, 0.025, 1.9], [1180.0, 0.012, 1.1]
+            [146.8, 0.22, 5.0], [293.6, 0.14, 3.9], [440.0, 0.08, 3.1],
+            [554.4, 0.05, 2.5], [880.0, 0.024, 1.8]
           ];
           partials.forEach(([freq, gainVal, dur]) => {
             const osc = ac.createOscillator();
@@ -5437,49 +5762,99 @@
           });
           return;
         }
+        if (kind === 'flute') {
+          // Warm Vietnamese pentatonic bamboo flute phrase (Sáo trúc: D5 E5 G5 A5 G5 E5 D5)
+          const notes = [587.3, 659.3, 784.0, 880.0, 784.0, 659.3, 587.3];
+          notes.forEach((f, idx) => {
+            const st = now + idx * 0.23;
+            const dur = idx === notes.length - 1 ? 0.68 : 0.26;
+            const osc = ac.createOscillator(), flt = ac.createBiquadFilter();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(f * 0.985, st);
+            osc.frequency.linearRampToValueAtTime(f, st + 0.045);
+            flt.type = 'lowpass'; flt.frequency.value = f * 2.4;
+            osc.connect(flt);
+            routeNode(flt, pan, 0.095 * power, st, dur, osc, true);
+          });
+          return;
+        }
+        if (kind === 'crackle') {
+          if (!crackleBuf || now - lastCrackleAt < 0.075) return;
+          lastCrackleAt = now;
+          const src = ac.createBufferSource(), flt = ac.createBiquadFilter();
+          src.buffer = crackleBuf;
+          flt.type = 'bandpass'; flt.frequency.value = 2150; flt.Q.value = 0.7;
+          src.connect(flt);
+          routeNode(flt, pan, 0.22 * power, now, 1.18, src, true);
+          return;
+        }
+        if (kind === 'heroWhoosh') {
+          // Deep heavy rising skyrocket air roar + wooden mortar kick (NO cartoon whistle!)
+          const kick = ac.createOscillator(), kf = ac.createBiquadFilter();
+          kick.type = 'triangle';
+          kick.frequency.setValueAtTime(128, now); kick.frequency.exponentialRampToValueAtTime(32, now + 0.22);
+          kf.type = 'lowpass'; kf.frequency.value = 260;
+          kick.connect(kf); routeNode(kf, pan, 0.34 * power, now, 0.26, kick, false);
+          const rush = ac.createBufferSource(), rf = ac.createBiquadFilter();
+          rush.buffer = brownBuf; rf.type = 'bandpass'; rf.Q.value = 0.85;
+          rf.frequency.setValueAtTime(180, now); rf.frequency.exponentialRampToValueAtTime(920, now + 1.25);
+          rush.connect(rf); routeNode(rf, pan, 0.14 * power, now + 0.02, 1.32, rush, true);
+          return;
+        }
         if (kind === 'launch') {
-          // Deep woody mortar thump + subtle airy ascent whoosh (NO cartoon whistle!)
+          if (now - lastLaunchAt < 0.11) return;
+          lastLaunchAt = now;
           const osc = ac.createOscillator(), flt = ac.createBiquadFilter();
           osc.type = 'triangle';
-          osc.frequency.setValueAtTime(90, now); osc.frequency.exponentialRampToValueAtTime(34, now + 0.19);
-          flt.type = 'lowpass'; flt.frequency.value = 180;
-          osc.connect(flt); routeNode(flt, pan, 0.24 * power, now, 0.22, osc, false);
+          osc.frequency.setValueAtTime(110, now); osc.frequency.exponentialRampToValueAtTime(36, now + 0.14);
+          flt.type = 'lowpass'; flt.frequency.value = 240;
+          osc.connect(flt); routeNode(flt, pan, 0.20 * power, now, 0.18, osc, false);
           const air = ac.createBufferSource(), af = ac.createBiquadFilter();
-          air.buffer = brownBuf; af.type = 'bandpass'; af.Q.value = 0.8;
-          af.frequency.setValueAtTime(320, now); af.frequency.exponentialRampToValueAtTime(760, now + 0.58);
-          air.connect(af); routeNode(af, pan, 0.038 * power, now + 0.03, 0.65, air, true);
+          air.buffer = brownBuf; af.type = 'bandpass'; af.Q.value = 0.9;
+          af.frequency.setValueAtTime(360, now); af.frequency.exponentialRampToValueAtTime(720, now + 0.34);
+          air.connect(af); routeNode(af, pan, 0.032 * power, now + 0.02, 0.38, air, false);
           return;
         }
         if (kind === 'drum') {
-          const osc = ac.createOscillator();
-          osc.frequency.setValueAtTime(118, now); osc.frequency.exponentialRampToValueAtTime(52, now + 0.24);
-          routeNode(osc, pan, 0.26, now, 0.28, osc, true);
+          const osc = ac.createOscillator(), flt = ac.createBiquadFilter();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(124, now); osc.frequency.exponentialRampToValueAtTime(52, now + 0.22);
+          flt.type = 'lowpass'; flt.frequency.value = 320;
+          osc.connect(flt); routeNode(flt, pan, 0.26 * power, now, 0.26, osc, true);
           return;
         }
-        // Speed-of-sound delay: 150ms - 230ms AFTER visual detonation!
-        const at = now + randRange(0.15, 0.23);
-        // Sub-bass pressure wave through soft saturation
-        const sub = ac.createOscillator(), ws = ac.createWaveShaper();
-        sub.type = 'sine'; ws.curve = softCurve;
-        sub.frequency.setValueAtTime(82, at); sub.frequency.exponentialRampToValueAtTime(24, at + 0.62);
-        sub.connect(ws); routeNode(ws, pan, 0.36 * power, at, 0.72, sub, true);
-        // Crisp mid-high crack transient (filtered pink noise)
-        const crack = ac.createBufferSource(), cf = ac.createBiquadFilter();
-        crack.buffer = pinkBuf; cf.type = 'bandpass'; cf.Q.value = 0.9;
-        cf.frequency.setValueAtTime(1650, at); cf.frequency.exponentialRampToValueAtTime(360, at + 0.19);
-        crack.connect(cf); routeNode(cf, pan, 0.26 * power, at, 0.24, crack, true);
-        // Deep rolling thunder tail (filtered brown noise into stereo ConvolverNode)
+        // Rate-limited realistic outdoor Japanese Hanabi detonation (only ~4 nodes per shell!)
+        if (now - lastBoomAt < 0.078) return;
+        lastBoomAt = now;
+        const at = now + randRange(0.16, 0.25);
+        // 1. Chest-felt pressurized brown-noise concussion (NO artificial sine beep!)
+        const conc = ac.createBufferSource(), cf0 = ac.createBiquadFilter(), ws = ac.createWaveShaper();
+        conc.buffer = brownBuf; cf0.type = 'lowpass'; cf0.Q.value = 1.7;
+        cf0.frequency.setValueAtTime(290 + randRange(-25, 40), at);
+        cf0.frequency.exponentialRampToValueAtTime(58, at + 0.44);
+        ws.curve = softCurve;
+        conc.connect(cf0); cf0.connect(ws);
+        routeNode(ws, pan, 0.44 * power, at, 0.56, conc, true);
+        // 2. Crisp distant air-burst snap (bandpass pink noise transient)
+        const snap = ac.createBufferSource(), sf = ac.createBiquadFilter();
+        snap.buffer = pinkBuf; sf.type = 'bandpass'; sf.Q.value = 0.85;
+        sf.frequency.setValueAtTime(1050 + randRange(-140, 220), at);
+        sf.frequency.exponentialRampToValueAtTime(340, at + 0.14);
+        snap.connect(sf);
+        routeNode(sf, pan, 0.26 * power, at, 0.18, snap, false);
+        // 3. Distant open-sky rolling rumble tail through stereo reverb
         const tail = ac.createBufferSource(), tf = ac.createBiquadFilter();
         tail.buffer = brownBuf; tf.type = 'lowpass';
-        tf.frequency.setValueAtTime(540, at + 0.02); tf.frequency.exponentialRampToValueAtTime(88, at + 1.45);
-        tail.connect(tf); routeNode(tf, pan, 0.3 * power, at + 0.02, 1.55, tail, true);
-        // Delicate staggered crackle micro-pops (0.22s - 1.15s post-burst)
-        const pops = 4 + Math.floor(rand() * 4);
-        for (let i = 0; i < pops; i++) {
-          const ps = ac.createBufferSource(), pf = ac.createBiquadFilter();
-          ps.buffer = pinkBuf; pf.type = 'highpass'; pf.frequency.value = randRange(2400, 4800);
-          ps.connect(pf);
-          routeNode(pf, clamp(pan + randRange(-0.22, 0.22), -0.9, 0.9), randRange(0.035, 0.07) * power, at + randRange(0.22, 1.15), randRange(0.03, 0.065), ps, true);
+        tf.frequency.setValueAtTime(420, at + 0.03);
+        tf.frequency.exponentialRampToValueAtTime(72, at + 1.35);
+        tail.connect(tf);
+        routeNode(tf, pan, 0.24 * power, at + 0.03, 1.45, tail, true);
+        // 4. Single pre-baked crackle cluster source (eliminates 7-node lag per burst!)
+        if (crackleBuf && rand() < 0.72) {
+          const cr = ac.createBufferSource(), crf = ac.createBiquadFilter();
+          cr.buffer = crackleBuf; crf.type = 'highpass'; crf.frequency.value = 1900;
+          cr.connect(crf);
+          routeNode(crf, clamp(pan + randRange(-0.18, 0.18), -0.9, 0.9), randRange(0.06, 0.11) * power, at + randRange(0.18, 0.42), 1.15, cr, true);
         }
       }
 
@@ -5534,40 +5909,49 @@
         pts.frustumCulled = false; scene.add(pts);
         const list = Array.from({ length: n }, () => ({
           on: false, x: 0, y: 0, z: 0, dx: 0, dy: 0, dz: 0,
-          r: 1, g: 1, b: 1, sz: 1, hold: 1, life: 2, age: 0, driftY: 0, seed: 0
+          r: 1, g: 1, b: 1, sz: 1, hold: 1, life: 2, age: 0, delay: 0, driftY: 0, seed: 0
         }));
         const tc = new THREE.Color();
         let cur = 0;
         return {
-          emit(x, y, z, dx, dy, dz, hex, sz, hold, life, driftY = 0.55) {
+          emit(x, y, z, dx, dy, dz, hex, sz, hold, life, driftY = 0.55, delay = 0) {
             tc.setHex(hex);
             const p = list[cur++]; cur %= n;
             p.on = true; p.x = x; p.y = y; p.z = z; p.dx = dx; p.dy = dy; p.dz = dz;
             p.r = tc.r; p.g = tc.g; p.b = tc.b; p.sz = sz; p.hold = hold; p.life = life;
-            p.age = 0; p.driftY = driftY; p.seed = rand() * 100.0;
+            p.age = 0; p.delay = delay; p.driftY = driftY; p.seed = rand() * 100.0;
           },
           update(dt) {
             let dirty = false;
             for (let i = 0; i < n; i++) {
               const p = list[i]; if (!p.on) continue;
-              dirty = true; p.age += dt;
+              dirty = true;
+              if (p.delay > 0) {
+                p.delay -= dt;
+                alp[i] = 0;
+                continue;
+              }
+              p.age += dt;
               if (p.age >= p.life) { p.on = false; alp[i] = 0; continue; }
-              const e = easeOutQuart(Math.min(1, p.age / 0.52));
+              const e = isText ? easeOutCubic(Math.min(1, p.age / 0.28)) : easeOutQuart(Math.min(1, p.age / 0.52));
               const fall = Math.max(0, p.age - p.hold);
               const fadeSpan = Math.max(0.12, p.life - p.hold);
               const fU = clamp(fall / fadeSpan, 0, 1);
-              let a = Math.pow(1 - fU, 1.35);
-              // Gentle organic twinkle during hold + sparkling fade
-              const tw = 0.84 + 0.16 * Math.sin(p.age * 16.0 + p.seed);
-              if (fU > 0.1) a *= (0.72 + 0.28 * Math.sin(p.age * 28.0 + p.seed * 1.7));
-              const hot = Math.max(0, 1 - p.age / 0.18);
+              let a = Math.pow(1 - fU, isText ? 1.25 : 1.35);
+              // Realistic flickering lancework flame & sparkling ember fade
+              const tw = isText
+                ? (0.80 + 0.20 * Math.sin(p.age * 24.0 + p.seed) * Math.cos(p.age * 11.0 + p.seed * 0.7))
+                : (0.84 + 0.16 * Math.sin(p.age * 16.0 + p.seed));
+              if (fU > 0.08) a *= (0.68 + 0.32 * Math.sin(p.age * 30.0 + p.seed * 1.7));
+              const hot = Math.max(0, 1 - p.age / (isText ? 0.14 : 0.18));
+              const drip = isText ? (0.35 + (p.seed % 1.0) * 0.85) : 1.0;
               pos[i * 3] = p.x + p.dx * e;
-              pos[i * 3 + 1] = p.y + p.dy * e - fall * fall * p.driftY * 0.22 - fall * p.driftY * 0.16;
+              pos[i * 3 + 1] = p.y + p.dy * e - (fall * fall * p.driftY * 0.24 + fall * p.driftY * 0.22) * drip;
               pos[i * 3 + 2] = p.z + p.dz * e;
-              col[i * 3] = lerp(p.r, 1.0, hot * 0.72);
-              col[i * 3 + 1] = lerp(p.g, 0.97, hot * 0.72);
-              col[i * 3 + 2] = lerp(p.b, 0.90, hot * 0.72);
-              siz[i] = p.sz * (1.0 + hot * 0.85) * (1.0 - fU * 0.35);
+              col[i * 3] = lerp(p.r, 1.0, hot * 0.82);
+              col[i * 3 + 1] = lerp(p.g, 0.97, hot * 0.82);
+              col[i * 3 + 2] = lerp(p.b, 0.86, hot * 0.82);
+              siz[i] = p.sz * (1.0 + hot * 0.95) * (1.0 - fU * 0.34);
               alp[i] = a * tw;
             }
             if (dirty) {
@@ -5617,7 +6001,7 @@
           void main() {
             float lum = max(vColor.r, max(vColor.g, vColor.b));
             if (lum < 0.025) discard;
-            gl_FragColor = vec4(vColor / max(0.001, lum), clamp(lum * 0.92, 0.0, 1.0));
+            gl_FragColor = vec4(vColor / max(0.001, lum), clamp(lum * 0.96, 0.0, 1.0));
           }
         `,
         transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false
@@ -5626,22 +6010,31 @@
 
       const shellPool = Array.from({ length: SHELL_MAX }, () => ({
         on: false, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0,
-        r: 1, g: 1, b: 1, sz: 2.2, life: 1.8, age: 0, grav: 4.5, drag: 0.34,
+        r: 1, g: 1, b: 1, r2: 1, g2: 1, b2: 1, shift: false,
+        sz: 2.2, life: 1.8, age: 0, grav: 4.5, drag: 0.34,
         strobe: false, willow: false, splitAt: -1, splitCol: 0xffd700,
+        senrinAt: -1, senrinCol: 0xff9ec2,
         histX: new Float32Array(TRAIL_SEGS + 1),
         histY: new Float32Array(TRAIL_SEGS + 1),
         histZ: new Float32Array(TRAIL_SEGS + 1),
         histTimer: 0
       }));
       let shCur = 0;
-      const shColor = new THREE.Color();
-      function emitPyroStar(x, y, z, vx, vy, vz, hex, sz, life, grav, drag, strobe = false, willow = false, splitAt = -1, splitCol = 0xffd700) {
+      const shColor = new THREE.Color(), shColor2 = new THREE.Color();
+      function emitPyroStar(x, y, z, vx, vy, vz, hex, sz, life, grav, drag, strobe = false, willow = false, splitAt = -1, splitCol = 0xffd700, shiftHex = -1, senrinAt = -1, senrinCol = 0xff9ec2) {
         shColor.setHex(hex);
         const s = shellPool[shCur++]; shCur %= SHELL_MAX;
         s.on = true; s.x = x; s.y = y; s.z = z; s.vx = vx; s.vy = vy; s.vz = vz;
-        s.r = shColor.r; s.g = shColor.g; s.b = shColor.b; s.sz = sz;
-        s.life = life; s.age = 0; s.grav = grav; s.drag = drag;
-        s.strobe = strobe; s.willow = willow; s.splitAt = splitAt; s.splitCol = splitCol; s.histTimer = 0;
+        s.r = shColor.r; s.g = shColor.g; s.b = shColor.b;
+        if (shiftHex >= 0) {
+          shColor2.setHex(shiftHex);
+          s.r2 = shColor2.r; s.g2 = shColor2.g; s.b2 = shColor2.b; s.shift = true;
+        } else {
+          s.r2 = s.r; s.g2 = s.g; s.b2 = s.b; s.shift = false;
+        }
+        s.sz = sz; s.life = life; s.age = 0; s.grav = grav; s.drag = drag;
+        s.strobe = strobe; s.willow = willow; s.splitAt = splitAt; s.splitCol = splitCol;
+        s.senrinAt = senrinAt; s.senrinCol = senrinCol; s.histTimer = 0;
         for (let k = 0; k <= TRAIL_SEGS; k++) { s.histX[k] = x; s.histY[k] = y; s.histZ[k] = z; }
       }
       function updateShellPool(dt) {
@@ -5662,18 +6055,28 @@
           s.vx *= dg; s.vz *= dg; s.vy = s.vy * dg - s.grav * dt;
           s.x += s.vx * dt; s.y += s.vy * dt; s.z += s.vz * dt;
 
-          // True mid-air Crossette sub-burst split!
+          // True mid-air Crossette 4-way split!
           if (s.splitAt > 0 && s.age >= s.splitAt) {
             const sx = s.x, sy = s.y, sz = s.z, sc = s.splitCol;
             s.splitAt = -1;
             for (let j = 0; j < 4; j++) {
               const a = (j / 4) * Math.PI * 2 + rand() * 0.4;
-              emitPyroStar(sx, sy, sz, Math.cos(a) * 6.5, randRange(1.2, 4.5), Math.sin(a) * 6.5, sc, 2.0, randRange(0.75, 1.05), 4.6, 0.35, true, false);
+              emitPyroStar(sx, sy, sz, Math.cos(a) * 6.5, randRange(1.2, 4.5), Math.sin(a) * 6.5, sc, 2.1, randRange(0.75, 1.05), 4.4, 0.34, true, false);
+            }
+          }
+          // Japanese Hanabi Senrin mid-air bouquet mini-burst!
+          if (s.senrinAt > 0 && s.age >= s.senrinAt) {
+            const sx = s.x, sy = s.y, sz = s.z, sc = s.senrinCol;
+            s.senrinAt = -1;
+            triggerSkyBloom(sx, sy, sz, sc, 16, isDarkMode ? 0.28 : 0.06, 0.36);
+            for (let j = 0; j < 14; j++) {
+              const yN = 1 - (j / 13) * 2, rad = Math.sqrt(Math.max(0, 1 - yN * yN)), th = GOLDEN_ANGLE * j;
+              emitPyroStar(sx, sy, sz, Math.cos(th) * rad * 8.2, yN * 8.2 + 0.8, Math.sin(th) * rad * 8.2, j % 3 === 0 ? 0xfff4d0 : sc, 2.0, randRange(0.85, 1.25), 3.6, 0.35, j % 2 === 0, false);
             }
           }
 
           s.histTimer += dt;
-          if (s.histTimer >= 0.022) {
+          if (s.histTimer >= 0.020) {
             s.histTimer = 0;
             for (let k = TRAIL_SEGS; k > 0; k--) {
               s.histX[k] = s.histX[k - 1]; s.histY[k] = s.histY[k - 1]; s.histZ[k] = s.histZ[k - 1];
@@ -5682,24 +6085,26 @@
           s.histX[0] = s.x; s.histY[0] = s.y; s.histZ[0] = s.z;
 
           const hot = Math.max(0, 1 - s.age / 0.14);
-          const cool = clamp((u - (s.willow ? 0.35 : 0.52)) / 0.5, 0, 1);
-          let a = Math.pow(1 - u, s.willow ? 1.05 : 1.32);
-          if (s.strobe && u > 0.58) a *= (Math.sin(s.age * 52.0 + i * 2.7) > 0.1 ? 1.25 : 0.22);
-          const rr = lerp(lerp(s.r, 1.0, hot * 0.85), 1.0, cool * 0.35);
-          const gg = lerp(lerp(s.g, 0.96, hot * 0.85), s.willow ? 0.62 : 0.52, cool * 0.55);
-          const bb = lerp(lerp(s.b, 0.88, hot * 0.85), s.willow ? 0.14 : 0.16, cool * 0.68);
+          const sw = s.shift ? smootherstep(clamp((u - 0.22) / 0.34, 0, 1)) : 0;
+          const br = lerp(s.r, s.r2, sw), bg = lerp(s.g, s.g2, sw), bb0 = lerp(s.b, s.b2, sw);
+          const cool = clamp((u - (s.willow ? 0.42 : 0.56)) / 0.48, 0, 1);
+          let a = Math.pow(1 - u, s.willow ? 0.96 : 1.28);
+          if (s.strobe && u > 0.54) a *= (Math.sin(s.age * 52.0 + i * 2.7) > 0.1 ? 1.28 : 0.20);
+          const rr = lerp(lerp(br, 1.0, hot * 0.85), 1.0, cool * 0.32);
+          const gg = lerp(lerp(bg, 0.96, hot * 0.85), s.willow ? 0.66 : 0.54, cool * 0.52);
+          const bb = lerp(lerp(bb0, 0.88, hot * 0.85), s.willow ? 0.16 : 0.18, cool * 0.65);
 
           shPos[i * 3] = s.x; shPos[i * 3 + 1] = s.y; shPos[i * 3 + 2] = s.z;
           shCol[i * 3] = rr; shCol[i * 3 + 1] = gg; shCol[i * 3 + 2] = bb;
-          shSiz[i] = s.sz * (1.0 + hot * 0.95) * (1.0 - u * 0.38);
+          shSiz[i] = s.sz * (1.0 + hot * 0.95) * (1.0 - u * 0.36);
           shAlp[i] = a;
 
           for (let k = 0; k < TRAIL_SEGS; k++) {
             const vo = base + k * 6;
             trPos[vo] = s.histX[k]; trPos[vo + 1] = s.histY[k]; trPos[vo + 2] = s.histZ[k];
             trPos[vo + 3] = s.histX[k + 1]; trPos[vo + 4] = s.histY[k + 1]; trPos[vo + 5] = s.histZ[k + 1];
-            const f0 = Math.pow(1 - k / TRAIL_SEGS, 1.35) * a * (s.willow ? 0.92 : 0.78);
-            const f1 = Math.pow(1 - (k + 1) / TRAIL_SEGS, 1.35) * a * (s.willow ? 0.92 : 0.78);
+            const f0 = Math.pow(1 - k / TRAIL_SEGS, s.willow ? 1.1 : 1.35) * a * (s.willow ? 0.96 : 0.80);
+            const f1 = Math.pow(1 - (k + 1) / TRAIL_SEGS, s.willow ? 1.1 : 1.35) * a * (s.willow ? 0.96 : 0.80);
             trCol[vo] = rr * f0; trCol[vo + 1] = gg * f0; trCol[vo + 2] = bb * f0;
             trCol[vo + 3] = rr * f1; trCol[vo + 4] = gg * f1; trCol[vo + 5] = bb * f1;
           }
@@ -5721,7 +6126,7 @@
       }
 
       // Dynamic Sky-Bloom Flash Sprites behind major bursts (real atmospheric illumination!)
-      const skyFlashPool = Array.from({ length: 10 }, () => {
+      const skyFlashPool = Array.from({ length: 14 }, () => {
         const sp = makeGlowSprite(0xffd27a, 46, 0.0);
         sp.material.fog = false; sp.visible = false; scene.add(sp);
         return { sp, age: 9, dur: 0.55, baseOp: 0.42, baseSc: 44 };
@@ -5752,13 +6157,80 @@
         return { x, y: y + 2.4, z, flash, smoke, age: 9 };
       });
 
-      const rockets = Array.from({ length: 48 }, () => ({ s: makeGlowSprite(0xffe099, 1.85, 1), t: 1, dur: 1.05, done: null }));
+      const rockets = Array.from({ length: 56 }, () => ({ s: makeGlowSprite(0xffe099, 1.85, 1), t: 1, dur: 1.05, isHero: false, done: null }));
       rockets.forEach((r) => { r.s.visible = false; scene.add(r.s); });
       let rocketCur = 0, mortarCur = 0;
-      function launch(x, y, z, done, dur = 1.05) {
-        const r = rockets[rocketCur++ % rockets.length], m = mortars[mortarCur++ % mortars.length];
-        Object.assign(r, { m, x, y, z, t: 0, dur, done });
-        m.age = 0; sfx('launch', m.x, m.y, m.z, 0.88);
+      let megaChainTimer = 0;
+      const chainEvents = [];
+      let chainTime = 0;
+      function launch(x, y, z, done, dur = 1.05, isHero = false, sfxScale = 1.0) {
+        const r = rockets[rocketCur++ % rockets.length];
+        const m = isHero ? mortars[Math.floor(rand() * 2) + 2] : mortars[mortarCur++ % mortars.length];
+        r.s.scale.setScalar(isHero ? 4.8 : 1.85);
+        r.s.material.color.setHex(isHero ? 0xfff3c4 : 0xffe099);
+        Object.assign(r, { m, x, y, z, t: 0, dur, isHero, done });
+        m.age = 0;
+        if (isHero) sfx('heroWhoosh', m.x, m.y, m.z, 1.15 * sfxScale);
+        else sfx('launch', m.x, m.y, m.z, 0.88 * sfxScale);
+      }
+
+      // SIGNATURE EFFECT: 1 Blazing Hero Skyrocket -> COLOSSAL 3-Layer MEGA BOOM -> Rapid-Fire Liên Hoàn Pháo!
+      function launchHeroMegaChain(x = 0, y = 55, z = -14, palettes = null, withCuteShapes = false) {
+        megaChainTimer = Math.max(megaChainTimer, 4.8);
+        const pals = palettes || [
+          [0xffde6a, 0xffaa2b, 0xfff8dc],
+          [0xff3b6b, 0xffd23f, 0xfff0f5],
+          [0x2ee6ff, 0xff85c0, 0xfff5d6],
+          [0x3ef095, 0xffd76a, 0xffffff]
+        ];
+        launch(x, y, z, () => {
+          // COLOSSAL 3-layer detonation (Kamuro golden curtain + Shin-iri core + Saturn double ring!)
+          pulseRiverFlash(0xffd26a, 0.92);
+          triggerSkyBloom(x, y, z, 0xffe184, 96, isDarkMode ? 0.72 : 0.16, 1.05);
+          triggerFlash(isDarkMode ? 0.24 : 0.10, 180);
+          camShakePower = Math.min(0.55, camShakePower + 0.26);
+          sfx('boom', x, y, z, 1.42);
+          const goldCnt = isMobile ? 74 : 112;
+          for (let i = 0; i < goldCnt; i++) {
+            const yN = 1 - (i / (goldCnt - 1)) * 2, rad = Math.sqrt(Math.max(0, 1 - yN * yN)), th = GOLDEN_ANGLE * i;
+            const spd = randRange(18.0, 26.5);
+            const col = i % 4 === 0 ? 0xfff8d6 : (i % 2 === 0 ? 0xffcf4d : 0xff9e2c);
+            emitPyroStar(x, y, z, Math.cos(th) * rad * spd, yN * spd + 4.4, Math.sin(th) * rad * spd, col, 3.1, randRange(3.2, 4.4), 4.6, 0.43, i % 4 === 0, true);
+          }
+          const innerPal = pals[1 % pals.length];
+          const midCnt = isMobile ? 42 : 68;
+          for (let i = 0; i < midCnt; i++) {
+            const yN = 1 - (i / (midCnt - 1)) * 2, rad = Math.sqrt(Math.max(0, 1 - yN * yN)), th = GOLDEN_ANGLE * i;
+            const spd = 13.5 * randRange(0.92, 1.08);
+            emitPyroStar(x, y, z, Math.cos(th) * rad * spd, yN * spd + 2.0, Math.sin(th) * rad * spd, innerPal[0], 2.8, randRange(1.9, 2.5), 3.3, 0.31, i % 3 === 0, false, -1, 0xffd700, innerPal[2]);
+          }
+          for (let i = 0; i < 48; i++) {
+            const a = (i / 48) * Math.PI * 2;
+            emitPyroStar(x, y, z, Math.cos(a) * 24.5, Math.sin(a) * 24.5 * Math.cos(0.42), Math.sin(a) * 24.5 * Math.sin(0.42), i % 2 ? 0xfff5d6 : pals[0][0], 2.85, 2.25, 3.0, 0.30, i % 3 === 0, false);
+          }
+          // Queue rapid-fire chain-reaction liên hoàn salvo across the ENTIRE sky!
+          const waves = isMobile ? 8 : 11;
+          const styles = ['kamuro', 'senrin', 'shiniri', 'colorShift', 'ring', 'crossette', 'palm'];
+          for (let w = 0; w < waves; w++) {
+            const delay = 0.28 + w * 0.22;
+            const side = w % 2 === 0 ? -1 : 1;
+            const wx = clamp(x + side * (16 + (w % 4) * 14) + randRange(-4, 4), -62, 62);
+            const wy = randRange(36, 62);
+            const wz = randRange(-18, -8);
+            const wp = pals[w % pals.length];
+            const st = styles[w % styles.length];
+            chainEvents.push({
+              at: chainTime + delay,
+              fn: () => {
+                burstShell(wx, wy, wz, wp, st, w % 2 === 0 ? 1.05 : 0.72);
+                if (withCuteShapes && (w === 2 || w === 6)) {
+                  const dc = !isDarkMode;
+                  paintLayer(shapeSky, w === 2 ? heart(dc, 1.45) : sakura(dc, 1.45), wx * 0.9, wy + 2, wp, 3.2, 2.4, 4.4, 0.62, true, false, false);
+                }
+              }
+            });
+          }
+        }, 1.42, true, 1.15);
       }
 
       function pulseRiverFlash(hex, amt = 0.45) {
@@ -5767,18 +6239,66 @@
         riverUniforms.uFlashAmt.value = Math.min(0.92, Math.max(riverUniforms.uFlashAmt.value, amt));
       }
 
-      // Golden-Angle Fibonacci Sphere for photorealistic symmetric firework shells!
+      // Golden-Angle Fibonacci Sphere + Authentic Japanese Hanabi (花火) Shells!
       const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
-      function burstShell(x, y, z, colors, style = 'chrys') {
+      function burstShell(x, y, z, colors, style = 'chrys', sfxScale = 1.0) {
         const c0 = colors[0] || 0xffd700;
         const c1 = colors[1 % colors.length] || 0xffffff;
-        pulseRiverFlash(c0, style === 'willow' ? 0.62 : 0.44);
-        triggerSkyBloom(x, y, z, c0, style === 'willow' ? 58 : 44, isDarkMode ? 0.44 : 0.08, 0.62);
-        camShakePower = Math.min(0.42, camShakePower + 0.09);
-        sfx('boom', x, y, z, style === 'willow' ? 1.12 : 0.96);
+        const c2 = colors[2 % colors.length] || 0xff85c0;
+        pulseRiverFlash(c0, (style === 'kamuro' || style === 'willow') ? 0.68 : 0.46);
+        triggerSkyBloom(x, y, z, c0, (style === 'kamuro' || style === 'willow') ? 66 : 48, isDarkMode ? 0.46 : 0.08, style === 'kamuro' ? 0.85 : 0.62);
+        camShakePower = Math.min(0.45, camShakePower + 0.09 * sfxScale);
+        sfx('boom', x, y, z, ((style === 'kamuro' || style === 'willow') ? 1.15 : 0.96) * sfxScale);
 
+        if (style === 'kamuro') {
+          // Nishiki Kamuro: dense thick drooping Japanese golden-amber rain!
+          const cnt = isMobile ? 64 : 90;
+          for (let i = 0; i < cnt; i++) {
+            const yN = 1 - (i / (cnt - 1)) * 2, rad = Math.sqrt(Math.max(0, 1 - yN * yN)), th = GOLDEN_ANGLE * i;
+            const spd = randRange(11.0, 18.5);
+            const col = i % 4 === 0 ? 0xfff5c0 : (i % 2 === 0 ? 0xffc845 : 0xffaa2b);
+            emitPyroStar(x, y, z, Math.cos(th) * rad * spd, yN * spd + 3.6, Math.sin(th) * rad * spd, col, 2.75, randRange(2.95, 3.95), 4.8, 0.44, i % 5 === 0, true);
+          }
+          return;
+        }
+        if (style === 'shiniri') {
+          // Shin-iri: vivid inner contrasting sphere core nested cleanly inside outer chrysanthemum!
+          const outer = isMobile ? 54 : 74;
+          const inner = isMobile ? 28 : 38;
+          for (let i = 0; i < outer; i++) {
+            const yN = 1 - (i / (outer - 1)) * 2, rad = Math.sqrt(Math.max(0, 1 - yN * yN)), th = GOLDEN_ANGLE * i;
+            const spd = 17.8 * randRange(0.95, 1.05);
+            emitPyroStar(x, y, z, Math.cos(th) * rad * spd, yN * spd + 1.5, Math.sin(th) * rad * spd, c0, 2.55, randRange(1.7, 2.25), 3.3, 0.30, i % 4 === 0, false, -1, 0xffd700, c2);
+          }
+          for (let i = 0; i < inner; i++) {
+            const yN = 1 - (i / (inner - 1)) * 2, rad = Math.sqrt(Math.max(0, 1 - yN * yN)), th = GOLDEN_ANGLE * i;
+            const spd = 9.4 * randRange(0.95, 1.05);
+            emitPyroStar(x, y, z, Math.cos(th) * rad * spd, yN * spd + 1.4, Math.sin(th) * rad * spd, c1, 2.75, randRange(1.4, 1.85), 3.1, 0.32, true, false);
+          }
+          return;
+        }
+        if (style === 'senrin') {
+          // Senrin: launches 9 tight bouquet sub-shells exploding into pastel flowers mid-air!
+          const sub = isMobile ? 7 : 9;
+          const cols = [0xff85c0, 0xffd76a, 0x3ef095, 0x2ee6ff, 0xff4d73, 0xb87cff];
+          for (let i = 0; i < sub; i++) {
+            const yN = 1 - (i / (sub - 1)) * 1.6, rad = Math.sqrt(Math.max(0.08, 1 - yN * yN)), th = GOLDEN_ANGLE * i;
+            const spd = randRange(12.0, 16.5);
+            emitPyroStar(x, y, z, Math.cos(th) * rad * spd, Math.max(1.2, yN * spd + 2.8), Math.sin(th) * rad * spd, 0xfff5d6, 2.6, 1.35, 3.8, 0.32, false, false, -1, 0xffd700, -1, randRange(0.42, 0.68), cols[i % cols.length]);
+          }
+          return;
+        }
+        if (style === 'colorShift') {
+          // Hoshi color-shifting sphere (pearl white -> sakura pink / emerald / gold!)
+          const cnt = isMobile ? 54 : 74;
+          for (let i = 0; i < cnt; i++) {
+            const yN = 1 - (i / (cnt - 1)) * 2, rad = Math.sqrt(Math.max(0, 1 - yN * yN)), th = GOLDEN_ANGLE * i;
+            const spd = 16.6 * randRange(0.94, 1.06);
+            emitPyroStar(x, y, z, Math.cos(th) * rad * spd, yN * spd + 1.4, Math.sin(th) * rad * spd, c0, 2.65, randRange(1.75, 2.3), 3.2, 0.28, i % 4 === 0, false, -1, 0xffd700, c1);
+          }
+          return;
+        }
         if (style === 'ring') {
-          // Saturn Double Concentric Ring + incandescent pearl core
           for (let ringIdx = 0; ringIdx < 2; ringIdx++) {
             const cnt = ringIdx === 0 ? 44 : 28, spd = ringIdx === 0 ? 17.5 : 10.5;
             const tilt = ringIdx === 0 ? 0.48 : -0.72;
@@ -5836,14 +6356,15 @@
           );
         }
       }
-      function spawnFireworkBurst(x, y, z, colors, _count, style = 'chrys') {
-        launch(x, y, z, () => burstShell(x, y, z, colors, style), 1.0);
+      function spawnFireworkBurst(x, y, z, colors, _count, style = 'chrys', sfxScale = 1.0) {
+        launch(x, y, z, () => burstShell(x, y, z, colors, style, sfxScale), 1.0, false, sfxScale);
       }
 
-      // Higher-resolution crisp Sky Text canvas (1280x360) with bold Vietnamese diacritics!
-      const cv = document.createElement('canvas'); cv.width = 1280; cv.height = 360;
+      // High-resolution Set-Piece Lancework Sky Text canvas (1408x400) with crisp Vietnamese diacritics!
+      const cv = document.createElement('canvas'); cv.width = 1408; cv.height = 400;
       const g2 = cv.getContext('2d');
       function textShape(text) {
+        const isNum = text.length < 3;
         const words = text.split(' ');
         let lines = [text];
         if (text.length > 26) {
@@ -5853,50 +6374,65 @@
             if (m < best) { best = m; lines = two; }
           }
         }
-        let size = text.length < 3 ? 290 : 138;
+        let size = isNum ? 280 : 148;
         const font = () => { g2.font = '800 ' + size + 'px "Plus Jakarta Sans","Playfair Display",sans-serif'; };
-        for (font(); lines.some((l) => g2.measureText(l).width > 1210); font()) size -= 4;
-        g2.clearRect(0, 0, 1280, 360); g2.fillStyle = '#fff'; g2.strokeStyle = '#fff'; g2.lineWidth = text.length < 3 ? 8 : 3.5;
+        for (font(); lines.some((l) => g2.measureText(l).width > 1320); font()) size -= 4;
+        g2.clearRect(0, 0, 1408, 400); g2.fillStyle = '#fff'; g2.strokeStyle = '#fff'; g2.lineWidth = isNum ? 8 : 3.8;
         g2.textAlign = 'center'; g2.textBaseline = 'middle';
         lines.forEach((l, i) => {
-          const ly = 180 + (i - (lines.length - 1) / 2) * size * 1.32;
-          g2.strokeText(l, 640, ly); g2.fillText(l, 640, ly);
+          const ly = 200 + (i - (lines.length - 1) / 2) * size * 1.32;
+          g2.strokeText(l, 704, ly); g2.fillText(l, 704, ly);
         });
-        const d = g2.getImageData(0, 0, 1280, 360).data, k = text.length < 3 ? 0.088 : 0.068, max = TEXT_SKY_N * 0.88;
+        const d = g2.getImageData(0, 0, 1408, 400).data, k = isNum ? 0.095 : 0.072, max = TEXT_SKY_N * 0.88;
         let pts, step = 4;
         do {
           pts = [];
-          for (let y = 0; y < 360; y += step) for (let x = 0; x < 1280; x += step) if (d[(y * 1280 + x) * 4 + 3] > 140) pts.push([(x - 640) * k, (180 - y) * k]);
+          for (let y = 0; y < 400; y += step) for (let x = 0; x < 1408; x += step) if (d[(y * 1408 + x) * 4 + 3] > 140) pts.push([(x - 704) * k, (200 - y) * k]);
           step++;
         } while (pts.length > max);
+        // Add luminous circular Hanabi ring framing countdown digits 10..0!
+        if (isNum) {
+          const rc = 68, rad = 16.5;
+          for (let i = 0; i < rc; i++) {
+            const a = (i / rc) * Math.PI * 2;
+            pts.push([Math.cos(a) * rad, Math.sin(a) * rad, 0xfff0b8, 3.2]);
+          }
+        }
         return pts;
       }
       const right = new THREE.Vector3();
-      function paintLayer(layer, pts, sx, y, colors, ptSize, hold, life, driftY, flash, clearFirst = false) {
+      function paintLayer(layer, pts, sx, y, colors, ptSize, hold, life, driftY, flash, clearFirst = false, isLance = false) {
         if (clearFirst) layer.clear();
         right.setFromMatrixColumn(camera.matrixWorld, 0).setY(0).normalize();
         const cx = right.x * sx, cz = right.z * sx;
+        let minX = Infinity, maxX = -Infinity;
+        if (isLance) {
+          for (let i = 0; i < pts.length; i++) { const px = pts[i][0]; if (px < minX) minX = px; if (px > maxX) maxX = px; }
+        }
+        const spanX = Math.max(1, maxX - minX);
         for (let i = 0; i < pts.length; i++) {
           const p = pts[i];
-          layer.emit(cx, y, cz, right.x * p[0], p[1], right.z * p[0], p[2] || colors[i % colors.length], p[3] || ptSize, hold, life, driftY);
+          const delay = isLance ? ((p[0] - minX) / spanX) * 0.44 : 0;
+          layer.emit(cx, y, cz, right.x * p[0], p[1], right.z * p[0], p[2] || colors[i % colors.length], p[3] || ptSize, hold, life, driftY, delay);
         }
         if (flash) {
-          pulseRiverFlash(colors[0] || 0xffd27a, 0.48);
-          triggerSkyBloom(cx, y, cz, colors[0] || 0xffd27a, 62, isDarkMode ? 0.28 : 0.05, 0.85);
+          pulseRiverFlash(colors[0] || 0xffd27a, 0.50);
+          triggerSkyBloom(cx, y, cz, colors[0] || 0xffd27a, 66, isDarkMode ? 0.30 : 0.06, 0.85);
         }
         sfx('boom', cx, y, cz, 0.94);
       }
-      function textShot(pts, sx, y, colors, hold, life, dur = 1.05) {
+      function textShot(pts, sx, y, colors, hold, life, dur = 1.05, isLance = true) {
         right.setFromMatrixColumn(camera.matrixWorld, 0).setY(0).normalize();
-        launch(right.x * sx, y, right.z * sx, () => paintLayer(textSky, pts, sx, y, colors, pts.length < 400 ? 4.4 : 3.45, hold, life, 0.42, true, true), dur);
+        launch(right.x * sx, y, right.z * sx, () => paintLayer(textSky, pts, sx, y, colors, pts.length < 480 ? 4.35 : 3.4, hold, life, 0.56, true, true, isLance), dur);
       }
       function shapeShot(pts, sx, y, colors, hold, life, dur = 1.15) {
         right.setFromMatrixColumn(camera.matrixWorld, 0).setY(0).normalize();
-        launch(right.x * sx, y, right.z * sx, () => paintLayer(shapeSky, pts, sx, y, colors, 3.3, hold, life, 0.65, true, false), dur);
+        launch(right.x * sx, y, right.z * sx, () => paintLayer(shapeSky, pts, sx, y, colors, 3.35, hold, life, 0.62, true, false, false), dur);
       }
+
+      // ===== Sculpted Kawaii, Romantic & Zodiac Hanabi Shapes =====
       function heart(dayContrast = false, scale = 1.48) {
         const out = [];
-        // Crisp double luminous ribbon contour
         for (let r = 0; r < 2; r++) {
           const cnt = r === 0 ? 120 : 84;
           const sc = (r === 0 ? 0.42 : 0.34) * scale;
@@ -5908,11 +6444,21 @@
             out.push([16 * Math.pow(Math.sin(t), 3) * sc, (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * sc, col, r === 0 ? 3.5 : 2.6]);
           }
         }
-        // Soft golden twinkling dust heart core
         for (let i = 0; i < 64; i++) {
           const t = rand() * Math.PI * 2, sc = randRange(0.06, 0.28) * scale;
           out.push([16 * Math.pow(Math.sin(t), 3) * sc, (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * sc, dayContrast ? 0xb8860b : 0xffd67a, 2.3]);
         }
+        return out;
+      }
+      function doubleHeart(dayContrast = false, scale = 1.45) {
+        const out = [];
+        [[-2.2, 0.5, 0.92, dayContrast ? 0x9e0b2b : 0xff3b78], [2.4, -0.4, 0.72, dayContrast ? 0xc28a0a : 0xffd466]].forEach(([ox, oy, sm, col]) => {
+          const cnt = 86, sc = 0.34 * scale * sm;
+          for (let i = 0; i < cnt; i++) {
+            const t = (i / cnt) * Math.PI * 2;
+            out.push([ox * scale + 16 * Math.pow(Math.sin(t), 3) * sc, oy * scale + (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * sc, i % 4 === 0 ? 0xfff0f5 : col, 3.2]);
+          }
+        });
         return out;
       }
       function rose(dayContrast = false, scale = 1.48) {
@@ -5925,7 +6471,6 @@
           p.push([Math.cos(a) * r, Math.sin(a) * r * 0.88, col, L === 4 ? 3.2 : 2.7]);
         }
         for (let i = 0; i < 36; i++) p.push([Math.cos(i * 0.45) * i * 0.032 * scale, Math.sin(i * 0.45) * i * 0.028 * scale, dayContrast ? 0xd4a017 : 0xffe0ec, 2.9]);
-        // Graceful curving emerald stem & 2 sculpted leaves
         for (let k = 0; k < 20; k++) {
           const f = k / 19;
           p.push([Math.sin(f * Math.PI * 0.6) * 0.85 * scale, (-5.6 - f * 4.2) * scale, 0x22c55e, 2.6]);
@@ -5936,23 +6481,191 @@
         }
         return p;
       }
+      function corgi(dayContrast = false, scale = 1.6) {
+        // Super cute Chó Corgi face: fluffy golden-amber ears & brow, cream cheeks, starry eyes, heart nose, happy tongue & collar!
+        const p = [];
+        const gold = dayContrast ? 0xc26500 : 0xffa630;
+        const cream = dayContrast ? 0x6b3f1a : 0xfff5e0;
+        const pink = dayContrast ? 0xb01e4f : 0xff8ab8;
+        const noseCol = dayContrast ? 0x800f2f : 0xff3b6b;
+        const eyeCol = dayContrast ? 0x1b4f8c : 0x9fe8ff;
+        // Outer fluffy head contour
+        for (let i = 0; i < 110; i++) {
+          const a = (i / 110) * Math.PI * 2;
+          const x = Math.cos(a) * 5.0 * (1 + 0.08 * Math.pow(Math.sin(a - 0.35), 2));
+          const y = Math.sin(a) * 4.1 - (Math.sin(a) < 0 ? 0.3 : 0);
+          p.push([x * scale, y * scale, y > -0.2 ? gold : cream, 3.3]);
+        }
+        // Iconic tall triangular Corgi ears (left & right + cute pink inner ear!)
+        for (const s of [-1, 1]) {
+          for (let k = 0; k <= 24; k++) {
+            const f = k / 24;
+            p.push([s * lerp(4.4, 4.9, f) * scale, lerp(1.9, 7.6, f) * scale, gold, 3.2]);
+            p.push([s * lerp(1.4, 4.9, f) * scale, lerp(3.4, 7.6, f) * scale, gold, 3.2]);
+          }
+          for (let k = 0; k <= 14; k++) {
+            const f = k / 14;
+            p.push([s * lerp(3.8, 4.3, f) * scale, lerp(2.8, 6.2, f) * scale, pink, 2.7]);
+            p.push([s * lerp(2.2, 4.3, f) * scale, lerp(3.6, 6.2, f) * scale, pink, 2.7]);
+          }
+          // Twinkling eyes + bright corner cheek blush!
+          for (let i = 0; i < 10; i++) {
+            const a = (i / 10) * Math.PI * 2;
+            p.push([(s * 1.9 + Math.cos(a) * 0.42) * scale, (0.95 + Math.sin(a) * 0.48) * scale, eyeCol, 2.9]);
+          }
+          p.push([(s * 1.78) * scale, 1.12 * scale, 0xffffff, 3.4]);
+          for (let i = 0; i < 10; i++) {
+            const a = (i / 10) * Math.PI * 2;
+            p.push([(s * 3.15 + Math.cos(a) * 0.62) * scale, (-0.35 + Math.sin(a) * 0.32) * scale, pink, 2.5]);
+          }
+        }
+        // Cream forehead blaze + rounded snout
+        for (let k = 0; k <= 12; k++) {
+          const y = lerp(-0.2, 3.6, k / 12);
+          p.push([-0.6 * (1 - k / 18) * scale, y * scale, cream, 2.8]);
+          p.push([0.6 * (1 - k / 18) * scale, y * scale, cream, 2.8]);
+        }
+        // Cute heart nose
+        for (let i = 0; i < 16; i++) {
+          const t = (i / 16) * Math.PI * 2;
+          p.push([0.042 * 16 * Math.pow(Math.sin(t), 3) * scale, (-0.7 + 0.036 * (13 * Math.cos(t) - 5 * Math.cos(2 * t))) * scale, noseCol, 3.0]);
+        }
+        // Happy Corgi W smile & adorable pink tongue!
+        for (const s of [-1, 1]) {
+          for (let k = 0; k <= 12; k++) {
+            const f = k / 12;
+            p.push([s * (f * 1.45) * scale, (-1.6 + Math.sin(f * Math.PI) * -0.55) * scale, cream, 2.8]);
+          }
+        }
+        for (let k = 0; k <= 14; k++) {
+          const a = Math.PI + (k / 14) * Math.PI;
+          p.push([Math.cos(a) * 0.72 * scale, (-2.05 + Math.sin(a) * 0.92) * scale, pink, 3.0]);
+        }
+        // Festive crimson collar + golden bell tag
+        for (let k = 0; k <= 20; k++) {
+          const f = (k / 20) * 2 - 1;
+          p.push([f * 3.1 * scale, (-4.25 + f * f * 0.35) * scale, 0xff2e63, 3.1]);
+        }
+        for (let i = 0; i < 10; i++) {
+          const a = (i / 10) * Math.PI * 2;
+          p.push([Math.cos(a) * 0.55 * scale, (-4.95 + Math.sin(a) * 0.55) * scale, 0xffd75e, 3.0]);
+        }
+        return p;
+      }
+      function sakura(dayContrast = false, scale = 1.45) {
+        const p = [];
+        const pCol = dayContrast ? 0xb01e4f : 0xffa6c9;
+        const coreCol = dayContrast ? 0xb8860b : 0xffe27a;
+        for (let k = 0; k < 5; k++) {
+          const base = (k / 5) * Math.PI * 2 + Math.PI / 2;
+          for (let i = 0; i < 36; i++) {
+            const u = (i / 36) * Math.PI * 2;
+            const notch = 1 - 0.22 * Math.exp(-Math.pow((u - Math.PI) * 3.0, 2));
+            const r = (1.6 + 2.9 * Math.sin(u * 0.5)) * notch * scale;
+            const ang = base + Math.cos(u) * 0.44;
+            p.push([Math.cos(ang) * r, Math.sin(ang) * r, i % 5 === 0 ? 0xfff0f5 : pCol, 3.0]);
+          }
+          p.push([Math.cos(base) * 1.9 * scale, Math.sin(base) * 1.9 * scale, coreCol, 3.2]);
+        }
+        return p;
+      }
+      function star(dayContrast = false, scale = 1.55) {
+        const p = [];
+        const c = dayContrast ? 0xb8860b : 0xffe066;
+        const verts = [];
+        for (let i = 0; i < 10; i++) {
+          const a = (i / 10) * Math.PI * 2 + Math.PI / 2;
+          const r = (i % 2 === 0 ? 5.2 : 2.15) * scale;
+          verts.push([Math.cos(a) * r, Math.sin(a) * r]);
+        }
+        for (let i = 0; i < 10; i++) {
+          const v0 = verts[i], v1 = verts[(i + 1) % 10];
+          for (let k = 0; k < 14; k++) {
+            const f = k / 14;
+            p.push([lerp(v0[0], v1[0], f), lerp(v0[1], v1[1], f), k % 3 === 0 ? 0xffffff : c, 3.2]);
+          }
+        }
+        // Sparkling shooting tail
+        for (let k = 1; k <= 26; k++) {
+          p.push([(-2.5 - k * 0.34) * scale, (-1.8 - k * 0.14 + Math.sin(k * 0.6) * 0.2) * scale, k % 2 ? 0xffb3c6 : c, Math.max(1.8, 3.0 - k * 0.05)]);
+        }
+        return p;
+      }
+      function paw(dayContrast = false, scale = 1.48) {
+        const p = [];
+        const c = dayContrast ? 0xb01e4f : 0xff9ec2;
+        const g = dayContrast ? 0xb8860b : 0xffe296;
+        // Main plump pad
+        for (let i = 0; i < 52; i++) {
+          const a = (i / 52) * Math.PI * 2;
+          p.push([Math.cos(a) * 2.5 * scale, (-1.4 + Math.sin(a) * 1.9 * (1 + 0.18 * Math.sin(a))) * scale, i % 3 ? c : g, 3.0]);
+        }
+        // 4 adorable toe beans
+        [[-2.9, 1.3], [-1.1, 2.85], [1.1, 2.85], [2.9, 1.3]].forEach(([tx, ty]) => {
+          for (let i = 0; i < 20; i++) {
+            const a = (i / 20) * Math.PI * 2;
+            p.push([(tx + Math.cos(a) * 0.92) * scale, (ty + Math.sin(a) * 1.2) * scale, i % 4 === 0 ? 0xffffff : c, 2.8]);
+          }
+        });
+        return p;
+      }
+      function goatShape(dayContrast = false, scale = 1.55) {
+        // Stylized 2027 Đinh Mùi Golden Zodiac Goat leaping right!
+        const p = [];
+        const gold = dayContrast ? 0xb8860b : 0xffde6a;
+        const rim = dayContrast ? 0x8a5200 : 0xffaa2b;
+        const white = dayContrast ? 0x6b3f1a : 0xfff8dc;
+        // Body oval
+        for (let i = 0; i < 64; i++) {
+          const a = (i / 64) * Math.PI * 2;
+          p.push([(Math.cos(a) * 3.8 - 0.6) * scale, (Math.sin(a) * 1.9) * scale, i % 2 ? gold : rim, 3.0]);
+        }
+        // Neck & proud head
+        for (let k = 0; k <= 14; k++) {
+          const f = k / 14;
+          p.push([lerp(2.2, 3.8, f) * scale, lerp(0.9, 3.6, f) * scale, gold, 3.0]);
+          p.push([lerp(3.0, 4.7, f) * scale, lerp(0.2, 2.8, f) * scale, gold, 3.0]);
+        }
+        for (let i = 0; i < 28; i++) {
+          const a = (i / 28) * Math.PI * 2;
+          p.push([(4.6 + Math.cos(a) * 1.35) * scale, (3.2 + Math.sin(a) * 0.85) * scale, white, 3.0]);
+        }
+        // Iconic goatee beard
+        for (let k = 0; k < 8; k++) p.push([(5.3 - k * 0.08) * scale, (2.3 - k * 0.24) * scale, white, 2.7]);
+        // Swept spiral horns!
+        for (const ox of [0, -0.45]) for (let k = 0; k <= 20; k++) {
+          const f = k / 20;
+          p.push([(4.1 + ox - Math.sin(f * Math.PI * 0.85) * 2.5 - f * 0.6) * scale, (3.9 + f * 2.2 - f * f * 1.4) * scale, gold, 3.1]);
+        }
+        // 4 slender prancing legs & upturned tail
+        [[-3.1, -1.3, -4.0, -4.6], [-1.9, -1.5, -2.2, -4.8], [1.4, -1.4, 2.1, -4.7], [2.4, -1.2, 3.6, -4.0]].forEach(([x0, y0, x1, y1]) => {
+          for (let k = 0; k <= 12; k++) p.push([lerp(x0, x1, k / 12) * scale, lerp(y0, y1, k / 12) * scale, gold, 2.7]);
+        });
+        for (let k = 0; k <= 8; k++) p.push([(-4.3 - k * 0.14) * scale, (0.9 + k * 0.2) * scale, white, 2.6]);
+        return p;
+      }
 
-      // ===== Unified Public 26s Night Opening Show (ZERO personal Thanh Tiền message!) =====
+      // ===== Unified Public 30s Night Opening Show (Hanabi + Hero MegaChain + Goat 2027 + Lancework Text!) =====
       const hues = [0xffd23f, 0xff3b6b, 0x2ee6ff, 0x3ef095, 0xff85c0, 0xffa31a, 0xb87cff];
       const openingEvents = [];
       const addOpen = (t, fn) => openingEvents.push({ t: Math.max(0, t - 1.0), fn });
-      const openFlank = (t, style) => addOpen(t, () => [-1, 1].forEach((s) => spawnFireworkBurst(s * 38, 36 + randRange(-2, 4), -10, FINALE_PALETTES[Math.floor(rand() * FINALE_PALETTES.length)], 68, style)));
+      const openFlank = (t, style) => addOpen(t, () => [-1, 1].forEach((s) => spawnFireworkBurst(s * 42, 38 + randRange(-2, 4), -12, FINALE_PALETTES[Math.floor(rand() * FINALE_PALETTES.length)], 68, style, 0.95)));
       for (let n = 10; n >= 0; n--) {
         const t = 11.2 - n;
-        addOpen(t, () => textShot(textShape(String(n)), 0, 50, [hues[n % 7], hues[n % 7], 0xfff5d4], 0.56, 1.05, 0.95));
-        if (n % 2 === 0 || n === 1) openFlank(t, n % 3 === 0 ? 'palm' : (n === 10 || n === 0 ? 'crossette' : 'willow'));
+        addOpen(t, () => textShot(textShape(String(n)), 0, 52, [hues[n % 7], hues[n % 7], 0xfff5d4], 0.54, 1.02, 0.95, false));
+        if (n % 2 === 0 || n === 1) openFlank(t, n % 4 === 0 ? 'kamuro' : (n === 10 || n === 0 ? 'senrin' : (n % 3 === 0 ? 'shiniri' : 'colorShift')));
       }
-      addOpen(12.6, () => textShot(textShape('Happy Lunar New Year 2027'), 0, 51, hues, 3.8, 5.5, 1.05));
-      openFlank(13.2, 'ring');
-      openFlank(15.2, 'willow');
-      openFlank(17.0, 'crossette');
-      addOpen(18.6, () => textShot(textShape('Chúc bạn một năm gặt hái được nhiều thành công trong cuộc sống!'), 0, 51, [0xffdc73, 0xffc845, 0xfff4cc], 5.6, 7.6, 1.05));
-      [19.2, 21.4, 23.6, 25.4].forEach((t, i) => openFlank(t, ['chrys', 'willow', 'ring', 'palm'][i % 4]));
+      // Hero Skyrocket right after countdown 0 -> colossal 3-layer mega boom + liên hoàn opening!
+      addOpen(11.4, () => launchHeroMegaChain(0, 56, -15, null, false));
+      addOpen(12.8, () => textShot(textShape('Happy Lunar New Year 2027'), 0, 56, hues, 3.9, 5.6, 1.05, true));
+      addOpen(13.3, () => shapeShot(goatShape(false, 1.55), -56, 40, [0xffde6a, 0xffaa2b, 0xfff8dc], 3.0, 5.0, 1.15));
+      addOpen(13.7, () => shapeShot(goatShape(false, 1.55), 56, 40, [0xffde6a, 0xffaa2b, 0xfff8dc], 3.0, 5.0, 1.15));
+      openFlank(15.4, 'kamuro');
+      openFlank(17.2, 'shiniri');
+      addOpen(18.6, () => textShot(textShape('Chúc bạn một năm gặt hái được nhiều thành công trong cuộc sống!'), 0, 54, [0xffdc73, 0xffc845, 0xfff4cc], 5.6, 7.8, 1.05, true));
+      [19.4, 21.6].forEach((t, i) => openFlank(t, ['kamuro', 'senrin'][i % 2]));
+      // Grand Finale: blazing Hero Skyrocket -> massive sky-filling liên hoàn cascade!
+      addOpen(24.0, () => launchHeroMegaChain(0, 57, -14, null, false));
       openingEvents.sort((a, b) => a.t - b.t);
 
       const openingShow = { active: false, done: false, t: 0, idx: 0, ambientTimer: 0 };
@@ -5960,72 +6673,98 @@
         openingShow.active = true; openingShow.done = false; openingShow.t = 0; openingShow.idx = 0; openingShow.ambientTimer = 0;
       }
 
-      // ===== Secret "Thanh Tiền" Zoom Easter Egg (Silky 4.6s Glide-Out + Poetic 19.5s Tribute!) =====
+      // ===== Secret "Thanh Tiền" Boat Hanabi Finale (NO TEXT! Hero MegaChain + Cute Corgi + Rose + Heart + Sakura + Star + Paw!) =====
+      // STRICT RULE: zoom auto-trigger runs ONCE per page load (resets ONLY on reload, NOT replay!).
+      // Clicking/tapping the Hero Boat directly can ALWAYS replay this finale.
+      let zoomTributeUsed = false;
       const tributeShow = {
         active: false, t: 0, idx: 0, events: [],
-        cooldown: 0, holdZoomTimer: 0,
-        camOwning: false, startRadius: 0, startPhi: 1.12, startTheta: 0.22, startTargetY: 14.2, endTheta: 0.22
+        holdZoomTimer: 0,
+        camOwning: false, startRadius: 0, startPhi: 1.12, startTheta: 0.22, startTargetY: 20.5, endTheta: 0.22
       };
-      function startSecretTribute() {
-        // Clear any lingering opening text immediately so ZERO ghosting overlaps behind Tiền's message!
+      function startSecretTribute(fromZoom = false) {
+        if (fromZoom) zoomTributeUsed = true;
         textSky.clear(); shapeSky.clear(); clearShellPool();
+        chainEvents.length = 0;
         openingShow.active = false; openingShow.done = true; openingShow.ambientTimer = 0;
 
         tributeShow.active = true; tributeShow.t = 0; tributeShow.idx = 0;
-        tributeShow.cooldown = 28.0; tributeShow.holdZoomTimer = 0;
+        tributeShow.holdZoomTimer = 0;
         tributeShow.camOwning = true;
         tributeShow.startRadius = camRadius; tributeShow.startPhi = camPhi;
         tributeShow.startTheta = camTheta; tributeShow.startTargetY = targetCenter.y;
-        // Shortest angular wrap so camera NEVER spins wildly around 360°!
         let dTheta = 0.22 - (camTheta % (Math.PI * 2));
         if (dTheta > Math.PI) dTheta -= Math.PI * 2;
         if (dTheta < -Math.PI) dTheta += Math.PI * 2;
         tributeShow.endTheta = camTheta + dTheta;
 
-        const dayContrast = !isDarkMode;
-        const msgCols = dayContrast ? [0x9e0b2b, 0xb8860b, 0x7f1111] : [0xffc2d1, 0xff4d73, 0xfff4f0];
+        const dc = !isDarkMode;
+        const roseCols = dc ? [0x9e0b2b, 0xb8860b, 0x7f1111] : [0xffc2d1, 0xff4d73, 0xfff4f0];
+        const goldCols = [0xffde6a, 0xffaa2b, 0xfff8dc];
+        const cutePals = [roseCols, goldCols, [0xff85c0, 0xfff5e0, 0x2ee6ff], [0xff3b6b, 0xffd23f, 0xfff0f5]];
         const ev = [];
-        const addTrib = (t, fn) => ev.push({ t, fn });
+        const addT = (t, fn) => ev.push({ t, fn });
 
-        // Act I (1.4s-3.6s): Soft golden brocade prelude while camera glides smoothly away from the boat
-        addTrib(1.4, () => {
-          spawnFireworkBurst(-34, 38, -10, [0xffd76a, 0xfff0b8, 0xffb347], 68, 'willow');
-          spawnFireworkBurst(34, 38, -10, [0xffd76a, 0xfff0b8, 0xffb347], 68, 'willow');
+        // Act I (0.2s): MASSIVE Hero Skyrocket chases the camera glide-out -> colossal 3-layer liên hoàn!
+        addT(0.2, () => launchHeroMegaChain(0, 56, -15, cutePals, true));
+        // Act II (3.7s): GIANT central Chó Corgi flanked by Double Hearts & Roses!
+        addT(3.7, () => {
+          shapeShot(corgi(dc, 2.08), 0, 52, goldCols, 3.6, 5.8, 1.15);
+          shapeShot(doubleHeart(dc, 1.58), -54, 44, roseCols, 3.0, 5.0, 1.18);
+          shapeShot(rose(dc, 1.58), 54, 44, roseCols, 3.0, 5.0, 1.18);
         });
-        // Act II (3.2s-4.8s): Lush giant symmetrical Heart & Rose framing the open sky cleanly outside text margins
-        addTrib(3.2, () => {
-          shapeShot(heart(dayContrast, 1.44), -52, 41, msgCols, 2.2, 4.2, 1.25);
-          shapeShot(rose(dayContrast, 1.44), 52, 42, msgCols, 2.2, 4.2, 1.25);
+        addT(5.2, () => {
+          spawnFireworkBurst(-34, 34, -16, [0xff7aa2, 0xfff5e0, 0xffd23f], 70, 'shiniri', 0.92);
+          spawnFireworkBurst(34, 34, -16, [0xff7aa2, 0xfff5e0, 0xffd23f], 70, 'shiniri', 0.92);
         });
-        // Act III (4.5s -> bursts right as 4.6s camera glide settles into majestic panorama!):
-        // Crystal-clear rose-gold message lingering gracefully for 9.5 seconds!
-        addTrib(4.5, () => textShot(textShape('Chúc cho cô gái tên Tiền có một năm mới thật bình an!'), 0, 56, msgCols, 9.2, 13.0, 1.15));
-
-        // Act IV (7.2s-16.2s): Unhurried poetic waves of sculpted Roses, Hearts & Kamuro golden willows
-        [7.2, 10.0, 12.8, 15.6].forEach((tt, i) => {
-          addTrib(tt, () => {
-            const leftIsRose = i % 2 === 0;
-            shapeShot(leftIsRose ? rose(dayContrast, 1.36) : heart(dayContrast, 1.4), -54 - (i % 2) * 5, 38 + (i % 2) * 6, msgCols, 2.4, 4.6, 1.2);
-            shapeShot(leftIsRose ? heart(dayContrast, 1.4) : rose(dayContrast, 1.36), 54 + (i % 2) * 5, 39 + ((i + 1) % 2) * 6, msgCols, 2.4, 4.6, 1.2);
-            if (i === 1 || i === 3) {
-              spawnFireworkBurst(i === 1 ? -26 : 26, 30, -14, [0xffd76a, 0xff9ec2, 0xffffff], 68, 'willow');
-            }
-          });
+        // Act III (6.9s): Giant twin Roses framing Sakura & Paw Print!
+        addT(6.9, () => {
+          shapeShot(rose(dc, 1.78), -44, 52, roseCols, 3.0, 5.2, 1.15);
+          shapeShot(rose(dc, 1.78), 44, 52, roseCols, 3.0, 5.2, 1.15);
+          shapeShot(sakura(dc, 1.68), 0, 56, roseCols, 2.8, 4.8, 1.15);
         });
-
+        addT(8.2, () => {
+          shapeShot(paw(dc, 1.38), -64, 34, roseCols, 2.4, 4.2, 1.15);
+          shapeShot(paw(dc, 1.38), 64, 34, roseCols, 2.4, 4.2, 1.15);
+          spawnFireworkBurst(0, 40, -18, [0xfff0f5, 0xff6b9d, 0xffd76a], 70, 'colorShift', 0.92);
+        });
+        // Act IV (10.1s): Second Chó Corgi cameo + Shooting Stars + Twin Hearts!
+        addT(10.1, () => {
+          shapeShot(corgi(dc, 1.88), -38, 48, goldCols, 3.2, 5.2, 1.15);
+          shapeShot(heart(dc, 1.70), 38, 48, roseCols, 3.2, 5.2, 1.15);
+          shapeShot(star(dc, 1.50), 0, 62, goldCols, 2.6, 4.4, 1.15);
+        });
+        addT(11.7, () => {
+          spawnFireworkBurst(-52, 42, -12, goldCols, 72, 'kamuro', 0.96);
+          spawnFireworkBurst(0, 46, -16, [0xff85c0, 0xfff5d6, 0x2ee6ff], 70, 'senrin', 0.92);
+          spawnFireworkBurst(52, 42, -12, goldCols, 72, 'kamuro', 0.96);
+        });
+        // Act V (13.6s): SECOND Grand Hero Skyrocket -> Mega Liên Hoàn Finale with Hearts, Sakura & Kamuro!
+        addT(13.6, () => {
+          launchHeroMegaChain(0, 56, -14, cutePals, true);
+          shapeShot(doubleHeart(dc, 1.78), 0, 52, roseCols, 3.4, 5.6, 1.15);
+        });
         ev.sort((a, b) => a.t - b.t);
         tributeShow.events = ev;
-        if (dayContrast) {
-          for (let i = 0; i < Math.min(80, PETAL_COUNT); i++) {
+        if (dc) {
+          for (let i = 0; i < Math.min(90, PETAL_COUNT); i++) {
             const p = petals[Math.floor(rand() * PETAL_COUNT)];
-            p.x = randRange(-26, 26); p.y = randRange(14, 38); p.z = randRange(-18, 18);
+            p.x = randRange(-30, 30); p.y = randRange(14, 42); p.z = randRange(-20, 20);
           }
         }
       }
 
       function showUpdate(time, dt) {
-        // Moored Hero Boat wakes stay hidden permanently
         heroBoatObj.wakeL.visible = heroBoatObj.wakeR.visible = false;
+        chainTime += dt;
+        if (megaChainTimer > 0) megaChainTimer = Math.max(0, megaChainTimer - dt);
+        for (let i = chainEvents.length - 1; i >= 0; i--) {
+          if (chainEvents[i].at <= chainTime) {
+            const fn = chainEvents[i].fn;
+            chainEvents.splice(i, 1);
+            fn();
+          }
+        }
 
         if (isDarkMode && isBuilding && buildTime >= BUILD_DONE_AT && !tributeShow.active) {
           if (!openingShow.active && !openingShow.done) startOpeningShow();
@@ -6034,15 +6773,16 @@
             while (openingShow.idx < openingEvents.length && openingEvents[openingShow.idx].t <= openingShow.t) {
               openingEvents[openingShow.idx++].fn();
             }
-            if (openingShow.t >= 27.5 && openingShow.idx >= openingEvents.length) {
+            if (openingShow.t >= 29.2 && openingShow.idx >= openingEvents.length && chainEvents.length === 0) {
               openingShow.active = false; openingShow.done = true; openingShow.ambientTimer = 0;
             }
           } else if (openingShow.done) {
             openingShow.ambientTimer += dt;
-            if (openingShow.ambientTimer > 4.2) {
+            if (openingShow.ambientTimer > 5.0) {
               openingShow.ambientTimer = 0;
-              const style = ['chrys', 'willow', 'palm', 'peony', 'ring', 'crossette'][Math.floor(rand() * 6)];
-              spawnFireworkBurst(randRange(-34, 34), randRange(34, 48), randRange(-18, 10), FINALE_PALETTES[Math.floor(rand() * FINALE_PALETTES.length)], 68, style);
+              const style = ['kamuro', 'shiniri', 'senrin', 'colorShift', 'ring', 'palm'][Math.floor(rand() * 6)];
+              // Soft ambient fireworks (0.42 sfxScale, ZERO music ducking!)
+              spawnFireworkBurst(randRange(-38, 38), randRange(36, 50), randRange(-18, 10), FINALE_PALETTES[Math.floor(rand() * FINALE_PALETTES.length)], 68, style, 0.42);
             }
           }
         }
@@ -6052,7 +6792,7 @@
           while (tributeShow.idx < tributeShow.events.length && tributeShow.events[tributeShow.idx].t <= tributeShow.t) {
             tributeShow.events[tributeShow.idx++].fn();
           }
-          if (tributeShow.t >= 19.6 && tributeShow.idx >= tributeShow.events.length) {
+          if (tributeShow.t >= 19.4 && tributeShow.idx >= tributeShow.events.length && chainEvents.length === 0) {
             tributeShow.active = false; tributeShow.camOwning = false;
           }
         }
@@ -6063,15 +6803,21 @@
           if (!r.done) continue;
           r.t += dt / (r.dur || 1.05);
           const u = Math.min(1, r.t), e = easeOutCubic(u);
-          const px = lerp(r.m.x, r.x, u), py = lerp(r.m.y, r.y, e) + Math.sin(u * Math.PI) * 3.8, pz = lerp(r.m.z, r.z, u);
+          const px = lerp(r.m.x, r.x, u), py = lerp(r.m.y, r.y, e) + Math.sin(u * Math.PI) * (r.isHero ? 5.2 : 3.8), pz = lerp(r.m.z, r.z, u);
           r.s.position.set(px, py, pz);
-          emitPyroStar(px, py, pz, randRange(-0.8, 0.8), randRange(-1.8, -0.3), randRange(-0.8, 0.8), 0xffcb6b, 1.5, 0.32, 1.4, 0.2, false, true);
+          if (r.isHero) {
+            for (let hs = 0; hs < 3; hs++) {
+              emitPyroStar(px + randRange(-0.45, 0.45), py + randRange(-0.4, 0.1), pz + randRange(-0.45, 0.45), randRange(-2.4, 2.4), randRange(-3.2, -0.6), randRange(-2.4, 2.4), hs === 0 ? 0xfff5c0 : 0xffbd4a, 2.15, 0.56, 2.2, 0.25, hs === 0, true);
+            }
+          } else {
+            emitPyroStar(px, py, pz, randRange(-0.8, 0.8), randRange(-1.8, -0.3), randRange(-0.8, 0.8), 0xffcb6b, 1.5, 0.32, 1.4, 0.2, false, true);
+          }
           if (u >= 1) { const f = r.done; r.done = null; r.s.visible = false; f(); }
         }
         for (let i = 0; i < mortars.length; i++) {
           const m = mortars[i];
           m.age += dt;
-          m.flash.visible = m.age < 0.14; m.smoke.visible = m.age < 1.1;
+          m.flash.visible = m.age < 0.16; m.smoke.visible = m.age < 1.15;
           m.smoke.position.y = m.y + 0.2 + m.age * 2.2; m.smoke.scale.setScalar(1 + m.age * 2.8);
           m.smoke.material.opacity = 0.34 * Math.max(0, 1 - m.age);
         }
@@ -6083,13 +6829,13 @@
         }
         textSky.update(dt); shapeSky.update(dt); updateShellPool(dt);
       }
-      function resetShow(resetCooldown = false) {
+      function resetShow() {
         openingShow.active = false; openingShow.done = false; openingShow.t = 0; openingShow.idx = 0; openingShow.ambientTimer = 0;
         tributeShow.active = false; tributeShow.t = 0; tributeShow.idx = 0; tributeShow.camOwning = false; tributeShow.holdZoomTimer = 0;
-        if (resetCooldown) tributeShow.cooldown = 0;
+        chainEvents.length = 0; megaChainTimer = 0;
         textSky.clear(); shapeSky.clear(); clearShellPool();
         skyFlashPool.forEach((f) => { f.age = 9; f.sp.visible = false; });
-        rockets.forEach((r) => { r.done = null; r.t = 1; r.s.visible = false; });
+        rockets.forEach((r) => { r.done = null; r.t = 1; r.isHero = false; r.s.visible = false; });
         mortars.forEach((m) => { m.age = 9; m.flash.visible = m.smoke.visible = false; });
         fxAge = 9; lampAge = 99; leap = 0; pondBoost = 0;
         sparks.visible = false; ring.material.opacity = 0; toast.style.opacity = '0'; clearTimeout(tapTimer);
@@ -6112,7 +6858,7 @@
       addTrackedListener(renderer.domElement, 'wheel', (e) => {
         if (!hasStarted) return;
         dismissHint(); cinematicActive = false; tributeShow.camOwning = false; storyCam.active = false; storyCam.holdChapter = false;
-        targetRadius = clamp(targetRadius + e.deltaY * 0.09, 32, 640);
+        targetRadius = clamp(targetRadius + e.deltaY * 0.09, 32, 720);
       }, { passive: true });
 
       // =========================================================================
@@ -6169,9 +6915,9 @@
       function playIntroAndBuild() {
         resetSceneForBuild();
         cinematicActive = true;
-        targetCenter.set(0, 15.0, 2.0);
-        camTheta = -0.58; camPhi = 1.24; targetPhi = 1.24;
-        camRadius = clamp(baseFitRadius * 0.62, 42, 640);
+        targetCenter.set(0, 20.5, 2.0);
+        camTheta = -0.56; camPhi = 1.22; targetPhi = 1.22;
+        camRadius = clamp(baseFitRadius * 0.60, 42, 720);
         targetRadius = camRadius;
         hintDismissed = false;
         uiPatch({ showBrand: false, showCountdown: false, showHint: false, introState: 'reset' });
@@ -6219,38 +6965,38 @@
         lastTime = now; elapsed += dt; const time = elapsed;
 
         if (isBuilding) buildTime += dt * (buildTime < BUILD_DONE_AT ? BUILD_SPEED_SCALE : 1.0);
-        if (tributeShow.cooldown > 0) tributeShow.cooldown = Math.max(0, tributeShow.cooldown - dt);
+        updateMusicEnvelope(dt);
         riverUniforms.uTime.value = time;
         riverUniforms.uFlashAmt.value = Math.max(0, riverUniforms.uFlashAmt.value - dt * 0.72);
         vnFlagUniforms.uTime.value = time + Math.sin(time * 0.7) * 0.45;
         bloomUni.value = buildTime;
 
-        // SILKY C2 SMOOTHERSTEP CAMERA CURVES (ZERO secondary lag fighting moving targets!)
+        // SILKY C2 SMOOTHERSTEP CAMERA CURVES (wider sky framing for full Hanabi!)
         if (tributeShow.camOwning && tributeShow.active) {
-          const gp = clamp(tributeShow.t / 4.6, 0, 1);
+          const gp = clamp(tributeShow.t / 3.8, 0, 1);
           const eg = smootherstep(gp);
-          camRadius = lerp(tributeShow.startRadius, clamp(baseFitRadius * 1.03, 42, 640), eg);
+          camRadius = lerp(tributeShow.startRadius, clamp(baseFitRadius * 1.04, 42, 720), eg);
           targetRadius = camRadius;
           camPhi = lerp(tributeShow.startPhi, 1.12, eg);
           targetPhi = camPhi;
           camTheta = lerp(tributeShow.startTheta, tributeShow.endTheta, eg);
-          targetCenter.y = lerp(tributeShow.startTargetY, 16.5, eg);
+          targetCenter.y = lerp(tributeShow.startTargetY, 21.5, eg);
           targetCenter.x = lerp(targetCenter.x, 0, Math.min(1, dt * 2.2));
           targetCenter.z = lerp(targetCenter.z, 2.0, Math.min(1, dt * 2.2));
           if (gp >= 1) tributeShow.camOwning = false;
         } else if (cinematicActive && isBuilding) {
           const p = clamp(buildTime / BUILD_DONE_AT, 0, 1), e = smootherstep(p);
-          camTheta = lerp(-0.58, 0.24, e);
-          camPhi = lerp(1.24, 1.12, e); targetPhi = camPhi;
-          camRadius = clamp(baseFitRadius * lerp(0.62, 1.0, e), 42, 640); targetRadius = camRadius;
-          targetCenter.set(0, lerp(11.0, 15.0, e), 2.0);
+          camTheta = lerp(-0.56, 0.24, e);
+          camPhi = lerp(1.22, 1.12, e); targetPhi = camPhi;
+          camRadius = clamp(baseFitRadius * lerp(0.60, 1.0, e), 42, 720); targetRadius = camRadius;
+          targetCenter.set(0, lerp(12.0, 20.5, e), 2.0);
           if (p >= 1) cinematicActive = false;
         } else if (storyCam.active) {
           storyCam.t += dt;
           const sp = clamp(storyCam.t / storyCam.dur, 0, 1), se = smootherstep(sp);
           camTheta = lerp(storyCam.sTheta, storyCam.eTheta, se);
           camPhi = lerp(storyCam.sPhi, storyCam.ePhi, se); targetPhi = camPhi;
-          camRadius = clamp(lerp(storyCam.sRad, storyCam.eRad, se), 28, 640); targetRadius = camRadius;
+          camRadius = clamp(lerp(storyCam.sRad, storyCam.eRad, se), 28, 720); targetRadius = camRadius;
           targetCenter.set(
             lerp(storyCam.sTx, storyCam.eTx, se),
             lerp(storyCam.sTy, storyCam.eTy, se),
@@ -6264,7 +7010,7 @@
           camRadius += (targetRadius - camRadius) * Math.min(1, dt * 5.0);
           if (!tributeShow.active && !storyCam.holdChapter) {
             targetCenter.x += (0 - targetCenter.x) * Math.min(1, dt * 1.4);
-            targetCenter.y += (15.0 - targetCenter.y) * Math.min(1, dt * 1.4);
+            targetCenter.y += (20.5 - targetCenter.y) * Math.min(1, dt * 1.4);
             targetCenter.z += (2.0 - targetCenter.z) * Math.min(1, dt * 1.4);
           }
         } else {
@@ -6282,13 +7028,13 @@
         camera.lookAt(targetCenter);
         skyBackdropGroup.position.copy(camera.position);
 
-        // Secret Easter Egg Detector: deliberate manual zoom-in on "Thanh Tiền" Hero Boat (~0.60s hold)
-        if (isBuilding && buildTime >= BUILD_DONE_AT && !tributeShow.active && tributeShow.cooldown <= 0 && !isDragging && !storyCam.active && !storyCam.holdChapter) {
+        // Secret Easter Egg Detector: ONCE per page load on manual zoom-in on "Thanh Tiền" Hero Boat (~0.60s hold)
+        if (!zoomTributeUsed && isBuilding && buildTime >= BUILD_DONE_AT && !tributeShow.active && !isDragging && !storyCam.active && !storyCam.holdChapter) {
           if (camRadius < baseFitRadius * 0.56) {
             boatNdc.set(HERO_BOAT_BASE_X, 1.5, riverZ(HERO_BOAT_BASE_X) - 3.45).project(camera);
             if (Math.abs(boatNdc.x) < 0.50 && Math.abs(boatNdc.y) < 0.50) {
               tributeShow.holdZoomTimer += dt;
-              if (tributeShow.holdZoomTimer >= 0.60) startSecretTribute();
+              if (tributeShow.holdZoomTimer >= 0.60) startSecretTribute(true);
             } else {
               tributeShow.holdZoomTimer = Math.max(0, tributeShow.holdZoomTimer - dt);
             }
@@ -6328,7 +7074,7 @@
           } else { groundRune1.visible = false; groundRune2.visible = false; }
         }
 
-        // Smooth Damped Group & Instanced Assembly (single shadow bake on finish!)
+        // Smooth C2 Smootherstep Group Assembly (all instanced batches are GPU shader-driven!)
         if (isBuilding && !allAsmSettled) {
           let pending = 0;
           for (let i = 0; i < asmGroups.length; i++) {
@@ -6337,11 +7083,11 @@
             if (p <= 0) { it.obj.visible = false; pending++; continue; }
             it.obj.visible = true;
             if (p >= 1) { it.obj.position.y = it.baseY; it.obj.scale.set(1, 1, 1); it.obj.rotation.y = it.origRy; it.settled = true; continue; }
-            pending++; const eq = easeOutQuart(p), eq5 = easeOutQuint(p);
-            if (it.mode === 'spiralRise') { it.obj.position.y = it.baseY - (1 - eq5) * 30.0; it.obj.rotation.y = it.origRy + (1 - eq5) * 0.68; }
-            else if (it.mode === 'rise') { it.obj.position.y = it.baseY - (1 - eq) * 8.5; it.obj.scale.setScalar(clamp(0.32 + 0.68 * eq, 0.01, 1)); }
-            else if (it.mode === 'growY') { it.obj.position.y = it.baseY; it.obj.scale.set(clamp(0.28 + 0.72 * eq, 0.01, 1), clamp(eq, 0.01, 1), clamp(0.28 + 0.72 * eq, 0.01, 1)); }
-            else { it.obj.position.y = it.baseY; it.obj.scale.setScalar(clamp(eq, 0.01, 1)); }
+            pending++; const es = smootherstep(p);
+            if (it.mode === 'spiralRise') { it.obj.position.y = it.baseY - (1 - es) * 20.0; it.obj.rotation.y = it.origRy + (1 - es) * 0.52; }
+            else if (it.mode === 'rise') { it.obj.position.y = it.baseY - (1 - es) * 5.8; it.obj.scale.setScalar(clamp(0.36 + 0.64 * es, 0.01, 1)); }
+            else if (it.mode === 'growY') { it.obj.position.y = it.baseY; it.obj.scale.set(clamp(0.34 + 0.66 * es, 0.01, 1), clamp(es, 0.01, 1), clamp(0.34 + 0.66 * es, 0.01, 1)); }
+            else { it.obj.position.y = it.baseY; it.obj.scale.setScalar(clamp(es, 0.01, 1)); }
           }
           for (let b = 0; b < instAsmBatches.length; b++) {
             const batch = instAsmBatches[b]; if (batch.allSettled) continue;
@@ -6355,8 +7101,8 @@
                 tmpDummy.position.set(it.x, it.y, it.z); tmpDummy.rotation.set(it.rx, it.ry, it.rz); tmpDummy.scale.set(it.sx, it.sy, it.sz);
                 tmpDummy.updateMatrix(); batch.mesh.setMatrixAt(i, tmpDummy.matrix); it.settled = true; continue;
               }
-              bp++; const eq = clamp(easeOutQuart(p), 0.01, 1);
-              tmpDummy.position.set(it.x, it.y - (1 - eq) * 1.15, it.z);
+              bp++; const eq = clamp(smootherstep(p), 0.01, 1);
+              tmpDummy.position.set(it.x, it.y - (1 - eq) * 0.9, it.z);
               tmpDummy.rotation.set(it.rx, it.ry, it.rz); tmpDummy.scale.set(it.sx * eq, it.sy * eq, it.sz * eq);
               tmpDummy.updateMatrix(); batch.mesh.setMatrixAt(i, tmpDummy.matrix);
             }
@@ -6435,7 +7181,7 @@
             b.obj.wakeL.scale.x = 0.82 + Math.sin(time * 5.0 + i) * 0.22;
             b.obj.wakeR.scale.x = 0.82 + Math.cos(time * 5.0 + i) * 0.22;
           }
-          // Index 0 is the moored Hero Boat oarsman — rests oar naturally across lap/gunwale!
+          // Index 0 is the moored Hero Boat oarsman - rests oar naturally across lap/gunwale!
           if (rowers[0]) {
             rowers[0].oar.rotation.set(0.08, 0.14, 0.0);
             rowers[0].person.armL.rotation.x = -0.38;
@@ -6538,9 +7284,10 @@
 
         // Hearth, Lion Dance, Drum, Cây Nêu, Firecrackers & Village Dog Tail
         if (isBuilding && buildTime > 9.6) {
-          const fl = 0.8 + Math.sin(time * 16.0) * 0.2;
-          fireCore.scale.set(fl, 0.9 + Math.cos(time * 19.0) * 0.26, fl);
-          hearthLight.intensity = isDarkMode ? (1.9 + Math.sin(time * 13.0) * 0.45) : 0.35;
+          const hb = 1 + (zoneD.hearthBoost || 0) * 0.9;
+          const fl = (0.8 + Math.sin(time * 16.0) * 0.2) * (1 + (zoneD.hearthBoost || 0) * 0.45);
+          fireCore.scale.set(fl, (0.9 + Math.cos(time * 19.0) * 0.26) * hb, fl);
+          hearthLight.intensity = isDarkMode ? (1.9 + Math.sin(time * 13.0) * 0.45) * hb : (0.35 + (zoneD.hearthBoost || 0) * 1.1);
           const hop = Math.abs(Math.sin(time * 4.4)) * 0.36;
           lionHead.position.y = 1.65 + hop;
           lionHead.rotation.y = Math.sin(time * 2.2) * 0.4;
@@ -6712,33 +7459,68 @@
         setLang(lang) { if (!disposed) { currentLang = lang || 'vi'; if (zoneD.updateStoryLang) zoneD.updateStoryLang(); } },
         triggerCelebration() {
           if (disposed) return;
-          triggerCelebrationBurst();
-          trackTimeout(triggerCelebrationBurst, 260);
-          if (isDarkMode) trackTimeout(triggerCelebrationBurst, 520);
+          if (isDarkMode) {
+            launchHeroMegaChain(randRange(-14, 14), randRange(50, 58), -14, null, false);
+          } else {
+            triggerCelebrationBurst();
+            trackTimeout(triggerCelebrationBurst, 260);
+          }
         },
         cycleParticle() {
           if (disposed) return;
           petalMode = (petalMode + 1) % 3; petalMesh.visible = petalMode > 0; uiPatch({ particleMode: petalMode });
         },
+        setUserVolume(v, resumeIfPaused = false) {
+          if (disposed) return;
+          userVol = clamp(v, 0, 1);
+          if (resumeIfPaused && hasStarted && hasMusic && userVol > 0.01 && (!isMusicPlaying || isMusicFadingOut)) {
+            userMuted = false;
+            sfxOn = true;
+            unlockAudio();
+            startMusic();
+          } else {
+            applyMusicGain();
+          }
+        },
         toggleAudio() {
           if (disposed) return;
-          sfxOn = hasMusic ? !isMusicPlaying : !sfxOn; if (sfxOn) unlockAudio();
-          if (!hasMusic) return;
-          if (isMusicPlaying) { userMuted = true; stopMusic(); } else { userMuted = false; startMusic(); }
+          if (!hasMusic) { sfxOn = !sfxOn; if (sfxOn) unlockAudio(); return; }
+          if (isMusicPlaying && !isMusicFadingOut) {
+            userMuted = true;
+            sfxOn = false;
+            stopMusic();
+          } else {
+            userMuted = false;
+            sfxOn = true;
+            unlockAudio();
+            startMusic();
+          }
         },
         dispose() {
           if (disposed) return; disposed = true;
           if (zoneD.storyDispose) zoneD.storyDispose();
           try { toast.remove(); } catch (_) {}
-          if (ac) { try { ac.close(); } catch (_) {} ac = null; }
+          try {
+            if (compNode) compNode.disconnect();
+            if (masterGain) masterGain.disconnect();
+            if (reverbNode) reverbNode.disconnect();
+            if (wetGain) wetGain.disconnect();
+          } catch (_) {}
+          if (ac && !(bgMusic && bgMusic.__tmBridge && bgMusic.__tmBridge.ac === ac)) {
+            try { ac.close(); } catch (_) {}
+          }
+          ac = null;
           clearIntroTimers();
           if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
           activeTimeouts.forEach((id) => clearTimeout(id)); activeTimeouts.clear();
           activeIntervals.forEach((id) => clearInterval(id)); activeIntervals.clear();
-          if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; }
           trackedListeners.forEach(([t, type, fn, opts]) => { try { t.removeEventListener(type, fn, opts); } catch (_) {} });
           trackedListeners.length = 0;
-          try { isMusicPlaying = false; musicPlayToken++; bgMusic.pause(); } catch (_) {}
+          try {
+            isMusicPlaying = false; isMusicFadingOut = false; musicPlayToken++;
+            bgMusic.pause();
+            if (bgMusic.__tmBridge && bgMusic.__tmBridge.mg) bgMusic.__tmBridge.mg.gain.value = 1.0;
+          } catch (_) {}
           const geos = new Set(), mats = new Set(), texs = new Set();
           const disposeMat = (m) => {
             if (!m || mats.has(m)) return; mats.add(m);
