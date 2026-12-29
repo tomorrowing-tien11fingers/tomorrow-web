@@ -602,6 +602,7 @@
       border-radius: 999px;
       outline: none;
       cursor: pointer;
+      touch-action: none;
       background: linear-gradient(90deg, rgba(245, 190, 88, 0.95) 0%, rgba(245, 190, 88, 0.95) var(--vol-pct, 75%), rgba(128, 128, 128, 0.32) var(--vol-pct, 75%), rgba(128, 128, 128, 0.32) 100%);
     }
     .vol-range::-webkit-slider-thumb {
@@ -614,7 +615,9 @@
       border: 2px solid #d9822b;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.32);
       cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
     }
+    .vol-range:active::-webkit-slider-thumb { transform: scale(1.18); box-shadow: 0 0 0 4px rgba(245, 190, 88, 0.28), 0 2px 8px rgba(0, 0, 0, 0.32); }
     .vol-range::-moz-range-thumb {
       width: 14px;
       height: 14px;
@@ -623,7 +626,9 @@
       border: 2px solid #d9822b;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.32);
       cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
     }
+    .vol-range:active::-moz-range-thumb { transform: scale(1.18); box-shadow: 0 0 0 4px rgba(245, 190, 88, 0.28), 0 2px 8px rgba(0, 0, 0, 0.32); }
     .vol-val {
       flex: 0 0 auto;
       min-width: 34px;
@@ -1373,7 +1378,7 @@
               bgMusic.appendChild(sf);
             });
           }
-          bgMusic.preload = 'auto';
+          bgMusic.preload = 'metadata';
           bgMusic.load();
           audioWrap.classList.remove('is-hidden');
           audioBtn.classList.remove('is-hidden');
@@ -1646,6 +1651,9 @@
       function triggerStart(withMusic) {
         if (hasStarted || !activeSceneApi) return;
         hasStarted = true;
+        if (withMusic && userVol <= 0.01) {
+          applyUserVolume(lastNonZeroVol, false);
+        }
         startOverlay.classList.add('hidden');
         if (typeof activeSceneApi.start === 'function') {
           activeSceneApi.start(!!withMusic);
@@ -1660,10 +1668,22 @@
 
       let volOpen = false;
       let volHoverTimer = null;
-      let lastVolOpenAt = 0;
+      let volAutoCloseTimer = null;
+      let isVolDragging = false;
+      let openedByHover = false;
       let isAudioPlaying = false;
       let lastNonZeroVol = userVol > 0.02 ? userVol : 0.75;
 
+      function clearVolTimers() {
+        clearTimeout(volHoverTimer); volHoverTimer = null;
+        clearTimeout(volAutoCloseTimer); volAutoCloseTimer = null;
+      }
+      function scheduleVolAutoClose(ms = 1400) {
+        clearTimeout(volAutoCloseTimer);
+        volAutoCloseTimer = setTimeout(() => {
+          if (!isVolDragging) closeVolPopover();
+        }, ms);
+      }
       function updateVolUI() {
         const pct = Math.round(userVol * 100);
         if (volRange) {
@@ -1675,16 +1695,23 @@
         audioBtn.setAttribute('data-vol-state', state);
         audioBtn.classList.toggle('playing', isAudioPlaying && userVol > 0.005);
       }
-      function openVolPopover() {
+      function openVolPopover(fromHover = false, autoCloseMs = 0) {
         if (audioWrap.classList.contains('is-hidden')) return;
-        if (!volOpen) lastVolOpenAt = performance.now();
+        clearTimeout(volHoverTimer);
+        if (!volOpen) openedByHover = !!fromHover;
+        else if (!fromHover) openedByHover = false;
         volOpen = true;
         volPopover.classList.add('open');
         volCaret.setAttribute('aria-expanded', 'true');
         closeSwitcher();
+        if (autoCloseMs > 0) scheduleVolAutoClose(autoCloseMs);
+        else clearTimeout(volAutoCloseTimer);
       }
       function closeVolPopover() {
+        clearVolTimers();
         volOpen = false;
+        openedByHover = false;
+        isVolDragging = false;
         volPopover.classList.remove('open');
         volCaret.setAttribute('aria-expanded', 'false');
       }
@@ -1704,22 +1731,42 @@
       audioWrap.addEventListener('pointerenter', (e) => {
         if (e.pointerType !== 'mouse') return;
         clearTimeout(volHoverTimer);
-        openVolPopover();
+        if (!volOpen) openVolPopover(true, 0);
       });
       audioWrap.addEventListener('pointerleave', (e) => {
-        if (e.pointerType !== 'mouse') return;
+        if (e.pointerType !== 'mouse' || isVolDragging) return;
         clearTimeout(volHoverTimer);
-        volHoverTimer = setTimeout(closeVolPopover, 260);
+        volHoverTimer = setTimeout(closeVolPopover, 320);
       });
       volCaret.addEventListener('click', (e) => {
         e.stopPropagation();
-        if (volOpen && performance.now() - lastVolOpenAt > 380) closeVolPopover();
-        else openVolPopover();
+        if (volOpen && !openedByHover) closeVolPopover();
+        else openVolPopover(false, 3800);
       });
       volPopover.addEventListener('click', (e) => e.stopPropagation());
+      volPopover.addEventListener('pointerdown', (e) => { e.stopPropagation(); clearTimeout(volHoverTimer); clearTimeout(volAutoCloseTimer); });
+      volRange.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        isVolDragging = true;
+        openedByHover = false;
+        clearVolTimers();
+      });
+      const finishVolDrag = () => {
+        if (!isVolDragging) return;
+        isVolDragging = false;
+        if (volOpen) scheduleVolAutoClose(1400);
+      };
+      volRange.addEventListener('pointerup', finishVolDrag);
+      volRange.addEventListener('pointercancel', finishVolDrag);
+      window.addEventListener('pointerup', finishVolDrag, { passive: true });
       volRange.addEventListener('input', (e) => {
         const val = Number(e.target.value) / 100;
         applyUserVolume(val, val > 0.01 && hasStarted);
+        if (!isVolDragging && volOpen) scheduleVolAutoClose(1800);
+      });
+      volRange.addEventListener('change', () => {
+        isVolDragging = false;
+        if (volOpen) scheduleVolAutoClose(1400);
       });
 
       let audioPressTimer = null;
@@ -1728,7 +1775,7 @@
         audioLongPressed = false;
         if (e.pointerType !== 'mouse') {
           clearTimeout(audioPressTimer);
-          audioPressTimer = setTimeout(() => { audioLongPressed = true; openVolPopover(); }, 340);
+          audioPressTimer = setTimeout(() => { audioLongPressed = true; openVolPopover(false, 3800); }, 340);
         }
       });
       audioBtn.addEventListener('pointerup', () => clearTimeout(audioPressTimer));
@@ -1736,8 +1783,12 @@
       audioBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         if (audioLongPressed) { audioLongPressed = false; return; }
-        if (!isAudioPlaying && userVol <= 0.01) {
-          applyUserVolume(lastNonZeroVol, false);
+        if (userVol <= 0.01) {
+          applyUserVolume(lastNonZeroVol, hasStarted);
+          if (!hasStarted && activeSceneApi && typeof activeSceneApi.toggleAudio === 'function') {
+            activeSceneApi.toggleAudio();
+          }
+          return;
         }
         if (activeSceneApi && typeof activeSceneApi.toggleAudio === 'function') {
           activeSceneApi.toggleAudio();
