@@ -144,7 +144,7 @@
       // Dedicated pools for cinema-grade fireworks (never overwrite text!)
       const TEXT_SKY_N = isMobile ? 2800 : (isTablet ? 3600 : 4800);
       const SHAPE_SKY_N = isMobile ? 2400 : (isTablet ? 3200 : 4400);
-      const SHELL_MAX = isMobile ? 2200 : (isTablet ? 3400 : 4800);
+      const SHELL_MAX = isMobile ? 3000 : (isTablet ? 4600 : 6600);
       const TRAIL_SEGS = isMobile ? 6 : 10;
 
       const BUILD_DONE_AT = 13.6;
@@ -4804,25 +4804,34 @@
             .tet-story-cap{max-width:min(90vw,560px);font-size:12px;padding:7px 12px;gap:8px}
             .tet-story-btn,.tet-fortune-btn{font-size:12px;padding:7px 12px}
           }
+          .tet-wish-toast{position:absolute;left:50%;top:calc(138px + env(safe-area-inset-top));transform:translateX(-50%);width:max-content;max-width:min(86vw,520px);padding:9px 18px;border-radius:18px;background:rgba(120,20,20,.74);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#ffe9a8;text-align:center;text-wrap:balance;pointer-events:none;opacity:0;transition:opacity .45s ease;z-index:25;font-family:"Plus Jakarta Sans",sans-serif;font-size:13.2px;line-height:1.42;border:1px solid rgba(255,214,120,.38);box-shadow:0 10px 28px rgba(0,0,0,.28)}
           @media (max-width:600px){
             .tet-story-wrap{right:calc(12px + env(safe-area-inset-right));bottom:max(68px,calc(env(safe-area-inset-bottom,0px) + 58px));gap:7px}
             .tet-action-row{gap:6px}
             .tet-story-btn span.lbl,.tet-fortune-btn span.lbl{display:none}
             .tet-story-btn,.tet-fortune-btn{width:38px;height:34px;padding:0;justify-content:center;font-size:15px}
-            .tet-story-menu{width:min(232px,calc(100vw - 24px));max-height:43vh;padding:6px;border-radius:16px}
-            .tet-story-item{padding:6.5px 9px;font-size:11.8px;gap:7px}
-            .tet-story-cap{top:calc(52px + env(safe-area-inset-top));width:calc(100vw - 20px);max-width:390px;padding:8px 10px 7px;border-radius:16px;gap:6px 8px;flex-wrap:wrap;justify-content:center;font-size:11.2px;line-height:1.35}
-            .tet-story-text{order:-1;flex-basis:100%;display:flex;flex-direction:column;gap:2px}
-            .tet-st-title{font-size:12px;letter-spacing:.1px}
+            .tet-story-menu{width:min(240px,calc(100vw - 24px));max-height:43vh;padding:6px;border-radius:16px}
+            .tet-story-item{padding:7px 9px;font-size:12px;gap:7px;line-height:1.3}
+            .tet-story-cap{top:calc(52px + env(safe-area-inset-top));width:calc(100vw - 20px);max-width:390px;padding:8px 11px 8px;border-radius:16px;gap:6px 8px;flex-wrap:wrap;justify-content:center;font-size:11.6px;line-height:1.38}
+            .tet-story-text{order:-1;flex-basis:100%;display:flex;flex-direction:column;gap:3px;text-wrap:balance}
+            .tet-st-title{font-size:12.4px;letter-spacing:.1px;line-height:1.28}
             .tet-st-sep{display:none}
-            .tet-st-sub{font-size:10.8px;line-height:1.34;opacity:.9}
-            .tet-story-nav{width:26px;height:26px;font-size:15px}
-            .tet-story-act{padding:5px 11px;font-size:11px}
-            .tet-fortune-card{padding:20px 16px 16px;border-radius:18px;width:min(330px,90vw)}
-            .tet-fc-title{font-size:20px;margin:0 0 8px}
-            .tet-fc-poem{font-size:12.8px;line-height:1.56;margin:0 0 12px}
-            .tet-fc-meta{gap:7px;margin-bottom:13px;font-size:10.8px}
-            .tet-fc-redraw{padding:7px 16px;font-size:12px}
+            .tet-st-sub{font-size:11.2px;line-height:1.4;opacity:.92}
+            .tet-story-nav{width:27px;height:27px;font-size:15px}
+            .tet-story-act{padding:5.5px 12px;font-size:11.2px;line-height:1.2}
+            .tet-wish-toast{top:calc(154px + env(safe-area-inset-top));max-width:min(88vw,340px);padding:8px 14px;border-radius:16px;font-size:11.8px;line-height:1.4;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+            .tet-fortune-card{padding:20px 16px 16px;border-radius:18px;width:min(334px,92vw)}
+            .tet-fc-title{font-size:21px;line-height:1.25;margin:0 0 8px;text-wrap:balance}
+            .tet-fc-poem{font-size:13.2px;line-height:1.62;margin:0 0 12px}
+            .tet-fc-meta{gap:7px;margin-bottom:13px;font-size:11.2px}
+            .tet-fc-redraw{padding:7.5px 17px;font-size:12.2px}
+          }
+          @media (max-width:360px){
+            .tet-story-cap{width:calc(100vw - 16px);padding:7px 9px}
+            .tet-st-title{font-size:11.8px}
+            .tet-st-sub{font-size:10.6px}
+            .tet-fortune-card{padding:18px 14px 14px}
+            .tet-fc-poem{font-size:12.4px}
           }
         `;
         document.head.appendChild(styleEl);
@@ -5632,7 +5641,7 @@
         'zh-CN': ['炉火常暖，四季安康。', '春风得意，万事顺遂。', '回家就是过年。', '一枝春花，万千祝福。', '前路顺遂，心中常乐。', '春回大地，阖家团圆。', '新春纳福，岁岁平安。', '无论身在何处，都能回家过年。', '长辈安康，儿孙喜乐。', '花开富贵，福满门庭。']
       };
       const toast = document.createElement('div');
-      toast.style.cssText = 'position:absolute;left:50%;top:calc(138px + env(safe-area-inset-top));transform:translateX(-50%);max-width:86%;padding:9px 18px;border-radius:999px;background:rgba(120,20,20,.68);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#ffe9a8;text-align:center;pointer-events:none;opacity:0;transition:opacity .45s ease;z-index:25;font-family:"Plus Jakarta Sans",sans-serif;font-size:13.5px;border:1px solid rgba(255,214,120,.36);box-shadow:0 10px 28px rgba(0,0,0,.28)';
+      toast.className = 'tet-wish-toast';
       container.appendChild(toast);
 
       const spots = [
@@ -5836,38 +5845,45 @@
         const samples = 1024, curve = new Float32Array(samples);
         for (let i = 0; i < samples; i++) {
           const x = (i * 2) / samples - 1;
-          curve[i] = Math.tanh(x * 1.65);
+          curve[i] = Math.tanh(x * 1.85);
         }
         return curve;
       }
       function makeOutdoorReverbIR(ctxAudio) {
-        const dur = 2.0, len = Math.floor(ctxAudio.sampleRate * dur);
+        // Authentic 2.85s open river-valley night-sky impulse response with warm distant early reflections!
+        const dur = 2.85, len = Math.floor(ctxAudio.sampleRate * dur);
         const ir = ctxAudio.createBuffer(2, len, ctxAudio.sampleRate);
         for (let ch = 0; ch < 2; ch++) {
           const d = ir.getChannelData(ch);
-          let lp = 0;
+          let lp = 0, lp2 = 0;
           for (let i = 0; i < len; i++) {
             const t = i / len;
-            const env = Math.pow(1 - t, 3.6) * (1 - Math.exp(-t * 110));
+            const sec = i / ctxAudio.sampleRate;
+            const env = Math.pow(1 - t, 3.1) * (1 - Math.exp(-t * 95));
             const raw = (Math.random() * 2 - 1) * env;
-            lp = lp * 0.78 + raw * 0.22;
-            d[i] = lp * 0.72;
+            lp = lp * 0.80 + raw * 0.20;
+            lp2 = lp2 * 0.90 + lp * 0.10;
+            let val = lp * 0.62 + lp2 * 0.34;
+            // Subtle distant hills / water reflection bumps
+            if (Math.abs(sec - (0.34 + ch * 0.05)) < 0.018) val += raw * 0.42;
+            if (Math.abs(sec - (0.72 + (1 - ch) * 0.06)) < 0.025) val += lp * 0.28;
+            d[i] = val;
           }
         }
         return ir;
       }
       function makeCrackleClusterBuffer(ctxAudio) {
-        const dur = 1.25, len = Math.floor(ctxAudio.sampleRate * dur);
+        const dur = 2.1, len = Math.floor(ctxAudio.sampleRate * dur);
         const buf = ctxAudio.createBuffer(1, len, ctxAudio.sampleRate);
         const d = buf.getChannelData(0);
-        const popCount = 18;
+        const popCount = 34;
         for (let p = 0; p < popCount; p++) {
-          const start = Math.floor((0.05 + Math.pow(Math.random(), 0.9) * 1.08) * ctxAudio.sampleRate);
-          const popLen = Math.floor((0.008 + Math.random() * 0.018) * ctxAudio.sampleRate);
-          const amp = 0.28 + Math.random() * 0.55;
+          const start = Math.floor((0.04 + Math.pow(Math.random(), 0.78) * 1.92) * ctxAudio.sampleRate);
+          const popLen = Math.floor((0.005 + Math.random() * 0.019) * ctxAudio.sampleRate);
+          const amp = 0.20 + Math.random() * 0.62;
           for (let j = 0; j < popLen && start + j < len; j++) {
             const u = j / popLen;
-            d[start + j] += (Math.random() * 2 - 1) * Math.exp(-u * 9.5) * amp;
+            d[start + j] += (Math.random() * 2 - 1) * Math.exp(-u * 11.0) * amp;
           }
         }
         return buf;
@@ -5895,16 +5911,17 @@
               } catch (_) {}
             }
             compNode = ac.createDynamicsCompressor();
-            compNode.threshold.value = -16; compNode.knee.value = 18; compNode.ratio.value = 5;
-            masterGain = ac.createGain(); masterGain.gain.value = 0.80;
+            compNode.threshold.value = -13; compNode.knee.value = 16; compNode.ratio.value = 6;
+            compNode.attack.value = 0.004; compNode.release.value = 0.18;
+            masterGain = ac.createGain(); masterGain.gain.value = 0.88;
             reverbNode = ac.createConvolver(); reverbNode.buffer = makeOutdoorReverbIR(ac);
-            wetGain = ac.createGain(); wetGain.gain.value = 0.30;
+            wetGain = ac.createGain(); wetGain.gain.value = 0.42;
             masterGain.connect(compNode);
             masterGain.connect(reverbNode); reverbNode.connect(wetGain); wetGain.connect(compNode);
             compNode.connect(ac.destination);
             softCurve = makeSoftClipCurve();
 
-            const nLen = ac.sampleRate * 2;
+            const nLen = Math.floor(ac.sampleRate * 2.5);
             pinkBuf = ac.createBuffer(1, nLen, ac.sampleRate);
             const pd = pinkBuf.getChannelData(0);
             let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
@@ -5921,8 +5938,8 @@
             let last = 0;
             for (let i = 0; i < nLen; i++) {
               const w = Math.random() * 2 - 1;
-              last = (last + 0.036 * w) / 1.036;
-              bd[i] = clamp(last * 3.6, -1, 1);
+              last = (last + 0.034 * w) / 1.034;
+              bd[i] = clamp(last * 3.8, -1, 1);
             }
             crackleBuf = makeCrackleClusterBuffer(ac);
           } catch (_) { ac = null; return; }
@@ -5933,19 +5950,19 @@
       function routeNode(node, pan, vol, at, dur, src, sendRev = true) {
         const g = ac.createGain();
         g.gain.setValueAtTime(0.0001, at);
-        g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), at + 0.01);
+        g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), at + 0.008);
         g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
         node.connect(g);
         const target = sendRev ? masterGain : compNode;
         if (ac.createStereoPanner) {
           const p = ac.createStereoPanner(); p.pan.value = pan; g.connect(p); p.connect(target);
         } else g.connect(target);
-        src.start(at); src.stop(at + dur + 0.05);
+        src.start(at); src.stop(at + dur + 0.06);
       }
       const proj = new THREE.Vector3();
       function sfx(kind, x, y, z, power = 1.0) {
         if (!sfxOn || !ac || ac.state !== 'running' || isPageHidden) return;
-        const pan = clamp(proj.set(x, y, z).project(camera).x, -0.86, 0.86);
+        const pan = clamp(proj.set(x, y, z).project(camera).x, -0.88, 0.88);
         const now = ac.currentTime;
         if (kind === 'fortune') {
           // 3 quick wooden bamboo tube clacks + warm golden auspicious chord (D5 F#5 A5 D6)
@@ -5983,7 +6000,6 @@
           return;
         }
         if (kind === 'flute') {
-          // Warm Vietnamese pentatonic bamboo flute phrase (Sáo trúc: D5 E5 G5 A5 G5 E5 D5)
           const notes = [587.3, 659.3, 784.0, 880.0, 784.0, 659.3, 587.3];
           notes.forEach((f, idx) => {
             const st = now + idx * 0.23;
@@ -6005,34 +6021,41 @@
           src.buffer = crackleBuf;
           flt.type = 'bandpass'; flt.frequency.value = 2150; flt.Q.value = 0.7;
           src.connect(flt);
-          routeNode(flt, pan, 0.22 * power, now, 1.18, src, true);
+          routeNode(flt, pan, 0.22 * power, now, 1.55, src, true);
           return;
         }
         if (kind === 'heroWhoosh') {
-          // Deep heavy rising skyrocket air roar + wooden mortar kick (NO cartoon whistle!)
-          const kick = ac.createOscillator(), kf = ac.createBiquadFilter();
-          kick.type = 'triangle';
-          kick.frequency.setValueAtTime(128, now); kick.frequency.exponentialRampToValueAtTime(32, now + 0.22);
-          kf.type = 'lowpass'; kf.frequency.value = 260;
-          kick.connect(kf); routeNode(kf, pan, 0.34 * power, now, 0.26, kick, false);
+          // Deep steel-tube cannon THOOMP + soaring pressurized air roar (NO cartoon whistle!)
+          const thoomp = ac.createOscillator(), kf = ac.createBiquadFilter(), ws = ac.createWaveShaper();
+          thoomp.type = 'triangle';
+          thoomp.frequency.setValueAtTime(104, now); thoomp.frequency.exponentialRampToValueAtTime(28, now + 0.28);
+          kf.type = 'lowpass'; kf.frequency.value = 210;
+          ws.curve = softCurve;
+          thoomp.connect(kf); kf.connect(ws); routeNode(ws, pan, 0.44 * power, now, 0.34, thoomp, true);
+          // Mortar air puff
+          const puff = ac.createBufferSource(), pf = ac.createBiquadFilter();
+          puff.buffer = brownBuf; pf.type = 'lowpass'; pf.frequency.setValueAtTime(520, now); pf.frequency.exponentialRampToValueAtTime(140, now + 0.26);
+          puff.connect(pf); routeNode(pf, pan, 0.24 * power, now, 0.28, puff, false);
+          // Sustained vertical comet air rush (lasts nearly whole 2.0s climb, fades silently at apex!)
           const rush = ac.createBufferSource(), rf = ac.createBiquadFilter();
-          rush.buffer = brownBuf; rf.type = 'bandpass'; rf.Q.value = 0.85;
-          rf.frequency.setValueAtTime(180, now); rf.frequency.exponentialRampToValueAtTime(920, now + 1.25);
-          rush.connect(rf); routeNode(rf, pan, 0.14 * power, now + 0.02, 1.32, rush, true);
+          rush.buffer = brownBuf; rf.type = 'bandpass'; rf.Q.value = 0.72;
+          rf.frequency.setValueAtTime(170, now + 0.04); rf.frequency.exponentialRampToValueAtTime(860, now + 1.55);
+          rf.frequency.exponentialRampToValueAtTime(290, now + 1.98);
+          rush.connect(rf); routeNode(rf, pan, 0.16 * power, now + 0.04, 1.94, rush, true);
           return;
         }
         if (kind === 'launch') {
-          if (now - lastLaunchAt < 0.11) return;
+          if (now - lastLaunchAt < 0.095) return;
           lastLaunchAt = now;
           const osc = ac.createOscillator(), flt = ac.createBiquadFilter();
           osc.type = 'triangle';
-          osc.frequency.setValueAtTime(110, now); osc.frequency.exponentialRampToValueAtTime(36, now + 0.14);
-          flt.type = 'lowpass'; flt.frequency.value = 240;
-          osc.connect(flt); routeNode(flt, pan, 0.20 * power, now, 0.18, osc, false);
+          osc.frequency.setValueAtTime(98 + randRange(-8, 10), now); osc.frequency.exponentialRampToValueAtTime(32, now + 0.17);
+          flt.type = 'lowpass'; flt.frequency.value = 220;
+          osc.connect(flt); routeNode(flt, pan, 0.22 * power, now, 0.20, osc, false);
           const air = ac.createBufferSource(), af = ac.createBiquadFilter();
-          air.buffer = brownBuf; af.type = 'bandpass'; af.Q.value = 0.9;
-          af.frequency.setValueAtTime(360, now); af.frequency.exponentialRampToValueAtTime(720, now + 0.34);
-          air.connect(af); routeNode(af, pan, 0.032 * power, now + 0.02, 0.38, air, false);
+          air.buffer = brownBuf; af.type = 'bandpass'; af.Q.value = 0.85;
+          af.frequency.setValueAtTime(320, now); af.frequency.exponentialRampToValueAtTime(680, now + 0.36);
+          air.connect(af); routeNode(af, pan, 0.036 * power, now + 0.02, 0.40, air, false);
           return;
         }
         if (kind === 'drum') {
@@ -6043,38 +6066,71 @@
           osc.connect(flt); routeNode(flt, pan, 0.26 * power, now, 0.26, osc, true);
           return;
         }
-        // Rate-limited realistic outdoor Japanese Hanabi detonation (only ~4 nodes per shell!)
-        if (now - lastBoomAt < 0.078) return;
+        // Cinema-grade outdoor Japanese Hanabi detonation ('titanBoom' or standard 'boom')!
+        const isTitan = kind === 'titanBoom';
+        if (!isTitan && now - lastBoomAt < 0.068) return;
         lastBoomAt = now;
-        const at = now + randRange(0.16, 0.25);
-        // 1. Chest-felt pressurized brown-noise concussion (NO artificial sine beep!)
+        const speedDelay = isTitan ? randRange(0.11, 0.15) : randRange(0.16, 0.26);
+        const at = now + speedDelay;
+        const distFade = isTitan ? 1.0 : (1.0 - Math.abs(pan) * 0.16);
+        const pwr = power * distFade;
+
+        // 1. Sub-bass atmospheric pressure thump (physical chest-felt shockwave!)
+        const sub = ac.createOscillator(), subFlt = ac.createBiquadFilter(), subWs = ac.createWaveShaper();
+        sub.type = 'sine';
+        sub.frequency.setValueAtTime(isTitan ? 92 : 76 + randRange(-8, 8), at);
+        sub.frequency.exponentialRampToValueAtTime(isTitan ? 24 : 27, at + (isTitan ? 0.85 : 0.48));
+        subFlt.type = 'lowpass'; subFlt.frequency.value = isTitan ? 140 : 120;
+        subWs.curve = softCurve;
+        sub.connect(subFlt); subFlt.connect(subWs);
+        routeNode(subWs, pan, (isTitan ? 0.54 : 0.34) * pwr, at, isTitan ? 0.96 : 0.52, sub, false);
+
+        // 2. Pressurized brown-noise concussion wave (warm analog body!)
         const conc = ac.createBufferSource(), cf0 = ac.createBiquadFilter(), ws = ac.createWaveShaper();
-        conc.buffer = brownBuf; cf0.type = 'lowpass'; cf0.Q.value = 1.7;
-        cf0.frequency.setValueAtTime(290 + randRange(-25, 40), at);
-        cf0.frequency.exponentialRampToValueAtTime(58, at + 0.44);
+        conc.buffer = brownBuf; cf0.type = 'lowpass'; cf0.Q.value = isTitan ? 1.9 : 1.5;
+        cf0.frequency.setValueAtTime((isTitan ? 390 : 285) + randRange(-25, 40), at);
+        cf0.frequency.exponentialRampToValueAtTime(isTitan ? 48 : 60, at + (isTitan ? 0.95 : 0.50));
         ws.curve = softCurve;
         conc.connect(cf0); cf0.connect(ws);
-        routeNode(ws, pan, 0.44 * power, at, 0.56, conc, true);
-        // 2. Crisp distant air-burst snap (bandpass pink noise transient)
+        routeNode(ws, pan, (isTitan ? 0.52 : 0.44) * pwr, at, isTitan ? 1.08 : 0.62, conc, true);
+
+        // 3. Crisp supersonic shell-burst snap transient (air-crack!)
         const snap = ac.createBufferSource(), sf = ac.createBiquadFilter();
-        snap.buffer = pinkBuf; sf.type = 'bandpass'; sf.Q.value = 0.85;
-        sf.frequency.setValueAtTime(1050 + randRange(-140, 220), at);
-        sf.frequency.exponentialRampToValueAtTime(340, at + 0.14);
+        snap.buffer = pinkBuf; sf.type = 'bandpass'; sf.Q.value = 0.78;
+        sf.frequency.setValueAtTime((isTitan ? 1320 : 1080) + randRange(-140, 240), at);
+        sf.frequency.exponentialRampToValueAtTime(isTitan ? 260 : 340, at + (isTitan ? 0.24 : 0.16));
         snap.connect(sf);
-        routeNode(sf, pan, 0.26 * power, at, 0.18, snap, false);
-        // 3. Distant open-sky rolling rumble tail through stereo reverb
+        routeNode(sf, pan, (isTitan ? 0.36 : 0.27) * pwr, at, isTitan ? 0.28 : 0.20, snap, false);
+
+        // 4. Rolling open-sky valley thunder tail through stereo ConvolverNode reverb!
         const tail = ac.createBufferSource(), tf = ac.createBiquadFilter();
         tail.buffer = brownBuf; tf.type = 'lowpass';
-        tf.frequency.setValueAtTime(420, at + 0.03);
-        tf.frequency.exponentialRampToValueAtTime(72, at + 1.35);
+        tf.frequency.setValueAtTime(isTitan ? 480 : 390, at + 0.04);
+        tf.frequency.exponentialRampToValueAtTime(isTitan ? 54 : 68, at + (isTitan ? 2.45 : 1.60));
         tail.connect(tf);
-        routeNode(tf, pan, 0.24 * power, at + 0.03, 1.45, tail, true);
-        // 4. Single pre-baked crackle cluster source (eliminates 7-node lag per burst!)
-        if (crackleBuf && rand() < 0.72) {
+        routeNode(tf, pan, (isTitan ? 0.38 : 0.26) * pwr, at + 0.04, isTitan ? 2.55 : 1.70, tail, true);
+
+        // 5. Realistic distant mountain/river echo slapback on huge Titan bursts!
+        if (isTitan) {
+          const echo = ac.createBufferSource(), ef = ac.createBiquadFilter();
+          echo.buffer = brownBuf; ef.type = 'lowpass';
+          ef.frequency.setValueAtTime(240, at + 0.62);
+          ef.frequency.exponentialRampToValueAtTime(62, at + 2.25);
+          echo.connect(ef);
+          routeNode(ef, -pan * 0.55, 0.20 * pwr, at + 0.62, 1.85, echo, true);
+          // Delicate golden willow rain sizzle across the whole sky!
+          const fizz = ac.createBufferSource(), ff = ac.createBiquadFilter();
+          fizz.buffer = pinkBuf; ff.type = 'bandpass'; ff.Q.value = 0.55; ff.frequency.value = 2800;
+          fizz.connect(ff);
+          routeNode(ff, pan * 0.4, 0.068 * pwr, at + 0.35, 2.2, fizz, true);
+        }
+
+        // 6. Staggered delicate crackling stardust pops!
+        if (crackleBuf && (isTitan || rand() < 0.78)) {
           const cr = ac.createBufferSource(), crf = ac.createBiquadFilter();
-          cr.buffer = crackleBuf; crf.type = 'highpass'; crf.frequency.value = 1900;
+          cr.buffer = crackleBuf; crf.type = 'highpass'; crf.frequency.value = isTitan ? 1650 : 1950;
           cr.connect(crf);
-          routeNode(crf, clamp(pan + randRange(-0.18, 0.18), -0.9, 0.9), randRange(0.06, 0.11) * power, at + randRange(0.18, 0.42), 1.15, cr, true);
+          routeNode(crf, clamp(pan + randRange(-0.24, 0.24), -0.9, 0.9), (isTitan ? 0.14 : randRange(0.06, 0.11)) * pwr, at + (isTitan ? 0.28 : randRange(0.18, 0.44)), isTitan ? 2.05 : 1.45, cr, true);
         }
       }
 
@@ -6421,7 +6477,7 @@
         triggerSkyBloom(x, y, z, cOuter, (isTitan ? 135 : 92) * scale, isDarkMode ? (isTitan ? 0.78 : 0.62) : 0.16, isTitan ? 1.85 : 1.25);
         triggerFlash(isDarkMode ? (isTitan ? 0.28 : 0.18) : 0.09, isTitan ? 230 : 165);
         camShakePower = Math.min(0.62, camShakePower + (isTitan ? 0.30 : 0.18));
-        sfx('boom', x, y, z, isTitan ? 1.65 : 1.32);
+        sfx(isTitan ? 'titanBoom' : 'boom', x, y, z, isTitan ? 1.25 : 1.18);
 
         // Layer 1: Ultra-dense slow-expanding spherical canopy (~104u diam for Titan, ~66u for flank!)
         const baseSpd = isTitan ? 49.0 : 35.0;
@@ -6513,20 +6569,20 @@
       }
 
       function launchHeroMegaChain(x = 0, y = 46, z = -28, palettes = null, withCuteShapes = false) {
-        megaChainTimer = Math.max(megaChainTimer, 7.6);
-        titanLiftTimer = Math.max(titanLiftTimer, 6.8);
+        megaChainTimer = Math.max(megaChainTimer, 14.2);
+        titanLiftTimer = Math.max(titanLiftTimer, 13.8);
         const pals = palettes || [
           [0xffd670, 0xffaa2b, 0xff6b9d],
           [0xff85b3, 0xfff0e6, 0xb87cff],
           [0x2ee6ff, 0xff85c0, 0xfff5d6],
           [0x3ef095, 0xffd76a, 0xffffff]
         ];
-        // DEAD-STRAIGHT VERTICAL ROCKET (0, 2, -28) -> (0, 50, -28) with 0.28s silent apex pause!
+        // ACT 1: DEAD-STRAIGHT VERTICAL ROCKET (0, 2, -28) -> (0, 50, -28) with 0.28s silent apex pause!
         launch(0, 50, -28, () => {
-          // COLOSSAL TITAN SHELL (~104-112u diam = ~80-85% of the entire island!)
+          // COLOSSAL TITAN SHELL #1 (~104-112u diam = ~80-85% of the entire island!)
           emitSuperHanabiCore(0, 50, -28, [0xffd873, 0xfff2c2, 0xff70a6], [0xff4f9a, 0x5ce8ff, 0xb388ff, 0x4effa8, 0xffe066, 0xff6b6b, 0xff94c2], 1.0, true);
 
-          // Delayed majestic overlapping rose-gold & champagne wing domes framing the Titan!
+          // ACT 2: Overlapping rose-gold & champagne wing domes + Double Saturn Rings!
           const sideCols = withCuteShapes
             ? [[0xff8ab8, 0xffe8f0, 0xff3b78], [0xffd873, 0xfff6dc, 0xff9ec2]]
             : [[0xff85a1, 0xfff0d6, 0xb87cff], [0xffcf56, 0xfff5d0, 0xff4d73]];
@@ -6538,14 +6594,24 @@
             at: chainTime + 1.55,
             fn: () => emitSuperHanabiCore(38, 46, -24, sideCols[1], [0xff3b6b, 0xffd23f, 0xff85c0, 0x5ce8ff, 0xfff0f5], 0.94, false)
           });
+          chainEvents.push({
+            at: chainTime + 2.35,
+            fn: () => {
+              burstShell(-26, 52, -22, [0x2ee6ff, 0xfff5d6, 0xff85c0], 'ring', 0.92);
+              burstShell(26, 52, -22, [0xffd76a, 0xff3b6b, 0xffffff], 'ring', 0.92);
+            }
+          });
 
-          // Queue rapid-fire chain-reaction liên hoàn salvo across the sky!
-          const waves = isMobile ? 6 : 9;
-          const styles = ['kamuro', 'senrin', 'shiniri', 'colorShift', 'ring', 'crossette', 'palm', 'superHanabi'];
+          // ACT 3: Relentless rapid-fire sweeping liên hoàn volley across the entire horizon!
+          const waves = isMobile ? 10 : 14;
+          const styles = ['kamuro', 'senrin', 'shiniri', 'colorShift', 'crossette', 'palm', 'superHanabi', 'ring'];
           for (let w = 0; w < waves; w++) {
-            const delay = 2.05 + w * 0.34;
-            const side = w % 2 === 0 ? -1 : 1;
-            const wx = clamp(side * (20 + (w % 3) * 18) + randRange(-5, 5), -62, 62);
+            const delay = 2.95 + w * (isMobile ? 0.34 : 0.27);
+            // Sweeping left-to-right then converging wave pattern!
+            const sweep = w < 6
+              ? lerp(-58, 58, w / 5)
+              : (w % 2 === 0 ? -1 : 1) * (18 + ((w - 6) % 3) * 20);
+            const wx = clamp(sweep + randRange(-4, 4), -62, 62);
             const wy = randRange(36, 54);
             const wz = randRange(-26, -14);
             const wp = pals[w % pals.length];
@@ -6553,14 +6619,54 @@
             chainEvents.push({
               at: chainTime + delay,
               fn: () => {
-                burstShell(wx, wy, wz, wp, st, w % 2 === 0 ? 1.05 : 0.72);
-                if (withCuteShapes && (w === 1 || w === 4)) {
+                burstShell(wx, wy, wz, wp, st, w % 2 === 0 ? 1.0 : 0.72);
+                if (withCuteShapes && (w === 2 || w === 6 || w === 10)) {
                   const dc = !isDarkMode;
-                  paintLayer(shapeSky, w === 1 ? heart(dc, 1.55) : sakura(dc, 1.55), wx * 0.85, wy + 2, wp, 3.4, 2.6, 4.6, 0.62, true, false, false);
+                  const shp = w === 2 ? heart(dc, 1.58) : (w === 6 ? sakura(dc, 1.58) : rose(dc, 1.55));
+                  paintLayer(shapeSky, shp, wx * 0.78, wy + 2, wp, 3.4, 2.7, 4.8, 0.62, true, false, false);
                 }
               }
             });
           }
+
+          // ACT 4 (6.8s - 8.1s): 5-point Golden Fan Curtain Barrage spanning horizon-to-horizon!
+          const fanXs = isMobile ? [-48, -22, 0, 22, 48] : [-58, -29, 0, 29, 58];
+          fanXs.forEach((fx, fi) => {
+            chainEvents.push({
+              at: chainTime + 6.85 + Math.abs(fi - 2) * 0.14,
+              fn: () => burstShell(fx, 40 + (2 - Math.abs(fi - 2)) * 4.5, -22, pals[fi % pals.length], fi === 2 ? 'kamuro' : 'shiniri', fi === 2 ? 1.15 : 0.78)
+            });
+          });
+          chainEvents.push({
+            at: chainTime + 7.9,
+            fn: () => {
+              burstShell(-34, 48, -24, [0xff85c0, 0xfff5d6, 0x2ee6ff], 'senrin', 0.92);
+              burstShell(34, 48, -24, [0xffd873, 0xfff8dc, 0xff4f9a], 'senrin', 0.92);
+            }
+          });
+
+          // ACT 5 (8.6s - 12.2s): SECOND GRAND VERTICAL TITAN ROCKET -> Colossal Nishiki Kamuro Crown + Side Super-Hanabi!
+          chainEvents.push({
+            at: chainTime + 8.35,
+            fn: () => {
+              launch(0, 52, -28, () => {
+                emitSuperHanabiCore(0, 52, -28, [0xfff0b3, 0xffaa2b, 0xff3b6b], [0xffd873, 0xff4f9a, 0x5ce8ff, 0x4effa8, 0xb388ff, 0xffffff, 0xff85c0], 1.06, true);
+                chainEvents.push({
+                  at: chainTime + 0.55,
+                  fn: () => {
+                    emitSuperHanabiCore(-42, 42, -24, [0xffd23f, 0xfff8d6, 0xff85b3], [0x5ce8ff, 0xff4f9a, 0xffde6a, 0x4effa8], 0.88, false);
+                    emitSuperHanabiCore(42, 42, -24, [0xff85b3, 0xfff5e0, 0x2ee6ff], [0xffde6a, 0xb388ff, 0xff4f9a, 0xffffff], 0.88, false);
+                  }
+                });
+                if (withCuteShapes) {
+                  chainEvents.push({
+                    at: chainTime + 1.0,
+                    fn: () => paintLayer(shapeSky, doubleHeart(!isDarkMode, 1.72), 0, 48, [0xffc2d1, 0xff4d73, 0xfff4f0], 3.5, 3.2, 5.4, 0.58, true, false, false)
+                  });
+                }
+              }, 1.85, true, 1.3);
+            }
+          });
         }, 2.05, true, 1.25);
       }
 
@@ -7008,8 +7114,8 @@
       openFlank(17.2, 'shiniri');
       addOpen(18.6, () => textShot(textShape('Chúc bạn một năm gặt hái được nhiều thành công trong cuộc sống!'), 0, 47, [0xffdc73, 0xffc845, 0xfff4cc], 5.6, 7.8, 1.05, true));
       [19.4, 21.6].forEach((t, i) => openFlank(t, ['superHanabi', 'senrin'][i % 2]));
-      // Grand Finale: blazing Hero Skyrocket -> massive sky-filling triple Super-Hanabi cascade!
-      addOpen(24.0, () => launchHeroMegaChain(0, 47, -14, null, false));
+      // Grand Finale: blazing Hero Skyrocket -> massive sky-filling 12.5s 5-act Titan cascade!
+      addOpen(26.8, () => launchHeroMegaChain(0, 50, -28, null, false));
       openingEvents.sort((a, b) => a.t - b.t);
 
       const openingShow = { active: false, done: false, t: 0, idx: 0, ambientTimer: 0 };
@@ -7118,7 +7224,7 @@
             while (openingShow.idx < openingEvents.length && openingEvents[openingShow.idx].t <= openingShow.t) {
               openingEvents[openingShow.idx++].fn();
             }
-            if (openingShow.t >= 29.2 && openingShow.idx >= openingEvents.length && chainEvents.length === 0) {
+            if (openingShow.t >= 41.0 && openingShow.idx >= openingEvents.length && chainEvents.length === 0) {
               openingShow.active = false; openingShow.done = true; openingShow.ambientTimer = 0;
             }
           } else if (openingShow.done) {
@@ -7137,7 +7243,7 @@
           while (tributeShow.idx < tributeShow.events.length && tributeShow.events[tributeShow.idx].t <= tributeShow.t) {
             tributeShow.events[tributeShow.idx++].fn();
           }
-          if (tributeShow.t >= 19.4 && tributeShow.idx >= tributeShow.events.length && chainEvents.length === 0) {
+          if (tributeShow.t >= 28.0 && tributeShow.idx >= tributeShow.events.length && chainEvents.length === 0) {
             tributeShow.active = false; tributeShow.camOwning = false;
           }
         }
@@ -7897,7 +8003,6 @@
           if (!hasMusic) { sfxOn = !sfxOn; if (sfxOn) unlockAudio(); return; }
           if (isMusicPlaying && !isMusicFadingOut) {
             userMuted = true;
-            sfxOn = false;
             stopMusic();
           } else {
             userMuted = false;
