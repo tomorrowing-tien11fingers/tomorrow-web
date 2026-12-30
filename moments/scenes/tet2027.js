@@ -4544,102 +4544,299 @@
       function makeGoatSculpture(opts = {}) {
         const g = new THREE.Group();
         const sc = opts.sc || 1.0;
-        const bodyMat = stdMat(opts.coatHex || 0xfff8e7, 0.72, 0.04);
-        const hornMat = stdMat(opts.hornHex || 0xe5b942, 0.32, 0.72);
-        const hoofMat = stdMat(0x4a3b32, 0.75);
-        const belly = enableShadows(new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.74, 1.56), bodyMat));
-        belly.position.set(0, 0.96, 0);
-        const chest = enableShadows(new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.82, 0.68), bodyMat));
-        chest.position.set(0, 1.16, 0.68);
-        const neck = enableShadows(new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.38, 0.68, 7), bodyMat));
-        neck.position.set(0, 1.54, 0.82); neck.rotation.x = 0.42;
-        if (opts.saddle) {
-          const blanket = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.56, 0.86), stdMat(0xc81e1e, 0.52, 0.08));
-          blanket.position.set(0, 1.12, -0.05);
-          const trim = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.1, 0.9), hornMat);
-          trim.position.set(0, 0.86, -0.05);
-          const collar = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.065, 6, 12), hornMat);
-          collar.rotation.x = Math.PI * 0.42; collar.position.set(0, 1.46, 0.84);
-          const tassel = new THREE.Mesh(new THREE.SphereGeometry(0.09, 6, 5), basicMat(0xda251d, { toneMapped: false }));
-          tassel.position.set(0, 1.18, 1.08);
-          g.add(blanket, trim, collar, tassel);
+        const isHero = !!opts.saddle;
+        const coatHex = opts.coatHex || 0xfff8eb;
+        const bodyMat = stdMat(coatHex, isHero ? 0.42 : 0.68, isHero ? 0.14 : 0.02);
+        const fleeceMat = stdMat(isHero ? 0xfffdf5 : coatHex, 0.72, isHero ? 0.08 : 0.0);
+        const snoutMat = stdMat(isHero ? 0xf6e6cf : 0xf4dfd0, 0.62);
+        const earInMat = stdMat(0xf2a7b0, 0.65);
+        const hornMat = stdMat(opts.hornHex || (isHero ? 0xf5c443 : 0xc9a86a), isHero ? 0.24 : 0.36, isHero ? 0.86 : 0.55);
+        const hoofMat = stdMat(isHero ? 0x6b4b2a : 0x45352c, isHero ? 0.35 : 0.72, isHero ? 0.48 : 0.1);
+        const eyeMat = new THREE.MeshStandardMaterial({ color: 0x1a1412, roughness: 0.12, metalness: 0.25 });
+        const catchMat = basicMat(0xffffff);
+        const redMat = stdMat(0xc81d25, 0.46, 0.12);
+        const goldTrimMat = stdMat(0xffd24c, 0.25, 0.88);
+
+        // 1. Sculpted Organic Torso (LatheGeometry along spine Z axis!)
+        const torsoProf = [
+          new THREE.Vector2(0.01, -0.84),
+          new THREE.Vector2(0.24, -0.78),
+          new THREE.Vector2(0.39, -0.58),
+          new THREE.Vector2(0.42, -0.32),
+          new THREE.Vector2(0.37, 0.02),
+          new THREE.Vector2(0.43, 0.38),
+          new THREE.Vector2(0.45, 0.62),
+          new THREE.Vector2(0.32, 0.80),
+          new THREE.Vector2(0.01, 0.88)
+        ];
+        const torsoGeo = new THREE.LatheGeometry(torsoProf, 14);
+        torsoGeo.rotateX(Math.PI / 2);
+        const torso = enableShadows(new THREE.Mesh(torsoGeo, bodyMat), true, true);
+        torso.scale.set(0.92, 1.04, 1.0);
+        torso.position.set(0, 1.05, 0.0);
+        g.add(torso);
+
+        // Rounded sculpted chest & haunch musculature
+        const rump = enableShadows(new THREE.Mesh(new THREE.SphereGeometry(0.41, 12, 10), bodyMat), true, true);
+        rump.scale.set(0.92, 0.96, 1.05); rump.position.set(0, 1.08, -0.48);
+        const chest = enableShadows(new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 10), fleeceMat), true, true);
+        chest.scale.set(0.90, 1.08, 0.96); chest.position.set(0, 1.13, 0.56);
+        g.add(rump, chest);
+
+        // Layered sculpted fleece mane / chest ruff tufts!
+        const ruffCount = isHero ? 9 : 6;
+        for (let i = 0; i < ruffCount; i++) {
+          const a = ((i / (ruffCount - 1)) - 0.5) * 1.95;
+          const tuft = new THREE.Mesh(new THREE.ConeGeometry(isHero ? 0.14 : 0.11, isHero ? 0.34 : 0.24, 7), fleeceMat);
+          tuft.position.set(Math.sin(a) * 0.28, 1.04 + Math.cos(a) * 0.12 - (isHero ? 0.04 : 0), 0.78 + Math.cos(a) * 0.12);
+          tuft.rotation.set(Math.PI * 0.78, 0, -a * 0.55);
+          g.add(tuft);
         }
-        const headWrap = new THREE.Group(); headWrap.position.set(0, 1.76, 1.02);
-        const cranium = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.42, 0.56), bodyMat); cranium.position.set(0, 0.04, 0.18);
-        const snout = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.28, 0.36), stdMat(0xf5e5d0, 0.72)); snout.position.set(0, -0.08, 0.5);
-        const nose = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.08, 0.06), stdMat(0x3a2a28, 0.6)); nose.position.set(0, -0.02, 0.68);
-        const beard = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.34, 5), bodyMat);
-        beard.rotation.x = Math.PI + 0.18; beard.position.set(0, -0.32, 0.42);
-        const eyeMat = basicMat(0x1f1916);
-        [-0.22, 0.22].forEach((ex) => {
-          const eye = new THREE.Mesh(new THREE.SphereGeometry(0.05, 5, 4), eyeMat);
-          eye.position.set(ex, 0.08, 0.36); headWrap.add(eye);
-          const ear = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.16, 0.28), bodyMat);
-          ear.position.set(ex * 1.45, 0.14, 0.02); ear.rotation.z = ex > 0 ? -0.65 : 0.65;
-          headWrap.add(ear);
-          const s = ex > 0 ? 1 : -1;
-          const hc = new THREE.CatmullRomCurve3([
-            new THREE.Vector3(s * 0.14, 0.22, 0.12),
-            new THREE.Vector3(s * 0.28, 0.62, -0.14),
-            new THREE.Vector3(s * 0.42, 0.52, -0.58),
-            new THREE.Vector3(s * 0.34, 0.22, -0.78)
-          ]);
-          headWrap.add(new THREE.Mesh(new THREE.TubeGeometry(hc, 10, 0.068, 6, false), hornMat));
+        // Soft woolly back tufts for non-saddle flock goats
+        if (!isHero) {
+          for (let i = 0; i < 6; i++) {
+            const puff = new THREE.Mesh(new THREE.SphereGeometry(0.18 + (i % 2) * 0.04, 8, 7), fleeceMat);
+            puff.position.set((i % 2 ? 0.12 : -0.12), 1.32 + (i === 2 ? 0.04 : 0), -0.42 + i * 0.18);
+            g.add(puff);
+          }
+        }
+
+        // 2. Graceful Arched Neck (curved TubeGeometry feel via stacked smooth tapered rings)
+        const neckCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(0, 1.18, 0.58),
+          new THREE.Vector3(0, 1.48, 0.78),
+          new THREE.Vector3(0, 1.76, 0.88),
+          new THREE.Vector3(0, 1.88, 0.94)
+        ]);
+        const neckMesh = enableShadows(new THREE.Mesh(new THREE.TubeGeometry(neckCurve, 10, isHero ? 0.25 : 0.21, 10, false), bodyMat), true, true);
+        neckMesh.scale.set(0.84, 1.0, 1.06);
+        g.add(neckMesh);
+
+        // 3. Royal Curved Crimson & Gold Tết Saddle Mantle (Hero Monument Goat!)
+        if (isHero) {
+          const mantleGeo = new THREE.CylinderGeometry(0.455, 0.455, 0.84, 18, 1, true, -Math.PI * 0.38, Math.PI * 0.76);
+          mantleGeo.rotateX(Math.PI / 2);
+          const mantle = new THREE.Mesh(mantleGeo, stdMat(0xc81d25, 0.46, 0.12, { double: true }));
+          mantle.scale.set(0.94, 1.04, 1.0);
+          mantle.position.set(0, 1.05, -0.04);
+          const trimF = new THREE.Mesh(new THREE.TorusGeometry(0.458, 0.032, 6, 18, Math.PI * 0.76), goldTrimMat);
+          trimF.rotation.z = Math.PI * 0.12;
+          trimF.scale.set(0.94, 1.04, 1.0);
+          trimF.position.set(0, 1.05, 0.38);
+          const trimB = trimF.clone(); trimB.position.z = -0.46;
+          // Flank gold border hems & circular lotus medallions hugging outer edge
+          [-1, 1].forEach((side) => {
+            const hem = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.055, 0.86), goldTrimMat);
+            hem.position.set(side * 0.398, 1.22, -0.04);
+            const med = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.04, 12), goldTrimMat);
+            med.rotation.z = Math.PI / 2; med.position.set(side * 0.362, 1.31, -0.04);
+            const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.06, 0), basicMat(0xffe169, { toneMapped: false }));
+            gem.position.set(side * 0.388, 1.31, -0.04);
+            g.add(hem, med, gem);
+          });
+          // Ornate braided collar strap + golden brass bell + crimson silk tassel
+          const collar = new THREE.Mesh(new THREE.TorusGeometry(0.285, 0.044, 8, 18), redMat);
+          collar.rotation.x = Math.PI * 0.44; collar.position.set(0, 1.48, 0.80);
+          const collarGold = new THREE.Mesh(new THREE.TorusGeometry(0.295, 0.018, 6, 18), goldTrimMat);
+          collarGold.rotation.x = Math.PI * 0.44; collarGold.position.set(0, 1.46, 0.81);
+          const bell = new THREE.Mesh(new THREE.SphereGeometry(0.095, 10, 8), goldTrimMat);
+          bell.position.set(0, 1.24, 1.03);
+          const tassel = new THREE.Mesh(new THREE.ConeGeometry(0.065, 0.22, 8), redMat);
+          tassel.position.set(0, 1.06, 1.04);
+          g.add(mantle, trimF, trimB, collar, collarGold, bell, tassel);
+        }
+
+        // 4. Refined Sculpted Head (graceful elongated skull, sloping nose bridge, expressive eyes, leaf ears, silk goatee, ribbed spiral horns!)
+        const headWrap = new THREE.Group();
+        headWrap.position.set(0, isHero ? 1.88 : 1.78, isHero ? 0.94 : 0.88);
+        headWrap.rotation.x = isHero ? 0.06 : 0.14;
+
+        const cranium = enableShadows(new THREE.Mesh(new THREE.SphereGeometry(0.26, 12, 10), bodyMat), true, true);
+        cranium.scale.set(0.86, 0.88, 1.12); cranium.position.set(0, 0.04, 0.12);
+        const brow = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 8), fleeceMat);
+        brow.scale.set(0.95, 0.72, 0.85); brow.position.set(0, 0.20, 0.08);
+        const bridge = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.175, 0.42, 10), bodyMat);
+        bridge.rotation.x = Math.PI * 0.56; bridge.scale.set(0.92, 1.0, 0.78);
+        bridge.position.set(0, -0.02, 0.36);
+        const muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.135, 10, 8), snoutMat);
+        muzzle.scale.set(0.92, 0.76, 1.08); muzzle.position.set(0, -0.08, 0.54);
+        const nose = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 6), stdMat(0x2f201e, 0.45));
+        nose.scale.set(1.25, 0.65, 0.7); nose.position.set(0, -0.03, 0.67);
+        // Sculpted gentle goatee beard
+        const beardCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(0, -0.17, 0.44),
+          new THREE.Vector3(0, -0.34, 0.46),
+          new THREE.Vector3(0, -0.49, 0.38)
+        ]);
+        const beard = new THREE.Mesh(new THREE.TubeGeometry(beardCurve, 8, isHero ? 0.068 : 0.045, 7, false), fleeceMat);
+        beard.scale.set(0.78, 1.0, 1.12);
+        const beardTip = new THREE.Mesh(new THREE.ConeGeometry(isHero ? 0.065 : 0.045, isHero ? 0.18 : 0.12, 7), fleeceMat);
+        beardTip.rotation.x = Math.PI + 0.36; beardTip.position.set(0, -0.51, 0.36);
+        headWrap.add(cranium, brow, bridge, muzzle, nose, beard, beardTip);
+
+        // Eyes with glossy catchlights, subtle blush cheeks, curved leaf ears & ribbed spiral horns!
+        [-1, 1].forEach((s) => {
+          const eye = new THREE.Mesh(new THREE.SphereGeometry(isHero ? 0.048 : 0.052, 8, 7), eyeMat);
+          eye.position.set(s * 0.175, 0.08, 0.25);
+          const glint = new THREE.Mesh(new THREE.SphereGeometry(0.018, 5, 4), catchMat);
+          glint.position.set(s * 0.195, 0.10, 0.29);
+          headWrap.add(eye, glint);
+          if (!isHero) {
+            const blush = new THREE.Mesh(new THREE.SphereGeometry(0.045, 6, 5), earInMat);
+            blush.scale.set(1.0, 0.55, 0.6); blush.position.set(s * 0.175, -0.02, 0.35);
+            headWrap.add(blush);
+          }
+
+          // Graceful curved almond ear + warm peach inner lining
+          const earG = new THREE.Group();
+          earG.position.set(s * 0.19, 0.13, 0.02);
+          earG.rotation.set(-0.22, s * 0.35, -s * (isHero ? 0.92 : 1.08));
+          const earOut = new THREE.Mesh(new THREE.SphereGeometry(0.115, 8, 6), bodyMat);
+          earOut.scale.set(0.55, 1.75, 0.34); earOut.position.y = 0.14;
+          const earIn = new THREE.Mesh(new THREE.SphereGeometry(0.08, 7, 5), earInMat);
+          earIn.scale.set(0.42, 1.35, 0.22); earIn.position.set(0, 0.14, 0.028);
+          earG.add(earOut, earIn);
+          headWrap.add(earG);
+
+          // Majestic ribbed sweeping spiral horns (big sculpted crescent curls on Hero, cute mini-curls on flock!)
+          const hCurve = isHero
+            ? new THREE.CatmullRomCurve3([
+                new THREE.Vector3(s * 0.10, 0.22, 0.08),
+                new THREE.Vector3(s * 0.21, 0.52, -0.06),
+                new THREE.Vector3(s * 0.36, 0.64, -0.34),
+                new THREE.Vector3(s * 0.44, 0.48, -0.66),
+                new THREE.Vector3(s * 0.38, 0.24, -0.82),
+                new THREE.Vector3(s * 0.28, 0.18, -0.68)
+              ])
+            : new THREE.CatmullRomCurve3([
+                new THREE.Vector3(s * 0.09, 0.21, 0.07),
+                new THREE.Vector3(s * 0.16, 0.38, -0.08),
+                new THREE.Vector3(s * 0.20, 0.36, -0.26)
+              ]);
+          const hTube = enableShadows(new THREE.Mesh(new THREE.TubeGeometry(hCurve, isHero ? 18 : 10, isHero ? 0.056 : 0.036, 8, false), hornMat));
+          headWrap.add(hTube);
+          // Tapered horn tip cap
+          const tipPt = hCurve.getPoint(1);
+          const tipTan = hCurve.getTangent(1);
+          const tip = new THREE.Mesh(new THREE.ConeGeometry(isHero ? 0.056 : 0.035, isHero ? 0.18 : 0.09, 7), hornMat);
+          tip.position.copy(tipPt);
+          tip.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tipTan);
+          headWrap.add(tip);
+          // Sculpted golden growth-ring ribs along Hero horns!
+          if (isHero) {
+            for (let r = 1; r <= 7; r++) {
+              const u = r / 8.5;
+              const rp = hCurve.getPoint(u);
+              const rt = hCurve.getTangent(u);
+              const rib = new THREE.Mesh(new THREE.TorusGeometry(0.062 - u * 0.012, 0.013, 5, 10), goldTrimMat);
+              rib.position.copy(rp);
+              rib.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), rt);
+              headWrap.add(rib);
+            }
+          }
         });
-        headWrap.add(cranium, snout, nose, beard);
-        [[-0.28, 0.56], [0.28, 0.56], [-0.28, -0.56], [0.28, -0.56]].forEach(([lx, lz]) => {
-          const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.07, 0.72, 6), bodyMat);
-          leg.position.set(lx, 0.42, lz);
-          const hoof = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.095, 0.16, 6), hoofMat);
-          hoof.position.set(lx, 0.08, lz);
-          g.add(leg, hoof);
+        g.add(headWrap);
+
+        // 5. Articulated Sculpted Legs (upper thigh/shoulder, slim tapered shin, fetlock tuft, bronze cloven hoof!)
+        const legDefs = [
+          [-0.23, 0.50, false],
+          [0.23, 0.50, isHero], // Hero gracefully lifts right foreleg in regal prance!
+          [-0.24, -0.50, false],
+          [0.24, -0.50, false]
+        ];
+        legDefs.forEach(([lx, lz, lifted]) => {
+          const legG = new THREE.Group();
+          legG.position.set(lx, 0.88, lz);
+          if (lifted) {
+            // Regal bent lifted foreleg!
+            legG.rotation.x = -0.78;
+            const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.082, 0.44, 8), bodyMat);
+            upper.position.set(0, -0.20, 0);
+            const knee = new THREE.Group(); knee.position.set(0, -0.40, 0); knee.rotation.x = 1.25;
+            const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.056, 0.42, 8), bodyMat);
+            shin.position.set(0, -0.20, 0);
+            const fet = new THREE.Mesh(new THREE.ConeGeometry(0.082, 0.14, 7), fleeceMat);
+            fet.rotation.x = Math.PI; fet.position.set(0, -0.34, -0.02);
+            const hoof = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.078, 0.13, 8), hoofMat);
+            hoof.position.set(0, -0.44, 0.01);
+            knee.add(shin, fet, hoof);
+            legG.add(upper, knee);
+          } else {
+            const upper = enableShadows(new THREE.Mesh(new THREE.CylinderGeometry(lz < 0 ? 0.135 : 0.112, 0.078, 0.44, 8), bodyMat), true, true);
+            upper.position.set(0, -0.22, lz < 0 ? -0.03 : 0.01);
+            upper.rotation.x = lz < 0 ? 0.14 : -0.06;
+            const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.054, 0.42, 8), bodyMat);
+            shin.position.set(0, -0.58, lz < 0 ? -0.05 : 0.02);
+            const fet = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.14, 7), fleeceMat);
+            fet.rotation.x = Math.PI; fet.position.set(0, -0.73, lz < 0 ? -0.08 : 0.0);
+            const hoof = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.082, 0.13, 8), hoofMat);
+            hoof.position.set(0, -0.815, lz < 0 ? -0.04 : 0.03);
+            legG.add(upper, shin, fet, hoof);
+          }
+          g.add(legG);
         });
-        const tail = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.34, 5), bodyMat);
-        tail.position.set(0, 1.18, -0.88); tail.rotation.x = -0.68;
-        g.add(belly, chest, neck, headWrap, tail);
+
+        // 6. Cute Upturned Sculpted Tail
+        const tail = new THREE.Group();
+        tail.position.set(0, 1.24, -0.78);
+        const tailPuff = new THREE.Mesh(new THREE.ConeGeometry(isHero ? 0.11 : 0.085, isHero ? 0.36 : 0.24, 8), fleeceMat);
+        tailPuff.rotation.x = -0.62; tailPuff.position.set(0, 0.10, -0.08);
+        tail.add(tailPuff);
+        g.add(tail);
+
         g.scale.setScalar(sc);
         return { group: g, headWrap, tail };
       }
 
       function buildZodiacGoatAndFlock() {
-        // Monumental Celestial Zodiac Goat (Linh Vật Dê Đinh Mùi 2027) on sunlit Heritage Plaza!
+        // Monumental Sculpted Zodiac Goat (Dê Đinh Mùi 2027) on lotus-jade pedestal!
         const mon = new THREE.Group();
         const gy = groundY(GOAT_X, GOAT_Z);
         mon.position.set(GOAT_X, gy + 0.08, GOAT_Z);
         mon.rotation.y = -0.35;
-        const jadeMat = stdMat(0x0f766e, 0.45, 0.18);
-        const goldMat = stdMat(0xe5b942, 0.3, 0.78);
-        const stoneBase = stdMat(0xd4c9b4, 0.84);
-        const tier1 = enableShadows(new THREE.Mesh(new THREE.CylinderGeometry(3.35, 3.65, 0.46, 8), stoneBase), true, true);
+        const jadeMat = stdMat(0x0f766e, 0.38, 0.24);
+        const goldMat = stdMat(0xf5c443, 0.25, 0.86);
+        const stoneBase = stdMat(0xd8ceba, 0.82);
+        const tier1 = enableShadows(new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.72, 0.46, 8), stoneBase), true, true);
         tier1.rotation.y = Math.PI / 8; tier1.position.y = 0.23;
-        const tier2 = enableShadows(new THREE.Mesh(new THREE.CylinderGeometry(2.45, 2.7, 0.56, 8), jadeMat), true, true);
+        const tier2 = enableShadows(new THREE.Mesh(new THREE.CylinderGeometry(2.45, 2.72, 0.56, 8), jadeMat), true, true);
         tier2.rotation.y = Math.PI / 8; tier2.position.y = 0.74;
-        const rim = new THREE.Mesh(new THREE.TorusGeometry(2.48, 0.1, 6, 8), goldMat);
+        const rim = new THREE.Mesh(new THREE.TorusGeometry(2.48, 0.095, 8, 8), goldMat);
         rim.rotation.x = Math.PI / 2; rim.rotation.z = Math.PI / 8; rim.position.y = 1.02;
+        // Golden Lotus Petal Collar ringing the jade top!
+        for (let p = 0; p < 12; p++) {
+          const a = (p / 12) * Math.PI * 2;
+          const petal = new THREE.Mesh(new THREE.SphereGeometry(0.32, 7, 5), goldMat);
+          petal.scale.set(0.62, 0.30, 1.32);
+          petal.position.set(Math.cos(a) * 2.28, 1.04, Math.sin(a) * 2.28);
+          petal.rotation.y = -a + Math.PI / 2;
+          petal.rotation.x = -0.45;
+          mon.add(petal);
+        }
         const plaqueTex = createPlaqueTexture('ĐINH MÙI', '2027');
         const plqMat = new THREE.MeshBasicMaterial({ map: plaqueTex, side: THREE.DoubleSide });
         const plqF = new THREE.Mesh(new THREE.PlaneGeometry(1.88, 0.48), plqMat);
         plqF.position.set(0, 0.72, 2.44);
         plqF.rotation.x = -0.35;
         const plqB = plqF.clone(); plqB.position.set(0, 0.72, -2.44); plqB.rotation.set(-0.35, Math.PI, 0);
-        // Hero Celestial Zodiac Goat (ivory-gold, crimson brocade saddle!)
-        const heroGoat = makeGoatSculpture({ sc: 2.05, saddle: true, coatHex: 0xfffaf0, hornHex: 0xffcf40 });
-        heroGoat.group.position.set(0, 1.02, -0.05);
+        // Sculpted Hero Celestial Zodiac Goat (ivory-pearl coat, ribbed gold spiral horns, crimson-gold mantle!)
+        const heroGoat = makeGoatSculpture({ sc: 2.08, saddle: true, coatHex: 0xfffaf0, hornHex: 0xf5c443 });
+        heroGoat.group.position.set(0, 1.02, -0.04);
         zoneD.zodiacGoatHead = heroGoat.headWrap;
         zoneD.zodiacGoatTail = heroGoat.tail;
-        // 4 subtle bronze corner uplights + warm golden aura ring at night
-        const bronzeFx = stdMat(0x4a3b2a, 0.38, 0.78);
+        // 4 sleek bronze corner uplights + warm golden aura ring at night
+        const bronzeFx = stdMat(0x4a3b2a, 0.36, 0.80);
         [[-2.2, -2.2], [2.2, -2.2], [-2.2, 2.2], [2.2, 2.2]].forEach(([ux, uz]) => {
           const fx = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 0.22, 6), bronzeFx);
           fx.position.set(ux, 0.56, uz); mon.add(fx);
           zoneD.addNightHalo(mon, 0xffd270, ux, 0.85, uz, 1.6, 0.44);
         });
-        zoneD.zodiacGoatGlow = zoneD.addNightHalo(mon, 0xffd86b, 0, 3.6, 0, 7.6, 0.42);
+        zoneD.zodiacGoatGlow = zoneD.addNightHalo(mon, 0xffd86b, 0, 3.8, 0, 8.0, 0.42);
         mon.add(tier1, tier2, rim, plqF, plqB, heroGoat.group);
         islandRoot.add(mon);
         registerAsm(mon, 3.8, 1.85, 'rise', gy + 0.08);
 
-        // Cute Village Goat Paddock & Flock of 5 Grazing/Prancing Goats (SE Meadow!)
+        // Cute Village Goat Paddock & Flock of 5 Sculpted Goats (SE Meadow!)
         const padG = new THREE.Group();
         const fenceMat = stdMat(0x9c7640, 0.88);
         const cx = 22.0, cz = 47.0;
@@ -4656,11 +4853,11 @@
           padG.add(post);
         });
         const goatDefs = [
-          [cx - 2.0, cz - 0.8, 0.82, 0xfff8e7, 0.6],
-          [cx + 1.4, cz - 0.6, 0.72, 0xf3e8d2, 2.1],
-          [cx - 0.4, cz + 1.1, 0.54, 0xffffff, 3.8],
-          [cx + 2.4, cz + 1.0, 0.52, 0xfaebd7, 4.9],
-          [cx - 2.8, cz + 1.3, 0.50, 0xfffdf5, 1.2]
+          [cx - 2.0, cz - 0.8, 0.86, 0xfff8eb, 0.6],
+          [cx + 1.4, cz - 0.6, 0.78, 0xf2e4cc, 2.1],
+          [cx - 0.4, cz + 1.1, 0.58, 0xffffff, 3.8],
+          [cx + 2.4, cz + 1.0, 0.56, 0xfae7cf, 4.9],
+          [cx - 2.8, cz + 1.3, 0.54, 0xfffdf5, 1.2]
         ];
         goatDefs.forEach(([gx, gz, sc, col, ph], gi) => {
           const gt = makeGoatSculpture({ sc, coatHex: col, saddle: false, hornHex: 0xc9a86a });
@@ -4673,71 +4870,71 @@
         registerAsm(padG, 4.3, 1.5, 'rise', 0);
       }
 
-      // --- 15H. INTERACTIVE 8-CHAPTER STORYBOOK TOUR UI ("HÀNH TRÌNH VỀ QUÊ ĂN TẾT") ---
+      // --- 15H. INTERACTIVE 8-CHAPTER STORYBOOK TOUR UI ---
       const STORY_CHAPTERS = [
         {
           cam: { isPanorama: true, th: 0.24, phi: 1.12, tx: 0, ty: 14.8, tz: 2.0 },
           icon: '🏮',
-          act: { vi: 'Tung hoa xuân', en: 'Release blossoms', 'zh-CN': '漫天春花' },
-          vi: ['Toàn cảnh quê nhà', 'Gió xuân về trên mái ngói, cả làng Đinh Mùi 2027 rực sáng niềm vui sum vầy.'],
-          en: ['Village Panorama', 'Spring breezes sweep across tiled roofs as the 2027 Goat Year village glows.'],
-          'zh-CN': ['故乡全景', '春风拂过飞檐屋瓦，2027 丁未新春村庄在团圆喜悦中苏醒。']
+          act: { vi: 'Tung hoa', en: 'Release petals', 'zh-CN': '撒花瓣' },
+          vi: ['Toàn cảnh', 'Góc nhìn toàn bộ làng Tết Đinh Mùi 2027.'],
+          en: ['Overview', 'Full view of the 2027 Tet village.'],
+          'zh-CN': ['全景', '2027 丁未新春村庄全景。']
         },
         {
           cam: { th: -0.52, phi: 1.08, fitW: 8.6, fitH: 7.4, minD: 22.5, maxD: 50, tx: HOUSE_X - 1.2, ty: 3.0, tz: HOUSE_Z + 3.2 },
           icon: '🍲',
-          act: { vi: 'Thổi lửa bếp', en: 'Stoke the hearth', 'zh-CN': '添柴守岁' },
-          vi: ['Nhà 3 gian & Nồi bánh chưng', 'Bên bếp lửa hồng 30 Tết, câu chuyện sum vầy kéo dài tới sáng.'],
-          en: ['Family Hearth', 'By the crackling pot of Bánh Chưng, family stories glow until dawn.'],
-          'zh-CN': ['祖屋守岁', '红火灶旁年糕飘香，团圆的细语伴着夜色温暖到天明。']
+          act: { vi: 'Thêm lửa', en: 'Stoke fire', 'zh-CN': '添柴' },
+          vi: ['Nhà 3 gian', 'Bếp lửa nấu bánh chưng và cả nhà quây quần.'],
+          en: ['3-Bay House', 'Family gathered around the boiling Bánh Chưng pot.'],
+          'zh-CN': ['三间古宅', '家人围坐在煮粽子的灶火旁。']
         },
         {
           cam: { th: 0.14, phi: 1.04, fitW: 9.2, fitH: 7.0, minD: 21, maxD: 58, tx: 2.8, ty: 2.3, tz: 22.8 },
           icon: '🛶',
-          act: { vi: 'Thả hoa đăng', en: 'Release lanterns', 'zh-CN': '放莲花灯' },
-          vi: ['Chùa Cầu & Chợ hoa', 'Dòng sông quê lững lờ trôi, chở đầy hoa xuân cập bến nhộn nhịp.'],
-          en: ['Riverside Flower Market', 'Boats brimming with chrysanthemums glide gently beneath the covered bridge.'],
-          'zh-CN': ['廊桥花船', '碧波悠悠流过古桥，满载春花的木舟缓缓靠岸。']
+          act: { vi: 'Thả đèn', en: 'Drop lanterns', 'zh-CN': '放灯' },
+          vi: ['Chùa Cầu & Thuyền hoa', 'Bến sông và thuyền chở hoa Tết.'],
+          en: ['Bridge & Boats', 'Covered bridge and riverside flower boats.'],
+          'zh-CN': ['廊桥与花船', '河边廊桥与满载鲜花的木船。']
         },
         {
           cam: { th: 0.56, phi: 1.02, fitW: 9.4, fitH: 7.4, minD: 23, maxD: 60, tx: DINH_X + 3.0, ty: 3.6, tz: DINH_Z + 6.5 },
           icon: '🎪',
-          act: { vi: 'Đẩy đu & Đánh trống', en: 'Push swing & Drum', 'zh-CN': '荡秋千击鼓' },
-          vi: ['Đình làng & Hội xuân', 'Cây đu tre vút cao, tiếng hò kéo co rộn rã khắp sân đình đầu năm.'],
-          en: ['Village Hall & Games', 'Bamboo swings soar, tug-of-war echoes, and dancers leap in spring joy.'],
-          'zh-CN': ['亭院春会', '竹秋千轻扬，拔河呐喊与竹竿舞点燃新年欢腾。']
+          act: { vi: 'Đánh trống', en: 'Hit drum', 'zh-CN': '击鼓' },
+          vi: ['Đình làng', 'Sân đình với đu tre, kéo co và múa sạp.'],
+          en: ['Village Hall', 'Swing, tug-of-war, and bamboo pole dance.'],
+          'zh-CN': ['村亭', '秋千、拔河和竹竿舞活动区。']
         },
         {
           cam: { th: -1.14, phi: 1.05, fitW: 8.6, fitH: 6.8, minD: 21, maxD: 56, tx: RICE_X + 0.4, ty: 2.5, tz: RICE_Z + 2.2 },
           icon: '🌾',
-          act: { vi: 'Thổi sáo đồng quê', en: 'Play bamboo flute', 'zh-CN': '吹奏竹笛' },
-          vi: ['Đồng lúa & Mục đồng', 'Con trâu chậm rãi bên đồng lúa xanh, tiếng sáo tre ngân vang bờ đê.'],
-          en: ['Emerald Rice Terraces', 'Water buffalo rests beside wind-rippled rice paddies and a bamboo flute.'],
-          'zh-CN': ['春田牧笛', '水牛悠然卧在稻田边，牧童竹笛随春风轻轻荡漾。']
+          act: { vi: 'Thổi sáo', en: 'Play flute', 'zh-CN': '吹笛' },
+          vi: ['Đồng lúa', 'Ruộng bậc thang, con trâu và cậu bé thổi sáo.'],
+          en: ['Rice Fields', 'Terraced paddies, water buffalo, and flute boy.'],
+          'zh-CN': ['稻田', '梯田、水牛和吹笛的牧童。']
         },
         {
           cam: { th: 1.24, phi: 1.04, fitW: 8.2, fitH: 6.8, minD: 21, maxD: 54, tx: 48.5, ty: 3.5, tz: 0.5 },
           icon: '🎡',
-          act: { vi: 'Đốt pháo dây', en: 'Light firecrackers', 'zh-CN': '点燃鞭炮' },
-          vi: ['Phố ẩm thực & Đèn kéo quân', 'Nồi phở nóng tỏa hương, đèn kéo quân xoay bóng xuân Đinh Mùi 2027.'],
-          en: ['Night Bazaar & Lantern', 'Steaming phở, Tò He figurines, and a spinning shadow carousel glow warm.'],
-          'zh-CN': ['夜市走马灯', '热腾腾的河粉与彩塑玩具旁，走马灯静静旋转迎春。']
+          act: { vi: 'Đốt pháo dây', en: 'Firecrackers', 'zh-CN': '点鞭炮' },
+          vi: ['Phố ẩm thực', 'Quán phở, gian tò he và đèn kéo quân.'],
+          en: ['Food Street', 'Phở stall, Tò He stand, and spinning lantern.'],
+          'zh-CN': ['美食街', '河粉摊、彩塑和旋转走马灯。']
         },
         {
           cam: { th: -0.74, phi: 1.01, fitW: 8.0, fitH: 7.2, minD: 22, maxD: 54, tx: -34.0, ty: 5.8, tz: -42.2 },
           icon: '🔔',
-          act: { vi: 'Thỉnh chuông chùa', en: 'Ring temple bell', 'zh-CN': '敲响古钟' },
-          vi: ['Chùa cổ & Đại Hồng Chung', 'Tiếng chuông chùa ngân xa trên đồi cao, gửi ước nguyện một năm bình an.'],
-          en: ['Hilltop Pagoda Bell', 'A bronze temple bell resonates softly, carrying wishes of peace far away.'],
-          'zh-CN': ['古寺钟声', '山坡古寺铜钟悠扬回荡，寄托着新一年的平安祝愿。']
+          act: { vi: 'Đánh chuông', en: 'Ring bell', 'zh-CN': '敲钟' },
+          vi: ['Chùa cổ', 'Ngôi chùa trên đồi với đại hồng chung.'],
+          en: ['Hill Pagoda', 'Pagoda on the hill with a bronze bell.'],
+          'zh-CN': ['山顶古寺', '山坡上的寺庙与大铜钟。']
         },
         {
           cam: { th: 0.72, phi: 1.04, fitW: 6.8, fitH: 6.8, minD: 20, maxD: 44, tx: GOAT_X + 0.8, ty: 3.4, tz: GOAT_Z - 0.6 },
           icon: '🐐',
-          act: { vi: 'Mừng xuân Đinh Mùi', en: 'Celebrate 2027', 'zh-CN': '庆贺丁未' },
-          vi: ['Linh vật Dê Vàng & Kỳ đài', 'Tượng Dê Đinh Mùi 2027 rạng ngời bên cột cờ Tổ quốc tung bay gió xuân.'],
-          en: ['Golden Goat & Flag', 'The 2027 Zodiac Goat shines proudly beside the soaring national flag.'],
-          'zh-CN': ['金羊与国旗', '2027 丁未金羊雕塑闪耀广场，与高高飘扬的国旗交相辉映。']
+          act: { vi: 'Bắn pháo', en: 'Fireworks', 'zh-CN': '放烟花' },
+          vi: ['Tượng Dê 2027', 'Linh vật năm Đinh Mùi bên cột cờ.'],
+          en: ['2027 Goat', 'Year of the Goat statue beside the flagpole.'],
+          'zh-CN': ['2027 金羊', '国旗旁的丁未年羊雕像。']
         }
       ];
 
@@ -4757,14 +4954,11 @@
         styleEl.textContent = `
           .tet-story-wrap{position:absolute;right:calc(16px + env(safe-area-inset-right));bottom:calc(64px + env(safe-area-inset-bottom));z-index:26;display:flex;flex-direction:column;align-items:flex-end;gap:8px;font-family:"Plus Jakarta Sans",sans-serif;pointer-events:none;opacity:0;transition:opacity .5s ease;will-change:opacity;transform:translateZ(0)}
           .tet-story-wrap.show{opacity:1;pointer-events:auto}
-          .tet-action-row{display:flex;align-items:center;gap:8px}
-          .tet-story-btn,.tet-fortune-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,214,120,.38);background:rgba(28,18,22,.62);color:#ffe9a8;font-size:12.5px;font-weight:600;cursor:pointer;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 6px 20px rgba(0,0,0,.22);transition:transform .2s,background .2s}
-          .tet-fortune-btn{border-color:rgba(255,204,102,.52);background:linear-gradient(135deg,rgba(155,22,26,.86),rgba(110,14,18,.86));color:#fff0bd}
+          .tet-story-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,214,120,.38);background:rgba(28,18,22,.62);color:#ffe9a8;font-size:12.5px;font-weight:600;cursor:pointer;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 6px 20px rgba(0,0,0,.22);transition:transform .2s,background .2s}
           html[data-theme="light"] .tet-story-btn{background:rgba(255,252,244,.84);color:#8a2c17;border-color:rgba(168,85,32,.28)}
-          html[data-theme="light"] .tet-fortune-btn{background:linear-gradient(135deg,rgba(205,36,36,.92),rgba(160,22,24,.92));color:#fff4cc;border-color:rgba(255,220,130,.58)}
-          .tet-story-btn:hover,.tet-fortune-btn:hover{transform:translateY(-1px)}
-          .tet-story-btn:active,.tet-fortune-btn:active{transform:scale(.95)}
-          .tet-story-menu{display:none;flex-direction:column;gap:3px;padding:7px;border-radius:18px;width:min(248px,calc(100vw - 24px));max-height:48vh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:rgba(22,16,24,.86);border:1px solid rgba(255,214,120,.28);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 14px 36px rgba(0,0,0,.4)}
+          .tet-story-btn:hover{transform:translateY(-1px)}
+          .tet-story-btn:active{transform:scale(.95)}
+          .tet-story-menu{display:none;flex-direction:column;gap:3px;padding:7px;border-radius:18px;width:min(238px,calc(100vw - 24px));max-height:48vh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:rgba(22,16,24,.86);border:1px solid rgba(255,214,120,.28);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 14px 36px rgba(0,0,0,.4)}
           html[data-theme="light"] .tet-story-menu{background:rgba(255,253,246,.94);border-color:rgba(168,85,32,.24)}
           .tet-story-wrap.open .tet-story-menu{display:flex}
           .tet-story-item{display:flex;align-items:center;gap:8px;padding:7.5px 10px;border-radius:11px;border:0;background:transparent;color:#f8ebd2;font-size:12.5px;line-height:1.25;text-align:left;cursor:pointer;transition:background .18s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -4773,7 +4967,7 @@
           .tet-story-item:hover{background:rgba(255,214,120,.16)}
           .tet-story-item.active{background:rgba(218,37,29,.28);color:#ffe082;font-weight:700}
           html[data-theme="light"] .tet-story-item.active{background:rgba(218,37,29,.12);color:#b91c1c}
-          .tet-story-cap{position:absolute;left:50%;top:calc(62px + env(safe-area-inset-top));transform:translateX(-50%) translateZ(0);width:max-content;max-width:min(92vw,700px);padding:8px 13px;border-radius:20px;background:rgba(24,14,18,.72);border:1px solid rgba(255,214,120,.34);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#fff2cc;font-size:12.5px;line-height:1.38;z-index:24;display:flex;align-items:center;gap:10px;pointer-events:none;opacity:0;transition:opacity .38s ease;will-change:opacity,transform}
+          .tet-story-cap{position:absolute;left:50%;top:calc(62px + env(safe-area-inset-top));transform:translateX(-50%) translateZ(0);width:max-content;max-width:min(92vw,640px);padding:7px 12px;border-radius:20px;background:rgba(24,14,18,.72);border:1px solid rgba(255,214,120,.34);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#fff2cc;font-size:12.5px;line-height:1.36;z-index:24;display:flex;align-items:center;gap:10px;pointer-events:none;opacity:0;transition:opacity .38s ease;will-change:opacity,transform}
           html[data-theme="light"] .tet-story-cap{background:rgba(255,252,244,.9);color:#5a2214;border-color:rgba(168,85,32,.24)}
           .tet-story-cap.show{opacity:1;pointer-events:auto}
           .tet-story-nav{width:28px;height:28px;border-radius:999px;border:1px solid rgba(255,214,120,.34);background:rgba(255,214,120,.12);color:inherit;font-size:16px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
@@ -4785,78 +4979,37 @@
           .tet-st-sub{opacity:.92}
           .tet-story-act{padding:5.5px 12px;border-radius:999px;border:0;background:linear-gradient(135deg,#da251d,#b91c1c);color:#ffe9a8;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;box-shadow:0 3px 12px rgba(218,37,29,.35)}
           .tet-story-act:active{transform:scale(.96)}
-          .tet-fortune-backdrop{position:absolute;inset:0;z-index:35;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(14,6,8,.42);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .32s ease}
-          .tet-fortune-backdrop.show{opacity:1;pointer-events:auto}
-          .tet-fortune-card{position:relative;width:min(360px,90vw);padding:24px 22px 20px;border-radius:22px;background:linear-gradient(160deg,#8f1519 0%,#5f0d13 55%,#44080d 100%);border:2px solid rgba(255,216,112,.72);box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 0 0 5px rgba(255,216,112,.14);color:#fff2cc;text-align:center;font-family:"Plus Jakarta Sans",sans-serif;transform:translateY(16px) scale(.94);transition:transform .38s cubic-bezier(.22,1,.36,1)}
-          .tet-fortune-backdrop.show .tet-fortune-card{transform:translateY(0) scale(1)}
-          @keyframes tetShake{0%,100%{transform:rotate(0)}20%{transform:rotate(-5deg)}40%{transform:rotate(5deg)}60%{transform:rotate(-3.5deg)}80%{transform:rotate(3.5deg)}}
-          .tet-fortune-card.shake{animation:tetShake .42s ease}
-          .tet-fc-close{position:absolute;top:10px;right:12px;width:28px;height:28px;border-radius:999px;border:1px solid rgba(255,216,112,.38);background:rgba(255,216,112,.12);color:#ffe9a8;font-size:16px;line-height:1;cursor:pointer}
-          .tet-fc-badge{display:inline-block;padding:4px 12px;border-radius:999px;border:1px solid rgba(255,216,112,.55);background:rgba(255,216,112,.14);color:#ffe17a;font-size:11px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;margin-bottom:10px}
-          .tet-fc-title{font-family:"Playfair Display",serif;font-size:24px;font-weight:700;color:#ffe69b;margin:0 0 10px;letter-spacing:.2px}
-          .tet-fc-poem{font-size:14px;line-height:1.62;color:#fff7e2;margin:0 0 14px;white-space:pre-line}
-          .tet-fc-meta{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:16px;font-size:11.5px;color:#ffdca2}
-          .tet-fc-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(0,0,0,.22);border:1px solid rgba(255,216,112,.28)}
-          .tet-fc-dot{width:10px;height:10px;border-radius:50%;border:1px solid rgba(255,255,255,.55)}
-          .tet-fc-redraw{padding:8px 18px;border-radius:999px;border:1px solid rgba(255,226,140,.7);background:linear-gradient(135deg,#f5c451,#d89621);color:#420a0d;font-size:12.5px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.28)}
-          .tet-fc-redraw:active{transform:scale(.96)}
+          .tet-wish-toast{position:absolute;left:50%;top:calc(130px + env(safe-area-inset-top));transform:translateX(-50%);width:max-content;max-width:min(86vw,480px);padding:8px 16px;border-radius:18px;background:rgba(120,20,20,.74);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#ffe9a8;text-align:center;text-wrap:balance;pointer-events:none;opacity:0;transition:opacity .45s ease;z-index:25;font-family:"Plus Jakarta Sans",sans-serif;font-size:13px;line-height:1.4;border:1px solid rgba(255,214,120,.38);box-shadow:0 10px 28px rgba(0,0,0,.28)}
           @media (max-width:1024px){
-            .tet-story-cap{max-width:min(90vw,560px);font-size:12px;padding:7px 12px;gap:8px}
-            .tet-story-btn,.tet-fortune-btn{font-size:12px;padding:7px 12px}
+            .tet-story-cap{max-width:min(90vw,540px);font-size:12px;padding:7px 12px;gap:8px}
+            .tet-story-btn{font-size:12px;padding:7px 12px}
           }
-          .tet-wish-toast{position:absolute;left:50%;top:calc(138px + env(safe-area-inset-top));transform:translateX(-50%);width:max-content;max-width:min(86vw,520px);padding:9px 18px;border-radius:18px;background:rgba(120,20,20,.74);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#ffe9a8;text-align:center;text-wrap:balance;pointer-events:none;opacity:0;transition:opacity .45s ease;z-index:25;font-family:"Plus Jakarta Sans",sans-serif;font-size:13.2px;line-height:1.42;border:1px solid rgba(255,214,120,.38);box-shadow:0 10px 28px rgba(0,0,0,.28)}
           @media (max-width:600px){
             .tet-story-wrap{right:calc(12px + env(safe-area-inset-right));bottom:max(68px,calc(env(safe-area-inset-bottom,0px) + 58px));gap:7px}
-            .tet-action-row{gap:6px}
-            .tet-story-btn span.lbl,.tet-fortune-btn span.lbl{display:none}
-            .tet-story-btn,.tet-fortune-btn{width:38px;height:34px;padding:0;justify-content:center;font-size:15px}
-            .tet-story-menu{width:min(240px,calc(100vw - 24px));max-height:43vh;padding:6px;border-radius:16px}
+            .tet-story-btn span.lbl{display:none}
+            .tet-story-btn{width:38px;height:34px;padding:0;justify-content:center;font-size:15px}
+            .tet-story-menu{width:min(228px,calc(100vw - 24px));max-height:43vh;padding:6px;border-radius:16px}
             .tet-story-item{padding:7px 9px;font-size:12px;gap:7px;line-height:1.3}
-            .tet-story-cap{top:calc(52px + env(safe-area-inset-top));width:calc(100vw - 20px);max-width:390px;padding:8px 11px 8px;border-radius:16px;gap:6px 8px;flex-wrap:wrap;justify-content:center;font-size:11.6px;line-height:1.38}
-            .tet-story-text{order:-1;flex-basis:100%;display:flex;flex-direction:column;gap:3px;text-wrap:balance}
+            .tet-story-cap{top:calc(52px + env(safe-area-inset-top));width:calc(100vw - 20px);max-width:380px;padding:8px 11px;border-radius:16px;gap:6px 8px;flex-wrap:wrap;justify-content:center;font-size:11.6px;line-height:1.36;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+            .tet-story-text{order:-1;flex-basis:100%;display:flex;flex-direction:column;gap:2px;text-wrap:balance}
             .tet-st-title{font-size:12.4px;letter-spacing:.1px;line-height:1.28}
             .tet-st-sep{display:none}
-            .tet-st-sub{font-size:11.2px;line-height:1.4;opacity:.92}
+            .tet-st-sub{font-size:11.2px;line-height:1.38;opacity:.92}
             .tet-story-nav{width:27px;height:27px;font-size:15px}
             .tet-story-act{padding:5.5px 12px;font-size:11.2px;line-height:1.2}
-            .tet-wish-toast{top:calc(154px + env(safe-area-inset-top));max-width:min(88vw,340px);padding:8px 14px;border-radius:16px;font-size:11.8px;line-height:1.4;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-            .tet-fortune-card{padding:20px 16px 16px;border-radius:18px;width:min(334px,92vw)}
-            .tet-fc-title{font-size:21px;line-height:1.25;margin:0 0 8px;text-wrap:balance}
-            .tet-fc-poem{font-size:13.2px;line-height:1.62;margin:0 0 12px}
-            .tet-fc-meta{gap:7px;margin-bottom:13px;font-size:11.2px}
-            .tet-fc-redraw{padding:7.5px 17px;font-size:12.2px}
+            .tet-wish-toast{top:calc(146px + env(safe-area-inset-top));max-width:min(88vw,330px);padding:7.5px 13px;border-radius:15px;font-size:11.8px;line-height:1.38;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
           }
           @media (max-width:360px){
             .tet-story-cap{width:calc(100vw - 16px);padding:7px 9px}
             .tet-st-title{font-size:11.8px}
-            .tet-st-sub{font-size:10.6px}
-            .tet-fortune-card{padding:18px 14px 14px}
-            .tet-fc-poem{font-size:12.4px}
+            .tet-st-sub{font-size:10.8px}
           }
         `;
         document.head.appendChild(styleEl);
 
-        const FORTUNES = [
-          { n: '01', hex: '#ffcf40', num: '68', vi: ['Đại Cát', 'Xuân về hoa nở đầy sân,\nLòng an vạn sự, phúc ân gõ nhà.', 'Vàng mai'], en: ['Grand Fortune', 'Blossoms open wide across the yard,\nPeace crowns every step you take.', 'Mai Gold'], 'zh-CN': ['大吉', '春满庭前花竞放，\n心安万事福临门。', '金黄'] },
-          { n: '02', hex: '#e63946', num: '88', vi: ['Hồng Phát', 'Tài lộc dâng tràn như nước biếc,\nCông danh rực rỡ đón xuân sang.', 'Đỏ son'], en: ['Bright Prosperity', 'Wealth flows gently like a spring river,\nYour path shines bright all year long.', 'Crimson'], 'zh-CN': ['鸿运', '财源滚滚如春水，\n锦绣前程迎新年。', '朱红'] },
-          { n: '03', hex: '#2ec4b6', num: '16', vi: ['An Khang', 'Thân tâm thư thái như mây sớm,\nBình an trọn vẹn bốn mùa xanh.', 'Ngọc bích'], en: ['Serene Health', 'Light as morning clouds across the sky,\nHealth and calm stay through all seasons.', 'Jade'], 'zh-CN': ['安康', '身心舒畅如朝云，\n四季常青永平安。', '碧玉'] },
-          { n: '04', hex: '#ff85a1', num: '27', vi: ['Nhân Duyên', 'Gió xuân khẽ gửi hương đào thắm,\nGặp đúng người thương, ấm cả đời.', 'Hồng đào'], en: ['Sweet Harmony', 'Spring winds carry peach blossom grace,\nWarm hearts meet at just the right time.', 'Peach Pink'], 'zh-CN': ['良缘', '春风轻送桃花香，\n良缘相伴暖岁长。', '桃粉'] },
-          { n: '05', hex: '#ffd166', num: '09', vi: ['Thượng Cát', 'Ý lớn thành hình trong nắng mới,\nTừng bước vững vàng chạm ước mơ.', 'Vàng mật'], en: ['High Luck', 'Bold dreams take shape in sunlit spring,\nSteady steps reach every wish.', 'Honey Gold'], 'zh-CN': ['上吉', '鸿图新展沐春阳，\n步履从容圆美梦。', '蜜金'] },
-          { n: '06', hex: '#52b788', num: '39', vi: ['Bình An', 'Đi xa vẫn có đường về ấm,\nBếp lửa đoàn viên sáng góc trời.', 'Xanh lá'], en: ['Deep Peace', 'Wherever you wander, home stays warm,\nThe hearth of reunion lights the dusk.', 'Leaf Green'], 'zh-CN': ['平安', '远行总有归家路，\n团圆灯火照春宵。', '翠绿'] },
-          { n: '07', hex: '#f4a261', num: '79', vi: ['Tài Lộc', 'Thuyền hoa cập bến chở niềm vui,\nNăm mới đắc lộc, cười rạng rỡ.', 'Cam quýt'], en: ['Abundant Joy', 'Flower boats dock full of golden light,\nFortune smiles on your fresh start.', 'Mandarin'], 'zh-CN': ['招财', '花船满载春光归，\n新春纳福笑颜开。', '橘橙'] },
-          { n: '08', hex: '#b8a9f5', num: '18', vi: ['Minh Trí', 'Đèn sách sáng soi đường rộng mở,\nHọc hành đỗ đạt, trí thông minh.', 'Tím lan'], en: ['Clear Wisdom', 'Lanterns brighten every road ahead,\nClarity and growth crown your craft.', 'Orchid'], 'zh-CN': ['聪慧', '灯火长明前路阔，\n学业有成步步高。', '兰紫'] },
-          { n: '09', hex: '#ff6b6b', num: '66', vi: ['Như Ý', 'Cầu được ước thấy không xa lắm,\nChậm rãi mỉm cười, việc hóa suôn.', 'Đỏ đào'], en: ['As Wished', 'What your heart seeks draws gently near,\nWith calm smiles, every path turns smooth.', 'Coral'], 'zh-CN': ['如意', '心愿不远徐徐至，\n从容一笑万事顺。', '珊瑚红'] },
-          { n: '10', hex: '#ffd670', num: '99', vi: ['Viên Mãn', 'Nhà đủ tiếng cười, mâm đủ quả,\nXuân Đinh Mùi đẹp tựa tranh thêu.', 'Vàng ánh'], en: ['Fullness', 'Laughter fills the room, fruit crowns the tray,\nSpring 2027 glows like silk art.', 'Warm Gold'], 'zh-CN': ['圆满', '笑语满堂果满盘，\n丁未新春似锦画。', '暖金'] },
-          { n: '11', hex: '#64dfdf', num: '22', vi: ['Hanh Thông', 'Gió thuận buồm căng qua sóng nhỏ,\nMọi dự định mới nở hoa vàng.', 'Xanh biển'], en: ['Smooth Sailing', 'Tailwinds carry sails across calm waters,\nEvery new venture blooms in gold.', 'Sky Teal'], 'zh-CN': ['顺遂', '顺风扬帆渡碧波，\n新谋新愿皆开花。', '天青'] },
-          { n: '12', hex: '#ff9ebb', num: '52', vi: ['Hạnh Phúc', 'Giữ lấy bình yên từ điều nhỏ,\nMỗi sáng thức dậy lòng thấy xuân.', 'Hồng sen'], en: ['Quiet Happiness', 'Hold peace inside the smallest moments,\nEach morning wakes with spring inside.', 'Lotus Pink'], 'zh-CN': ['幸福', '小满微安皆是福，\n朝朝醒来心有春。', '荷粉'] }
-        ];
-
         const wrap = document.createElement('div'); wrap.className = 'tet-story-wrap';
         const menu = document.createElement('div'); menu.className = 'tet-story-menu';
-        const actRow = document.createElement('div'); actRow.className = 'tet-action-row';
-        const fBtn = document.createElement('button'); fBtn.className = 'tet-fortune-btn'; fBtn.type = 'button';
         const btn = document.createElement('button'); btn.className = 'tet-story-btn'; btn.type = 'button';
-        actRow.append(fBtn, btn);
 
         const cap = document.createElement('div'); cap.className = 'tet-story-cap';
         const prevBtn = document.createElement('button'); prevBtn.className = 'tet-story-nav'; prevBtn.type = 'button'; prevBtn.textContent = '‹';
@@ -4865,67 +5018,12 @@
         const actBtn = document.createElement('button'); actBtn.className = 'tet-story-act'; actBtn.type = 'button';
         cap.append(prevBtn, textSpan, actBtn, nextBtn);
 
-        const fBack = document.createElement('div'); fBack.className = 'tet-fortune-backdrop';
-        const fCard = document.createElement('div'); fCard.className = 'tet-fortune-card';
-        const fClose = document.createElement('button'); fClose.className = 'tet-fc-close'; fClose.type = 'button'; fClose.textContent = '×';
-        const fBadge = document.createElement('div'); fBadge.className = 'tet-fc-badge';
-        const fTitle = document.createElement('h3'); fTitle.className = 'tet-fc-title';
-        const fPoem = document.createElement('p'); fPoem.className = 'tet-fc-poem';
-        const fMeta = document.createElement('div'); fMeta.className = 'tet-fc-meta';
-        const fRedraw = document.createElement('button'); fRedraw.className = 'tet-fc-redraw'; fRedraw.type = 'button';
-        fCard.append(fClose, fBadge, fTitle, fPoem, fMeta, fRedraw);
-        fBack.appendChild(fCard);
-
-        let activeIdx = 0, capTimer = null, fortuneIdx = -1, fortuneTimer = null;
+        let activeIdx = 0, capTimer = null;
         const buttons = [];
-        const labelFor = () => (currentLang === 'en' ? 'Story' : (currentLang === 'zh-CN' ? '故事' : 'Hành trình'));
-        const fLabelFor = () => (currentLang === 'en' ? 'Fortune' : (currentLang === 'zh-CN' ? '灵签' : 'Gieo quẻ'));
-
-        function renderFortune() {
-          if (fortuneIdx < 0) return;
-          const ft = FORTUNES[fortuneIdx];
-          const langArr = ft[currentLang] || ft.vi;
-          const bPre = currentLang === 'en' ? 'SLIP' : (currentLang === 'zh-CN' ? '新春签' : 'QUẺ ĐẦU XUÂN');
-          const numLbl = currentLang === 'en' ? 'Lucky No.' : (currentLang === 'zh-CN' ? '幸运数' : 'Số may mắn');
-          const colLbl = currentLang === 'en' ? 'Lucky Color' : (currentLang === 'zh-CN' ? '幸运色' : 'Màu hợp');
-          fBadge.textContent = `${bPre} #${ft.n} - 2027`;
-          fTitle.textContent = langArr[0];
-          fPoem.textContent = langArr[1];
-          fMeta.innerHTML = `<span class="tet-fc-chip"><span class="tet-fc-dot" style="background:${ft.hex}"></span>${colLbl}: <b>${langArr[2]}</b></span><span class="tet-fc-chip">${numLbl}: <b>${ft.num}</b></span>`;
-          fRedraw.textContent = currentLang === 'en' ? 'Draw another' : (currentLang === 'zh-CN' ? '再抽一签' : 'Gieo quẻ khác');
-        }
-        function drawFortune() {
-          if (sfxOn) { unlockAudio(); sfx('fortune', MAI_X, 6, MAI_Z, 1.0); }
-          let next = Math.floor(rand() * FORTUNES.length);
-          if (next === fortuneIdx) next = (next + 1) % FORTUNES.length;
-          fortuneIdx = next;
-          renderFortune();
-          wrap.classList.remove('open');
-          fBack.classList.add('show');
-          fCard.classList.remove('shake'); void fCard.offsetWidth; fCard.classList.add('shake');
-          sparks.material.color.setHex(0xffd24c);
-          for (let i = 0; i < 240; i += 3) {
-            sparkPos[i] = MAI_X; sparkPos[i + 1] = 8.5; sparkPos[i + 2] = MAI_Z;
-            sparkVel[i] = randRange(-5.5, 5.5); sparkVel[i + 1] = randRange(2, 9); sparkVel[i + 2] = randRange(-5.5, 5.5);
-          }
-          ring.position.set(MAI_X, 0.45, MAI_Z); fxAge = 0; sparks.visible = true;
-          if (isDarkMode) {
-            for (let i = 0; i < Math.min(4, SKY_LANTERN_COUNT); i++) {
-              const sl = skyLanterns[Math.floor(rand() * SKY_LANTERN_COUNT)];
-              sl.x = randRange(-18, 18); sl.z = randRange(-16, 12); sl.y = randRange(6, 12); sl.boost = 1.4;
-            }
-          }
-          clearTimeout(fortuneTimer);
-          fortuneTimer = trackTimeout(() => fBack.classList.remove('show'), 14000);
-        }
-        function closeFortune() {
-          clearTimeout(fortuneTimer);
-          fBack.classList.remove('show');
-        }
+        const labelFor = () => (currentLang === 'en' ? 'Scenes' : (currentLang === 'zh-CN' ? '景点' : 'Góc cảnh'));
 
         function refreshLang() {
           btn.innerHTML = `<span>📖</span><span class="lbl">${labelFor()} · ${activeIdx + 1}/8</span>`;
-          fBtn.innerHTML = `<span>🧧</span><span class="lbl">${fLabelFor()}</span>`;
           STORY_CHAPTERS.forEach((ch, idx) => {
             const pair = ch[currentLang] || ch.vi;
             buttons[idx].innerHTML = `<span>${ch.icon}</span><span>${idx + 1}. ${pair[0]}</span>`;
@@ -4942,7 +5040,6 @@
           sEl.textContent = pair[1];
           textSpan.append(tEl, sepEl, sEl);
           actBtn.textContent = cur.act[currentLang] || cur.act.vi;
-          renderFortune();
         }
 
         function performChapterAction(idx) {
@@ -4954,7 +5051,7 @@
             zoneD.hearthBoost = 1.0;
             const list = WISHES[currentLang] || WISHES.vi;
             toast.textContent = list[Math.floor(rand() * list.length)];
-            toast.style.opacity = '1'; clearTimeout(wishTimer); wishTimer = trackTimeout(() => { toast.style.opacity = '0'; }, 3800);
+            toast.style.opacity = '1'; clearTimeout(wishTimer); wishTimer = trackTimeout(() => { toast.style.opacity = '0'; }, 3600);
           } else if (idx === 2) {
             lampAge = 0;
             for (let i = 0; i < 3; i++) {
@@ -4983,7 +5080,7 @@
             if (sfxOn) sfx('bell', BELL_X, 6, BELL_Z, 1.0);
             const list = WISHES[currentLang] || WISHES.vi;
             toast.textContent = list[Math.floor(rand() * list.length)];
-            toast.style.opacity = '1'; clearTimeout(wishTimer); wishTimer = trackTimeout(() => { toast.style.opacity = '0'; }, 3800);
+            toast.style.opacity = '1'; clearTimeout(wishTimer); wishTimer = trackTimeout(() => { toast.style.opacity = '0'; }, 3600);
           } else if (idx === 7) {
             zoneD.zodiacBoost = 1.2;
             if (isDarkMode) spawnFireworkBurst(GOAT_X, 42, GOAT_Z - 6, [0xffd76a, 0xff3b6b, 0xfff5d6], 70, 'superHanabi');
@@ -5014,7 +5111,7 @@
           refreshLang();
           cap.classList.add('show');
           clearTimeout(capTimer);
-          capTimer = trackTimeout(() => cap.classList.remove('show'), 11000);
+          capTimer = trackTimeout(() => cap.classList.remove('show'), 10000);
           if (playFx && activeIdx > 0) performChapterAction(activeIdx);
           wrap.classList.remove('open');
         }
@@ -5031,35 +5128,29 @@
           e.stopPropagation();
           performChapterAction(activeIdx);
           clearTimeout(capTimer);
-          capTimer = trackTimeout(() => cap.classList.remove('show'), 9500);
+          capTimer = trackTimeout(() => cap.classList.remove('show'), 9000);
         });
         btn.addEventListener('click', (e) => { e.stopPropagation(); wrap.classList.toggle('open'); });
-        fBtn.addEventListener('click', (e) => { e.stopPropagation(); drawFortune(); });
-        fRedraw.addEventListener('click', (e) => { e.stopPropagation(); drawFortune(); });
-        fClose.addEventListener('click', (e) => { e.stopPropagation(); closeFortune(); });
-        fBack.addEventListener('click', (e) => { if (e.target === fBack) closeFortune(); });
-        fCard.addEventListener('click', (e) => e.stopPropagation());
 
         addTrackedListener(document, 'click', (e) => {
           if (wrap.classList.contains('open') && !wrap.contains(e.target)) wrap.classList.remove('open');
         });
         addTrackedListener(window, 'keydown', (e) => {
-          if (e.key === 'Escape' && fBack.classList.contains('show')) { closeFortune(); return; }
-          if (!wrap.classList.contains('show') || fBack.classList.contains('show')) return;
+          if (!wrap.classList.contains('show')) return;
           if (e.key === 'ArrowRight') goChapter(activeIdx + 1, true);
           else if (e.key === 'ArrowLeft') goChapter(activeIdx - 1, true);
         });
 
-        wrap.appendChild(menu); wrap.appendChild(actRow);
-        container.appendChild(wrap); container.appendChild(cap); container.appendChild(fBack);
+        wrap.appendChild(menu); wrap.appendChild(btn);
+        container.appendChild(wrap); container.appendChild(cap);
         refreshLang();
 
-        zoneD.setStoryVisible = (v) => { wrap.classList.toggle('show', !!v); if (!v) closeFortune(); };
+        zoneD.setStoryVisible = (v) => { wrap.classList.toggle('show', !!v); };
         zoneD.updateStoryLang = refreshLang;
         zoneD.setChapter = goChapter;
         zoneD.storyDispose = () => {
-          clearTimeout(capTimer); clearTimeout(fortuneTimer);
-          try { styleEl.remove(); wrap.remove(); cap.remove(); fBack.remove(); } catch (_) {}
+          clearTimeout(capTimer);
+          try { styleEl.remove(); wrap.remove(); cap.remove(); } catch (_) {}
         };
       }
 
@@ -5636,9 +5727,9 @@
       let fxAge = 9;
 
       const WISHES = {
-        vi: ['Năm mới an khang, bếp nhà luôn ấm.', 'Xuân sang đắc lộc, việc gì cũng hanh thông.', 'Con về là Tết, nhà đủ là xuân.', 'Một cành mai nhỏ, gửi ngàn điều may.', 'Chúc bạn chân cứng đá mềm, lòng luôn nhẹ nhõm.', 'Xuân về đủ đầy, nhà mình sum vầy.', 'Lộc đầu năm gõ cửa, bình an ở lại lâu.', 'Đi đâu cũng nhớ đường về, Tết nào cũng đủ người.', 'Chúc cha mẹ mạnh khỏe, con cháu thảo hiền.', 'Mai vàng nở ngõ, may mắn đầy nhà.'],
-        en: ['May your hearth stay warm all year.', 'May every plan bloom this spring.', 'Home is where the new year begins.', 'One small blossom, a thousand good wishes.', 'May your road be smooth and your heart light.', 'May spring bring everyone home.', 'May luck knock early and peace stay long.', 'Wherever you roam, may Tet find you together.', 'Good health to your elders, joy to the little ones.', 'May your doorstep bloom with fortune.'],
-        'zh-CN': ['炉火常暖，四季安康。', '春风得意，万事顺遂。', '回家就是过年。', '一枝春花，万千祝福。', '前路顺遂，心中常乐。', '春回大地，阖家团圆。', '新春纳福，岁岁平安。', '无论身在何处，都能回家过年。', '长辈安康，儿孙喜乐。', '花开富贵，福满门庭。']
+        vi: ['Chúc năm mới bình an, sức khỏe.', 'Năm mới nhiều niềm vui và may mắn nhé.', 'Chúc công việc thuận lợi, hanh thông.', 'Cả nhà mạnh khỏe, sum vầy là vui nhất.', 'Chúc một năm nhẹ nhàng và suôn sẻ.', 'Năm mới phát tài, phát lộc.'],
+        en: ['Wishing you a peaceful, healthy new year.', 'May this year bring lots of good luck and joy.', 'Smooth work and great progress ahead.', 'Good health and happy moments with family.', 'Wishing you an easy, bright year.', 'Prosperity and happiness in 2027.'],
+        'zh-CN': ['祝新的一年平安健康。', '新年快乐，万事顺意。', '祝工作顺利，步步高升。', '阖家健康团圆。', '祝一年轻松顺遂。', '2027 新春大吉，财源广进。']
       };
       const toast = document.createElement('div');
       toast.className = 'tet-wish-toast';
@@ -5964,27 +6055,6 @@
         if (!sfxOn || !ac || ac.state !== 'running' || isPageHidden) return;
         const pan = clamp(proj.set(x, y, z).project(camera).x, -0.88, 0.88);
         const now = ac.currentTime;
-        if (kind === 'fortune') {
-          // 3 quick wooden bamboo tube clacks + warm golden auspicious chord (D5 F#5 A5 D6)
-          [0, 0.11, 0.21].forEach((dtOff, idx) => {
-            const osc = ac.createOscillator(), flt = ac.createBiquadFilter();
-            osc.type = 'triangle';
-            const f0 = 310 + idx * 42;
-            osc.frequency.setValueAtTime(f0, now + dtOff);
-            osc.frequency.exponentialRampToValueAtTime(140, now + dtOff + 0.055);
-            flt.type = 'bandpass'; flt.frequency.value = 680 + idx * 120; flt.Q.value = 1.8;
-            osc.connect(flt);
-            routeNode(flt, pan, 0.16 * power, now + dtOff, 0.075, osc, false);
-          });
-          [587.3, 740.0, 880.0, 1174.6].forEach((freq, idx) => {
-            const st = now + 0.32 + idx * 0.08;
-            const osc = ac.createOscillator();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(freq, st);
-            routeNode(osc, pan, (0.095 - idx * 0.012) * power, st, 1.45, osc, true);
-          });
-          return;
-        }
         if (kind === 'bell') {
           const partials = [
             [146.8, 0.22, 5.0], [293.6, 0.14, 3.9], [440.0, 0.08, 3.1],
