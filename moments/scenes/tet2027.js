@@ -5327,8 +5327,10 @@
             chainEvents.length = 0; megaChainTimer = 0;
             textSky.clear(); shapeSky.clear(); clearShellPool();
             skyFlashPool.forEach((f) => { f.age = 9; f.sp.visible = false; });
-            rockets.forEach((r) => { r.done = null; r.t = 1; r.isHero = false; r.s.visible = false; });
+            rockets.forEach((r) => { r.done = null; r.t = 1; r.pauseLeft = 0; r.isHero = false; r.s.visible = false; });
             mortars.forEach((m) => { m.age = 9; m.flash.visible = m.smoke.visible = false; });
+            centerHeroMortar.age = 9; centerHeroMortar.flash.visible = centerHeroMortar.smoke.visible = false;
+            titanLiftTimer = 0;
           }
         }
         if (renderer.shadowMap.enabled && allAsmSettled) renderer.shadowMap.needsUpdate = true;
@@ -6275,29 +6277,29 @@
           s.vx *= dg; s.vz *= dg; s.vy = s.vy * dg - s.grav * dt;
           s.x += s.vx * dt; s.y += s.vy * dt; s.z += s.vz * dt;
 
-          // True mid-air Crossette 4-way split!
+          // True mid-air Crossette 5-way split!
           if (s.splitAt > 0 && s.age >= s.splitAt) {
             const sx = s.x, sy = s.y, sz = s.z, sc = s.splitCol;
             s.splitAt = -1;
             for (let j = 0; j < 5; j++) {
               const a = (j / 5) * Math.PI * 2 + rand() * 0.4;
-              emitPyroStar(sx, sy, sz, Math.cos(a) * 7.8, randRange(1.4, 4.8), Math.sin(a) * 7.8, sc, 2.5, randRange(0.9, 1.3), 4.0, 0.34, true, false);
+              emitPyroStar(sx, sy, sz, Math.cos(a) * 14.5, randRange(2.0, 7.2), Math.sin(a) * 14.5, sc, 3.0, randRange(1.4, 1.9), 3.4, 0.18, true, false);
             }
           }
           // Japanese Hanabi Senrin mid-air jewel bouquet mini-burst!
           if (s.senrinAt > 0 && s.age >= s.senrinAt) {
             const sx = s.x, sy = s.y, sz = s.z, sc = s.senrinCol;
             s.senrinAt = -1;
-            triggerSkyBloom(sx, sy, sz, sc, 24, isDarkMode ? 0.34 : 0.08, 0.72);
+            triggerSkyBloom(sx, sy, sz, sc, 44, isDarkMode ? 0.40 : 0.10, 1.35);
             const cnt = isMobile ? 16 : 24;
             for (let j = 0; j < cnt; j++) {
               const yN = 1 - (j / (cnt - 1)) * 2, rad = Math.sqrt(Math.max(0, 1 - yN * yN)), th = GOLDEN_ANGLE * j;
-              emitPyroStar(sx, sy, sz, Math.cos(th) * rad * 9.5, yN * 9.5 + 0.8, Math.sin(th) * rad * 9.5, j % 4 === 0 ? 0xfff6e0 : sc, 2.55, randRange(1.1, 1.65), 3.3, 0.36, j % 2 === 0, false);
+              emitPyroStar(sx, sy, sz, Math.cos(th) * rad * 15.5, yN * 15.5 + 1.0, Math.sin(th) * rad * 15.5, j % 4 === 0 ? 0xfff6e0 : sc, 3.05, randRange(1.5, 2.2), 2.8, 0.18, j % 2 === 0, false, -1, 0xffd700, -1, -1, 0xff9ec2, true);
             }
           }
 
           s.histTimer += dt;
-          const hStep = s.superTail ? 0.044 : (s.willow ? 0.036 : 0.030);
+          const hStep = s.superTail ? (isMobile ? 0.072 : 0.058) : (s.willow ? 0.048 : 0.036);
           if (s.histTimer >= hStep) {
             s.histTimer = 0;
             for (let k = TRAIL_SEGS; k > 0; k--) {
@@ -6306,23 +6308,23 @@
           }
           s.histX[0] = s.x; s.histY[0] = s.y; s.histZ[0] = s.z;
 
-          const hot = Math.max(0, 1 - s.age / 0.16);
-          const sw = s.shift ? smootherstep(clamp((u - 0.22) / 0.34, 0, 1)) : 0;
+          const hot = Math.max(0, 1 - s.age / 0.22);
+          const sw = s.shift ? smootherstep(clamp((u - 0.20) / 0.34, 0, 1)) : 0;
           const br = lerp(s.r, s.r2, sw), bg = lerp(s.g, s.g2, sw), bb0 = lerp(s.b, s.b2, sw);
-          const cool = clamp((u - (s.willow || s.superTail ? 0.44 : 0.58)) / 0.48, 0, 1);
-          let a = Math.pow(1 - u, s.willow || s.superTail ? 0.88 : 1.18);
-          if (s.strobe && u > 0.45) a *= (Math.sin(s.age * 48.0 + i * 2.7) > 0.05 ? 1.32 : 0.22);
-          const rr = lerp(lerp(br, 1.0, hot * 0.88), 1.0, cool * 0.30);
-          const gg = lerp(lerp(bg, 0.96, hot * 0.88), s.willow || s.superTail ? 0.70 : 0.56, cool * 0.46);
-          const bb = lerp(lerp(bb0, 0.90, hot * 0.88), s.willow || s.superTail ? 0.28 : 0.22, cool * 0.60);
+          const cool = clamp((u - (s.willow || s.superTail ? 0.48 : 0.58)) / 0.46, 0, 1);
+          let a = Math.pow(1 - u, s.willow || s.superTail ? 0.78 : 1.08);
+          if (s.strobe && u > 0.42) a *= (Math.sin(s.age * 42.0 + i * 2.7) > 0.02 ? 1.36 : 0.22);
+          const rr = lerp(lerp(br, 1.0, hot * 0.88), 1.0, cool * 0.28);
+          const gg = lerp(lerp(bg, 0.96, hot * 0.88), s.willow || s.superTail ? 0.72 : 0.58, cool * 0.44);
+          const bb = lerp(lerp(bb0, 0.90, hot * 0.88), s.willow || s.superTail ? 0.32 : 0.24, cool * 0.58);
 
           shPos[i * 3] = s.x; shPos[i * 3 + 1] = s.y; shPos[i * 3 + 2] = s.z;
           shCol[i * 3] = rr; shCol[i * 3 + 1] = gg; shCol[i * 3 + 2] = bb;
-          shSiz[i] = s.sz * (1.0 + hot * 1.05) * (1.0 - u * 0.30);
+          shSiz[i] = s.sz * (1.0 + hot * 1.15) * (1.0 - u * 0.22);
           shAlp[i] = a;
 
-          const tScale = s.superTail ? 1.12 : (s.willow ? 1.02 : 0.88);
-          const tPow = s.superTail ? 0.92 : (s.willow ? 1.02 : 1.25);
+          const tScale = s.superTail ? 1.24 : (s.willow ? 1.08 : 0.94);
+          const tPow = s.superTail ? 0.82 : (s.willow ? 0.98 : 1.22);
           for (let k = 0; k < TRAIL_SEGS; k++) {
             const vo = base + k * 6;
             trPos[vo] = s.histX[k]; trPos[vo + 1] = s.histY[k]; trPos[vo + 2] = s.histZ[k];
@@ -6381,138 +6383,185 @@
         return { x, y: y + 2.4, z, flash, smoke, age: 9 };
       });
 
-      const rockets = Array.from({ length: 56 }, () => ({ s: makeGlowSprite(0xffe099, 1.85, 1), t: 1, dur: 1.05, isHero: false, done: null }));
+      const centerHeroMortar = { x: 0, y: 2.0, z: -28, flash: makeGlowSprite(0xffd97d, 5.8, 1.0), smoke: makeGlowSprite(0x9aa0aa, 4.2, 0.42), age: 9 };
+      centerHeroMortar.flash.position.set(0, 2.4, -28);
+      centerHeroMortar.smoke.position.set(0, 2.4, -28);
+      centerHeroMortar.flash.visible = centerHeroMortar.smoke.visible = false;
+      scene.add(centerHeroMortar.flash, centerHeroMortar.smoke);
+
+      const rockets = Array.from({ length: 56 }, () => ({ s: makeGlowSprite(0xffe099, 2.1, 1), t: 1, dur: 1.05, pauseLeft: 0, isHero: false, done: null }));
       rockets.forEach((r) => { r.s.visible = false; scene.add(r.s); });
       let rocketCur = 0, mortarCur = 0;
-      let megaChainTimer = 0;
+      let megaChainTimer = 0, titanLiftTimer = 0;
       const chainEvents = [];
       let chainTime = 0;
       function launch(x, y, z, done, dur = 1.05, isHero = false, sfxScale = 1.0) {
         const r = rockets[rocketCur++ % rockets.length];
-        const m = isHero ? mortars[Math.floor(rand() * 2) + 2] : mortars[mortarCur++ % mortars.length];
-        r.s.scale.setScalar(isHero ? 4.8 : 1.85);
-        r.s.material.color.setHex(isHero ? 0xfff3c4 : 0xffe099);
-        Object.assign(r, { m, x, y, z, t: 0, dur, isHero, done });
+        const m = isHero ? centerHeroMortar : mortars[mortarCur++ % mortars.length];
+        const tx = isHero ? 0 : x;
+        const tz = isHero ? -28 : z;
+        r.s.scale.setScalar(isHero ? 6.2 : 2.1);
+        r.s.material.color.setHex(isHero ? 0xfff8dc : 0xffe099);
+        Object.assign(r, { m, x: tx, y, z: tz, t: 0, dur, pauseLeft: isHero ? 0.28 : 0, isHero, done });
         m.age = 0;
-        if (isHero) sfx('heroWhoosh', m.x, m.y, m.z, 1.15 * sfxScale);
+        if (isHero) sfx('heroWhoosh', m.x, m.y, m.z, 1.32 * sfxScale);
         else sfx('launch', m.x, m.y, m.z, 0.88 * sfxScale);
       }
 
-      // SIGNATURE EFFECT: Blazing Hero Skyrocket -> COLOSSAL Triple Overlapping Super-Hanabi Bouquet -> Rapid-Fire Liên Hoàn Pháo!
-      function emitSuperHanabiCore(x, y, z, outerCols, innerPistilCols, scale = 1.0) {
+      // SIGNATURE TITAN HANABI: True ~104-112u diameter (~80-85% of the 132u island!) slow-blooming globe!
+      // Physics check: dg = (1 - 0.145)^(dt*6) => k = 0.94/s => R_max = v0 / 0.94.
+      // With v0 = 49..53 -> R_max = 52..56u (diameter 104..112u!) expanding gracefully over 4.5-5.8s!
+      function emitSuperHanabiCore(x, y, z, outerCols, innerPistilCols, scale = 1.0, isTitan = false) {
         const cOuter = outerCols[0] || 0xffd27a;
         const cRim = outerCols[1 % outerCols.length] || 0xfff5d6;
         const cGlow = outerCols[2 % outerCols.length] || 0xff7aa2;
-        pulseRiverFlash(cOuter, 0.94, x);
-        // Wide glowing atmospheric cloud halo + bright core flash!
-        triggerSkyBloom(x, y, z, cGlow, 118 * scale, isDarkMode ? 0.50 : 0.12, 2.55);
-        triggerSkyBloom(x, y, z, cOuter, 88 * scale, isDarkMode ? 0.68 : 0.16, 1.15);
-        triggerFlash(isDarkMode ? 0.22 : 0.09, 175);
-        camShakePower = Math.min(0.55, camShakePower + 0.22);
-        sfx('boom', x, y, z, 1.38);
+        pulseRiverFlash(cOuter, isTitan ? 1.0 : 0.88, x);
+        // Huge glowing atmospheric sky-mist cloud halo + blinding ignition core!
+        triggerSkyBloom(x, y, z, cGlow, (isTitan ? 190 : 128) * scale, isDarkMode ? (isTitan ? 0.54 : 0.44) : 0.12, isTitan ? 3.8 : 2.6);
+        triggerSkyBloom(x, y, z, cOuter, (isTitan ? 135 : 92) * scale, isDarkMode ? (isTitan ? 0.78 : 0.62) : 0.16, isTitan ? 1.85 : 1.25);
+        triggerFlash(isDarkMode ? (isTitan ? 0.28 : 0.18) : 0.09, isTitan ? 230 : 165);
+        camShakePower = Math.min(0.62, camShakePower + (isTitan ? 0.30 : 0.18));
+        sfx('boom', x, y, z, isTitan ? 1.65 : 1.32);
 
-        // Layer 1: Ultra-dense full radiating sphere (matching long-exposure Hanabi dandelion canopy!)
-        const outerCnt = isMobile ? 132 : (isTablet ? 185 : 230);
+        // Layer 1: Ultra-dense slow-expanding spherical canopy (~104u diam for Titan, ~66u for flank!)
+        const baseSpd = isTitan ? 49.0 : 35.0;
+        const drag = isTitan ? 0.145 : 0.165;
+        const lifeMin = isTitan ? 4.5 : 3.2;
+        const lifeMax = isTitan ? 5.8 : 4.2;
+        const grav = isTitan ? 2.5 : 2.9;
+        const outerCnt = isTitan
+          ? (isMobile ? 168 : (isTablet ? 230 : 290))
+          : (isMobile ? 105 : (isTablet ? 145 : 180));
         for (let i = 0; i < outerCnt; i++) {
           const yN = 1 - (i / (outerCnt - 1)) * 2;
           const rad = Math.sqrt(Math.max(0, 1 - yN * yN));
           const th = GOLDEN_ANGLE * i;
-          const spd = randRange(19.5, 25.0) * scale;
-          const col = i % 5 === 0 ? 0xfff8e2 : (i % 2 === 0 ? cOuter : cRim);
+          const spd = baseSpd * randRange(0.90, 1.05) * scale;
+          const col = i % 5 === 0 ? 0xfff8e6 : (i % 2 === 0 ? cOuter : cRim);
           emitPyroStar(
             x, y, z,
-            Math.cos(th) * rad * spd, yN * spd + 3.2, Math.sin(th) * rad * spd,
-            col, 3.05, randRange(2.85, 3.95), 4.1, 0.43,
+            Math.cos(th) * rad * spd, yN * spd + (isTitan ? 2.8 : 2.4), Math.sin(th) * rad * spd,
+            col, isTitan ? 3.85 : 3.25, randRange(lifeMin, lifeMax), grav, drag,
             i % 3 === 0, true, -1, 0xffd700, -1, -1, 0xff9ec2, true
           );
         }
-        // Layer 2: Crisp concentric outer rim ring for razor-sharp spherical silhouette!
-        const ringCnt = isMobile ? 42 : 64;
+        // Layer 2: Crisp outer rim halo ring (~112u diam = ~85% of the island!)
+        const ringCnt = isTitan ? (isMobile ? 54 : 76) : (isMobile ? 36 : 54);
+        const rimSpd = (isTitan ? 53.0 : 37.5) * scale;
         for (let i = 0; i < ringCnt; i++) {
           const a = (i / ringCnt) * Math.PI * 2;
-          const spd = 25.8 * scale * randRange(0.96, 1.04);
+          const spd = rimSpd * randRange(0.97, 1.03);
           emitPyroStar(
             x, y, z,
-            Math.cos(a) * spd, Math.sin(a) * spd + 2.6, randRange(-2.5, 2.5),
-            i % 2 ? 0xffffff : cRim, 3.25, randRange(2.2, 2.9), 3.6, 0.41,
+            Math.cos(a) * spd, Math.sin(a) * spd + 2.4, randRange(-3.2, 3.2),
+            i % 2 ? 0xffffff : cRim, isTitan ? 4.0 : 3.4, randRange(isTitan ? 3.8 : 2.8, isTitan ? 5.0 : 3.6), grav * 0.9, drag,
             true, false, -1, 0xffd700, cGlow, -1, 0xff9ec2, true
           );
         }
-        // Layer 3: Multi-color Inner Jewel Pistil Bouquet (5-7 glowing colorful floral spheres inside the heart!)
+        // Layer 3: Multi-color Inner Jewel Pistil Bouquet (blooms inside the gigantic golden globe!)
         const pistils = innerPistilCols || [0xff4f9a, 0x5ce8ff, 0xb388ff, 0x4effa8, 0xffe066, 0xff756b];
-        const pCount = isMobile ? 4 : 6;
-        for (let p = 0; p < pCount; p++) {
-          const ang = (p / pCount) * Math.PI * 2 + 0.35;
-          const dist = p === 0 && pCount > 5 ? 0.0 : 5.8 * scale;
-          const px = x + Math.cos(ang) * dist;
-          const py = y + Math.sin(ang) * dist * 0.85;
-          const pz = z + randRange(-1.8, 1.8);
-          const pCol = pistils[p % pistils.length];
-          triggerSkyBloom(px, py, pz, pCol, 28 * scale, isDarkMode ? 0.42 : 0.08, 1.35);
-          const dots = isMobile ? 16 : 24;
-          for (let j = 0; j < dots; j++) {
-            const yN = 1 - (j / (dots - 1)) * 2;
-            const rad = Math.sqrt(Math.max(0, 1 - yN * yN));
-            const th = GOLDEN_ANGLE * j;
-            const spd = randRange(5.8, 8.6) * scale;
-            emitPyroStar(
-              px, py, pz,
-              Math.cos(th) * rad * spd, yN * spd + 1.2, Math.sin(th) * rad * spd,
-              j % 4 === 0 ? 0xffffff : pCol, 3.15, randRange(1.75, 2.35), 2.5, 0.38,
-              j % 2 === 0, false
-            );
+        const pCount = isTitan ? (isMobile ? 5 : 7) : (isMobile ? 4 : 5);
+        const spawnPistils = () => {
+          for (let p = 0; p < pCount; p++) {
+            const ang = (p / pCount) * Math.PI * 2 + 0.35;
+            const dist = p === 0 && pCount >= 6 ? 0.0 : (isTitan ? 19.0 : 11.5) * scale;
+            const px = x + Math.cos(ang) * dist;
+            const py = y + Math.sin(ang) * dist * 0.85;
+            const pz = z + randRange(-2.2, 2.2);
+            const pCol = pistils[p % pistils.length];
+            triggerSkyBloom(px, py, pz, pCol, (isTitan ? 58 : 36) * scale, isDarkMode ? 0.44 : 0.08, isTitan ? 2.1 : 1.4);
+            const dots = isTitan ? (isMobile ? 20 : 28) : (isMobile ? 14 : 20);
+            for (let j = 0; j < dots; j++) {
+              const yN = 1 - (j / (dots - 1)) * 2;
+              const rad = Math.sqrt(Math.max(0, 1 - yN * yN));
+              const th = GOLDEN_ANGLE * j;
+              const spd = (isTitan ? randRange(12.5, 17.5) : randRange(8.5, 12.2)) * scale;
+              emitPyroStar(
+                px, py, pz,
+                Math.cos(th) * rad * spd, yN * spd + 1.2, Math.sin(th) * rad * spd,
+                j % 4 === 0 ? 0xffffff : pCol, isTitan ? 3.65 : 3.15, randRange(isTitan ? 2.4 : 1.9, isTitan ? 3.6 : 2.6), 2.1, 0.17,
+                j % 2 === 0, false, -1, 0xffd700, -1, -1, 0xff9ec2, true
+              );
+            }
           }
+        };
+        if (isTitan) {
+          chainEvents.push({ at: chainTime + 0.36, fn: spawnPistils });
+          // Extra crackling shimmer rim wave halfway through the slow bloom!
+          chainEvents.push({
+            at: chainTime + 1.45,
+            fn: () => {
+              triggerSkyBloom(x, y + 4, z, 0xffd873, 145 * scale, isDarkMode ? 0.28 : 0.05, 1.8);
+              const crkCnt = isMobile ? 40 : 64;
+              for (let k = 0; k < crkCnt; k++) {
+                const a = (k / crkCnt) * Math.PI * 2 + rand() * 0.1;
+                const el = randRange(-0.4, 0.75);
+                const rD = 36 * scale * randRange(0.85, 1.05);
+                emitPyroStar(
+                  x + Math.cos(a) * Math.cos(el) * rD,
+                  y + Math.sin(el) * rD,
+                  z + Math.sin(a) * Math.cos(el) * rD * 0.4,
+                  randRange(-3.2, 3.2), randRange(-2.5, 3.8), randRange(-2.5, 2.5),
+                  k % 2 ? 0xfff8d6 : cRim, 3.3, randRange(1.2, 1.9), 3.6, 0.20, true, true
+                );
+              }
+            }
+          });
+        } else {
+          spawnPistils();
         }
       }
 
-      function launchHeroMegaChain(x = 0, y = 46, z = -14, palettes = null, withCuteShapes = false) {
-        megaChainTimer = Math.max(megaChainTimer, 5.4);
+      function launchHeroMegaChain(x = 0, y = 46, z = -28, palettes = null, withCuteShapes = false) {
+        megaChainTimer = Math.max(megaChainTimer, 7.6);
+        titanLiftTimer = Math.max(titanLiftTimer, 6.8);
         const pals = palettes || [
           [0xffd670, 0xffaa2b, 0xff6b9d],
           [0xff85b3, 0xfff0e6, 0xb87cff],
           [0x2ee6ff, 0xff85c0, 0xfff5d6],
           [0x3ef095, 0xffd76a, 0xffffff]
         ];
-        launch(x, y, z, () => {
-          // Shell 1: Center colossal golden-champagne + multi-jewel bouquet!
-          emitSuperHanabiCore(x, y, z, [0xffd873, 0xfff2c2, 0xff70a6], [0xff4f9a, 0x5ce8ff, 0xb388ff, 0x4effa8, 0xffe066, 0xff6b6b], 1.04);
+        // DEAD-STRAIGHT VERTICAL ROCKET (0, 2, -28) -> (0, 50, -28) with 0.28s silent apex pause!
+        launch(0, 50, -28, () => {
+          // COLOSSAL TITAN SHELL (~104-112u diam = ~80-85% of the entire island!)
+          emitSuperHanabiCore(0, 50, -28, [0xffd873, 0xfff2c2, 0xff70a6], [0xff4f9a, 0x5ce8ff, 0xb388ff, 0x4effa8, 0xffe066, 0xff6b6b, 0xff94c2], 1.0, true);
 
-          // Shell 2 & 3: Staggered HUGE overlapping rose-gold & champagne domes filling the sky!
+          // Delayed majestic overlapping rose-gold & champagne wing domes framing the Titan!
           const sideCols = withCuteShapes
             ? [[0xff8ab8, 0xffe8f0, 0xff3b78], [0xffd873, 0xfff6dc, 0xff9ec2]]
             : [[0xff85a1, 0xfff0d6, 0xb87cff], [0xffcf56, 0xfff5d0, 0xff4d73]];
           chainEvents.push({
-            at: chainTime + 0.22,
-            fn: () => emitSuperHanabiCore(clamp(x - 22, -52, 52), y - 2, z - 2, sideCols[0], [0xff4f9a, 0x5ce8ff, 0xb388ff, 0x4effa8, 0xffd75e], 0.92)
+            at: chainTime + 1.15,
+            fn: () => emitSuperHanabiCore(-38, 44, -24, sideCols[0], [0xff4f9a, 0x5ce8ff, 0xb388ff, 0x4effa8, 0xffd75e], 0.92, false)
           });
           chainEvents.push({
-            at: chainTime + 0.44,
-            fn: () => emitSuperHanabiCore(clamp(x + 22, -52, 52), y + 3, z - 3, sideCols[1], [0xff3b6b, 0xffd23f, 0xff85c0, 0x5ce8ff, 0xfff0f5], 0.94)
+            at: chainTime + 1.55,
+            fn: () => emitSuperHanabiCore(38, 46, -24, sideCols[1], [0xff3b6b, 0xffd23f, 0xff85c0, 0x5ce8ff, 0xfff0f5], 0.94, false)
           });
 
-          // Queue rapid-fire chain-reaction liên hoàn salvo across the ENTIRE horizon!
-          const waves = isMobile ? 8 : 12;
+          // Queue rapid-fire chain-reaction liên hoàn salvo across the sky!
+          const waves = isMobile ? 6 : 9;
           const styles = ['kamuro', 'senrin', 'shiniri', 'colorShift', 'ring', 'crossette', 'palm', 'superHanabi'];
           for (let w = 0; w < waves; w++) {
-            const delay = 0.68 + w * 0.22;
+            const delay = 2.05 + w * 0.34;
             const side = w % 2 === 0 ? -1 : 1;
-            const wx = clamp(x + side * (16 + (w % 4) * 14) + randRange(-4, 4), -60, 60);
-            const wy = randRange(34, 52);
-            const wz = randRange(-20, -10);
+            const wx = clamp(side * (20 + (w % 3) * 18) + randRange(-5, 5), -62, 62);
+            const wy = randRange(36, 54);
+            const wz = randRange(-26, -14);
             const wp = pals[w % pals.length];
             const st = styles[w % styles.length];
             chainEvents.push({
               at: chainTime + delay,
               fn: () => {
                 burstShell(wx, wy, wz, wp, st, w % 2 === 0 ? 1.05 : 0.72);
-                if (withCuteShapes && (w === 2 || w === 7)) {
+                if (withCuteShapes && (w === 1 || w === 4)) {
                   const dc = !isDarkMode;
-                  paintLayer(shapeSky, w === 2 ? heart(dc, 1.48) : sakura(dc, 1.48), wx * 0.85, wy + 2, wp, 3.3, 2.5, 4.5, 0.62, true, false, false);
+                  paintLayer(shapeSky, w === 1 ? heart(dc, 1.55) : sakura(dc, 1.55), wx * 0.85, wy + 2, wp, 3.4, 2.6, 4.6, 0.62, true, false, false);
                 }
               }
             });
           }
-        }, 1.32, true, 1.15);
+        }, 2.05, true, 1.25);
       }
 
       let riverFlashTurn = 0;
@@ -6530,82 +6579,81 @@
         }
       }
 
-      // Golden-Angle Fibonacci Sphere + Authentic Japanese Hanabi (花火) Shells!
+      // Golden-Angle Fibonacci Sphere + Authentic Japanese Hanabi (花火) Shells (True Low-Drag Large Scale!)
       const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
       function burstShell(x, y, z, colors, style = 'chrys', sfxScale = 1.0) {
         const c0 = colors[0] || 0xffd700;
         const c1 = colors[1 % colors.length] || 0xffffff;
         const c2 = colors[2 % colors.length] || 0xff85c0;
         if (style === 'superHanabi') {
-          emitSuperHanabiCore(x, y, z, [c0, c1, c2], [0xff4f9a, 0x5ce8ff, 0xb388ff, 0x4effa8, 0xffe066], 0.88);
+          emitSuperHanabiCore(x, y, z, [c0, c1, c2], [0xff4f9a, 0x5ce8ff, 0xb388ff, 0x4effa8, 0xffe066], 0.86, false);
           return;
         }
-        pulseRiverFlash(c0, (style === 'kamuro' || style === 'willow') ? 0.78 : 0.56, x);
-        triggerSkyBloom(x, y, z, c0, (style === 'kamuro' || style === 'willow') ? 76 : 58, isDarkMode ? 0.48 : 0.10, style === 'kamuro' ? 1.55 : 0.95);
-        camShakePower = Math.min(0.45, camShakePower + 0.09 * sfxScale);
-        sfx('boom', x, y, z, ((style === 'kamuro' || style === 'willow') ? 1.15 : 0.96) * sfxScale);
+        pulseRiverFlash(c0, (style === 'kamuro' || style === 'willow') ? 0.82 : 0.60, x);
+        triggerSkyBloom(x, y, z, c0, (style === 'kamuro' || style === 'willow') ? 98 : 74, isDarkMode ? 0.48 : 0.10, style === 'kamuro' ? 2.1 : 1.35);
+        camShakePower = Math.min(0.48, camShakePower + 0.09 * sfxScale);
+        sfx('boom', x, y, z, ((style === 'kamuro' || style === 'willow') ? 1.18 : 0.98) * sfxScale);
 
         if (style === 'kamuro') {
-          // Nishiki Kamuro: ultra-dense thick drooping Japanese golden-amber rain!
-          const cnt = isMobile ? 84 : 136;
+          // Nishiki Kamuro: giant slow-draping Japanese golden-amber rain (~56u diam!)
+          const cnt = isMobile ? 84 : 132;
           for (let i = 0; i < cnt; i++) {
             const yN = 1 - (i / (cnt - 1)) * 2, rad = Math.sqrt(Math.max(0, 1 - yN * yN)), th = GOLDEN_ANGLE * i;
-            const spd = randRange(12.5, 21.0);
+            const spd = randRange(24.0, 32.5);
             const col = i % 4 === 0 ? 0xfff8d6 : (i % 2 === 0 ? 0xffcb4d : 0xffaa2b);
-            emitPyroStar(x, y, z, Math.cos(th) * rad * spd, yN * spd + 3.6, Math.sin(th) * rad * spd, col, 2.95, randRange(2.95, 4.15), 4.5, 0.44, i % 4 === 0, true, -1, 0xffd700, -1, -1, 0xff9ec2, true);
+            emitPyroStar(x, y, z, Math.cos(th) * rad * spd, yN * spd + 3.4, Math.sin(th) * rad * spd, col, 3.25, randRange(3.6, 4.9), 3.4, 0.17, i % 4 === 0, true, -1, 0xffd700, -1, -1, 0xff9ec2, true);
           }
           return;
         }
         if (style === 'shiniri') {
-          // Shin-iri: vivid inner contrasting sphere core nested cleanly inside dense outer chrysanthemum!
-          const outer = isMobile ? 76 : 118;
-          const inner = isMobile ? 36 : 54;
+          // Shin-iri: large vivid nested concentric chrysanthemum (~54u diam!)
+          const outer = isMobile ? 74 : 112;
+          const inner = isMobile ? 34 : 52;
           for (let i = 0; i < outer; i++) {
             const yN = 1 - (i / (outer - 1)) * 2, rad = Math.sqrt(Math.max(0, 1 - yN * yN)), th = GOLDEN_ANGLE * i;
-            const spd = 19.6 * randRange(0.95, 1.05);
-            emitPyroStar(x, y, z, Math.cos(th) * rad * spd, yN * spd + 1.5, Math.sin(th) * rad * spd, c0, 2.75, randRange(1.9, 2.55), 3.3, 0.32, i % 3 === 0, false, -1, 0xffd700, c2, -1, 0xff9ec2, true);
+            const spd = 31.0 * randRange(0.95, 1.05);
+            emitPyroStar(x, y, z, Math.cos(th) * rad * spd, yN * spd + 1.8, Math.sin(th) * rad * spd, c0, 3.05, randRange(2.5, 3.3), 2.8, 0.175, i % 3 === 0, false, -1, 0xffd700, c2, -1, 0xff9ec2, true);
           }
           for (let i = 0; i < inner; i++) {
             const yN = 1 - (i / (inner - 1)) * 2, rad = Math.sqrt(Math.max(0, 1 - yN * yN)), th = GOLDEN_ANGLE * i;
-            const spd = 10.2 * randRange(0.95, 1.05);
-            emitPyroStar(x, y, z, Math.cos(th) * rad * spd, yN * spd + 1.4, Math.sin(th) * rad * spd, c1, 2.95, randRange(1.55, 2.05), 3.0, 0.33, true, false);
+            const spd = 16.5 * randRange(0.95, 1.05);
+            emitPyroStar(x, y, z, Math.cos(th) * rad * spd, yN * spd + 1.5, Math.sin(th) * rad * spd, c1, 3.25, randRange(2.1, 2.8), 2.6, 0.18, true, false);
           }
           return;
         }
         if (style === 'senrin') {
-          // Senrin: launches 11 tight bouquet sub-shells exploding into pastel flowers mid-air!
-          const sub = isMobile ? 8 : 11;
+          // Senrin: launches 10 wide bouquet sub-shells exploding into pastel flowers mid-air!
+          const sub = isMobile ? 7 : 10;
           const cols = [0xff85c0, 0xffd76a, 0x3ef095, 0x2ee6ff, 0xff4d73, 0xb87cff];
           for (let i = 0; i < sub; i++) {
             const yN = 1 - (i / (sub - 1)) * 1.6, rad = Math.sqrt(Math.max(0.08, 1 - yN * yN)), th = GOLDEN_ANGLE * i;
-            const spd = randRange(12.5, 17.8);
-            emitPyroStar(x, y, z, Math.cos(th) * rad * spd, Math.max(1.2, yN * spd + 2.8), Math.sin(th) * rad * spd, 0xfff5d6, 2.75, 1.4, 3.8, 0.32, false, false, -1, 0xffd700, -1, randRange(0.42, 0.68), cols[i % cols.length]);
+            const spd = randRange(21.0, 28.5);
+            emitPyroStar(x, y, z, Math.cos(th) * rad * spd, Math.max(1.5, yN * spd + 2.8), Math.sin(th) * rad * spd, 0xfff5d6, 3.0, 1.65, 3.1, 0.18, false, false, -1, 0xffd700, -1, randRange(0.55, 0.90), cols[i % cols.length]);
           }
           return;
         }
         if (style === 'colorShift') {
-          // Hoshi color-shifting sphere (dense luminous pearls -> sakura pink / emerald / gold!)
-          const cnt = isMobile ? 74 : 116;
+          const cnt = isMobile ? 74 : 112;
           for (let i = 0; i < cnt; i++) {
             const yN = 1 - (i / (cnt - 1)) * 2, rad = Math.sqrt(Math.max(0, 1 - yN * yN)), th = GOLDEN_ANGLE * i;
-            const spd = 18.6 * randRange(0.94, 1.06);
-            emitPyroStar(x, y, z, Math.cos(th) * rad * spd, yN * spd + 1.4, Math.sin(th) * rad * spd, c0, 2.85, randRange(1.95, 2.55), 3.2, 0.30, i % 3 === 0, false, -1, 0xffd700, c1, -1, 0xff9ec2, true);
+            const spd = 30.5 * randRange(0.94, 1.06);
+            emitPyroStar(x, y, z, Math.cos(th) * rad * spd, yN * spd + 1.6, Math.sin(th) * rad * spd, c0, 3.15, randRange(2.6, 3.4), 2.8, 0.17, i % 3 === 0, false, -1, 0xffd700, c1, -1, 0xff9ec2, true);
           }
           return;
         }
         if (style === 'ring') {
           for (let ringIdx = 0; ringIdx < 2; ringIdx++) {
-            const cnt = ringIdx === 0 ? 58 : 38, spd = ringIdx === 0 ? 19.5 : 11.8;
+            const cnt = ringIdx === 0 ? 58 : 38, spd = ringIdx === 0 ? 34.0 : 20.5;
             const tilt = ringIdx === 0 ? 0.48 : -0.72;
             const col = colors[ringIdx % colors.length];
             for (let i = 0; i < cnt; i++) {
               const a = (i / cnt) * Math.PI * 2;
-              emitPyroStar(x, y, z, Math.cos(a) * spd, Math.sin(a) * spd * Math.cos(tilt), Math.sin(a) * spd * Math.sin(tilt), col, 2.75, 2.05, 3.0, 0.31, ringIdx === 0 && i % 3 === 0, false, -1, 0xffd700, -1, -1, 0xff9ec2, true);
+              emitPyroStar(x, y, z, Math.cos(a) * spd, Math.sin(a) * spd * Math.cos(tilt), Math.sin(a) * spd * Math.sin(tilt), col, 3.1, 2.75, 2.5, 0.17, ringIdx === 0 && i % 3 === 0, false, -1, 0xffd700, -1, -1, 0xff9ec2, true);
             }
           }
           for (let i = 0; i < 24; i++) {
             const yN = 1 - (i / 23) * 2, rad = Math.sqrt(Math.max(0, 1 - yN * yN)), th = GOLDEN_ANGLE * i;
-            emitPyroStar(x, y, z, Math.cos(th) * rad * 7.2, yN * 7.2, Math.sin(th) * rad * 7.2, 0xfff5d6, 2.85, 1.35, 2.8, 0.32, true, false);
+            emitPyroStar(x, y, z, Math.cos(th) * rad * 12.5, yN * 12.5, Math.sin(th) * rad * 12.5, 0xfff5d6, 3.15, 1.9, 2.4, 0.18, true, false);
           }
           return;
         }
@@ -6613,17 +6661,17 @@
           const cnt = 18;
           for (let i = 0; i < cnt; i++) {
             const yN = 1 - (i / (cnt - 1)) * 2, rad = Math.sqrt(Math.max(0, 1 - yN * yN)), th = GOLDEN_ANGLE * i;
-            emitPyroStar(x, y, z, Math.cos(th) * rad * 16.5, yN * 16.5 + 1.8, Math.sin(th) * rad * 16.5, c0, 3.05, 1.8, 3.8, 0.32, false, false, 0.50 + rand() * 0.16, c1);
+            emitPyroStar(x, y, z, Math.cos(th) * rad * 26.5, yN * 26.5 + 2.0, Math.sin(th) * rad * 26.5, c0, 3.3, 2.1, 3.1, 0.17, false, false, 0.65 + rand() * 0.22, c1);
           }
           return;
         }
         if (style === 'palm') {
           for (let arm = 0; arm < 12; arm++) {
             const a = (arm / 12) * Math.PI * 2, el = randRange(0.28, 0.78);
-            const spd = randRange(16.0, 21.0);
+            const spd = randRange(25.0, 31.5);
             for (let k = 0; k < 7; k++) {
               const f = 0.44 + k * 0.10;
-              emitPyroStar(x, y, z, Math.cos(a) * Math.cos(el) * spd * f, Math.sin(el) * spd * f + 3.0, Math.sin(a) * Math.cos(el) * spd * f, k >= 5 ? c1 : 0xffd166, 2.8, 2.6, 5.1, 0.39, k >= 4, true, -1, 0xffd700, -1, -1, 0xff9ec2, true);
+              emitPyroStar(x, y, z, Math.cos(a) * Math.cos(el) * spd * f, Math.sin(el) * spd * f + 3.2, Math.sin(a) * Math.cos(el) * spd * f, k >= 5 ? c1 : 0xffd166, 3.05, 3.1, 3.8, 0.185, k >= 4, true, -1, 0xffd700, -1, -1, 0xff9ec2, true);
             }
           }
           return;
@@ -6634,18 +6682,18 @@
         for (let i = 0; i < cnt; i++) {
           const yN = 1 - (i / (cnt - 1)) * 2, rad = Math.sqrt(Math.max(0, 1 - yN * yN)), th = GOLDEN_ANGLE * i;
           const jitter = randRange(0.92, 1.08);
-          const spd = (isWillow ? randRange(12.5, 18.2) : (isPeony ? (i < 42 ? 10.2 : 18.5) : 17.8)) * jitter;
+          const spd = (isWillow ? randRange(22.0, 29.5) : (isPeony ? (i < 42 ? 16.5 : 30.0) : 29.5)) * jitter;
           const col = isPeony ? (i < 42 ? c1 : c0) : (isWillow ? (i % 3 === 0 ? 0xfff0b3 : 0xffc84d) : colors[i % colors.length]);
           emitPyroStar(
             x, y, z,
             Math.cos(th) * rad * spd,
-            yN * spd + (isWillow ? 3.2 : 1.4),
+            yN * spd + (isWillow ? 3.2 : 1.6),
             Math.sin(th) * rad * spd,
             col,
-            isWillow ? 2.75 : 2.85,
-            isWillow ? randRange(2.6, 3.65) : randRange(1.65, 2.25),
-            isWillow ? 4.9 : 3.5,
-            isWillow ? 0.42 : 0.30,
+            isWillow ? 3.05 : 3.15,
+            isWillow ? randRange(3.2, 4.4) : randRange(2.3, 3.1),
+            isWillow ? 3.7 : 2.9,
+            isWillow ? 0.17 : 0.175,
             i % 3 === 0,
             isWillow,
             -1, 0xffd700, -1, -1, 0xff9ec2, true
@@ -7054,6 +7102,7 @@
         heroBoatObj.wakeL.visible = heroBoatObj.wakeR.visible = false;
         chainTime += dt;
         if (megaChainTimer > 0) megaChainTimer = Math.max(0, megaChainTimer - dt);
+        if (titanLiftTimer > 0) titanLiftTimer = Math.max(0, titanLiftTimer - dt);
         for (let i = chainEvents.length - 1; i >= 0; i--) {
           if (chainEvents[i].at <= chainTime) {
             const fn = chainEvents[i].fn;
@@ -7097,18 +7146,37 @@
           const r = rockets[i];
           r.s.visible = !!r.done;
           if (!r.done) continue;
-          r.t += dt / (r.dur || 1.05);
-          const u = Math.min(1, r.t), e = easeOutCubic(u);
-          const px = lerp(r.m.x, r.x, u), py = lerp(r.m.y, r.y, e) + Math.sin(u * Math.PI) * (r.isHero ? 5.2 : 3.8), pz = lerp(r.m.z, r.z, u);
-          r.s.position.set(px, py, pz);
-          if (r.isHero) {
-            for (let hs = 0; hs < 3; hs++) {
-              emitPyroStar(px + randRange(-0.45, 0.45), py + randRange(-0.4, 0.1), pz + randRange(-0.45, 0.45), randRange(-2.4, 2.4), randRange(-3.2, -0.6), randRange(-2.4, 2.4), hs === 0 ? 0xfff5c0 : 0xffbd4a, 2.15, 0.56, 2.2, 0.25, hs === 0, true);
+          if (r.t < 1) {
+            r.t += dt / (r.dur || 1.05);
+            const u = Math.min(1, r.t);
+            const e = r.isHero ? easeOutQuart(u) : easeOutCubic(u);
+            const px = r.isHero ? r.x : lerp(r.m.x, r.x, u);
+            const py = r.isHero ? lerp(r.m.y, r.y, e) : (lerp(r.m.y, r.y, e) + Math.sin(u * Math.PI) * 3.8);
+            const pz = r.isHero ? r.z : lerp(r.m.z, r.z, u);
+            r.s.position.set(px, py, pz);
+            if (r.isHero) {
+              // Blazing dead-straight vertical golden-white spark column!
+              r.s.scale.setScalar(6.2 * (1.0 - u * 0.25));
+              for (let hs = 0; hs < 4; hs++) {
+                emitPyroStar(
+                  px + randRange(-0.35, 0.35), py - hs * 0.55, pz + randRange(-0.35, 0.35),
+                  randRange(-1.4, 1.4), randRange(-4.2, -1.2), randRange(-1.4, 1.4),
+                  hs === 0 ? 0xfff8dc : 0xffc64d, hs === 0 ? 2.85 : 2.25, randRange(0.75, 1.25), 2.4, 0.16,
+                  hs === 0, true, -1, 0xffd700, -1, -1, 0xff9ec2, true
+                );
+              }
+            } else {
+              emitPyroStar(px, py, pz, randRange(-0.8, 0.8), randRange(-1.8, -0.3), randRange(-0.8, 0.8), 0xffcb6b, 1.65, 0.36, 1.4, 0.18, false, true);
             }
+          } else if (r.pauseLeft > 0) {
+            // Dramatic silent apex hang: glowing pinpoint diamond right before detonation!
+            r.pauseLeft -= dt;
+            r.s.position.set(r.x, r.y, r.z);
+            const pulse = 1.0 + Math.sin(r.pauseLeft * 36.0) * 0.22;
+            r.s.scale.setScalar(3.4 * pulse);
           } else {
-            emitPyroStar(px, py, pz, randRange(-0.8, 0.8), randRange(-1.8, -0.3), randRange(-0.8, 0.8), 0xffcb6b, 1.5, 0.32, 1.4, 0.2, false, true);
+            const f = r.done; r.done = null; r.s.visible = false; f();
           }
-          if (u >= 1) { const f = r.done; r.done = null; r.s.visible = false; f(); }
         }
         for (let i = 0; i < mortars.length; i++) {
           const m = mortars[i];
@@ -7117,23 +7185,30 @@
           m.smoke.position.y = m.y + 0.2 + m.age * 2.2; m.smoke.scale.setScalar(1 + m.age * 2.8);
           m.smoke.material.opacity = 0.34 * Math.max(0, 1 - m.age);
         }
+        centerHeroMortar.age += dt;
+        centerHeroMortar.flash.visible = centerHeroMortar.age < 0.24;
+        centerHeroMortar.smoke.visible = centerHeroMortar.age < 1.8;
+        centerHeroMortar.smoke.position.y = centerHeroMortar.y + 0.5 + centerHeroMortar.age * 3.0;
+        centerHeroMortar.smoke.scale.setScalar(1.4 + centerHeroMortar.age * 4.2);
+        centerHeroMortar.smoke.material.opacity = 0.42 * Math.max(0, 1 - centerHeroMortar.age / 1.8);
         for (let i = 0; i < skyFlashPool.length; i++) {
           const f = skyFlashPool[i]; if (f.age >= f.dur) { f.sp.visible = false; continue; }
           f.age += dt; const u = f.age / f.dur;
-          f.sp.scale.setScalar(f.baseSc * (0.7 + u * 0.55));
-          f.sp.material.opacity = f.baseOp * Math.pow(1 - u, 2.2);
+          f.sp.scale.setScalar(f.baseSc * (0.7 + u * 0.65));
+          f.sp.material.opacity = f.baseOp * Math.pow(1 - u, 2.0);
         }
         textSky.update(dt); shapeSky.update(dt); updateShellPool(dt);
       }
       function resetShow() {
         openingShow.active = false; openingShow.done = false; openingShow.t = 0; openingShow.idx = 0; openingShow.ambientTimer = 0;
         tributeShow.active = false; tributeShow.t = 0; tributeShow.idx = 0; tributeShow.camOwning = false; tributeShow.holdZoomTimer = 0;
-        chainEvents.length = 0; megaChainTimer = 0;
+        chainEvents.length = 0; megaChainTimer = 0; titanLiftTimer = 0;
         textSky.clear(); shapeSky.clear(); clearShellPool();
         skyFlashPool.forEach((f) => { f.age = 9; f.sp.visible = false; });
         riverUniforms.uFlashAmt.value = 0; riverUniforms.uFlashAmt2.value = 0;
-        rockets.forEach((r) => { r.done = null; r.t = 1; r.isHero = false; r.s.visible = false; });
+        rockets.forEach((r) => { r.done = null; r.t = 1; r.pauseLeft = 0; r.isHero = false; r.s.visible = false; });
         mortars.forEach((m) => { m.age = 9; m.flash.visible = m.smoke.visible = false; });
+        centerHeroMortar.age = 9; centerHeroMortar.flash.visible = centerHeroMortar.smoke.visible = false;
         fxAge = 9; lampAge = 99; leap = 0; pondBoost = 0;
         sparks.visible = false; ring.material.opacity = 0; toast.style.opacity = '0'; clearTimeout(tapTimer);
       }
@@ -7268,8 +7343,8 @@
         if (isBuilding) buildTime += dt * (buildTime < BUILD_DONE_AT ? BUILD_SPEED_SCALE : 1.0);
         updateMusicEnvelope(dt);
         riverUniforms.uTime.value = time;
-        riverUniforms.uFlashAmt.value = Math.max(0, riverUniforms.uFlashAmt.value - dt * 0.62);
-        riverUniforms.uFlashAmt2.value = Math.max(0, riverUniforms.uFlashAmt2.value - dt * 0.62);
+        riverUniforms.uFlashAmt.value = Math.max(0, riverUniforms.uFlashAmt.value - dt * 0.40);
+        riverUniforms.uFlashAmt2.value = Math.max(0, riverUniforms.uFlashAmt2.value - dt * 0.40);
         vnFlagUniforms.uTime.value = time + Math.sin(time * 0.7) * 0.45;
         bloomUni.value = buildTime;
 
@@ -7321,8 +7396,9 @@
             camPhi += (targetPhi - camPhi) * Math.min(1, smoothDt * 6.2);
             camRadius += (targetRadius - camRadius) * Math.min(1, smoothDt * 5.4);
             if (!tributeShow.active && !storyCam.holdChapter) {
+              const restTy = titanLiftTimer > 0 ? 23.5 : 14.8;
               targetCenter.x += (0 - targetCenter.x) * Math.min(1, smoothDt * 1.5);
-              targetCenter.y += (14.8 - targetCenter.y) * Math.min(1, smoothDt * 1.5);
+              targetCenter.y += (restTy - targetCenter.y) * Math.min(1, smoothDt * 1.35);
               targetCenter.z += (2.0 - targetCenter.z) * Math.min(1, smoothDt * 1.5);
             }
           }
