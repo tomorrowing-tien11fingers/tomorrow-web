@@ -131,6 +131,12 @@
       const TEA_SOUTH_X = -11.8, TEA_SOUTH_Z = 54.0;
       const WELCOME_SOUTH_X = -7.2, WELCOME_SOUTH_Z = 44.5;
 
+      // Expanded Twin-World Modern Saigon/Tokyo Metropolis District (East Peninsula)
+      const CITY_X = 114.0, CITY_Z = -20.0;
+      const CITY_RX = 38.0, CITY_RZ = 31.0;
+      const BRIDGE_CITY_Z = -14.5;
+      const WORLD_CX = 38.0, WORLD_CZ = -4.0;
+
       // Adaptive performance budgets (crisp visuals across Mobile / Tablet / Desktop)
       const MAI_COUNT = isMobile ? 1500 : (isTablet ? 2000 : 2500);
       const DAO_COUNT = isMobile ? 900 : (isTablet ? 1200 : 1550);
@@ -249,7 +255,7 @@
       let currentLang = ctx.lang || 'vi';
       const scene = new THREE.Scene();
       const FOV_DEG = 40;
-      const camera = new THREE.PerspectiveCamera(FOV_DEG, 1, 0.5, 1400);
+      const camera = new THREE.PerspectiveCamera(FOV_DEG, 1, 0.5, 2200);
 
       // Sharp rendering on mobile & desktop (no blurry DPR=1 upscaling!)
       const renderer = new THREE.WebGLRenderer({
@@ -3120,12 +3126,12 @@
       islandRoot.add(trellisGroup);
       registerAsm(trellisGroup, 5.2, 1.4, 'pop', 0);
 
-      // 4 Floating Mini Spring Islands orbiting outside R = 82..88
+      // 4 Floating Mini Spring Islands orbiting cleanly outside the Twin-World skyline!
       const miniIslands = [
-        { r: 82.0, y: 18.5, ang: 0.65, spd: 0.032, kind: 'dao' },
-        { r: 86.5, y: 12.2, ang: 2.35, spd: 0.028, kind: 'mai' },
-        { r: 84.0, y: 20.0, ang: 4.10, spd: 0.035, kind: 'dao' },
-        { r: 88.0, y: 14.5, ang: 5.55, spd: 0.026, kind: 'mai' }
+        { r: 128.0, y: 24.0, ang: 0.55, spd: 0.026, kind: 'dao' },
+        { r: 136.0, y: 18.5, ang: 2.25, spd: 0.022, kind: 'mai' },
+        { r: 132.0, y: 26.5, ang: 3.95, spd: 0.028, kind: 'dao' },
+        { r: 140.0, y: 20.5, ang: 5.45, spd: 0.020, kind: 'mai' }
       ].map((sp) => {
         const g = new THREE.Group();
         const top = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 2.5, 0.95, 7), stdMat(0x5c8b43, 0.86));
@@ -4870,15 +4876,722 @@
         registerAsm(padG, 4.3, 1.5, 'rise', 0);
       }
 
-      // --- 15H. INTERACTIVE 8-CHAPTER STORYBOOK TOUR UI ---
+      // --- 15G3. KHU ĐÔ THỊ HIỆN ĐẠI 2027 (SAIGON / TOKYO LED SKYLINE, METRO, EV & ROBOTS!) ---
+      const modernState = {
+        ledUniforms: [],
+        billboardUni: null,
+        cableMat: null,
+        metroCurve: null,
+        metroCars: [],
+        metroLen: 1,
+        metroT: 0,
+        evCurve: null,
+        evCars: [],
+        evLen: 1,
+        drones: [],
+        robots: [],
+        cityWalkers: [],
+        holoGlobe: null,
+        holoRingA: null,
+        holoRingB: null,
+        beaconMat: null,
+        edgeRimMat: null,
+        cityNightHalos: [],
+        cyberBlossomMats: [],
+        dynamicGrp: null,
+        metroBoost: 0,
+        ledPulse: 0,
+        tmpP: new THREE.Vector3(),
+        tmpT: new THREE.Vector3(),
+        tmpP2: new THREE.Vector3()
+      };
+
+      function createScrollingLedTexture() {
+        const cw = 1024, ch = 256;
+        const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+        const g = c.getContext('2d');
+        const bg = g.createLinearGradient(0, 0, cw, ch);
+        bg.addColorStop(0, '#140b2e');
+        bg.addColorStop(0.5, '#3b0b28');
+        bg.addColorStop(1, '#09203f');
+        g.fillStyle = bg; g.fillRect(0, 0, cw, ch);
+        // Subtle LED border stripes
+        g.fillStyle = '#ffd166'; g.fillRect(0, 10, cw, 6); g.fillRect(0, ch - 16, cw, 6);
+        g.fillStyle = '#38bdf8'; g.fillRect(0, 22, cw, 3); g.fillRect(0, ch - 25, cw, 3);
+        // Decorative golden Mai blossoms
+        const drawBlossom = (bx, by, r, col) => {
+          g.save(); g.translate(bx, by); g.fillStyle = col;
+          for (let i = 0; i < 5; i++) {
+            const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
+            g.beginPath(); g.arc(Math.cos(a) * r * 0.55, Math.sin(a) * r * 0.55, r * 0.42, 0, Math.PI * 2); g.fill();
+          }
+          g.fillStyle = '#da251d'; g.beginPath(); g.arc(0, 0, r * 0.25, 0, Math.PI * 2); g.fill();
+          g.restore();
+        };
+        drawBlossom(90, ch * 0.5, 28, '#ffd24c');
+        drawBlossom(cw - 90, ch * 0.5, 28, '#ff85b3');
+        drawBlossom(512, 62, 18, '#ffd24c');
+        // Bold glowing Tết 2027 headline
+        g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.font = '800 54px "Plus Jakarta Sans",sans-serif';
+        g.fillStyle = '#ffe588';
+        g.fillText('CHÚC MỪNG NĂM MỚI 2027', cw * 0.5, ch * 0.46);
+        g.font = '700 32px "Plus Jakarta Sans",sans-serif';
+        g.fillStyle = '#7dd3fc';
+        g.fillText('HAPPY NEW YEAR  •  ĐINH MÙI  •  XUÂN PHỐ THỊ', cw * 0.5, ch * 0.72);
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.ClampToEdgeWrapping;
+        tex.anisotropy = 4; tex.needsUpdate = true;
+        return tex;
+      }
+
+      function createVerticalSignTexture(text, bgHex, fgHex) {
+        const c = document.createElement('canvas'); c.width = 128; c.height = 512;
+        const g = c.getContext('2d');
+        g.fillStyle = bgHex; g.fillRect(0, 0, 128, 512);
+        g.strokeStyle = fgHex; g.lineWidth = 6; g.strokeRect(8, 8, 112, 496);
+        g.fillStyle = fgHex; g.textAlign = 'center'; g.textBaseline = 'middle';
+        const chars = text.split('');
+        const step = 440 / Math.max(1, chars.length);
+        g.font = `800 ${Math.min(54, Math.floor(step * 0.76))}px "Plus Jakarta Sans",sans-serif`;
+        chars.forEach((ch, i) => g.fillText(ch, 64, 42 + i * step + step * 0.5));
+        const t = new THREE.CanvasTexture(c);
+        t.anisotropy = 4; t.needsUpdate = true;
+        return t;
+      }
+
+      function createHorizontalSignTexture(text, bgHex, fgHex) {
+        const c = document.createElement('canvas'); c.width = 512; c.height = 128;
+        const g = c.getContext('2d');
+        g.fillStyle = bgHex; g.fillRect(0, 0, 512, 128);
+        g.strokeStyle = fgHex; g.lineWidth = 6; g.strokeRect(8, 8, 496, 112);
+        g.fillStyle = fgHex; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.font = '800 54px "Plus Jakarta Sans",sans-serif';
+        g.fillText(text, 256, 66);
+        const t = new THREE.CanvasTexture(c);
+        t.anisotropy = 4; t.needsUpdate = true;
+        return t;
+      }
+
+      function createLedFacadeMat(seedVal, colAHex, colBHex, densityX = 8.0, densityY = 18.0) {
+        const uni = {
+          uTime: { value: 0 },
+          uIsDark: { value: isDarkMode ? 1.0 : 0.0 },
+          uColA: { value: new THREE.Color(colAHex) },
+          uColB: { value: new THREE.Color(colBHex) },
+          uSeed: { value: seedVal },
+          uGrid: { value: new THREE.Vector2(densityX, densityY) }
+        };
+        modernState.ledUniforms.push(uni);
+        return new THREE.ShaderMaterial({
+          uniforms: uni,
+          vertexShader: `
+            varying vec2 vUv;
+            varying vec3 vNorm;
+            void main() {
+              vUv = uv;
+              vNorm = normalize(normalMatrix * normal);
+              gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+            }
+          `,
+          fragmentShader: `
+            uniform float uTime;
+            uniform float uIsDark;
+            uniform vec3 uColA;
+            uniform vec3 uColB;
+            uniform float uSeed;
+            uniform vec2 uGrid;
+            varying vec2 vUv;
+            varying vec3 vNorm;
+            float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+            void main() {
+              vec2 gv = vUv * uGrid;
+              vec2 cell = floor(gv);
+              vec2 f = fract(gv);
+              float h = hash(cell + uSeed);
+              // Crisp architectural curtain-wall mullions
+              float mullionX = smoothstep(0.0, 0.11, f.x) * smoothstep(1.0, 0.89, f.x);
+              float mullionY = smoothstep(0.0, 0.14, f.y) * smoothstep(1.0, 0.86, f.y);
+              float win = mullionX * mullionY;
+
+              // Daylight sleek reflective skyscraper glass
+              float skyGrad = clamp(vUv.y * 0.65 + 0.35, 0.0, 1.0);
+              vec3 dayGlass = mix(vec3(0.24, 0.42, 0.58), vec3(0.68, 0.86, 0.96), skyGrad);
+              vec3 dayMullion = vec3(0.76, 0.82, 0.88);
+              float spec = pow(max(0.0, dot(vNorm, normalize(vec3(0.55, 0.72, 0.42)))), 3.0) * 0.25;
+              vec3 dayCol = mix(dayMullion, dayGlass + spec, win);
+
+              // Night illuminated office windows + running Tokyo/Saigon LED facade ribbons!
+              vec3 nightBase = vec3(0.035, 0.055, 0.12);
+              float lit = step(0.42, h);
+              float flicker = 0.85 + 0.15 * sin(uTime * 1.4 + h * 18.0);
+              vec3 warmWin = mix(vec3(1.0, 0.80, 0.44), vec3(0.64, 0.88, 1.0), step(0.72, h));
+              vec3 nightCol = mix(nightBase, warmWin * flicker * 0.92, win * lit);
+
+              // Animated running vertical LED strips & diagonal Tết neon wave!
+              float wave = sin((vUv.y * 6.5 - uTime * 2.2) + vUv.x * 3.0 + uSeed) * 0.5 + 0.5;
+              float pulseBand = smoothstep(0.68, 0.98, wave);
+              float edgeStrip = step(0.90, fract(vUv.x * 4.0)) + step(fract(vUv.x * 4.0), 0.10);
+              float topCrown = smoothstep(0.86, 0.99, vUv.y);
+              vec3 ledCol = mix(uColA, uColB, sin(uTime * 1.1 + vUv.y * 4.0 + uSeed) * 0.5 + 0.5);
+              float sweepRow = smoothstep(0.06, 0.0, abs(fract(vUv.y - uTime * 0.32 - uSeed * 0.17) - 0.5));
+              nightCol += ledCol * (edgeStrip * (0.48 + 0.65 * pulseBand) + topCrown * 0.72 + sweepRow * 0.95);
+              dayCol += ledCol * topCrown * 0.24;
+
+              gl_FragColor = vec4(mix(dayCol, nightCol, uIsDark), 1.0);
+            }
+          `
+        });
+      }
+
+      function buildFriendlyRobot(colHex = 0x38bdf8, propKind = 'lantern') {
+        const g = new THREE.Group();
+        const shell = stdMat(0xf4f7fb, 0.28, 0.22);
+        const accent = stdMat(colHex, 0.3, 0.45);
+        const darkMat = stdMat(0x132033, 0.22, 0.6);
+        const eyeGlow = basicMat(0x67e8f9, { toneMapped: false });
+
+        // Hover ring disc underneath
+        const hover = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.065, 6, 16), basicMat(colHex, { toneMapped: false }));
+        hover.rotation.x = Math.PI / 2; hover.position.y = 0.08;
+        const basePod = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.22, 0.24, 10), darkMat);
+        basePod.position.y = 0.24;
+        const torso = enableShadows(new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.24, 0.62, 10), shell), true, true);
+        torso.position.y = 0.66;
+        const chestBadge = new THREE.Mesh(new THREE.OctahedronGeometry(0.11, 0), basicMat(0xffd166, { toneMapped: false }));
+        chestBadge.position.set(0, 0.72, 0.30);
+
+        const headWrap = new THREE.Group(); headWrap.position.y = 1.18;
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 10), shell);
+        head.scale.set(1.06, 0.92, 0.96);
+        const visor = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.20, 0.14), darkMat);
+        visor.position.set(0, 0.02, 0.25);
+        [-0.11, 0.11].forEach((ex) => {
+          const eye = new THREE.Mesh(new THREE.SphereGeometry(0.048, 6, 5), eyeGlow);
+          eye.position.set(ex, 0.03, 0.32);
+          headWrap.add(eye);
+        });
+        const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.22, 5), accent);
+        ant.position.set(0, 0.34, 0);
+        const antTip = new THREE.Mesh(new THREE.SphereGeometry(0.055, 6, 5), basicMat(0xff6b8b, { toneMapped: false }));
+        antTip.position.set(0, 0.46, 0);
+        headWrap.add(head, visor, ant, antTip);
+
+        const armL = new THREE.Group(); armL.position.set(-0.38, 0.86, 0);
+        const aMeshL = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.06, 0.48, 7), shell);
+        aMeshL.position.y = -0.22; armL.add(aMeshL);
+
+        const armR = new THREE.Group(); armR.position.set(0.38, 0.86, 0);
+        const aMeshR = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.06, 0.48, 7), shell);
+        aMeshR.position.y = -0.22; armR.add(aMeshR);
+        if (propKind === 'lantern') {
+          const lt = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 6), basicMat(0xee2b37, { toneMapped: false }));
+          lt.scale.set(0.95, 1.25, 0.95); lt.position.set(0, -0.56, 0.14);
+          armR.add(lt);
+        } else {
+          const env = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.24, 0.03), basicMat(0xda251d, { toneMapped: false }));
+          env.position.set(0, -0.50, 0.12);
+          armR.add(env);
+        }
+
+        g.add(hover, basePod, torso, chestBadge, headWrap, armL, armR);
+        return { group: g, headWrap, armL, armR, hover };
+      }
+
+      function buildModernCar(hex) {
+        const g = new THREE.Group();
+        const bodyMat = stdMat(hex, 0.28, 0.62);
+        const glassMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.12, metalness: 0.85 });
+        const wheelMat = stdMat(0x1f2937, 0.8);
+        const base = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.46, 2.85), bodyMat);
+        base.position.y = 0.42;
+        const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.42, 1.48), glassMat);
+        cabin.position.set(0, 0.82, -0.1);
+        const headBar = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.10, 0.08), basicMat(0xe0f2fe, { toneMapped: false }));
+        headBar.position.set(0, 0.46, 1.44);
+        const tailBar = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.10, 0.08), basicMat(0xff2d55, { toneMapped: false }));
+        tailBar.position.set(0, 0.48, -1.44);
+        [[-0.68, 0.88], [0.68, 0.88], [-0.68, -0.88], [0.68, -0.88]].forEach(([wx, wz]) => {
+          const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.18, 8), wheelMat);
+          wh.rotation.z = Math.PI / 2; wh.position.set(wx, 0.24, wz); g.add(wh);
+        });
+        g.add(base, cabin, headBar, tailBar);
+        return g;
+      }
+
+      function buildModernMetropolis2027() {
+        const mg = new THREE.Group();
+        islandRoot.add(mg);
+        const cityBaseGrp = new THREE.Group();
+        mg.add(cityBaseGrp);
+        const dynamicGrp = new THREE.Group();
+        dynamicGrp.visible = false;
+        mg.add(dynamicGrp);
+        modernState.dynamicGrp = dynamicGrp;
+
+        // 1. Floating City Plateau (sleek architectural oval-hex disk + sculpted cliffs + night neon rim!)
+        const cityTopGeo = new THREE.CylinderGeometry(1.0, 0.96, 2.2, 32);
+        cityTopGeo.scale(CITY_RX, 1.0, CITY_RZ);
+        const cityTop = enableShadows(new THREE.Mesh(cityTopGeo, stdMat(0x283242, 0.72, 0.18)), false, true);
+        cityTop.position.set(CITY_X, -0.98, CITY_Z);
+        cityBaseGrp.add(cityTop);
+
+        const cityCliffGeo = new THREE.ConeGeometry(1.0, 22.0, 20, 2);
+        cityCliffGeo.rotateX(Math.PI);
+        cityCliffGeo.scale(CITY_RX * 0.94, 1.0, CITY_RZ * 0.94);
+        const cityCliff = new THREE.Mesh(cityCliffGeo, stdMat(0x4b4a58, 0.92));
+        cityCliff.position.set(CITY_X, -13.0, CITY_Z);
+        cityBaseGrp.add(cityCliff);
+
+        // Crisp concrete promenade top rim + glowing cyan-gold LED edge ring!
+        const parapetGeo = new THREE.TorusGeometry(1.0, 0.022, 6, 48);
+        parapetGeo.rotateX(Math.PI / 2);
+        parapetGeo.scale(CITY_RX - 0.6, 1.0, CITY_RZ - 0.6);
+        const parapet = new THREE.Mesh(parapetGeo, stdMat(0xdbe2ea, 0.45, 0.25));
+        parapet.position.set(CITY_X, 0.34, CITY_Z);
+        modernState.edgeRimMat = basicMat(0x38bdf8, { toneMapped: false });
+        const neonRim = new THREE.Mesh(parapetGeo, modernState.edgeRimMat);
+        neonRim.position.set(CITY_X, 0.16, CITY_Z);
+        neonRim.scale.set(1.01, 0.8, 1.01);
+        cityBaseGrp.add(parapet, neonRim);
+
+        // Central sleek dark slate avenue loop & crosswalks inside city
+        const plazaGeo = new THREE.CylinderGeometry(16.0, 16.0, 0.16, 28);
+        const cityPlaza = new THREE.Mesh(plazaGeo, stdMat(0x3b485a, 0.62, 0.15));
+        cityPlaza.position.set(CITY_X + 2.0, 0.14, CITY_Z + 1.0);
+        cityBaseGrp.add(cityPlaza);
+        const plazaRing = new THREE.Mesh(new THREE.RingGeometry(8.5, 9.1, 32).rotateX(-Math.PI / 2), basicMat(0xffd25e, { toneMapped: false, op: 0.72 }));
+        plazaRing.position.set(CITY_X + 2.0, 0.24, CITY_Z + 1.0);
+        cityBaseGrp.add(plazaRing);
+
+        // Glowing asphalt road loop connecting Countryside East -> Ba Son Bridge -> City Boulevard!
+        const evPts = [
+          new THREE.Vector3(56.0, 0.38, BRIDGE_CITY_Z + 1.6),
+          new THREE.Vector3(82.0, 0.38, BRIDGE_CITY_Z + 1.6),
+          new THREE.Vector3(96.0, 0.38, CITY_Z + 14.5),
+          new THREE.Vector3(122.0, 0.38, CITY_Z + 18.5),
+          new THREE.Vector3(141.0, 0.38, CITY_Z + 6.0),
+          new THREE.Vector3(142.0, 0.38, CITY_Z - 14.0),
+          new THREE.Vector3(128.0, 0.38, CITY_Z - 24.5),
+          new THREE.Vector3(98.0, 0.38, CITY_Z - 22.0),
+          new THREE.Vector3(83.0, 0.38, BRIDGE_CITY_Z - 1.6),
+          new THREE.Vector3(56.0, 0.38, BRIDGE_CITY_Z - 1.6),
+          new THREE.Vector3(52.0, 0.38, BRIDGE_CITY_Z)
+        ];
+        modernState.evCurve = new THREE.CatmullRomCurve3(evPts, true, 'centripetal', 0.4);
+        modernState.evLen = modernState.evCurve.getLength();
+        // Sleek asphalt boulevard strip seated flush above cityPlaza (top = 0.22)
+        const roadGeo = new THREE.TubeGeometry(modernState.evCurve, 72, 2.2, 4, true);
+        roadGeo.scale(1, 0.06, 1);
+        const roadMesh = new THREE.Mesh(roadGeo, stdMat(0x202632, 0.85, 0.08));
+        roadMesh.position.y = 0.25;
+        cityBaseGrp.add(roadMesh);
+
+        // 2. GRAND CABLE-STAYED BRIDGE ("Cầu Ba Son 2027" connecting Countryside & Metropolis!)
+        const brG = new THREE.Group();
+        const deckMat = stdMat(0x252c38, 0.78);
+        const pylonMat = stdMat(0xf1f5f9, 0.38, 0.22);
+        const deck = enableShadows(new THREE.Mesh(new THREE.BoxGeometry(30.0, 0.65, 7.6), deckMat), true, true);
+        deck.position.set(70.0, 0.14, BRIDGE_CITY_Z);
+        brG.add(deck);
+        // Dashed yellow center strip + glass rails
+        for (let i = -12; i <= 12; i += 3) {
+          const dash = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.04, 0.16), basicMat(0xffd25e, { toneMapped: false }));
+          dash.position.set(70.0 + i, 0.49, BRIDGE_CITY_Z); brG.add(dash);
+        }
+        [-3.65, 3.65].forEach((rz) => {
+          const rail = new THREE.Mesh(new THREE.BoxGeometry(30.0, 0.82, 0.14), new THREE.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.45, roughness: 0.15, metalness: 0.5 }));
+          rail.position.set(70.0, 0.85, BRIDGE_CITY_Z + rz); brG.add(rail);
+          const cap = new THREE.Mesh(new THREE.BoxGeometry(30.0, 0.14, 0.22), pylonMat);
+          cap.position.set(70.0, 1.30, BRIDGE_CITY_Z + rz); brG.add(cap);
+        });
+        // Iconic Saigon Ba Son leaning white pylon soaring to y = 33.5!
+        const pylonPier = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 3.2, 5.2, 8), stdMat(0x94a3b8, 0.7));
+        pylonPier.position.set(70.0, -2.5, BRIDGE_CITY_Z); brG.add(pylonPier);
+        const pylon = enableShadows(new THREE.Mesh(new THREE.BoxGeometry(1.4, 34.0, 1.6), pylonMat), true, true);
+        pylon.position.set(72.5, 16.5, BRIDGE_CITY_Z); pylon.rotation.z = -0.14; brG.add(pylon);
+        const pylonCross = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.8, 5.2), pylonMat);
+        pylonCross.position.set(71.2, 9.0, BRIDGE_CITY_Z); brG.add(pylonCross);
+        // 14 pairs of glowing LED stay cables!
+        modernState.cableMat = basicMat(0x67e8f9, { toneMapped: false });
+        for (let i = 0; i < 7; i++) {
+          const py = 14.0 + i * 2.85;
+          const px = 70.0 + (py - 0.5) * 0.14;
+          [-1, 1].forEach((dir) => {
+            const dx = 70.0 + dir * (4.2 + i * 1.48);
+            [-3.5, 3.5].forEach((rz) => {
+              const pA = new THREE.Vector3(px, py, BRIDGE_CITY_Z + rz * 0.18);
+              const pB = new THREE.Vector3(dx, 0.9, BRIDGE_CITY_Z + rz);
+              const len = pA.distanceTo(pB);
+              const cab = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, len, 4), modernState.cableMat);
+              cab.position.copy(pA).lerp(pB, 0.5);
+              cab.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), pB.clone().sub(pA).normalize());
+              brG.add(cab);
+            });
+          });
+        }
+        // Bridge LED streetlights
+        for (let i = -11; i <= 11; i += 7.5) {
+          [-3.7, 3.7].forEach((rz) => {
+            const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 3.6, 5), stdMat(0x64748b, 0.4, 0.7));
+            sp.position.set(70.0 + i, 2.2, BRIDGE_CITY_Z + rz); brG.add(sp);
+            const lm = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.14, 0.28), basicMat(0xfff1c1, { toneMapped: false }));
+            lm.position.set(70.0 + i, 4.0, BRIDGE_CITY_Z + rz * 0.9); brG.add(lm);
+            modernState.cityNightHalos.push(zoneD.addNightHalo(brG, 0xffe4a1, 70.0 + i, 3.9, BRIDGE_CITY_Z + rz * 0.85, 3.2, 0.36));
+          });
+        }
+        mg.add(brG);
+        registerAsm(brG, 3.1, 2.0, 'rise', 0);
+
+        // 3. SLEEK ELEVATED METRO VIADUCT & ARCHE STATION ("Metro Tuyến Số 1 - 2027")
+        const metroPts = [
+          new THREE.Vector3(58.0, 6.2, -9.2),
+          new THREE.Vector3(82.0, 6.2, -9.2),
+          new THREE.Vector3(98.0, 6.2, -5.0),
+          new THREE.Vector3(122.0, 6.2, 5.5),
+          new THREE.Vector3(144.0, 6.2, -3.5),
+          new THREE.Vector3(147.0, 6.2, -26.0),
+          new THREE.Vector3(134.0, 6.2, -44.0),
+          new THREE.Vector3(103.0, 6.2, -44.5),
+          new THREE.Vector3(83.0, 6.2, -31.0),
+          new THREE.Vector3(76.0, 6.2, -16.5),
+          new THREE.Vector3(58.0, 6.2, -12.0)
+        ];
+        modernState.metroCurve = new THREE.CatmullRomCurve3(metroPts, true, 'centripetal', 0.45);
+        modernState.metroLen = modernState.metroCurve.getLength();
+        const metroFlatCurve = new THREE.CatmullRomCurve3(metroPts.map((p) => new THREE.Vector3(p.x, 0, p.z)), true, 'centripetal', 0.45);
+        const trackGeo = new THREE.TubeGeometry(metroFlatCurve, 96, 1.05, 6, true);
+        trackGeo.scale(1, 0.36, 1);
+        const trackMat = stdMat(0xcbd5e1, 0.45, 0.25);
+        const trackMesh = enableShadows(new THREE.Mesh(trackGeo, trackMat), true, true);
+        trackMesh.position.y = 6.02;
+        cityBaseGrp.add(trackMesh);
+        // Subtle glowing cyan under-rail LED guide hugging directly beneath track!
+        const railGlowGeo = new THREE.TubeGeometry(metroFlatCurve, 72, 0.16, 4, true);
+        const railGlow = new THREE.Mesh(railGlowGeo, basicMat(0x38bdf8, { toneMapped: false }));
+        railGlow.position.y = 5.72;
+        cityBaseGrp.add(railGlow);
+        // Concrete Y-piers grounding the viaduct cleanly!
+        for (let i = 0; i < 14; i++) {
+          const pt = modernState.metroCurve.getPointAt(i / 14);
+          // Skip pier only if floating inside the open sky canyon (x = 64..76)
+          if (pt.x > 64.2 && pt.x < 76.2) continue;
+          const pier = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.62, 6.1, 7), stdMat(0x94a3b8, 0.72));
+          pier.position.set(pt.x, 2.95, pt.z); cityBaseGrp.add(pier);
+        }
+        // Sleek Arched Glass Metro Station ("METRO 2027")
+        const stG = new THREE.Group(); stG.position.set(89.5, 5.8, -7.2); stG.rotation.y = 0.22;
+        const stPlat = new THREE.Mesh(new THREE.BoxGeometry(11.0, 0.45, 4.2), stdMat(0xe2e8f0, 0.5));
+        const stCanGeo = new THREE.CylinderGeometry(2.5, 2.5, 10.6, 14, 1, true, 0, Math.PI);
+        stCanGeo.rotateZ(Math.PI / 2);
+        const stCan = new THREE.Mesh(stCanGeo, new THREE.MeshStandardMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.46, roughness: 0.14, metalness: 0.6, side: THREE.DoubleSide }));
+        stCan.position.y = 1.65;
+        const stSign = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 1.3), basicMat(0xffffff, { map: createHorizontalSignTexture('METRO 2027', '#0c4a6e', '#7dd3fc'), double: true }));
+        stSign.position.set(0, 3.65, 2.3);
+        stG.add(stPlat, stCan, stSign);
+        cityBaseGrp.add(stG);
+
+        // 4-Car Sleek Bullet Metro Train!
+        const carShellMat = stdMat(0xf8fafc, 0.22, 0.45);
+        const carStripeMat = basicMat(0x0ea5e9, { toneMapped: false });
+        const carWinMat = basicMat(0xffe7a8, { toneMapped: false });
+        const carGoldMat = basicMat(0xffd24c, { toneMapped: false });
+        for (let ci = 0; ci < 4; ci++) {
+          const cg = new THREE.Group();
+          const body = new THREE.Mesh(new THREE.BoxGeometry(1.58, 1.48, 3.65), carShellMat);
+          body.position.y = 0.85;
+          const stripe = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.22, 3.68), carStripeMat);
+          stripe.position.y = 0.42;
+          const goldBand = new THREE.Mesh(new THREE.BoxGeometry(1.63, 0.1, 3.68), carGoldMat);
+          goldBand.position.y = 0.62;
+          const winL = new THREE.Mesh(new THREE.BoxGeometry(1.64, 0.50, 2.95), carWinMat);
+          winL.position.y = 1.05;
+          cg.add(body, stripe, goldBand, winL);
+          if (ci === 0 || ci === 3) {
+            const nose = new THREE.Mesh(new THREE.ConeGeometry(0.95, 1.55, 4), carShellMat);
+            nose.rotation.y = Math.PI / 4;
+            nose.rotation.x = ci === 0 ? Math.PI / 2 : -Math.PI / 2;
+            nose.position.set(0, 0.78, ci === 0 ? 2.55 : -2.55);
+            const hl = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.16, 0.12), basicMat(ci === 0 ? 0xffffff : 0xff2d55, { toneMapped: false }));
+            hl.position.set(0, 0.56, ci === 0 ? 2.95 : -2.95);
+            cg.add(nose, hl);
+          }
+          dynamicGrp.add(cg);
+          modernState.metroCars.push(cg);
+        }
+
+        // 4. ICONIC SAIGON / TOKYO GPU-ANIMATED LED SKYSCRAPERS!
+        const skyGrp = new THREE.Group();
+        mg.add(skyGrp);
+
+        // (A) LANDMARK SPIRE TOWER (Landmark 81 Saigon style - H = 54!)
+        const lmG = new THREE.Group(); lmG.position.set(CITY_X + 7.0, 0.18, CITY_Z - 11.0);
+        const lmMat = createLedFacadeMat(1.1, 0x38bdf8, 0xffd166, 6.0, 24.0);
+        const lmShafts = [
+          [0, 0, 52.0], [-2.5, 0, 42.0], [2.5, 0, 38.0], [0, -2.5, 45.0], [0, 2.5, 34.0],
+          [-2.5, -2.5, 29.0], [2.5, -2.5, 26.0], [-2.5, 2.5, 22.0], [2.5, 2.5, 19.0]
+        ];
+        lmShafts.forEach(([sx, sz, sh]) => {
+          const b = enableShadows(new THREE.Mesh(new THREE.BoxGeometry(2.55, sh, 2.55), lmMat), true, true);
+          b.position.set(sx, sh * 0.5, sz); lmG.add(b);
+          const cap = new THREE.Mesh(new THREE.BoxGeometry(2.68, 0.35, 2.68), basicMat(0xffe17a, { toneMapped: false }));
+          cap.position.set(sx, sh + 0.1, sz); lmG.add(cap);
+        });
+        const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.45, 9.5, 6), stdMat(0xe2e8f0, 0.3, 0.8));
+        spire.position.set(0, 56.8, 0); lmG.add(spire);
+        modernState.beaconMat = basicMat(0xff2e55, { toneMapped: false });
+        const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.42, 8, 6), modernState.beaconMat);
+        beacon.position.set(0, 61.6, 0); lmG.add(beacon);
+        modernState.cityNightHalos.push(zoneD.addNightHalo(lmG, 0x38bdf8, 0, 48.0, 0, 15.0, 0.34));
+        skyGrp.add(lmG);
+        registerAsm(lmG, 3.6, 2.5, 'growY', 0.18);
+
+        // (B) LOTUS HELIPAD TOWER (Bitexco Saigon style - H = 38!)
+        const bxG = new THREE.Group(); bxG.position.set(CITY_X - 11.5, 0.18, CITY_Z - 15.0);
+        const bxMat = createLedFacadeMat(2.7, 0xff85b3, 0x38bdf8, 8.0, 20.0);
+        const bxBody = enableShadows(new THREE.Mesh(new THREE.CylinderGeometry(2.6, 4.3, 38.0, 12), bxMat), true, true);
+        bxBody.scale.set(1.18, 1.0, 0.82); bxBody.position.y = 19.0; bxG.add(bxBody);
+        const heliArm = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.55, 2.2), stdMat(0xcbd5e1, 0.35, 0.6));
+        heliArm.position.set(3.4, 28.5, 0); bxG.add(heliArm);
+        const heliPad = new THREE.Mesh(new THREE.CylinderGeometry(2.8, 2.6, 0.42, 18), stdMat(0x1e293b, 0.4, 0.5));
+        heliPad.position.set(6.0, 28.8, 0); bxG.add(heliPad);
+        const heliRing = new THREE.Mesh(new THREE.RingGeometry(1.9, 2.35, 24).rotateX(-Math.PI / 2), basicMat(0x38bdf8, { toneMapped: false }));
+        heliRing.position.set(6.0, 29.06, 0); bxG.add(heliRing);
+        skyGrp.add(bxG);
+        registerAsm(bxG, 4.0, 2.3, 'growY', 0.18);
+
+        // (C) TOKYO MEDIA-WALL BILLBOARD TOWER (Shibuya 3D Animated LED Screen!)
+        const mwG = new THREE.Group(); mwG.position.set(CITY_X + 18.0, 0.18, CITY_Z + 8.5);
+        const mwMat = createLedFacadeMat(4.3, 0xff3b6b, 0xffd166, 7.0, 14.0);
+        const mwBase = enableShadows(new THREE.Mesh(new THREE.BoxGeometry(10.2, 26.0, 8.6), mwMat), true, true);
+        mwBase.position.y = 13.0; mwG.add(mwBase);
+        const bbTex = createScrollingLedTexture();
+        modernState.billboardUni = { uTime: { value: 0 }, uTex: { value: bbTex }, uIsDark: { value: isDarkMode ? 1.0 : 0.0 } };
+        const bbMat = new THREE.ShaderMaterial({
+          uniforms: modernState.billboardUni,
+          vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+          fragmentShader: `
+            uniform float uTime; uniform sampler2D uTex; uniform float uIsDark; varying vec2 vUv;
+            void main() {
+              vec2 uv = vec2(fract(vUv.x + uTime * 0.075), vUv.y);
+              vec3 c = texture2D(uTex, uv).rgb;
+              float scan = 0.88 + 0.12 * sin(vUv.y * 140.0);
+              float edge = smoothstep(0.0, 0.04, vUv.x) * smoothstep(1.0, 0.96, vUv.x) * smoothstep(0.0, 0.05, vUv.y) * smoothstep(1.0, 0.95, vUv.y);
+              vec3 border = vec3(1.0, 0.82, 0.32) * (0.7 + 0.3 * sin(uTime * 4.0));
+              vec3 finalC = mix(border, c * scan * mix(0.95, 1.25, uIsDark), edge);
+              gl_FragColor = vec4(finalC, 1.0);
+            }
+          `
+        });
+        const bbFront = new THREE.Mesh(new THREE.PlaneGeometry(10.6, 5.4), bbMat);
+        bbFront.position.set(0, 14.5, 4.42);
+        const bbSide = new THREE.Mesh(new THREE.PlaneGeometry(8.8, 5.4), bbMat);
+        bbSide.rotation.y = -Math.PI / 2; bbSide.position.set(-5.22, 14.5, 0);
+        mwG.add(bbFront, bbSide);
+        skyGrp.add(mwG);
+        registerAsm(mwG, 4.3, 2.0, 'growY', 0.18);
+
+        // (D) Additional Diverse Neon Skyscrapers & Vertical Blade Signs!
+        const towerDefs = [
+          [CITY_X - 18.0, CITY_Z + 5.0, 8.2, 26.0, 7.6, 5.2, 0x3ef095, 0x38bdf8, 'SAIGON', '#064e3b', '#6ee7b7'],
+          [CITY_X + 26.0, CITY_Z - 14.0, 8.6, 33.0, 8.2, 6.4, 0xffd24c, 0xff4f9a, '2027', '#7f1d1d', '#fde047'],
+          [CITY_X + 19.0, CITY_Z - 26.0, 7.4, 24.0, 7.2, 7.8, 0xb388ff, 0x38bdf8, 'XUÂN', '#3b0764', '#e9d5ff'],
+          [CITY_X - 24.0, CITY_Z - 8.0, 6.8, 19.5, 6.6, 8.5, 0xff756b, 0xffd24c, 'TẾT', '#7c2d12', '#fde68a'],
+          [CITY_X + 31.0, CITY_Z - 2.0, 6.6, 17.5, 6.6, 9.2, 0x5ce8ff, 0xff85c0, 'TOKYO', '#1e1b4b', '#7dd3fc']
+        ];
+        towerDefs.forEach(([tx, tz, w, h, d, sd, cA, cB, txt, sBg, sFg], idx) => {
+          const tg = new THREE.Group(); tg.position.set(tx, 0.18, tz);
+          const fMat = createLedFacadeMat(sd, cA, cB, 6.0, Math.round(h * 0.55));
+          const b = enableShadows(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), fMat), true, true);
+          b.position.y = h * 0.5; tg.add(b);
+          const crown = new THREE.Mesh(new THREE.BoxGeometry(w + 0.35, 0.45, d + 0.35), basicMat(cA, { toneMapped: false }));
+          crown.position.y = h + 0.2; tg.add(crown);
+          const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.5, Math.min(7.8, h * 0.42)), basicMat(0xffffff, { map: createVerticalSignTexture(txt, sBg, sFg), double: true }));
+          sign.position.set(-w * 0.5 - 0.55, h * 0.58, d * 0.35); tg.add(sign);
+          skyGrp.add(tg);
+          registerAsm(tg, 4.1 + idx * 0.2, 2.0, 'growY', 0.18);
+        });
+        // Elevated Glowing Glass Skybridge between Landmark Spire & Twin Tower!
+        const skyBr = new THREE.Mesh(new THREE.BoxGeometry(15.5, 1.35, 2.4), new THREE.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.52, roughness: 0.15, metalness: 0.55 }));
+        skyBr.position.set(CITY_X + 16.5, 15.0, CITY_Z - 12.5);
+        skyBr.rotation.y = 0.18;
+        skyGrp.add(skyBr);
+        registerAsm(skyBr, 4.5, 1.6, 'pop', 0.18);
+
+        // 5. QUẢNG TRƯỜNG ÁNH SÁNG 2027 (Rotating Golden Hologram Globe + Fiber-Optic Cyber Mai/Đào Trees!)
+        const hG = new THREE.Group(); hG.position.set(CITY_X + 2.0, 0.25, CITY_Z + 1.0);
+        const hBase = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 3.0, 0.72, 16), stdMat(0x1e293b, 0.35, 0.6));
+        hBase.position.y = 0.36;
+        const hCoreMat = basicMat(0xffd25e, { wireframe: true, toneMapped: false, op: 0.92 });
+        modernState.holoGlobe = new THREE.Mesh(new THREE.IcosahedronGeometry(2.25, 1), hCoreMat);
+        modernState.holoGlobe.position.y = 4.2;
+        modernState.holoRingA = new THREE.Mesh(new THREE.TorusGeometry(3.25, 0.08, 6, 28), basicMat(0x38bdf8, { toneMapped: false }));
+        modernState.holoRingA.position.y = 4.2;
+        modernState.holoRingB = new THREE.Mesh(new THREE.TorusGeometry(2.85, 0.08, 6, 28), basicMat(0xff5ea3, { toneMapped: false }));
+        modernState.holoRingB.position.y = 4.2; modernState.holoRingB.rotation.x = Math.PI * 0.35;
+        modernState.cityNightHalos.push(zoneD.addNightHalo(hG, 0xffd25e, 0, 4.2, 0, 9.2, 0.40));
+        hG.add(hBase, modernState.holoGlobe, modernState.holoRingA, modernState.holoRingB);
+        mg.add(hG);
+        registerAsm(hG, 4.6, 1.8, 'pop', 0.25);
+
+        // Fiber-Optic Cyber Mai & Đào Blossom Trees lining the city plaza!
+        const cTrunkMat = stdMat(0x334155, 0.45, 0.65);
+        [[-8, -2], [11, -3], [-6, 10], [8, 12], [-14, -7], [15, -7]].forEach(([ox, oz], ti) => {
+          const ct = new THREE.Group(); ct.position.set(CITY_X + ox, 0.18, CITY_Z + oz);
+          const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.24, 3.8, 6), cTrunkMat); tr.position.y = 1.9;
+          const bMat = basicMat(ti % 2 === 0 ? 0xffd25e : 0xff7aa2, { toneMapped: false, op: 0.88 });
+          modernState.cyberBlossomMats.push(bMat);
+          const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(1.75, 0), bMat);
+          crown.scale.set(1.2, 0.72, 1.2); crown.position.y = 4.1;
+          ct.add(tr, crown); cityBaseGrp.add(ct);
+        });
+
+        // Register entire city plateau, promenade, road, viaduct, station & cyber trees for smooth assembly!
+        registerAsm(cityBaseGrp, 2.2, 2.4, 'spiralRise', 0);
+
+        // 6. ANIMATED ELECTRIC CARS (6 VinFast/Cyber EVs on 2-lane collision-free loop!)
+        [0x0ea5e9, 0xf8fafc, 0xdc2626, 0xf59e0b, 0x10b981, 0xa855f7].forEach((hex, idx) => {
+          const car = buildModernCar(hex);
+          dynamicGrp.add(car);
+          modernState.evCars.push({ mesh: car, t: idx / 6, dir: idx % 2 === 0 ? 1 : -1, spd: idx % 2 === 0 ? 10.5 : 8.8 });
+        });
+
+        // 7. ANIMATED FRIENDLY HUMANOID ROBOTS (4 Tết 2027 Robots waving & holding lanterns!)
+        [
+          [59.0, 0.22, -11.2, 0.8, 0x38bdf8, 'lantern'],
+          [90.5, 6.02, -6.2, -0.4, 0xff85b3, 'lixi'],
+          [CITY_X + 6.5, 0.22, CITY_Z + 5.5, -0.9, 0x3ef095, 'lantern'],
+          [CITY_X + 16.0, 0.22, CITY_Z + 14.5, -2.1, 0xffd25e, 'lixi']
+        ].forEach(([rx, ry, rz, rot, col, kind], i) => {
+          const rb = buildFriendlyRobot(col, kind);
+          rb.group.position.set(rx, ry, rz); rb.group.rotation.y = rot;
+          dynamicGrp.add(rb.group);
+          modernState.robots.push({ ...rb, baseY: ry, baseRy: rot, phase: i * 1.4 });
+        });
+
+        // 8. AUTONOMOUS DELIVERY DRONES carrying glowing red Tết gift boxes!
+        for (let i = 0; i < 4; i++) {
+          const dg = new THREE.Group();
+          const hub = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.2, 0.65), stdMat(0xf8fafc, 0.3, 0.5));
+          const gift = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.38, 0.38), basicMat(0xda251d, { toneMapped: false }));
+          gift.position.y = -0.34;
+          const led = new THREE.Mesh(new THREE.SphereGeometry(0.11, 5, 4), basicMat(i % 2 ? 0x38bdf8 : 0xffd25e, { toneMapped: false }));
+          led.position.y = 0.2;
+          dg.add(hub, gift, led);
+          dynamicGrp.add(dg);
+          modernState.drones.push({ group: dg, phase: i * Math.PI * 0.5, rad: 16 + i * 5.2, y: 24 + i * 4.5, spd: 0.42 + i * 0.08 });
+        }
+
+        // 9. MODERN CITY STROLLERS around Quảng Trường Ánh Sáng!
+        [0x0ea5e9, 0xec4899, 0xf8fafc, 0x10b981, 0xf59e0b, 0x6366f1, 0xef4444, 0x14b8a6, 0x8b5cf6, 0x334155].forEach((c, i) => {
+          const wk = buildPerson({ color: c, aoDai: i % 3 === 0 });
+          dynamicGrp.add(wk.group);
+          modernState.cityWalkers.push({ ...wk, ang: (i / 10) * Math.PI * 2, rad: 11.2 + (i % 3) * 1.4, spd: (i % 2 ? 0.14 : -0.12), phase: i * 1.1 });
+        });
+      }
+
+      function updateModernCity(time, dt) {
+        const darkF = isDarkMode ? 1.0 : 0.0;
+        modernState.metroBoost = Math.max(0, modernState.metroBoost - dt * 0.35);
+        modernState.ledPulse = Math.max(0, modernState.ledPulse - dt * 0.32);
+        const ledTime = time + modernState.ledPulse * 3.0;
+        const speedMul = 1.0 + modernState.metroBoost * 1.45;
+        if (modernState.dynamicGrp) modernState.dynamicGrp.visible = isBuilding && buildTime >= 5.2;
+        for (let i = 0; i < modernState.ledUniforms.length; i++) {
+          const u = modernState.ledUniforms[i];
+          u.uTime.value = ledTime; u.uIsDark.value = darkF;
+        }
+        if (modernState.billboardUni) {
+          modernState.billboardUni.uTime.value = ledTime;
+          modernState.billboardUni.uIsDark.value = darkF;
+        }
+        for (let i = 0; i < modernState.cyberBlossomMats.length; i++) {
+          const bm = modernState.cyberBlossomMats[i];
+          const base = i % 2 === 0 ? 0xffd25e : 0xff7aa2;
+          bm.opacity = isDarkMode ? (0.82 + 0.16 * Math.sin(time * 2.4 + i) + modernState.ledPulse * 0.08) : 0.92;
+          if (modernState.ledPulse > 0.08) bm.color.setHex(i % 2 === 0 ? 0xfff099 : 0x67e8f9);
+          else bm.color.setHex(base);
+        }
+        if (modernState.cableMat) {
+          const hueShift = (Math.sin(ledTime * 0.9) + 1) * 0.5;
+          modernState.cableMat.color.setHex(isDarkMode ? (hueShift > 0.66 ? 0xffd166 : (hueShift > 0.33 ? 0x67e8f9 : 0xff7aa2)) : 0xe2e8f0);
+        }
+        if (modernState.edgeRimMat) modernState.edgeRimMat.color.setHex(isDarkMode ? (modernState.ledPulse > 0.15 ? 0xffd25e : 0x38bdf8) : 0x94a3b8);
+        if (modernState.beaconMat) modernState.beaconMat.color.setHex(Math.sin(time * 4.2) > 0.25 ? 0xff2e55 : 0x550816);
+        for (let i = 0; i < modernState.cityNightHalos.length; i++) {
+          modernState.cityNightHalos[i].visible = isDarkMode && isBuilding && buildTime >= 4.2;
+        }
+        if (modernState.holoGlobe) {
+          modernState.holoGlobe.rotation.y += (0.55 + modernState.ledPulse * 1.4) * dt;
+          modernState.holoGlobe.position.y = 4.2 + Math.sin(time * 1.8) * 0.25;
+          modernState.holoRingA.rotation.x = ledTime * 0.7; modernState.holoRingA.rotation.y = ledTime * 0.35;
+          modernState.holoRingB.rotation.z = -ledTime * 0.6; modernState.holoRingB.rotation.x = 0.9 + Math.sin(ledTime * 0.5) * 0.25;
+        }
+        if (!isBuilding || buildTime < 5.2) return;
+        // 4-car articulated Bullet Metro Train gliding seamlessly around the elevated viaduct!
+        if (modernState.metroCurve && modernState.metroCars.length) {
+          modernState.metroT = (modernState.metroT + (14.5 * speedMul / modernState.metroLen) * dt) % 1;
+          const spacing = 3.95 / modernState.metroLen;
+          for (let ci = 0; ci < modernState.metroCars.length; ci++) {
+            const ct = (modernState.metroT - ci * spacing + 1.0) % 1;
+            modernState.metroCurve.getPointAt(ct, modernState.tmpP);
+            modernState.metroCurve.getTangentAt(ct, modernState.tmpT);
+            const car = modernState.metroCars[ci];
+            car.position.set(modernState.tmpP.x, modernState.tmpP.y + 0.14, modernState.tmpP.z);
+            car.rotation.y = Math.atan2(modernState.tmpT.x, modernState.tmpT.z);
+          }
+        }
+        // 6 Electric Cars on 2-lane collision-free loop across Ba Son Bridge & City Boulevard!
+        if (modernState.evCurve && modernState.evCars.length) {
+          for (let i = 0; i < modernState.evCars.length; i++) {
+            const ev = modernState.evCars[i];
+            ev.t = (ev.t + (ev.spd * speedMul / modernState.evLen) * ev.dir * dt + 1.0) % 1;
+            modernState.evCurve.getPointAt(ev.t, modernState.tmpP);
+            modernState.evCurve.getTangentAt(ev.t, modernState.tmpT);
+            const nx = -modernState.tmpT.z * 0.92 * ev.dir, nz = modernState.tmpT.x * 0.92 * ev.dir;
+            ev.mesh.position.set(modernState.tmpP.x + nx, modernState.tmpP.y + 0.08, modernState.tmpP.z + nz);
+            ev.mesh.rotation.y = Math.atan2(modernState.tmpT.x * ev.dir, modernState.tmpT.z * ev.dir);
+          }
+        }
+        // 4 Friendly Humanoid Robots bobbing, smiling & waving!
+        for (let i = 0; i < modernState.robots.length; i++) {
+          const rb = modernState.robots[i];
+          rb.group.position.y = rb.baseY + Math.sin(time * (2.8 + modernState.metroBoost * 3.0) + rb.phase) * 0.14;
+          rb.group.rotation.y = rb.baseRy + Math.sin(time * 0.8 + rb.phase) * 0.35;
+          rb.armR.rotation.x = -0.85 + Math.sin(time * (4.5 + modernState.metroBoost * 4.0) + rb.phase) * 0.42;
+          rb.armL.rotation.x = -0.3 + Math.cos(time * 2.2 + rb.phase) * 0.18;
+          rb.headWrap.rotation.z = Math.sin(time * 2.0 + rb.phase) * 0.12;
+        }
+        // 4 Autonomous Delivery Drones zipping around the skyline!
+        for (let i = 0; i < modernState.drones.length; i++) {
+          const dr = modernState.drones[i];
+          const a = time * dr.spd * speedMul + dr.phase;
+          dr.group.position.set(CITY_X + Math.cos(a) * dr.rad, dr.y + Math.sin(time * 2.2 + dr.phase) * 1.4, CITY_Z + Math.sin(a * 0.9) * dr.rad * 0.72);
+          dr.group.rotation.y = -a;
+        }
+        // 10 City Strollers walking smoothly around Quảng Trường Ánh Sáng!
+        for (let i = 0; i < modernState.cityWalkers.length; i++) {
+          const wk = modernState.cityWalkers[i];
+          wk.ang += wk.spd * dt;
+          const wx = CITY_X + 2.0 + Math.cos(wk.ang) * wk.rad;
+          const wz = CITY_Z + 1.0 + Math.sin(wk.ang) * wk.rad;
+          wk.group.position.set(wx, 0.24 + Math.abs(Math.sin(time * 4.6 + wk.phase)) * 0.04, wz);
+          wk.group.rotation.y = -wk.ang + (wk.spd > 0 ? 0 : Math.PI);
+          const sw = Math.sin(time * 4.6 + wk.phase) * 0.38;
+          wk.legL.rotation.x = sw; wk.legR.rotation.x = -sw;
+          wk.armL.rotation.x = -sw * 0.5; wk.armR.rotation.x = sw * 0.5;
+        }
+      }
+
+      // --- 15H. INTERACTIVE 10-CHAPTER STORYBOOK TOUR UI ---
       const STORY_CHAPTERS = [
         {
-          cam: { isPanorama: true, th: 0.24, phi: 1.12, tx: 0, ty: 14.8, tz: 2.0 },
+          cam: { isPanorama: true, th: 0.24, phi: 1.12, tx: WORLD_CX, ty: 16.5, tz: WORLD_CZ },
           icon: '🏮',
           act: { vi: 'Tung hoa', en: 'Release petals', 'zh-CN': '撒花瓣' },
-          vi: ['Toàn cảnh', 'Góc nhìn toàn bộ làng Tết Đinh Mùi 2027.'],
-          en: ['Overview', 'Full view of the 2027 Tet village.'],
-          'zh-CN': ['全景', '2027 丁未新春村庄全景。']
+          vi: ['Toàn cảnh', 'Quê nhà và phố thị hiện đại Đinh Mùi 2027.'],
+          en: ['Overview', 'Countryside village and 2027 modern skyline.'],
+          'zh-CN': ['全景', '2027 丁未新春乡村与现代都会全景。']
         },
         {
           cam: { th: -0.52, phi: 1.08, fitW: 8.6, fitH: 7.4, minD: 22.5, maxD: 50, tx: HOUSE_X - 1.2, ty: 3.0, tz: HOUSE_Z + 3.2 },
@@ -4935,6 +5648,22 @@
           vi: ['Tượng Dê 2027', 'Linh vật năm Đinh Mùi bên cột cờ.'],
           en: ['2027 Goat', 'Year of the Goat statue beside the flagpole.'],
           'zh-CN': ['2027 金羊', '国旗旁的丁未年羊雕像。']
+        },
+        {
+          cam: { th: 0.36, phi: 1.05, fitW: 26.0, fitH: 26.0, minD: 48, maxD: 120, tx: CITY_X + 6.0, ty: 20.0, tz: CITY_Z - 4.0 },
+          icon: '🏙️',
+          act: { vi: 'Tỏa đèn LED', en: 'LED Pulse', 'zh-CN': '灯光秀' },
+          vi: ['Phố thị & Tháp LED', 'Landmark Spire, sân bay trực thăng và màn LED 2027.'],
+          en: ['City Skyline', 'LED skyscrapers, helipad tower, and 2027 billboard.'],
+          'zh-CN': ['现代都会', 'LED 摩天楼、停机坪塔与 2027 巨幕。']
+        },
+        {
+          cam: { th: 0.16, phi: 1.04, fitW: 19.0, fitH: 10.5, minD: 30, maxD: 76, tx: 86.0, ty: 5.5, tz: -10.5 },
+          icon: '🚄',
+          act: { vi: 'Tăng tốc tàu', en: 'Boost Metro', 'zh-CN': '地铁加速' },
+          vi: ['Tàu điện & Robot', 'Cầu dây văng Ba Son, Metro, xe điện và robot chào xuân.'],
+          en: ['Metro & Robots', 'Cable-stayed bridge, bullet train, EVs, and Tet robots.'],
+          'zh-CN': ['地铁与机器人', '斜拉桥、高架地铁、电车与迎春机器人。']
         }
       ];
 
@@ -5023,7 +5752,7 @@
         const labelFor = () => (currentLang === 'en' ? 'Scenes' : (currentLang === 'zh-CN' ? '景点' : 'Góc cảnh'));
 
         function refreshLang() {
-          btn.innerHTML = `<span>📖</span><span class="lbl">${labelFor()} · ${activeIdx + 1}/8</span>`;
+          btn.innerHTML = `<span>📖</span><span class="lbl">${labelFor()} · ${activeIdx + 1}/${STORY_CHAPTERS.length}</span>`;
           STORY_CHAPTERS.forEach((ch, idx) => {
             const pair = ch[currentLang] || ch.vi;
             buttons[idx].innerHTML = `<span>${ch.icon}</span><span>${idx + 1}. ${pair[0]}</span>`;
@@ -5085,6 +5814,23 @@
             zoneD.zodiacBoost = 1.2;
             if (isDarkMode) spawnFireworkBurst(GOAT_X, 42, GOAT_Z - 6, [0xffd76a, 0xff3b6b, 0xfff5d6], 70, 'superHanabi');
             else triggerCelebrationBurst();
+          } else if (idx === 8) {
+            modernState.ledPulse = 1.5;
+            if (isDarkMode) {
+              spawnFireworkBurst(CITY_X + 7, 68, CITY_Z - 12, [0x38bdf8, 0xffd166, 0xff5ea3], 72, 'superHanabi', 0.96);
+              spawnFireworkBurst(CITY_X + 20, 56, CITY_Z - 4, [0x3ef095, 0xffd24c, 0xffffff], 58, 'ring', 0.88);
+            } else {
+              ring.position.set(CITY_X + 2.0, 0.35, CITY_Z + 1.0); fxAge = 0;
+            }
+          } else if (idx === 9) {
+            modernState.metroBoost = 1.5;
+            modernState.ledPulse = 0.8;
+            sparks.material.color.setHex(0x67e8f9);
+            for (let i = 0; i < 180; i += 3) {
+              sparkPos[i] = 89.5; sparkPos[i + 1] = 8.4; sparkPos[i + 2] = -7.2;
+              sparkVel[i] = randRange(-6, 6); sparkVel[i + 1] = randRange(2, 7); sparkVel[i + 2] = randRange(-6, 6);
+            }
+            ring.position.set(86.0, 1.0, -10.5); fxAge = 0; sparks.visible = true;
           }
         }
 
@@ -5162,6 +5908,7 @@
       buildSouthBanyanWellAndGate();
       buildEastBridgeOrchardsAndLagoon();
       buildZodiacGoatAndFlock();
+      buildModernMetropolis2027();
       buildCountrysideWildlifeAndWalkers();
       buildStoryTourUI();
 
@@ -5379,6 +6126,8 @@
             wk.armL.rotation.x = -sw * 0.52; wk.armR.rotation.x = sw * 0.52;
           }
         }
+
+        updateModernCity(time, dt);
       }
 
       // =========================================================================
@@ -5436,15 +6185,15 @@
         if (renderer.shadowMap.enabled && allAsmSettled) renderer.shadowMap.needsUpdate = true;
       }
 
-      const targetCenter = new THREE.Vector3(0, 14.8, 2.0);
+      const targetCenter = new THREE.Vector3(WORLD_CX, 16.5, WORLD_CZ);
       function getOptimalCamRadius() {
         const w = Math.max(1, container.clientWidth), h = Math.max(1, container.clientHeight);
         const aspect = w / h;
         const tanV = Math.tan((FOV_DEG * 0.5) * (Math.PI / 180));
         const tanH = tanV * aspect;
-        const halfHeight = aspect < 0.85 ? 54.0 : 51.0;
-        const halfWidth = aspect < 0.85 ? 75.0 : 76.0;
-        return clamp(Math.max(halfHeight / tanV, halfWidth / tanH), 42, 620);
+        const halfHeight = aspect < 0.85 ? 62.0 : 58.0;
+        const halfWidth = aspect < 0.85 ? 114.0 : 118.0;
+        return clamp(Math.max(halfHeight / tanV, halfWidth / tanH), 42, 900);
       }
       let camTheta = 0.24, camPhi = 1.12, targetPhi = 1.12;
       let baseFitRadius = getOptimalCamRadius();
@@ -5471,7 +6220,7 @@
           if (storyCam.active) storyCam.eRad = chDist;
           else if (!isDragging) camRadius = chDist;
         } else {
-          targetRadius = clamp(baseFitRadius * zr, 18, 620);
+          targetRadius = clamp(baseFitRadius * zr, 18, 900);
           if (!isDragging && !cinematicActive && !storyCam.active) camRadius = targetRadius;
         }
         syncPyroScale();
@@ -5483,10 +6232,10 @@
       function triggerCelebrationBurst() {
         if (isDarkMode) {
           if (megaChainTimer <= 0 && !openingShow.active && !tributeShow.active) {
-            launchHeroMegaChain(randRange(-12, 12), randRange(44, 50), -14, null, false);
+            launchHeroMegaChain(18, 50, -32, null, false);
           } else {
             const st = ['superHanabi', 'kamuro', 'shiniri', 'senrin', 'colorShift'][Math.floor(rand() * 5)];
-            spawnFireworkBurst(randRange(-30, 30), randRange(36, 48), randRange(-14, 10), FINALE_PALETTES[Math.floor(rand() * FINALE_PALETTES.length)], 68, st, 0.92);
+            spawnFireworkBurst(randRange(-30, 54), randRange(36, 48), randRange(-14, 10), FINALE_PALETTES[Math.floor(rand() * FINALE_PALETTES.length)], 68, st, 0.92);
             triggerFlash(0.18, 130);
           }
         } else {
@@ -5517,7 +6266,7 @@
           const pts = Array.from(activePointers.values());
           const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
           if (lastPinchDist > 0) {
-            targetRadius = clamp(targetRadius - (d - lastPinchDist) * 0.34, 18, 620);
+            targetRadius = clamp(targetRadius - (d - lastPinchDist) * 0.34, 18, 900);
             if (storyCam.holdChapter && targetRadius > baseFitRadius * 0.78) { storyCam.holdChapter = false; storyCam.userOrbitedChapter = false; }
           }
           lastPinchDist = d; return;
@@ -5882,7 +6631,7 @@
       daySkyGroup.traverse(noFog); nightSkyGroup.traverse(noFog);
       scene.updateMatrixWorld();
       const farPos = new THREE.Vector3();
-      scene.traverse((o) => { if (o.getWorldPosition(farPos).length() > 58) noFog(o); });
+      scene.traverse((o) => { if (o.getWorldPosition(farPos).length() > 190) noFog(o); });
 
       const mist = Array.from({ length: 14 }, (_, i) => {
         const sp = makeTrackedGlowSprite(0xe8f4ff, 18, 0.14);
@@ -5896,7 +6645,7 @@
         const wind = 0.6 + 0.4 * Math.sin(time * 0.7) * Math.sin(time * 0.23);
         neuGroup.rotation.z = -wind * 0.018 * (1 + (zoneD.breezeBoost || 0) * 1.45);
         scene.fog.color.setHex(isDarkMode ? 0x101531 : 0xcfe0ee);
-        scene.fog.density = camera.aspect < 0.85 ? 0.00055 : 0.0012;
+        scene.fog.density = camera.aspect < 0.85 ? 0.00032 : 0.00052;
 
         const mHex = isDarkMode ? 0x263959 : 0xeaf6ff;
         for (let i = 0; i < waterfallMistMats.length; i++) waterfallMistMats[i].color.setHex(mHex);
@@ -6509,9 +7258,9 @@
         return { x, y: y + 2.4, z, flash, smoke, age: 9 };
       });
 
-      const centerHeroMortar = { x: 0, y: 2.0, z: -28, flash: makeGlowSprite(0xffd97d, 5.8, 1.0), smoke: makeGlowSprite(0x9aa0aa, 4.2, 0.42), age: 9 };
-      centerHeroMortar.flash.position.set(0, 2.4, -28);
-      centerHeroMortar.smoke.position.set(0, 2.4, -28);
+      const centerHeroMortar = { x: 18, y: 2.0, z: -32, flash: makeGlowSprite(0xffd97d, 5.8, 1.0), smoke: makeGlowSprite(0x9aa0aa, 4.2, 0.42), age: 9 };
+      centerHeroMortar.flash.position.set(18, 2.4, -32);
+      centerHeroMortar.smoke.position.set(18, 2.4, -32);
       centerHeroMortar.flash.visible = centerHeroMortar.smoke.visible = false;
       scene.add(centerHeroMortar.flash, centerHeroMortar.smoke);
 
@@ -6524,8 +7273,8 @@
       function launch(x, y, z, done, dur = 1.05, isHero = false, sfxScale = 1.0) {
         const r = rockets[rocketCur++ % rockets.length];
         const m = isHero ? centerHeroMortar : mortars[mortarCur++ % mortars.length];
-        const tx = isHero ? 0 : x;
-        const tz = isHero ? -28 : z;
+        const tx = isHero ? 18 : x;
+        const tz = isHero ? -32 : z;
         r.s.scale.setScalar(isHero ? 6.2 : 2.1);
         r.s.material.color.setHex(isHero ? 0xfff8dc : 0xffe099);
         Object.assign(r, { m, x: tx, y, z: tz, t: 0, dur, pauseLeft: isHero ? 0.28 : 0, isHero, done });
@@ -6647,10 +7396,10 @@
           [0x2ee6ff, 0xff85c0, 0xfff5d6],
           [0x3ef095, 0xffd76a, 0xffffff]
         ];
-        // ACT 1: DEAD-STRAIGHT VERTICAL ROCKET (0, 2, -28) -> (0, 50, -28) with 0.28s silent apex pause!
-        launch(0, 50, -28, () => {
-          // COLOSSAL TITAN SHELL #1 (~104-112u diam = ~80-85% of the entire island!)
-          emitSuperHanabiCore(0, 50, -28, [0xffd873, 0xfff2c2, 0xff70a6], [0xff4f9a, 0x5ce8ff, 0xb388ff, 0x4effa8, 0xffe066, 0xff6b6b, 0xff94c2], 1.0, true);
+        // ACT 1: DEAD-STRAIGHT VERTICAL ROCKET (18, 2, -32) -> (18, 50, -32) with 0.28s silent apex pause!
+        launch(18, 50, -32, () => {
+          // COLOSSAL TITAN SHELL #1 (~104-112u diam spanning between Countryside & Saigon Skyline!)
+          emitSuperHanabiCore(18, 50, -32, [0xffd873, 0xfff2c2, 0xff70a6], [0xff4f9a, 0x5ce8ff, 0xb388ff, 0x4effa8, 0xffe066, 0xff6b6b, 0xff94c2], 1.0, true);
 
           // ACT 2: Overlapping rose-gold & champagne wing domes + Double Saturn Rings!
           const sideCols = withCuteShapes
@@ -6719,8 +7468,8 @@
           chainEvents.push({
             at: chainTime + 8.35,
             fn: () => {
-              launch(0, 52, -28, () => {
-                emitSuperHanabiCore(0, 52, -28, [0xfff0b3, 0xffaa2b, 0xff3b6b], [0xffd873, 0xff4f9a, 0x5ce8ff, 0x4effa8, 0xb388ff, 0xffffff, 0xff85c0], 1.06, true);
+              launch(18, 52, -32, () => {
+                emitSuperHanabiCore(18, 52, -32, [0xfff0b3, 0xffaa2b, 0xff3b6b], [0xffd873, 0xff4f9a, 0x5ce8ff, 0x4effa8, 0xb388ff, 0xffffff, 0xff85c0], 1.06, true);
                 chainEvents.push({
                   at: chainTime + 0.55,
                   fn: () => {
@@ -7408,7 +8157,7 @@
         dismissHint(); cinematicActive = false; tributeShow.camOwning = false;
         storyCam.active = false;
         if (storyCam.holdChapter) storyCam.userOrbitedChapter = true;
-        targetRadius = clamp(targetRadius + e.deltaY * 0.09, 18, 620);
+        targetRadius = clamp(targetRadius + e.deltaY * 0.09, 18, 900);
         if (storyCam.holdChapter && targetRadius > baseFitRadius * 0.78) { storyCam.holdChapter = false; storyCam.userOrbitedChapter = false; }
       }, { passive: true });
 
@@ -7431,6 +8180,8 @@
         shadowsFrozen = false;
         bloomUni.value = 0;
         if (renderer.shadowMap.enabled) { renderer.shadowMap.autoUpdate = false; }
+        if (modernState.dynamicGrp) modernState.dynamicGrp.visible = false;
+        modernState.metroBoost = 0; modernState.ledPulse = 0;
         flagMesh.visible = false; flagMesh.scale.set(0.02, 1, 1); flagMesh.position.y = 14.0;
         if (heroBoatObj.sigWrap) heroBoatObj.sigWrap.visible = false;
         storyCam.active = false; storyCam.holdChapter = false; storyCam.userOrbitedChapter = false; storyCam.holdT = 0;
@@ -7466,9 +8217,9 @@
       function playIntroAndBuild() {
         resetSceneForBuild();
         cinematicActive = true;
-        targetCenter.set(0, 14.8, 2.0);
+        targetCenter.set(WORLD_CX, 16.5, WORLD_CZ);
         camTheta = -0.52; camPhi = 1.20; targetPhi = 1.20;
-        camRadius = clamp(baseFitRadius * 0.56, 42, 620);
+        camRadius = clamp(baseFitRadius * 0.56, 42, 900);
         targetRadius = camRadius;
         hintDismissed = false;
         uiPatch({ showBrand: false, showCountdown: false, showHint: false, introState: 'reset' });
@@ -7524,32 +8275,32 @@
         vnFlagUniforms.uTime.value = time + Math.sin(time * 0.7) * 0.45;
         bloomUni.value = buildTime;
 
-        // SILKY C2 SMOOTHERSTEP CAMERA CURVES (tight cinematic framing + zero-jitter Story Tour sway!)
+        // SILKY C2 SMOOTHERSTEP CAMERA CURVES (twin-world framing + zero-jitter Story Tour sway!)
         if (tributeShow.camOwning && tributeShow.active) {
           const gp = clamp(tributeShow.t / 3.8, 0, 1);
           const eg = smootherstep(gp);
-          camRadius = lerp(tributeShow.startRadius, clamp(baseFitRadius * 1.02, 42, 620), eg);
+          camRadius = lerp(tributeShow.startRadius, clamp(baseFitRadius * 1.02, 42, 900), eg);
           targetRadius = camRadius;
           camPhi = lerp(tributeShow.startPhi, 1.12, eg);
           targetPhi = camPhi;
           camTheta = lerp(tributeShow.startTheta, tributeShow.endTheta, eg);
-          targetCenter.y = lerp(tributeShow.startTargetY, 15.8, eg);
-          targetCenter.x = lerp(targetCenter.x, 0, Math.min(1, smoothDt * 2.4));
-          targetCenter.z = lerp(targetCenter.z, 2.0, Math.min(1, smoothDt * 2.4));
+          targetCenter.y = lerp(tributeShow.startTargetY, 17.5, eg);
+          targetCenter.x = lerp(targetCenter.x, WORLD_CX, Math.min(1, smoothDt * 2.4));
+          targetCenter.z = lerp(targetCenter.z, WORLD_CZ, Math.min(1, smoothDt * 2.4));
           if (gp >= 1) tributeShow.camOwning = false;
         } else if (cinematicActive && isBuilding) {
           const p = clamp(buildTime / BUILD_DONE_AT, 0, 1), e = smootherstep(p);
           camTheta = lerp(-0.52, 0.24, e);
           camPhi = lerp(1.20, 1.12, e); targetPhi = camPhi;
-          camRadius = clamp(baseFitRadius * lerp(0.56, 1.0, e), 42, 620); targetRadius = camRadius;
-          targetCenter.set(0, lerp(9.5, 14.8, e), 2.0);
+          camRadius = clamp(baseFitRadius * lerp(0.56, 1.0, e), 42, 900); targetRadius = camRadius;
+          targetCenter.set(lerp(8.0, WORLD_CX, e), lerp(10.5, 16.5, e), lerp(1.0, WORLD_CZ, e));
           if (p >= 1) cinematicActive = false;
         } else if (storyCam.active) {
           storyCam.t += smoothDt;
           const sp = clamp(storyCam.t / storyCam.dur, 0, 1), se = smootherstep(sp);
           camTheta = lerp(storyCam.sTheta, storyCam.eTheta, se);
           camPhi = lerp(storyCam.sPhi, storyCam.ePhi, se); targetPhi = camPhi;
-          camRadius = clamp(lerp(storyCam.sRad, storyCam.eRad, se), 18, 620); targetRadius = camRadius;
+          camRadius = clamp(lerp(storyCam.sRad, storyCam.eRad, se), 18, 900); targetRadius = camRadius;
           targetCenter.set(
             lerp(storyCam.sTx, storyCam.eTx, se),
             lerp(storyCam.sTy, storyCam.eTy, se),
@@ -7572,10 +8323,10 @@
             camPhi += (targetPhi - camPhi) * Math.min(1, smoothDt * 6.2);
             camRadius += (targetRadius - camRadius) * Math.min(1, smoothDt * 5.4);
             if (!tributeShow.active && !storyCam.holdChapter) {
-              const restTy = titanLiftTimer > 0 ? 23.5 : 14.8;
-              targetCenter.x += (0 - targetCenter.x) * Math.min(1, smoothDt * 1.5);
+              const restTy = titanLiftTimer > 0 ? 25.5 : 16.5;
+              targetCenter.x += (WORLD_CX - targetCenter.x) * Math.min(1, smoothDt * 1.5);
               targetCenter.y += (restTy - targetCenter.y) * Math.min(1, smoothDt * 1.35);
-              targetCenter.z += (2.0 - targetCenter.z) * Math.min(1, smoothDt * 1.5);
+              targetCenter.z += (WORLD_CZ - targetCenter.z) * Math.min(1, smoothDt * 1.5);
             }
           }
         } else {
@@ -7930,7 +8681,7 @@
 
         for (let i = 0; i < miniIslands.length; i++) {
           const mi = miniIslands[i]; mi.ang += mi.spd * dt;
-          mi.group.position.set(Math.cos(mi.ang) * mi.r, mi.y + Math.sin(time * 1.2 + i) * 1.2, Math.sin(mi.ang) * mi.r);
+          mi.group.position.set(WORLD_CX + Math.cos(mi.ang) * mi.r, mi.y + Math.sin(time * 1.2 + i) * 1.2, WORLD_CZ + Math.sin(mi.ang) * mi.r);
           mi.group.rotation.y += 0.1 * dt;
         }
 
@@ -8046,7 +8797,7 @@
               const sl = skyLanterns[Math.floor(rand() * SKY_LANTERN_COUNT)];
               sl.x = randRange(-26, 26); sl.z = randRange(-22, 18); sl.y = randRange(5, 11); sl.boost = 1.6;
             }
-            launchHeroMegaChain(randRange(-12, 12), randRange(44, 50), -14, null, false);
+            launchHeroMegaChain(18, 50, -32, null, false);
           } else {
             triggerCelebrationBurst();
             trackTimeout(triggerCelebrationBurst, 260);
