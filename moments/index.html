@@ -786,14 +786,18 @@
         font-size: 9.8px;
         max-width: 100px;
         overflow: hidden;
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        transform: translateZ(0);
       }
       .brand-pill .sep, #brandHolidayLabel { display: none; }
       .corner-controls {
         top: max(10px, env(safe-area-inset-top));
         right: max(10px, env(safe-area-inset-right));
         gap: 3px;
+        transform: translateZ(0);
       }
-      .icon-btn { width: 31px; height: 31px; flex-shrink: 0; }
+      .icon-btn { width: 31px; height: 31px; flex-shrink: 0; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
       .icon-btn svg { width: 13.5px; height: 13.5px; }
       .switcher-popover { width: min(232px, calc(100vw - 20px)); padding: 8px; }
       .festive-dock {
@@ -801,14 +805,17 @@
         bottom: max(28px, calc(env(safe-area-inset-bottom, 0px) + 18px));
         max-width: calc(100vw - 168px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
         align-items: flex-end;
+        transform: translateZ(0);
       }
-      .countdown-chip { font-size: 10px; padding: 5px 10px; max-width: 100%; white-space: normal; text-align: right; line-height: 1.3; }
+      .countdown-chip { font-size: 10px; padding: 5px 10px; max-width: 100%; white-space: normal; text-align: right; line-height: 1.3; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
       .hint-pill {
         font-size: 9.5px;
         line-height: 1.32;
         white-space: normal;
         text-align: right;
         max-width: 100%;
+        backdrop-filter: blur(9px);
+        -webkit-backdrop-filter: blur(9px);
       }
     }
 
