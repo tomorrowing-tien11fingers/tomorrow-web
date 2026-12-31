@@ -2293,10 +2293,42 @@
            3. STUDIO WEB AUDIO ENGINE
            ============================================================================ */
         const SoundEngine = (() => {
-            let ctx = null, noiseBuffer = null, zenNodes = null;
+            let ctx = null, masterBus = null, noiseBuffer = null, zenNodes = null;
+            let shellMuted = false, shellVol = 0.75;
+            function applyShellGain() {
+                if (masterBus && ctx) {
+                    masterBus.gain.setTargetAtTime(shellMuted ? 0 : shellVol, ctx.currentTime, 0.12);
+                }
+            }
+            function syncBridge() {
+                if (window.tomorrowShell && window.tomorrowShell.audio) {
+                    shellMuted = window.tomorrowShell.audio.isMuted();
+                    shellVol = window.tomorrowShell.audio.getVolume();
+                    window.tomorrowShell.audio.register({
+                        setMuted: (m) => { shellMuted = !!m; applyShellGain(); if (m) stopAmbientPad(); },
+                        setVolume: (v) => { shellVol = Math.max(0, Math.min(1, Number(v) || 0)); applyShellGain(); }
+                    });
+                }
+            }
+            window.addEventListener('tomorrow:audio-change', (e) => {
+                if (!e || !e.detail) return;
+                shellMuted = !!e.detail.muted;
+                shellVol = Math.max(0, Math.min(1, Number(e.detail.volume) || 0));
+                applyShellGain();
+                if (shellMuted) stopAmbientPad();
+            });
+            window.addEventListener('load', syncBridge);
             function ensureCtx(force = false) {
+                if (shellMuted || shellVol <= 0.005) return null;
                 if (soundMode === 0 && !force) return null;
-                if (!ctx) { const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return null; ctx = new Ctx(); }
+                if (!ctx) {
+                    const Ctx = window.AudioContext || window.webkitAudioContext;
+                    if (!Ctx) return null;
+                    ctx = new Ctx();
+                    masterBus = ctx.createGain();
+                    masterBus.gain.value = shellMuted ? 0 : shellVol;
+                    masterBus.connect(ctx.destination);
+                }
                 if (ctx.state === 'suspended') ctx.resume();
                 if (!noiseBuffer) {
                     const len = ctx.sampleRate * 0.4;
@@ -2306,13 +2338,14 @@
                 }
                 return ctx;
             }
+            function outNode(c) { return masterBus || c.destination; }
             function playChronometerTick(isMinuteChime = false, customFreq = null, force = false) {
                 const c = ensureCtx(force); if (!c) return;
                 const now = c.currentTime;
                 const src = c.createBufferSource(); src.buffer = noiseBuffer;
                 const filter = c.createBiquadFilter(); filter.type = 'bandpass'; filter.frequency.setValueAtTime(isMinuteChime ? 3600 : 2800, now); filter.Q.setValueAtTime(3.2, now);
                 const nGain = c.createGain(); nGain.gain.setValueAtTime(force ? 0.045 : 0.03, now); nGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.014);
-                src.connect(filter).connect(nGain).connect(c.destination); src.start(now); src.stop(now + 0.016);
+                src.connect(filter).connect(nGain).connect(outNode(c)); src.start(now); src.stop(now + 0.016);
 
                 const osc = c.createOscillator(), oGain = c.createGain();
                 osc.type = 'sine';
@@ -2320,7 +2353,7 @@
                 osc.frequency.setValueAtTime(f, now); osc.frequency.exponentialRampToValueAtTime(f * 0.56, now + (isMinuteChime ? 0.16 : 0.05));
                 oGain.gain.setValueAtTime(0.0001, now); oGain.gain.linearRampToValueAtTime(force ? 0.05 : (isMinuteChime ? 0.036 : 0.014), now + 0.003);
                 oGain.gain.exponentialRampToValueAtTime(0.0001, now + (isMinuteChime ? 0.18 : 0.06));
-                osc.connect(oGain).connect(c.destination); osc.start(now); osc.stop(now + 0.2);
+                osc.connect(oGain).connect(outNode(c)); osc.start(now); osc.stop(now + 0.2);
             }
             function playGlassTap(pitch = 660, force = false) {
                 const c = ensureCtx(force); if (!c) return;
@@ -2329,7 +2362,7 @@
                     const osc = c.createOscillator(), g = c.createGain();
                     osc.type = 'sine'; osc.frequency.setValueAtTime(pitch * m, now);
                     g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(i === 0 ? 0.036 : 0.014, now + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
-                    osc.connect(g).connect(c.destination); osc.start(now); osc.stop(now + 0.1);
+                    osc.connect(g).connect(outNode(c)); osc.start(now); osc.stop(now + 0.1);
                 });
             }
             function playChimeChord(force = false) {
@@ -2339,7 +2372,7 @@
                     const osc = c.createOscillator(), g = c.createGain();
                     osc.type = 'sine'; osc.frequency.setValueAtTime(freq, now);
                     g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(0.048, now + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, now + 0.8);
-                    osc.connect(g).connect(c.destination); osc.start(now); osc.stop(now + 0.82);
+                    osc.connect(g).connect(outNode(c)); osc.start(now); osc.stop(now + 0.82);
                 });
             }
             function playFireworkPhysics(force = false) {
@@ -2348,18 +2381,18 @@
                 const thump = c.createOscillator(), tGain = c.createGain();
                 thump.type = 'sine'; thump.frequency.setValueAtTime(140 + Math.random() * 45, now); thump.frequency.exponentialRampToValueAtTime(34, now + 0.28);
                 tGain.gain.setValueAtTime(0.11, now); tGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.3);
-                thump.connect(tGain).connect(c.destination); thump.start(now); thump.stop(now + 0.32);
+                thump.connect(tGain).connect(outNode(c)); thump.start(now); thump.stop(now + 0.32);
 
                 const burst = c.createBufferSource(); burst.buffer = noiseBuffer;
                 const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.setValueAtTime(1400, now);
                 const bGain = c.createGain(); bGain.gain.setValueAtTime(0.045, now); bGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
-                burst.connect(hp).connect(bGain).connect(c.destination); burst.start(now); burst.stop(now + 0.26);
+                burst.connect(hp).connect(bGain).connect(outNode(c)); burst.start(now); burst.stop(now + 0.26);
             }
             function startAmbientPad() {
                 const c = ensureCtx(); if (!c || zenNodes) return;
                 const master = c.createGain(); master.gain.setValueAtTime(0.0001, c.currentTime); master.gain.linearRampToValueAtTime(0.022, c.currentTime + 1.4);
                 const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(520, c.currentTime);
-                master.connect(lp).connect(c.destination);
+                master.connect(lp).connect(outNode(c));
                 const oscs = [130.81, 196.0, 293.66].map((f, i) => {
                     const osc = c.createOscillator(); osc.type = i === 0 ? 'sine' : 'triangle'; osc.frequency.setValueAtTime(f, c.currentTime);
                     osc.start(); osc.connect(master); return osc;
@@ -2426,18 +2459,20 @@
             if (isNightHour !== isDarkMode) applyThemeUI(isNightHour);
         }
         let lastThemeTap = 0;
-        themeToggleBtn.addEventListener('click', () => {
+        themeToggleBtn.addEventListener('click', (e) => {
             const now = Date.now();
+            const isUserClick = !!(e && e.isTrusted);
             if (!document.documentElement.classList.contains('tomorrow-shell-mounted') && now - lastThemeTap < 350) {
                 manualThemeOverride = false; themeToggleBtn.classList.add('auto-mode');
                 applyThemeUI(getCurrentDateParts().hour >= 18 || getCurrentDateParts().hour < 6);
-                showToast(tr().toasts.themeAuto);
+                if (isUserClick) showToast(tr().toasts.themeAuto);
             } else {
                 manualThemeOverride = true; themeToggleBtn.classList.remove('auto-mode');
                 applyThemeUI(!isDarkMode);
-                showToast(isDarkMode ? tr().toasts.themeDark : tr().toasts.themeLight);
+                if (isUserClick) showToast(isDarkMode ? tr().toasts.themeDark : tr().toasts.themeLight);
             }
-            SoundEngine.playGlassTap(620); lastThemeTap = now;
+            if (isUserClick) SoundEngine.playGlassTap(620);
+            lastThemeTap = now;
         });
 
         window.addEventListener('tomorrow:theme-change', (e) => {
@@ -4871,7 +4906,7 @@
             if (currentEventType === index) return;
             const prevTab = currentEventType;
             currentEventType = index;
-            if (navigator.vibrate) navigator.vibrate(8);
+            if (navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) navigator.vibrate(8);
             const wrapperEl = document.querySelector('.wrapper');
             if (wrapperEl) wrapperEl.classList.toggle('studio-tab-active', index === 3);
             document.getElementById('tabs-bg-slider').style.transform = `translateX(${index * 100}%)`;

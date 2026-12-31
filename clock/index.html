@@ -1,1236 +1,1598 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Minimalist Liquid Glass World Clock - TOMORROW</title>
+    <title>TOMORROW - Đồng hồ</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
-    
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+SC:wght@400;500;700;800&family=Playfair+Display:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style id="tomorrow-vt-optin">@view-transition{navigation:auto;}</style>
     <style>
-        .time-box, .tz-trigger, .ctrl-btn, .graphic-container, .debug-option {
+        .nav-btn, .pill-chip, .tz-trigger, .action-btn, .icon-btn, .world-card, .stepper-btn {
             user-select: none;
             -webkit-tap-highlight-color: transparent;
             touch-action: manipulation;
         }
 
         :root {
-            --transition-fast: 0.2s cubic-bezier(0.25, 1, 0.5, 1);
-            --transition-normal: 0.4s cubic-bezier(0.25, 1, 0.5, 1);
-
-            /* DEFAULT AMBIENT RGB VARIABLES */
+            --ease: cubic-bezier(0.22, 1, 0.36, 1);
             --rgb-accent: rgb(0, 122, 255);
-            --rgb-accent-soft: rgba(0, 122, 255, 0.12);
-            --rgb-border: rgba(0, 122, 255, 0.28);
-            --rgb-ambient-1: rgba(0, 122, 255, 0.06);
-            --rgb-ambient-2: rgba(140, 80, 255, 0.04);
+            --rgb-accent-soft: rgba(0, 122, 255, 0.11);
+            --rgb-border: rgba(0, 122, 255, 0.25);
+            --rgb-ambient-1: rgba(0, 122, 255, 0.08);
+            --rgb-ambient-2: rgba(139, 92, 246, 0.06);
 
-            /* CLEAN MINIMAL LIGHT MODE */
             --card-surface: rgba(255, 255, 255, 0.82);
-            --nav-bg: rgba(255, 255, 255, 0.78);
+            --sub-surface: rgba(255, 255, 255, 0.66);
             --menu-bg: rgba(255, 255, 255, 0.96);
-            --card-inner-shine: inset 0 1px 1px rgba(255, 255, 255, 0.95);
-            --badge-bg: rgba(255, 255, 255, 0.92);
-            
-            --timebox-bg: rgba(255, 255, 255, 0.88);
-            --timebox-border: rgba(0, 0, 0, 0.05);
-            --timebox-shadow: 0 6px 20px rgba(0, 0, 0, 0.025), inset 0 1px 1px rgba(255, 255, 255, 1);
-            --timebox-hover-bg: #ffffff;
-            
-            --title-color: #1d1d1f;
-            --subtitle-color: #6e6e73;
-            --label-color: #86868b;
-            --digit-color: #1d1d1f;
-            --reflection-color: rgba(255, 255, 255, 0.6);
-            --progress-track: rgba(0, 0, 0, 0.05);
+            --inner-shine: inset 0 1px 1px rgba(255, 255, 255, 0.96);
+            --title-color: #161820;
+            --desc-color: #4f5464;
+            --muted-color: #747a8c;
+            --divider-color: rgba(15, 23, 42, 0.09);
+            --track-bg: rgba(15, 23, 42, 0.07);
+            --btn-primary-bg: #161820;
+            --btn-primary-ink: #ffffff;
+            --dial-face: radial-gradient(circle at 35% 28%, #ffffff 0%, #eef2f9 100%);
+            --good-ink: #0f766e;
+            --good-bg: rgba(20, 184, 166, 0.14);
+            --warn-ink: #be123c;
+            --warn-bg: rgba(244, 63, 94, 0.12);
         }
 
-        /* CLEAN MINIMAL DARK MODE (MATTE OBSIDIAN) */
         [data-theme="dark"] {
-            --card-surface: rgba(20, 20, 24, 0.84);
-            --nav-bg: rgba(24, 24, 28, 0.82);
-            --menu-bg: rgba(26, 26, 32, 0.96);
-            --card-inner-shine: inset 0 1px 1px rgba(255, 255, 255, 0.08);
-            --badge-bg: rgba(32, 32, 38, 0.9);
-            
-            --timebox-bg: rgba(28, 28, 34, 0.78);
-            --timebox-border: rgba(255, 255, 255, 0.06);
-            --timebox-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.05);
-            --timebox-hover-bg: rgba(38, 38, 46, 0.92);
-            
-            --title-color: #f5f5f7;
-            --subtitle-color: #98989d;
-            --label-color: #6e6e73;
-            --digit-color: #f5f5f7;
-            --reflection-color: rgba(255, 255, 255, 0.04);
-            --progress-track: rgba(255, 255, 255, 0.08);
+            --card-surface: rgba(16, 18, 26, 0.84);
+            --sub-surface: rgba(26, 30, 42, 0.72);
+            --menu-bg: rgba(22, 25, 35, 0.97);
+            --inner-shine: inset 0 1px 1px rgba(255, 255, 255, 0.08);
+            --title-color: #f5f6fa;
+            --desc-color: #b4b9c8;
+            --muted-color: #848b9e;
+            --divider-color: rgba(255, 255, 255, 0.1);
+            --track-bg: rgba(255, 255, 255, 0.09);
+            --btn-primary-bg: #f5f6fa;
+            --btn-primary-ink: #12151f;
+            --dial-face: radial-gradient(circle at 35% 28%, #1e2436 0%, #11141f 100%);
+            --good-ink: #5eead4;
+            --good-bg: rgba(45, 212, 191, 0.14);
+            --warn-ink: #fda4af;
+            --warn-bg: rgba(251, 113, 133, 0.14);
         }
 
-        * {
+        *, *::before, *::after {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-family: 'Plus Jakarta Sans', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
             -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
         }
 
         html {
             min-height: 100%;
             background:
-                radial-gradient(ellipse 80% 55% at 18% 0%, rgba(0, 122, 255, 0.08), transparent 60%),
-                radial-gradient(ellipse 70% 55% at 88% 95%, rgba(140, 80, 255, 0.06), transparent 60%),
+                radial-gradient(ellipse 80% 52% at 16% 0%, rgba(0, 122, 255, 0.08), transparent 60%),
+                radial-gradient(ellipse 72% 52% at 88% 96%, rgba(140, 80, 255, 0.07), transparent 60%),
                 #f4f6fb;
-            transition: background 0.4s ease;
+            transition: background 0.45s ease;
         }
-
         html[data-theme="dark"] {
             background:
-                radial-gradient(ellipse 80% 55% at 18% 0%, rgba(56, 189, 248, 0.11), transparent 60%),
-                radial-gradient(ellipse 70% 55% at 88% 95%, rgba(139, 92, 246, 0.09), transparent 60%),
-                #080a0f;
+                radial-gradient(ellipse 80% 52% at 16% 0%, rgba(56, 189, 248, 0.11), transparent 60%),
+                radial-gradient(ellipse 72% 52% at 88% 96%, rgba(139, 92, 246, 0.09), transparent 60%),
+                #07090f;
         }
-
-        html.is-embedded, html.is-embedded body {
-            background: transparent !important;
-        }
+        html.is-embedded, html.is-embedded body { background: transparent !important; }
 
         body {
-            background-color: transparent;
+            background: transparent;
             width: 100%;
             min-height: 100vh;
             min-height: 100dvh;
             display: flex;
             flex-direction: column;
-            justify-content: flex-start;
             align-items: center;
             overflow-x: clip;
-            color: var(--digit-color);
-            padding: max(16px, env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-right, 0px)) max(44px, env(safe-area-inset-bottom, 0px)) max(24px, env(safe-area-inset-left, 0px));
-            position: relative;
-            text-rendering: optimizeLegibility;
+            color: var(--title-color);
+            padding: max(14px, env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) max(54px, env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px));
         }
 
         .wrapper {
-            position: relative;
-            z-index: 10;
             width: 100%;
-            max-width: 1100px;
+            max-width: 1020px;
             display: flex;
             flex-direction: column;
-            gap: 18px;
+            gap: 16px;
+            position: relative;
+            z-index: 10;
         }
 
-        /* TOP CONTROLS */
+        /* SUB-TAB BAR */
         .top-bar-container {
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 10px;
             width: 100%;
-            max-width: 680px;
+            max-width: 720px;
             margin: 0 auto;
             position: relative;
-            z-index: 100;
+            z-index: 40;
         }
 
-        .custom-tz-selector {
+        .nav-bar {
             position: relative;
             flex: 1;
+            min-width: 0;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            padding: 5px;
+            border-radius: 999px;
+            background: var(--card-surface);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid var(--rgb-border);
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05), var(--inner-shine);
+        }
+
+        .nav-indicator {
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            height: calc(100% - 10px);
+            width: calc((100% - 10px) / 3);
+            border-radius: 999px;
+            background: var(--rgb-accent-soft);
+            border: 1px solid var(--rgb-border);
+            transition: transform 0.34s var(--ease);
+            pointer-events: none;
+        }
+
+        .nav-btn {
+            position: relative;
+            z-index: 2;
+            height: 36px;
+            border: none;
+            background: transparent;
+            color: var(--desc-color);
+            font-size: 13px;
+            font-weight: 700;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: color 0.2s ease;
+            white-space: nowrap;
+            padding: 0 8px;
+        }
+        .nav-btn.active { color: var(--rgb-accent); }
+
+        .icon-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: var(--card-surface);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--rgb-border);
+            color: var(--title-color);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04), var(--inner-shine);
+            transition: transform 0.2s var(--ease), color 0.2s ease, background 0.2s ease;
+        }
+        .icon-btn:hover { transform: translateY(-1px); color: var(--rgb-accent); }
+        .icon-btn:active { transform: scale(0.94); }
+        .icon-btn svg { width: 17px; height: 17px; }
+
+        /* MAIN CARDS */
+        .glass-card {
+            display: none;
+            flex-direction: column;
+            gap: 22px;
+            padding: 28px 28px 26px;
+            border-radius: 30px;
+            background:
+                radial-gradient(ellipse 64% 48% at 10% 0%, var(--rgb-ambient-1), transparent 60%),
+                radial-gradient(ellipse 58% 48% at 96% 100%, var(--rgb-ambient-2), transparent 60%),
+                var(--card-surface);
+            backdrop-filter: blur(28px) saturate(145%);
+            -webkit-backdrop-filter: blur(28px) saturate(145%);
+            border: 1px solid var(--rgb-border);
+            box-shadow: 0 22px 54px rgba(15, 23, 42, 0.06), var(--inner-shine);
+            position: relative;
+            animation: panelIn 0.36s var(--ease);
+        }
+        .glass-card.active-card { display: flex; }
+
+        @keyframes panelIn {
+            from { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.99); }
+            to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+        }
+
+        /* CLOCK CONTROLS ROW */
+        .clock-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            position: relative;
+            z-index: 30;
+        }
+
+        .tz-selector {
+            position: relative;
+            flex: 1 1 250px;
             min-width: 0;
         }
 
         .tz-trigger {
             width: 100%;
-            background: var(--nav-bg);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
+            height: 42px;
+            padding: 0 15px;
+            border-radius: 999px;
+            background: var(--sub-surface);
+            border: 1px solid var(--divider-color);
+            color: var(--title-color);
+            font-size: 13px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            cursor: pointer;
+            transition: border-color 0.2s ease, background 0.2s ease;
+        }
+        .tz-trigger:hover, .tz-trigger.open { border-color: var(--rgb-accent); }
+        .tz-current {
+            flex: 1;
+            min-width: 0;
+            text-align: left;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .tz-arrow {
+            width: 14px;
+            height: 14px;
+            color: var(--rgb-accent);
+            flex-shrink: 0;
+            transition: transform 0.24s var(--ease);
+        }
+        .tz-trigger.open .tz-arrow { transform: rotate(180deg); }
+
+        .tz-menu {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            right: 0;
+            background: var(--menu-bg);
+            backdrop-filter: blur(26px);
+            -webkit-backdrop-filter: blur(26px);
             border: 1px solid var(--rgb-border);
-            padding: 11px 18px;
-            border-radius: 30px;
-            color: var(--digit-color);
+            border-radius: 20px;
+            box-shadow: 0 22px 50px rgba(15, 23, 42, 0.18);
+            overflow: hidden;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-6px) scale(0.98);
+            transform-origin: top center;
+            transition: opacity 0.2s ease, transform 0.24s var(--ease), visibility 0.2s ease;
+            z-index: 60;
+        }
+        .tz-menu.open { opacity: 1; visibility: visible; transform: translateY(0) scale(1); }
+
+        .tz-search-wrap {
+            padding: 10px 10px 8px;
+            border-bottom: 1px solid var(--divider-color);
+        }
+        .tz-search {
+            width: 100%;
+            height: 36px;
+            padding: 0 12px;
+            border-radius: 12px;
+            border: 1px solid var(--divider-color);
+            background: var(--sub-surface);
+            color: var(--title-color);
+            font-size: 13px;
+            outline: none;
+        }
+        .tz-search:focus { border-color: var(--rgb-accent); }
+
+        .tz-list {
+            max-height: 250px;
+            overflow-y: auto;
+            padding: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .tz-option {
+            width: 100%;
+            border: none;
+            background: transparent;
+            color: var(--title-color);
+            padding: 9px 12px;
+            border-radius: 12px;
             font-size: 13px;
             font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
             cursor: pointer;
-            outline: none;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03), var(--card-inner-shine);
-            transition: transform var(--transition-fast), background var(--transition-normal);
+            text-align: left;
+            transition: background 0.16s ease;
+        }
+        .tz-option:hover { background: var(--rgb-accent-soft); }
+        .tz-option.selected { background: var(--rgb-accent-soft); color: var(--rgb-accent); font-weight: 700; }
+        .tz-opt-meta { font-size: 11px; opacity: 0.7; font-family: 'JetBrains Mono', monospace; flex-shrink: 0; }
+
+        .ctrl-pills {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .pill-chip {
+            height: 38px;
+            padding: 0 13px;
+            border-radius: 999px;
+            border: 1px solid var(--divider-color);
+            background: var(--sub-surface);
+            color: var(--desc-color);
+            font-size: 12.2px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s var(--ease);
+        }
+        .pill-chip:hover { border-color: var(--rgb-border); color: var(--title-color); }
+        .pill-chip.active {
+            background: var(--rgb-accent-soft);
+            border-color: var(--rgb-accent);
+            color: var(--rgb-accent);
+        }
+
+        /* CLOCK STAGE */
+        .clock-stage {
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr);
+            align-items: center;
+            gap: 32px;
+            padding: 6px 4px;
+        }
+        .clock-stage.mode-digital {
+            grid-template-columns: 1fr;
+            justify-items: center;
+            text-align: center;
+        }
+        .clock-stage.mode-digital .analog-wrap { display: none; }
+        .clock-stage.mode-analog {
+            grid-template-columns: 1fr;
+            justify-items: center;
+            text-align: center;
+        }
+        .clock-stage.mode-analog .digital-cluster { align-items: center; }
+        .clock-stage.mode-analog .analog-wrap { width: min(300px, 76vw); height: min(300px, 76vw); }
+        .clock-stage.mode-analog .big-time { font-size: clamp(1.9rem, 4vw, 2.5rem); }
+
+        .analog-wrap {
+            width: 236px;
+            height: 236px;
+            border-radius: 50%;
+            background: var(--dial-face);
+            border: 1px solid var(--rgb-border);
+            box-shadow: 0 18px 42px rgba(15, 23, 42, 0.08), inset 0 2px 6px rgba(255, 255, 255, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            flex-shrink: 0;
+        }
+        [data-theme="dark"] .analog-wrap {
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.52), inset 0 1px 1px rgba(255, 255, 255, 0.08);
+        }
+        .analog-wrap svg { width: 92%; height: 92%; overflow: visible; }
+
+        .digital-cluster {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+            min-width: 0;
+        }
+        .clock-stage.mode-digital .digital-cluster { align-items: center; }
+
+        .meta-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            align-items: center;
+        }
+        .clock-stage.mode-digital .meta-badges,
+        .clock-stage.mode-analog .meta-badges { justify-content: center; }
+
+        .info-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 700;
+            background: var(--sub-surface);
+            border: 1px solid var(--divider-color);
+            color: var(--desc-color);
+        }
+        .info-badge.accent {
+            background: var(--rgb-accent-soft);
+            border-color: var(--rgb-border);
+            color: var(--rgb-accent);
+        }
+
+        .big-time {
+            display: flex;
+            align-items: baseline;
+            gap: 4px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: clamp(2.6rem, 7.2vw, 4.8rem);
+            font-weight: 700;
+            line-height: 1;
+            letter-spacing: -0.03em;
+            font-variant-numeric: tabular-nums;
+            color: var(--title-color);
+        }
+        .big-time-ms {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: clamp(1rem, 2.4vw, 1.4rem);
+            font-weight: 600;
+            color: var(--rgb-accent);
+            opacity: 0.9;
+            margin-left: 6px;
+            font-variant-numeric: tabular-nums;
+        }
+        .big-time-ampm {
+            font-size: 0.85rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            color: var(--muted-color);
+            margin-left: 8px;
+        }
+
+        .solar-date {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(1.22rem, 2.6vw, 1.65rem);
+            font-weight: 800;
+            color: var(--title-color);
+            line-height: 1.28;
+        }
+        .lunar-date {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--muted-color);
+            line-height: 1.45;
+        }
+
+        /* 4 TIME PROGRESS METERS */
+        .progress-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+        }
+        .prog-card {
+            padding: 13px 14px;
+            border-radius: 18px;
+            background: var(--sub-surface);
+            border: 1px solid var(--divider-color);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .prog-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--muted-color);
+        }
+        .prog-pct {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--rgb-accent);
+            font-variant-numeric: tabular-nums;
+        }
+        .prog-track {
+            width: 100%;
+            height: 6px;
+            border-radius: 999px;
+            background: var(--track-bg);
+            overflow: hidden;
+        }
+        .prog-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--rgb-accent), rgba(139, 92, 246, 0.9));
+            width: 0%;
+            transition: width 0.45s var(--ease);
+        }
+
+        /* WORLD CITIES STRIP */
+        .world-section {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding-top: 6px;
+            border-top: 1px dashed var(--divider-color);
+        }
+        .section-title-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 10px;
         }
-
-        .tz-trigger:hover, .tz-trigger.active {
-            transform: translateY(-1px);
+        .section-kicker {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--muted-color);
         }
-
-        .tz-current {
-            flex: 1;
-            min-width: 0;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-            display: block;
-            text-align: left;
-            line-height: 1.3;
+        .world-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
         }
-
-        .tz-arrow {
-            transition: transform 0.3s ease;
-            font-size: 9px;
-            color: var(--rgb-accent);
-            flex-shrink: 0;
-        }
-
-        .tz-trigger.active .tz-arrow {
-            transform: rotate(180deg);
-        }
-
-        /* TIMEZONE DROPDOWN WITH SEARCH */
-        .custom-tz-menu {
-            position: absolute;
-            top: calc(100% + 8px);
-            left: 0;
-            width: 100%;
-            background: var(--menu-bg);
-            backdrop-filter: blur(30px);
-            -webkit-backdrop-filter: blur(30px);
-            border: 1px solid var(--rgb-border);
-            border-radius: 20px;
-            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.14);
-            z-index: 200;
-            max-height: 280px;
+        .world-card {
+            padding: 13px 14px;
+            border-radius: 18px;
+            background: var(--sub-surface);
+            border: 1px solid var(--divider-color);
+            cursor: pointer;
             display: flex;
             flex-direction: column;
-            overflow: hidden;
-            visibility: hidden;
-            opacity: 0;
-            transform: translateY(-8px) scale(0.98);
-            transition: all 0.22s cubic-bezier(0.25, 1, 0.5, 1);
+            gap: 6px;
+            text-align: left;
+            transition: transform 0.2s var(--ease), border-color 0.2s ease, background 0.2s ease;
         }
-
-        .custom-tz-menu.open {
-            visibility: visible;
-            opacity: 1;
-            transform: translateY(0) scale(1);
-        }
-
-        .tz-search-box {
-            padding: 10px 14px;
-            border-bottom: 1px solid var(--progress-track);
-        }
-
-        .tz-search-input {
-            width: 100%;
-            padding: 8px 12px;
-            border-radius: 10px;
-            border: 1px solid var(--timebox-border);
-            background: var(--timebox-bg);
-            color: var(--digit-color);
-            font-size: 12.5px;
-            font-weight: 500;
-            outline: none;
-        }
-
-        .tz-search-input:focus {
+        .world-card:hover { transform: translateY(-2px); border-color: var(--rgb-border); }
+        .world-card.active {
             border-color: var(--rgb-accent);
+            background: var(--rgb-accent-soft);
         }
-
-        .tz-list-wrap {
-            overflow-y: auto;
-            max-height: 220px;
-        }
-
-        .tz-list-wrap::-webkit-scrollbar { width: 4px; }
-        .tz-list-wrap::-webkit-scrollbar-thumb { background: var(--rgb-border); border-radius: 99px; }
-
-        .custom-tz-option {
-            padding: 10px 16px;
-            cursor: pointer;
-            color: var(--digit-color);
-            transition: background 0.15s ease;
-            font-size: 12.5px;
-            font-weight: 500;
+        .world-top {
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--title-color);
         }
-
-        .custom-tz-option:hover {
-            background: var(--rgb-accent-soft);
-        }
-
-        .custom-tz-option.selected {
-            color: var(--rgb-accent);
+        .world-time {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.32rem;
             font-weight: 700;
-            background: var(--rgb-accent-soft);
+            color: var(--title-color);
+            font-variant-numeric: tabular-nums;
+        }
+        .world-diff {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--muted-color);
         }
 
-        .ctrl-btn {
-            height: 42px;
-            min-width: 42px;
-            padding: 0 12px;
-            border-radius: 25px;
-            background: var(--nav-bg);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid var(--rgb-border);
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03), var(--card-inner-shine);
+        /* STOPWATCH & TIMER SHARED STAGE */
+        .center-stage {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 18px;
+            padding: 8px 0;
+        }
+        .sw-display {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: clamp(2.6rem, 9vw, 5.2rem);
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -0.03em;
+            line-height: 1.05;
+        }
+        .sw-cs {
+            font-size: 0.52em;
+            color: var(--rgb-accent);
+        }
+
+        .action-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+        }
+        .action-btn {
+            height: 46px;
+            padding: 0 26px;
+            border-radius: 999px;
+            border: 1px solid var(--divider-color);
+            background: var(--sub-surface);
+            color: var(--title-color);
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.18s var(--ease), background 0.2s ease, opacity 0.2s ease;
+        }
+        .action-btn:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--rgb-border); }
+        .action-btn:active:not(:disabled) { transform: scale(0.95); }
+        .action-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .action-btn.primary {
+            background: var(--btn-primary-bg);
+            color: var(--btn-primary-ink);
+            border-color: transparent;
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.15);
+        }
+
+        .sw-stats {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+        }
+        .stat-chip {
+            padding: 7px 14px;
+            border-radius: 999px;
+            background: var(--sub-surface);
+            border: 1px solid var(--divider-color);
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--desc-color);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .lap-list {
+            width: 100%;
+            max-width: 580px;
+            max-height: 250px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding-right: 2px;
+        }
+        .lap-row {
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            border-radius: 14px;
+            background: var(--sub-surface);
+            border: 1px solid var(--divider-color);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12.8px;
+            font-variant-numeric: tabular-nums;
+        }
+        .lap-row.fastest { background: var(--good-bg); border-color: transparent; color: var(--good-ink); }
+        .lap-row.slowest { background: var(--warn-bg); border-color: transparent; color: var(--warn-ink); }
+        .lap-idx { font-weight: 700; opacity: 0.78; }
+        .lap-split { text-align: left; font-weight: 700; }
+        .lap-total { opacity: 0.75; }
+
+        /* TIMER RING */
+        .timer-ring-wrap {
+            position: relative;
+            width: min(270px, 72vw);
+            height: min(270px, 72vw);
             display: flex;
             align-items: center;
             justify-content: center;
-            cursor: pointer;
-            color: var(--digit-color);
-            font-size: 11.5px;
-            font-weight: 700;
-            letter-spacing: 0.5px;
-            transition: transform var(--transition-fast), background var(--transition-normal);
-            flex-shrink: 0;
-            position: relative;
         }
-
-        .ctrl-btn.icon-only {
-            width: 42px;
-            padding: 0;
-            border-radius: 50%;
-            color: var(--rgb-accent);
+        .timer-ring-wrap svg {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
         }
-
-        .ctrl-btn.auto-mode::after {
-            content: '';
+        .timer-ring-track {
+            fill: none;
+            stroke: var(--track-bg);
+            stroke-width: 8;
+        }
+        .timer-ring-fill {
+            fill: none;
+            stroke: var(--rgb-accent);
+            stroke-width: 8;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 0.25s linear;
+        }
+        .timer-center {
             position: absolute;
-            bottom: 4px;
-            right: 4px;
-            width: 5px;
-            height: 5px;
-            border-radius: 50%;
-            background: #34c759;
-            box-shadow: 0 0 5px #34c759;
-        }
-
-        .ctrl-btn:hover { transform: scale(1.04); }
-        .ctrl-btn:active { transform: scale(0.94); }
-        .ctrl-btn svg { width: 18px; height: 18px; transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
-        [data-theme="dark"] #theme-toggle-btn svg { transform: rotate(360deg); }
-
-        /* SECRET DEBUG MENU FOR FESTIVALS */
-        .debug-menu {
-            position: absolute;
-            top: calc(100% + 8px);
-            right: 0;
-            width: 220px;
-            background: var(--menu-bg);
-            backdrop-filter: blur(30px);
-            -webkit-backdrop-filter: blur(30px);
-            border: 1px solid var(--rgb-border);
-            border-radius: 16px;
-            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18);
-            z-index: 300;
             display: flex;
             flex-direction: column;
-            overflow: hidden;
-            visibility: hidden;
-            opacity: 0;
-            transform: translateY(-8px) scale(0.98);
-            transition: all 0.2s cubic-bezier(0.25, 1, 0.5, 1);
-            padding: 6px;
+            align-items: center;
+            gap: 4px;
         }
-        .debug-menu.open {
-            visibility: visible;
-            opacity: 1;
-            transform: translateY(0) scale(1);
+        .timer-time {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: clamp(2rem, 6.2vw, 2.85rem);
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            line-height: 1;
         }
-        .debug-option {
-            padding: 8px 12px;
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--digit-color);
-            cursor: pointer;
-            border-radius: 10px;
-            transition: background 0.15s;
-        }
-        .debug-option:hover {
-            background: var(--rgb-accent-soft);
-            color: var(--rgb-accent);
+        .timer-state-lbl {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--muted-color);
         }
 
-        /* MINIMALIST GLASS CARD WITH SUBTLE AMBIENT RGB AURORA */
-        .glass-card { 
-            width: 100%; 
-            padding: 30px 28px 26px; 
-            display: flex; 
-            flex-direction: column; 
-            justify-content: flex-start;
-            gap: 20px; 
-            position: relative;
-            background: 
-                radial-gradient(circle at 0% 0%, var(--rgb-ambient-1) 0%, transparent 55%),
-                radial-gradient(circle at 100% 100%, var(--rgb-ambient-2) 0%, transparent 55%),
-                var(--card-surface);
-            border: 1px solid var(--rgb-border);
-            backdrop-filter: blur(28px);
-            -webkit-backdrop-filter: blur(28px);
-            border-radius: 32px;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.04), var(--card-inner-shine);
-            overflow: hidden;
-            z-index: 10;
-            transition: background-color var(--transition-normal);
+        .timer-steppers {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
         }
-
-        .glass-reflection {
-            position: absolute;
-            top: 0; left: 0; right: 0; bottom: 0;
-            pointer-events: none;
-            z-index: 1;
-            background: radial-gradient(ellipse 320px at var(--mouse-x, 50%) var(--mouse-y, 50%), var(--reflection-color), transparent 75%);
-            opacity: 0;
-            transition: opacity var(--transition-normal);
-            border-radius: inherit;
+        .stepper-unit {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            padding: 10px 14px;
+            border-radius: 18px;
+            background: var(--sub-surface);
+            border: 1px solid var(--divider-color);
+            min-width: 82px;
         }
-        .glass-card:hover .glass-reflection { opacity: 1; }
-
-        .card-header { 
-            display: flex; 
-            justify-content: space-between; 
-            align-items: flex-start; 
-            z-index: 5; 
-            position: relative; 
-            gap: 16px; 
-            width: 100%;
+        .stepper-lbl {
+            font-size: 10.5px;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--muted-color);
         }
-
-        .text-group { flex: 1; min-width: 0; }
-
-        .badge-row {
+        .stepper-ctrl {
             display: flex;
             align-items: center;
             gap: 8px;
-            flex-wrap: wrap;
-            margin-bottom: 10px;
         }
-
-        .date-badge { 
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 5px 13px; 
-            border-radius: 20px; 
-            font-size: 11px; 
-            font-weight: 700; 
-            letter-spacing: 0.6px; 
-            text-transform: uppercase; 
-            color: var(--digit-color);
-            background: var(--badge-bg);
-            border: 1px solid var(--timebox-border);
-            transition: all 0.3s ease;
-        }
-
-        .live-dot {
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            background: var(--rgb-accent);
-            box-shadow: 0 0 8px var(--rgb-accent);
-        }
-
-        .main-title { 
-            font-family: 'Playfair Display', serif;
-            font-size: clamp(24px, 4vw, 38px); 
-            font-weight: 800; 
-            line-height: 1.2; 
-            margin-bottom: 6px; 
-            color: var(--title-color);
-            letter-spacing: -0.3px;
-            transition: color var(--transition-normal);
-        }
-
-        .sub-title { 
-            font-size: clamp(13px, 1.7vw, 14.5px); 
-            color: var(--subtitle-color); 
-            font-weight: 500; 
-            line-height: 1.4; 
-        }
-
-        /* MINIMALIST ANALOG CLOCK */
-        .graphic-container {
-            position: relative; 
-            width: clamp(64px, 11vw, 82px); 
-            height: clamp(64px, 11vw, 82px);
-            display: flex; 
-            align-items: center; 
-            justify-content: center;
-            flex-shrink: 0;
-            cursor: pointer;
-        }
-
-        .analog-svg {
-            width: 100%;
-            height: 100%;
-            transition: transform var(--transition-normal);
-        }
-
-        .graphic-container:active .analog-svg { transform: scale(0.92); }
-
-        /* 24H DAY PROGRESS BAR */
-        .day-progress-wrap {
-            z-index: 5;
-            position: relative;
-            width: 100%;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            padding: 2px 2px 0;
-        }
-
-        .progress-meta {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 10.5px;
-            font-weight: 700;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            color: var(--label-color);
-        }
-
-        .progress-pct {
-            font-family: 'JetBrains Mono', monospace;
-            font-variant-numeric: tabular-nums;
-            color: var(--rgb-accent);
-            font-weight: 700;
-        }
-
-        .progress-track {
-            width: 100%;
-            height: 3px;
-            background: var(--progress-track);
-            border-radius: 99px;
-            overflow: hidden;
-            position: relative;
-        }
-
-        .progress-fill {
-            height: 100%;
-            width: 0%;
-            border-radius: 99px;
-            background: var(--rgb-accent);
-            position: relative;
-            transition: width 0.15s linear;
-        }
-
-        /* 4-COLUMN TIME GRID */
-        .time-layout {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 12px;
-            width: 100%;
-            z-index: 5;
-            position: relative;
-        }
-
-        .time-box {
-            background: var(--timebox-bg);
-            border: 1px solid var(--timebox-border);
-            border-radius: 22px;
-            padding: 18px 6px 15px; 
-            text-align: center;
-            box-shadow: var(--timebox-shadow);
-            position: relative;
-            overflow: hidden;
-            transition: transform var(--transition-normal), background var(--transition-normal), border-color 0.25s ease;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            min-height: 106px; 
-            width: 100%;
-            cursor: pointer;
-        }
-
-        .time-box:hover { 
-            transform: translateY(-3px); 
-            background: var(--timebox-hover-bg); 
-            border-color: var(--rgb-border);
-        }
-
-        .time-box:active { transform: scale(0.97); }
-
-        .time-box.frozen-ms {
-            border-color: var(--rgb-accent);
-            background: var(--rgb-accent-soft);
-        }
-
-        .ripple {
-            position: absolute;
-            border-radius: 50%;
-            background: var(--rgb-accent-soft);
-            transform: scale(0);
-            animation: ripple-anim 0.6s linear;
-            pointer-events: none;
-        }
-        @keyframes ripple-anim { to { transform: scale(4); opacity: 0; } }
-
-        /* NUMBER SCROLLER */
-        .num-wrapper {
-            height: 54px;
-            overflow: hidden;
-            position: relative;
-            margin-bottom: 6px;
-            display: flex;
-            justify-content: center;
-            align-items: flex-start;
-            gap: 2px;
-            font-variant-numeric: tabular-nums lining-nums;
-            z-index: 2;
-            width: 100%;
-        }
-
-        .num-scroller {
+        .stepper-btn {
             width: 28px;
-            height: 100%;
-            position: relative;
-            transition: transform 0.36s cubic-bezier(0.25, 1, 0.5, 1);
-            will-change: transform;
+            height: 28px;
+            border-radius: 50%;
+            border: 1px solid var(--divider-color);
+            background: var(--card-surface);
+            color: var(--title-color);
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
         }
-
-        .num-digit {
-            font-family: 'Playfair Display', serif;
-            font-size: 44px;
-            font-weight: 800;
-            line-height: 1;
-            color: var(--digit-color);
-            height: 100%;
-            width: 100%;
-            text-align: center;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: color var(--transition-normal);
-        }
-
-        .ms-wrapper {
-            height: 54px;
-            margin-bottom: 6px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+        .stepper-val {
             font-family: 'JetBrains Mono', monospace;
-            font-size: clamp(22px, 3.4vw, 32px);
+            font-size: 15px;
             font-weight: 700;
-            color: var(--rgb-accent);
+            min-width: 22px;
+            text-align: center;
             font-variant-numeric: tabular-nums;
-            letter-spacing: -0.5px;
         }
 
-        .label {
-            font-size: clamp(9.5px, 1.3vw, 11px);
-            text-transform: uppercase;
-            letter-spacing: 1.6px;
-            color: var(--label-color);
+        /* ZEN DESK CLOCK OVERLAY */
+        .zen-exit-btn {
+            display: none;
+            position: fixed;
+            bottom: max(22px, env(safe-area-inset-bottom, 0px));
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 990;
+            padding: 9px 18px;
+            border-radius: 999px;
+            background: var(--card-surface);
+            border: 1px solid var(--rgb-border);
+            color: var(--title-color);
+            font-size: 12px;
             font-weight: 700;
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            opacity: 0.72;
+            cursor: pointer;
+            transition: opacity 0.2s ease;
+        }
+        .zen-exit-btn:hover { opacity: 1; }
+        body.zen-mode .zen-exit-btn { display: inline-flex; align-items: center; gap: 6px; }
+        body.zen-mode .top-bar-container,
+        body.zen-mode .clock-toolbar,
+        body.zen-mode .progress-grid,
+        body.zen-mode .world-section { display: none !important; }
+        body.zen-mode { justify-content: center; padding: 24px; }
+        body.zen-mode .wrapper { max-width: 920px; }
+        body.zen-mode .glass-card { padding: 48px 36px; border-color: transparent; background: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+        body.zen-mode .clock-stage { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 22px; }
+        body.zen-mode .digital-cluster { align-items: center; }
+        body.zen-mode .meta-badges { justify-content: center; }
+        body.zen-mode .big-time { font-size: clamp(3.4rem, 13vw, 8.2rem); }
+
+        .toast {
+            position: fixed;
+            bottom: max(28px, calc(env(safe-area-inset-bottom, 0px) + 20px));
+            left: 50%;
+            transform: translate(-50%, 16px);
+            padding: 10px 18px;
+            border-radius: 999px;
+            background: var(--menu-bg);
+            border: 1px solid var(--rgb-border);
+            color: var(--title-color);
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.22);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 999;
+            transition: opacity 0.26s ease, transform 0.26s var(--ease);
+        }
+        .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+        @media (max-width: 860px) {
+            .clock-stage { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 22px; }
+            .digital-cluster { align-items: center; }
+            .meta-badges { justify-content: center; }
+            .progress-grid, .world-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
 
-        @media (min-width: 1024px) {
-            .glass-card { padding: 36px 38px 34px; gap: 22px; }
-            .time-layout { gap: 16px; }
-            .time-box { min-height: 136px; padding: 24px 10px 20px; border-radius: 26px; }
-            .num-wrapper, .ms-wrapper { height: 66px; }
-            .num-scroller { width: 35px; }
-            .num-digit { font-size: 52px; }
-            .ms-wrapper { font-size: clamp(24px, 3.4vw, 36px); }
-        }
-
-        /* MOBILE & TABLET RESPONSIVE */
         @media (max-width: 767px) {
-            body { padding: max(12px, env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px)) max(96px, calc(env(safe-area-inset-bottom, 0px) + 84px)) max(14px, env(safe-area-inset-left, 0px)); }
-            .wrapper { gap: 14px; }
-            .top-bar-container { gap: 8px; }
-            .tz-trigger { padding: 10px 14px; font-size: 12.5px; border-radius: 24px; }
-            .tz-search-input { font-size: 16px; }
-            .ctrl-btn { height: 38px; min-width: 42px; font-size: 11px; }
-            .ctrl-btn.icon-only { width: 38px; }
-            .debug-menu { right: 0; max-width: calc(100vw - 28px); }
-
-            .glass-card { padding: 22px 16px 20px; gap: 16px; border-radius: 24px; }
-            .card-header { align-items: center; gap: 12px; }
-            .graphic-container { width: 56px; height: 56px; }
-
-            .time-layout { gap: 8px; }
-            .time-box { border-radius: 18px; padding: 14px 4px 12px; min-height: 90px; }
-            .num-wrapper, .ms-wrapper { height: 38px; margin-bottom: 5px; }
-            .num-scroller { width: 19px; }
-            .num-digit { font-size: 27px; }
-            .ms-wrapper { font-size: 18px; }
-            .label { font-size: 9px; letter-spacing: 1px; }
+            body { padding: max(12px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) max(96px, calc(env(safe-area-inset-bottom, 0px) + 84px)) max(12px, env(safe-area-inset-left, 0px)); }
+            .glass-card { padding: 20px 15px 18px; border-radius: 24px; gap: 18px; }
+            .nav-btn { font-size: 12px; height: 34px; }
+            .icon-btn { width: 40px; height: 40px; }
+            .analog-wrap { width: 200px; height: 200px; }
+            .big-time { font-size: clamp(2.15rem, 11vw, 3.1rem); }
+            .ctrl-pills { width: 100%; justify-content: center; }
+            .pill-chip { height: 34px; padding: 0 11px; font-size: 11.6px; }
+            .action-btn { height: 42px; padding: 0 18px; font-size: 12.8px; }
+            .stepper-unit { min-width: 74px; padding: 8px 10px; }
         }
 
-        @media (max-width: 400px) {
-            .glass-card { padding: 20px 12px 16px; }
-            .time-layout { gap: 6px; }
-            .time-box { padding: 12px 2px 10px; min-height: 82px; border-radius: 16px; }
-            .num-wrapper, .ms-wrapper { height: 34px; }
-            .num-scroller { width: 16px; }
-            .num-digit { font-size: 24px; }
-            .ms-wrapper { font-size: 16px; }
-            .label { font-size: 8.5px; letter-spacing: 0.6px; }
+        @media (prefers-reduced-motion: reduce) {
+            .glass-card, .nav-indicator, .prog-fill, .timer-ring-fill { animation: none !important; transition: none !important; }
         }
     </style>
-    <style id="tomorrow-vt-optin">@view-transition{navigation:auto;}</style>
 </head>
 <body>
-
     <div class="wrapper">
-        <!-- TOP CONTROLS: TIMEZONE + 12H/24H (WITH 5-TAP SECRET DEBUG) + THEME -->
         <div class="top-bar-container">
-            <div class="custom-tz-selector" id="tzSelector">
-                <button class="tz-trigger" id="tzTrigger">
-                    <span class="tz-current" id="tzCurrent">📍 Loading timezone...</span>
-                    <span class="tz-arrow">▼</span>
-                </button>
-                <div class="custom-tz-menu" id="tzMenu">
-                    <div class="tz-search-box">
-                        <input type="text" class="tz-search-input" id="tzSearchInput" placeholder="Search city or timezone...">
-                    </div>
-                    <div class="tz-list-wrap" id="tzListWrap"></div>
-                </div>
-            </div>
-
-            <!-- Nút 24H kiêm luôn trạm kích hoạt menu ẩn 5 lần tap -->
-            <div style="position: relative;">
-                <button class="ctrl-btn" id="format-toggle-btn">24H</button>
-                <!-- SECRET FESTIVAL MENU -->
-                <div class="debug-menu" id="debugMenu">
-                    <div class="debug-option" data-fest="auto">🌐 Tự động theo lịch</div>
-                    <div class="debug-option" data-fest="tet">🧧 Tết Nguyên Đán</div>
-                    <div class="debug-option" data-fest="val">💘 Valentine (14/2)</div>
-                    <div class="debug-option" data-fest="women">🌸 Quốc tế Phụ Nữ (8/3)</div>
-                    <div class="debug-option" data-fest="reunite">⭐ Giải phóng miền Nam (30/4)</div>
-                    <div class="debug-option" data-fest="labor">🛠️ Quốc tế Lao Động (1/5)</div>
-                    <div class="debug-option" data-fest="national">🇻🇳 Quốc khánh (2/9)</div>
-                    <div class="debug-option" data-fest="halloween">🎃 Halloween (31/10)</div>
-                    <div class="debug-option" data-fest="noel">🎄 Giáng sinh / Noel (25/12)</div>
-                    <div class="debug-option" data-fest="newyear">🎆 Tết Dương Lịch (1/1)</div>
-                </div>
-            </div>
-
-            <button class="ctrl-btn icon-only auto-mode" id="theme-toggle-btn" aria-label="Theme Mode">
-                <svg id="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-                </svg>
+            <nav class="nav-bar" id="nav-bar">
+                <div class="nav-indicator" id="nav-indicator"></div>
+                <button type="button" class="nav-btn active" data-tab="0" id="tab-btn-0">Đồng hồ</button>
+                <button type="button" class="nav-btn" data-tab="1" id="tab-btn-1">Bấm giờ</button>
+                <button type="button" class="nav-btn" data-tab="2" id="tab-btn-2">Hẹn giờ</button>
+            </nav>
+            <button type="button" class="icon-btn" id="zen-btn" title="Chế độ đồng hồ bàn (Zen)" aria-label="Chế độ đồng hồ bàn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
             </button>
         </div>
 
-        <!-- MAIN MINIMALIST GLASS CARD -->
-        <div class="glass-card" id="main-clock-card">
-            <div class="glass-reflection"></div>
-            
-            <div class="card-header">
-                <div class="text-group">
-                    <div class="badge-row">
-                        <span class="date-badge" id="festival-badge" style="display: none; background: var(--rgb-accent-soft); color: var(--rgb-accent);">✨ Lễ hội</span>
-                        <span class="date-badge">
-                            <span class="live-dot"></span>
-                            <span id="utc-offset-badge">UTC+07:00</span>
-                        </span>
-                        <span class="date-badge" id="ampm-badge" style="display: none;">AM</span>
+        <!-- TAB 0: WORLD CLOCK & PROGRESS -->
+        <section class="glass-card active-card" id="card-0">
+            <div class="clock-toolbar">
+                <div class="tz-selector">
+                    <button type="button" class="tz-trigger" id="tz-trigger">
+                        <span class="tz-current" id="tz-current">📍 Việt Nam (TP.HCM)</span>
+                        <svg class="tz-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div class="tz-menu" id="tz-menu">
+                        <div class="tz-search-wrap">
+                            <input type="text" class="tz-search" id="tz-search" placeholder="Tìm thành phố hoặc múi giờ...">
+                        </div>
+                        <div class="tz-list" id="tz-list"></div>
                     </div>
-                    <h2 class="main-title" id="solarDate">Loading...</h2>
-                    <p class="sub-title" id="lunarDate">Synchronizing lunar calendar...</p>
                 </div>
+                <div class="ctrl-pills">
+                    <button type="button" class="pill-chip active" data-style="both" id="style-both">Kết hợp</button>
+                    <button type="button" class="pill-chip" data-style="analog" id="style-analog">Kim</button>
+                    <button type="button" class="pill-chip" data-style="digital" id="style-digital">Số</button>
+                    <button type="button" class="pill-chip" id="format-btn">24H</button>
+                </div>
+            </div>
 
-                <!-- MINIMALIST ANALOG CLOCK -->
-                <div class="graphic-container" id="analog-clock-box">
-                    <svg class="analog-svg" viewBox="0 0 100 100">
-                        <circle cx="50" cy="50" r="44" stroke="var(--rgb-border)" stroke-width="2" fill="var(--timebox-bg)"/>
-                        <line x1="50" y1="10" x2="50" y2="15" stroke="var(--label-color)" stroke-width="2" stroke-linecap="round"/>
-                        <line x1="90" y1="50" x2="85" y2="50" stroke="var(--label-color)" stroke-width="2" stroke-linecap="round"/>
-                        <line x1="50" y1="90" x2="50" y2="85" stroke="var(--label-color)" stroke-width="2" stroke-linecap="round"/>
-                        <line x1="10" y1="50" x2="15" y2="50" stroke="var(--label-color)" stroke-width="2" stroke-linecap="round"/>
-                        
-                        <line id="analog-hour" x1="50" y1="50" x2="50" y2="27" stroke="var(--digit-color)" stroke-width="3" stroke-linecap="round"/>
-                        <line id="analog-min" x1="50" y1="50" x2="50" y2="18" stroke="var(--digit-color)" stroke-width="2" stroke-linecap="round"/>
-                        <line id="analog-sec" x1="50" y1="56" x2="50" y2="14" stroke="var(--rgb-accent)" stroke-width="1.5" stroke-linecap="round"/>
-                        <circle cx="50" cy="50" r="3" fill="var(--rgb-accent)"/>
+            <div class="clock-stage" id="clock-stage">
+                <div class="analog-wrap">
+                    <svg viewBox="0 0 120 120" aria-label="Analog clock">
+                        <g id="dial-ticks"></g>
+                        <line id="hand-hour" x1="60" y1="60" x2="60" y2="33" stroke="var(--title-color)" stroke-width="3.6" stroke-linecap="round"/>
+                        <line id="hand-min" x1="60" y1="60" x2="60" y2="21" stroke="var(--title-color)" stroke-width="2.4" stroke-linecap="round"/>
+                        <line id="hand-sec" x1="60" y1="70" x2="60" y2="15" stroke="var(--rgb-accent)" stroke-width="1.5" stroke-linecap="round"/>
+                        <circle cx="60" cy="60" r="3.4" fill="var(--rgb-accent)"/>
+                        <circle cx="60" cy="60" r="1.4" fill="#ffffff"/>
                     </svg>
                 </div>
+                <div class="digital-cluster">
+                    <div class="meta-badges">
+                        <span class="info-badge accent" id="offset-badge">UTC+07:00</span>
+                        <span class="info-badge" id="daypart-badge">☀️ Ban ngày</span>
+                        <span class="info-badge" id="week-badge">Tuần 53</span>
+                    </div>
+                    <div class="big-time">
+                        <span id="clock-hms">00:00:00</span>
+                        <span class="big-time-ms" id="clock-ms">000</span>
+                        <span class="big-time-ampm" id="clock-ampm" style="display:none;">AM</span>
+                    </div>
+                    <div class="solar-date" id="solar-date">...</div>
+                    <div class="lunar-date" id="lunar-date">...</div>
+                </div>
             </div>
 
-            <!-- 24H DAY CYCLE PROGRESS -->
-            <div class="day-progress-wrap">
-                <div class="progress-meta">
-                    <span id="day-progress-label">Day Progress</span>
-                    <span class="progress-pct" id="day-progress-pct">0.000%</span>
+            <div class="progress-grid">
+                <div class="prog-card">
+                    <div class="prog-top"><span id="lbl-prog-day">Hôm nay</span><span class="prog-pct" id="pct-day">0%</span></div>
+                    <div class="prog-track"><div class="prog-fill" id="fill-day"></div></div>
                 </div>
-                <div class="progress-track">
-                    <div class="progress-fill" id="day-progress-fill"></div>
+                <div class="prog-card">
+                    <div class="prog-top"><span id="lbl-prog-week">Tuần này</span><span class="prog-pct" id="pct-week">0%</span></div>
+                    <div class="prog-track"><div class="prog-fill" id="fill-week"></div></div>
                 </div>
-            </div>
-
-            <!-- 4 TIME BOXES -->
-            <div class="time-layout">
-                <div class="time-box" id="box-hours">
-                    <div class="num-wrapper">
-                        <div class="num-scroller" id="h-tens"></div>
-                        <div class="num-scroller" id="h-units"></div>
-                    </div>
-                    <div class="label" id="lbl-hours">Hours</div>
+                <div class="prog-card">
+                    <div class="prog-top"><span id="lbl-prog-month">Tháng này</span><span class="prog-pct" id="pct-month">0%</span></div>
+                    <div class="prog-track"><div class="prog-fill" id="fill-month"></div></div>
                 </div>
-                
-                <div class="time-box" id="box-minutes">
-                    <div class="num-wrapper">
-                        <div class="num-scroller" id="m-tens"></div>
-                        <div class="num-scroller" id="m-units"></div>
-                    </div>
-                    <div class="label" id="lbl-minutes">Minutes</div>
-                </div>
-
-                <div class="time-box" id="box-seconds">
-                    <div class="num-wrapper">
-                        <div class="num-scroller" id="s-tens"></div>
-                        <div class="num-scroller" id="s-units"></div>
-                    </div>
-                    <div class="label" id="lbl-seconds">Seconds</div>
-                </div>
-
-                <div class="time-box" id="box-ms">
-                    <div class="ms-wrapper" id="ms-val">000</div>
-                    <div class="label" id="ms-label-text">ms</div>
+                <div class="prog-card">
+                    <div class="prog-top"><span id="lbl-prog-year">Năm nay</span><span class="prog-pct" id="pct-year">0%</span></div>
+                    <div class="prog-track"><div class="prog-fill" id="fill-year"></div></div>
                 </div>
             </div>
-        </div>
+
+            <div class="world-section">
+                <div class="section-title-row">
+                    <span class="section-kicker" id="lbl-world">So sánh giờ thế giới</span>
+                </div>
+                <div class="world-grid" id="world-grid"></div>
+            </div>
+        </section>
+
+        <!-- TAB 1: STOPWATCH -->
+        <section class="glass-card" id="card-1">
+            <div class="center-stage">
+                <div class="sw-display"><span id="sw-main">00:00</span><span class="sw-cs" id="sw-cs">.00</span></div>
+                <div class="action-row">
+                    <button type="button" class="action-btn primary" id="sw-start-btn">Bắt đầu</button>
+                    <button type="button" class="action-btn" id="sw-lap-btn" disabled>Ghi vòng</button>
+                    <button type="button" class="action-btn" id="sw-reset-btn" disabled>Đặt lại</button>
+                </div>
+                <div class="sw-stats" id="sw-stats" style="display:none;">
+                    <span class="stat-chip" id="sw-count">0 vòng</span>
+                    <span class="stat-chip" id="sw-avg">TB: --</span>
+                </div>
+                <div class="lap-list" id="lap-list"></div>
+            </div>
+        </section>
+
+        <!-- TAB 2: TIMER -->
+        <section class="glass-card" id="card-2">
+            <div class="center-stage">
+                <div class="timer-ring-wrap">
+                    <svg viewBox="0 0 240 240">
+                        <circle class="timer-ring-track" cx="120" cy="120" r="106"></circle>
+                        <circle class="timer-ring-fill" id="timer-ring-fill" cx="120" cy="120" r="106"></circle>
+                    </svg>
+                    <div class="timer-center">
+                        <div class="timer-time" id="timer-display">05:00</div>
+                        <div class="timer-state-lbl" id="timer-state-lbl">SẴN SÀNG</div>
+                    </div>
+                </div>
+
+                <div class="ctrl-pills" id="timer-presets">
+                    <button type="button" class="pill-chip" data-sec="60">1p</button>
+                    <button type="button" class="pill-chip active" data-sec="300">5p</button>
+                    <button type="button" class="pill-chip" data-sec="600">10p</button>
+                    <button type="button" class="pill-chip" data-sec="900">15p</button>
+                    <button type="button" class="pill-chip" data-sec="1500">25p</button>
+                    <button type="button" class="pill-chip" data-sec="2700">45p</button>
+                </div>
+
+                <div class="timer-steppers" id="timer-steppers">
+                    <div class="stepper-unit">
+                        <span class="stepper-lbl" id="lbl-st-h">Giờ</span>
+                        <div class="stepper-ctrl">
+                            <button type="button" class="stepper-btn" data-step="h" data-d="-1">-</button>
+                            <span class="stepper-val" id="st-h">00</span>
+                            <button type="button" class="stepper-btn" data-step="h" data-d="1">+</button>
+                        </div>
+                    </div>
+                    <div class="stepper-unit">
+                        <span class="stepper-lbl" id="lbl-st-m">Phút</span>
+                        <div class="stepper-ctrl">
+                            <button type="button" class="stepper-btn" data-step="m" data-d="-1">-</button>
+                            <span class="stepper-val" id="st-m">05</span>
+                            <button type="button" class="stepper-btn" data-step="m" data-d="1">+</button>
+                        </div>
+                    </div>
+                    <div class="stepper-unit">
+                        <span class="stepper-lbl" id="lbl-st-s">Giây</span>
+                        <div class="stepper-ctrl">
+                            <button type="button" class="stepper-btn" data-step="s" data-d="-15">-</button>
+                            <span class="stepper-val" id="st-s">00</span>
+                            <button type="button" class="stepper-btn" data-step="s" data-d="15">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-row">
+                    <button type="button" class="action-btn primary" id="tm-start-btn">Bắt đầu</button>
+                    <button type="button" class="action-btn" id="tm-reset-btn">Đặt lại</button>
+                </div>
+            </div>
+        </section>
     </div>
 
+    <button type="button" class="zen-exit-btn" id="zen-exit-btn">× Thoát Zen</button>
+    <div class="toast" id="toast"></div>
+
     <script>
-        const CONFIG = {
-            enableHover: !('ontouchstart' in window),
-            colorSpeed: 10 
-        };
-
-        let isDarkMode = false;
-        let manualThemeOverride = false;
-        let is12HourFormat = false;
-        let isMsFrozen = false;
-        let audioContext = null;
-        let forcedFestival = 'auto'; // 'auto' hoặc override từ menu ẩn
-
-        const FESTIVAL_THEMES = {
-            tet: { hue1: 0, hue2: 45, badge: { vi: '🧧 Tết Nguyên Đán', en: '🧧 Lunar New Year', 'zh-CN': '🧧 农历春节' } },
-            val: { hue1: 330, hue2: 290, badge: { vi: '💘 Lễ Tình Nhân', en: '💘 Valentine', 'zh-CN': '💘 情人节' } },
-            women: { hue1: 340, hue2: 300, badge: { vi: '🌸 8/3 & 20/10', en: '🌸 Women Day', 'zh-CN': '🌸 女神节' } },
-            reunite: { hue1: 3, hue2: 48, badge: { vi: '⭐ 30/4 - Hào Hùng', en: '⭐ Reunification Day', 'zh-CN': '⭐ 统一纪念日' } },
-            labor: { hue1: 10, hue2: 35, badge: { vi: '🛠️ 1/5 - Lao Động', en: '🛠️ Labor Day', 'zh-CN': '🛠️ 劳动节' } },
-            national: { hue1: 0, hue2: 50, badge: { vi: '🇻🇳 2/9 - Quốc Khánh', en: '🇻🇳 National Day', 'zh-CN': '🇻🇳 国庆节' } },
-            halloween: { hue1: 25, hue2: 275, badge: { vi: '🎃 Halloween', en: '🎃 Halloween', 'zh-CN': '🎃 万圣节' } },
-            noel: { hue1: 355, hue2: 150, badge: { vi: '🎄 Giáng Sinh', en: '🎄 Christmas', 'zh-CN': '🎄 圣诞节' } },
-            newyear: { hue1: 210, hue2: 280, badge: { vi: '🎆 Chúc Mừng Năm Mới', en: '🎆 Happy New Year', 'zh-CN': '🎆 元旦新年' } }
-        };
-
-        const CLOCK_I18N = {
-            vi: {
-                searchPh: 'Tìm thành phố hoặc múi giờ...',
-                localPrefix: '📍 Nội địa: ',
-                localSaigon: '🇻🇳 Sài Gòn, Việt Nam',
-                dayProgress: 'Tiến trình ngày',
-                hours: 'Giờ',
-                minutes: 'Phút',
-                seconds: 'Giây',
-                ms: 'ms',
-                captured: 'Đã giữ',
-                themeAria: 'Chế độ sáng / tối',
-                debugOpts: {
-                    auto: '🌐 Tự động theo lịch',
-                    tet: '🧧 Tết Nguyên Đán',
-                    val: '💘 Valentine (14/2)',
-                    women: '🌸 Quốc tế Phụ Nữ (8/3)',
-                    reunite: '⭐ Giải phóng miền Nam (30/4)',
-                    labor: '🛠️ Quốc tế Lao Động (1/5)',
-                    national: '🇻🇳 Quốc khánh (2/9)',
-                    halloween: '🎃 Halloween (31/10)',
-                    noel: '🎄 Giáng sinh / Noel (25/12)',
-                    newyear: '🎆 Tết Dương Lịch (1/1)'
-                },
-                weekdays: ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'],
-                lunarFmt: (m, d, yName, hName) => `Âm lịch: Ngày ${d} Tháng ${m} • Năm ${yName} (Giờ ${hName})`,
-                lunarSyncFallback: 'Đã đồng bộ Âm lịch',
-                stems: ['Canh', 'Tân', 'Nhâm', 'Quý', 'Giáp', 'Ất', 'Bính', 'Đinh', 'Mậu', 'Kỷ'],
-                animals: ['Thân', 'Dậu', 'Tuất', 'Hợi', 'Tý', 'Sửu', 'Dần', 'Mão', 'Thìn', 'Tỵ', 'Ngọ', 'Mùi'],
-                hourAnimals: ['Tý', 'Sửu', 'Dần', 'Mão', 'Thìn', 'Tỵ', 'Ngọ', 'Mùi', 'Thân', 'Dậu', 'Tuất', 'Hợi']
-            },
-            en: {
-                searchPh: 'Search city or timezone...',
-                localPrefix: '📍 Local: ',
-                localSaigon: '🇻🇳 Saigon, Vietnam',
-                dayProgress: 'Day Progress',
-                hours: 'Hours',
-                minutes: 'Minutes',
-                seconds: 'Seconds',
-                ms: 'ms',
-                captured: 'Captured',
-                themeAria: 'Theme Mode',
-                debugOpts: {
-                    auto: '🌐 Auto by Calendar',
-                    tet: '🧧 Lunar New Year',
-                    val: '💘 Valentine (Feb 14)',
-                    women: '🌸 Women Day (Mar 8)',
-                    reunite: '⭐ Reunification (Apr 30)',
-                    labor: '🛠️ Labor Day (May 1)',
-                    national: '🇻🇳 National Day (Sep 2)',
-                    halloween: '🎃 Halloween (Oct 31)',
-                    noel: '🎄 Christmas (Dec 25)',
-                    newyear: '🎆 New Year (Jan 1)'
-                },
-                weekdays: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
-                lunarFmt: (m, d, yName, hName) => `Lunar: Month ${m}, Day ${d} • Year of the ${yName} (${hName} Hour)`,
-                lunarSyncFallback: 'Lunar calendar synced',
-                stems: ['Metal', 'Metal', 'Water', 'Water', 'Wood', 'Wood', 'Fire', 'Fire', 'Earth', 'Earth'],
-                animals: ['Monkey', 'Rooster', 'Dog', 'Pig', 'Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Goat'],
-                hourAnimals: ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Pig']
-            },
-            'zh-CN': {
-                searchPh: '搜索城市或时区...',
-                localPrefix: '📍 本地: ',
-                localSaigon: '🇻🇳 越南胡志明市',
-                dayProgress: '今日进度',
-                hours: '时',
-                minutes: '分',
-                seconds: '秒',
-                ms: '毫秒',
-                captured: '已定格',
-                themeAria: '切换浅色 / 深色模式',
-                debugOpts: {
-                    auto: '🌐 按日历自动',
-                    tet: '🧧 农历春节',
-                    val: '💘 情人节 (2/14)',
-                    women: '🌸 女神节 (3/8)',
-                    reunite: '⭐ 统一日 (4/30)',
-                    labor: '🛠️ 劳动节 (5/1)',
-                    national: '🇻🇳 国庆节 (9/2)',
-                    halloween: '🎃 万圣节 (10/31)',
-                    noel: '🎄 圣诞节 (12/25)',
-                    newyear: '🎆 元旦新年 (1/1)'
-                },
-                weekdays: ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'],
-                lunarFmt: (m, d, yName, hName) => `农历: ${m}月${d}日 • ${yName}年 (${hName}时)`,
-                lunarSyncFallback: '农历历法已同步',
-                stems: ['庚', '辛', '壬', '癸', '甲', '乙', '丙', '丁', '戊', '己'],
-                animals: ['申猴', '酉鸡', '戌狗', '亥猪', '子鼠', '丑牛', '寅虎', '卯兔', '辰龙', '巳蛇', '午马', '未羊'],
-                hourAnimals: ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥']
-            }
-        };
-
-        function resolveClockLang(raw) {
-            const val = String(raw || '').trim().toLowerCase();
-            if (val.startsWith('zh')) return 'zh-CN';
-            if (val.startsWith('en')) return 'en';
-            return 'vi';
-        }
-
-        function detectClockLang() {
-            try {
-                const s = localStorage.getItem('tomorrow_shell_lang_v1');
-                if (s) return resolveClockLang(s);
-            } catch (_) {}
-            return resolveClockLang((navigator.languages && navigator.languages[0]) || navigator.language || 'vi');
-        }
-
-        let currentLang = detectClockLang();
-        function trClock() {
-            return CLOCK_I18N[currentLang] || CLOCK_I18N.vi;
-        }
-
-        // Custom Top Economies + Vietnam Prioritized
-        const timezones = [
-            { id: "local", name: "📍 Local Time (Auto)" },
-            { id: "Asia/Ho_Chi_Minh", name: "🇻🇳 Saigon, Vietnam (UTC+7)" },
-            { id: "America/New_York", name: "🇺🇸 New York, USA (UTC-5)" },
-            { id: "America/Los_Angeles", name: "🇺🇸 Los Angeles, USA (UTC-8)" },
-            { id: "Europe/London", name: "🇬🇧 London, UK (UTC+0)" },
-            { id: "Europe/Paris", name: "🇫🇷 Paris, France (UTC+1)" },
-            { id: "Europe/Berlin", name: "🇩🇪 Berlin, Germany (UTC+1)" },
-            { id: "Asia/Tokyo", name: "🇯🇵 Tokyo, Japan (UTC+9)" },
-            { id: "Asia/Shanghai", name: "🇨🇳 Beijing, China (UTC+8)" },
-            { id: "Asia/Seoul", name: "🇰🇷 Seoul, South Korea (UTC+9)" },
-            { id: "Asia/Kolkata", name: "🇮🇳 New Delhi, India (UTC+5:30)" },
-            { id: "Australia/Sydney", name: "🇦🇺 Sydney, Australia (UTC+10)" },
-            { id: "America/Toronto", name: "🇨🇦 Toronto, Canada (UTC-5)" },
-            { id: "Europe/Rome", name: "🇮🇹 Rome, Italy (UTC+1)" },
-            { id: "America/Sao_Paulo", name: "🇧🇷 Sao Paulo, Brazil (UTC-3)" },
-            { id: "Europe/Moscow", name: "🇷🇺 Moscow, Russia (UTC+3)" },
-            { id: "Asia/Dubai", name: "🇦🇪 Dubai, UAE (UTC+4)" },
-            { id: "Asia/Singapore", name: "🇸🇬 Singapore (UTC+8)" }
+        const ZONES = [
+            { id: 'Asia/Ho_Chi_Minh', vi: 'Việt Nam (TP.HCM)', en: 'Vietnam (Ho Chi Minh)', zh: '越南（胡志明市）', pin: true },
+            { id: 'Asia/Bangkok', vi: 'Thái Lan (Bangkok)', en: 'Thailand (Bangkok)', zh: '泰国（曼谷）' },
+            { id: 'Asia/Singapore', vi: 'Singapore', en: 'Singapore', zh: '新加坡' },
+            { id: 'Asia/Tokyo', vi: 'Nhật Bản (Tokyo)', en: 'Japan (Tokyo)', zh: '日本（东京）', pin: true },
+            { id: 'Asia/Seoul', vi: 'Hàn Quốc (Seoul)', en: 'South Korea (Seoul)', zh: '韩国（首尔）' },
+            { id: 'Asia/Shanghai', vi: 'Trung Quốc (Thượng Hải)', en: 'China (Shanghai)', zh: '中国（上海）' },
+            { id: 'Asia/Taipei', vi: 'Đài Loan (Đài Bắc)', en: 'Taiwan (Taipei)', zh: '台湾（台北）' },
+            { id: 'Asia/Hong_Kong', vi: 'Hồng Kông', en: 'Hong Kong', zh: '香港' },
+            { id: 'Asia/Manila', vi: 'Philippines (Manila)', en: 'Philippines (Manila)', zh: '菲律宾（马尼拉）' },
+            { id: 'Asia/Jakarta', vi: 'Indonesia (Jakarta)', en: 'Indonesia (Jakarta)', zh: '印尼（雅加达）' },
+            { id: 'Asia/Kolkata', vi: 'Ấn Độ (Delhi)', en: 'India (Delhi)', zh: '印度（新德里）' },
+            { id: 'Asia/Dubai', vi: 'UAE (Dubai)', en: 'UAE (Dubai)', zh: '阿联酋（迪拜）' },
+            { id: 'Europe/London', vi: 'Anh (London)', en: 'UK (London)', zh: '英国（伦敦）', pin: true },
+            { id: 'Europe/Paris', vi: 'Pháp (Paris)', en: 'France (Paris)', zh: '法国（巴黎）' },
+            { id: 'Europe/Berlin', vi: 'Đức (Berlin)', en: 'Germany (Berlin)', zh: '德国（柏林）' },
+            { id: 'Europe/Moscow', vi: 'Nga (Moscow)', en: 'Russia (Moscow)', zh: '俄罗斯（莫斯科）' },
+            { id: 'America/New_York', vi: 'Mỹ (New York)', en: 'USA (New York)', zh: '美国（纽约）', pin: true },
+            { id: 'America/Chicago', vi: 'Mỹ (Chicago)', en: 'USA (Chicago)', zh: '美国（芝加哥）' },
+            { id: 'America/Los_Angeles', vi: 'Mỹ (Los Angeles)', en: 'USA (Los Angeles)', zh: '美国（洛杉矶）' },
+            { id: 'America/Toronto', vi: 'Canada (Toronto)', en: 'Canada (Toronto)', zh: '加拿大（多伦多）' },
+            { id: 'America/Sao_Paulo', vi: 'Brazil (São Paulo)', en: 'Brazil (São Paulo)', zh: '巴西（圣保罗）' },
+            { id: 'Australia/Sydney', vi: 'Úc (Sydney)', en: 'Australia (Sydney)', zh: '澳大利亚（悉尼）' },
+            { id: 'Pacific/Auckland', vi: 'New Zealand (Auckland)', en: 'New Zealand (Auckland)', zh: '新西兰（奥克兰）' }
         ];
 
-        const perfStart = performance.now();
-        const epochStart = Date.now();
-        function getExactNowMs() {
-            return epochStart + (performance.now() - perfStart);
-        }
-
-        function getLocalizedLunarYearName(year) {
-            const c = trClock();
-            if (currentLang === 'vi' || currentLang === 'zh-CN') {
-                return `${c.stems[year % 10]} ${c.animals[year % 12]}`.replace(/\s+/g, currentLang === 'zh-CN' ? '' : ' ');
+        const I18N = {
+            vi: {
+                tabs: ['Đồng hồ', 'Bấm giờ', 'Hẹn giờ'],
+                searchPh: 'Tìm thành phố hoặc múi giờ...',
+                styles: { both: 'Kết hợp', analog: 'Kim', digital: 'Số' },
+                day: '☀️ Ban ngày', night: '🌙 Ban đêm', week: 'Tuần',
+                prog: ['Hôm nay', 'Tuần này', 'Tháng này', 'Năm nay'],
+                world: 'So sánh giờ thế giới', sameTime: 'Cùng múi giờ',
+                lunarPrefix: 'Âm lịch:', zenTip: 'Chế độ đồng hồ bàn (Zen)', zenExit: '× Thoát Zen',
+                swStart: 'Bắt đầu', swPause: 'Tạm dừng', swResume: 'Tiếp tục', swLap: 'Ghi vòng', swReset: 'Đặt lại',
+                laps: 'vòng', avg: 'TB', fastest: 'Nhanh nhất', slowest: 'Chậm nhất',
+                tmReady: 'SẴN SÀNG', tmRun: 'ĐANG ĐẾM', tmPause: 'TẠM DỪNG', tmDone: 'HOÀN THÀNH',
+                tmToast: 'Đã hết giờ hẹn!', unitSuffix: 'p', stepLbl: ['Giờ', 'Phút', 'Giây']
+            },
+            en: {
+                tabs: ['Clock', 'Stopwatch', 'Timer'],
+                searchPh: 'Search city or timezone...',
+                styles: { both: 'Hybrid', analog: 'Analog', digital: 'Digital' },
+                day: '☀️ Daytime', night: '🌙 Nighttime', week: 'Week',
+                prog: ['Today', 'This Week', 'This Month', 'This Year'],
+                world: 'World Time Comparison', sameTime: 'Same time',
+                lunarPrefix: 'Lunar:', zenTip: 'Desk Clock Zen Mode', zenExit: '× Exit Zen',
+                swStart: 'Start', swPause: 'Pause', swResume: 'Resume', swLap: 'Lap', swReset: 'Reset',
+                laps: 'laps', avg: 'Avg', fastest: 'Fastest', slowest: 'Slowest',
+                tmReady: 'READY', tmRun: 'RUNNING', tmPause: 'PAUSED', tmDone: 'DONE',
+                tmToast: 'Timer complete!', unitSuffix: 'm', stepLbl: ['Hour', 'Min', 'Sec']
+            },
+            'zh-CN': {
+                tabs: ['时钟', '秒表', '计时器'],
+                searchPh: '搜索城市或时区...',
+                styles: { both: '组合', analog: '指针', digital: '数字' },
+                day: '☀️ 白天', night: '🌙 夜晚', week: '第周',
+                prog: ['今日', '本周', '本月', '今年'],
+                world: '世界时间对比', sameTime: '同时区',
+                lunarPrefix: '农历：', zenTip: '桌面禅意时钟', zenExit: '× 退出沉浸',
+                swStart: '开始', swPause: '暂停', swResume: '继续', swLap: '计次', swReset: '重置',
+                laps: '次', avg: '平均', fastest: '最快', slowest: '最慢',
+                tmReady: '就绪', tmRun: '倒计时中', tmPause: '已暂停', tmDone: '已完成',
+                tmToast: '计时结束！', unitSuffix: '分', stepLbl: ['时', '分', '秒']
             }
-            return `${c.stems[year % 10]} ${c.animals[year % 12]}`;
-        }
+        };
 
-        function getLocalizedLunarHour(hour24) {
-            const idx = Math.floor(((hour24 + 1) % 24) / 2);
-            return trClock().hourAnimals[idx];
-        }
-
-        function playClickSound() {
+        let lang = (() => {
             try {
-                if (!audioContext) {
-                    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const s = localStorage.getItem('tomorrow_shell_lang_v1') || '';
+                if (s.startsWith('zh')) return 'zh-CN';
+                if (s.startsWith('en')) return 'en';
+            } catch (_) {}
+            return 'vi';
+        })();
+        let activeTab = 0;
+        let selectedTz = 'Asia/Ho_Chi_Minh';
+        let clockStyle = 'both';
+        let use12H = false;
+        let isDark = false;
+        let audioCtx = null;
+
+        function playTone(freq = 680, dur = 0.08, gainVal = 0.04) {
+            try {
+                if (window.tomorrowShell && window.tomorrowShell.audio && window.tomorrowShell.audio.isMuted()) return;
+                const vol = (window.tomorrowShell && window.tomorrowShell.audio) ? window.tomorrowShell.audio.getVolume() : 0.75;
+                if (vol <= 0.005) return;
+                if (!audioCtx) {
+                    const AC = window.AudioContext || window.webkitAudioContext;
+                    if (AC) audioCtx = new AC();
                 }
-                if (audioContext.state === 'suspended') audioContext.resume();
-                const osc = audioContext.createOscillator();
-                const gain = audioContext.createGain();
+                if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+                const t = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const g = audioCtx.createGain();
                 osc.type = 'sine';
-                osc.frequency.setValueAtTime(2400, audioContext.currentTime);
-                gain.gain.setValueAtTime(0.025, audioContext.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.045);
-                osc.connect(gain);
-                gain.connect(audioContext.destination);
-                osc.start();
-                osc.stop(audioContext.currentTime + 0.055);
-            } catch (err) {}
-            if (navigator.vibrate) navigator.vibrate(6);
+                osc.frequency.setValueAtTime(freq, t);
+                g.gain.setValueAtTime(0.0001, t);
+                g.gain.linearRampToValueAtTime(gainVal * vol, t + 0.01);
+                g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+                osc.connect(g); g.connect(audioCtx.destination);
+                osc.start(t); osc.stop(t + dur + 0.02);
+            } catch (_) {}
+        }
+        function playCompleteChime() {
+            [523.25, 659.25, 783.99].forEach((f, i) => {
+                setTimeout(() => playTone(f, 0.75, 0.065), i * 140);
+            });
         }
 
-        // HỆ THỐNG NHẬN DIỆN LỄ HỘI THEO NGÀY THÁNG (DƯƠNG LỊCH)
-        function detectActiveFestival(dateObj) {
-            if (forcedFestival !== 'auto' && FESTIVAL_THEMES[forcedFestival]) {
-                return FESTIVAL_THEMES[forcedFestival];
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(showToast._t);
+            showToast._t = setTimeout(() => el.classList.remove('show'), 2800);
+        }
+
+        function zoneName(z) {
+            if (!z) return selectedTz;
+            return lang === 'en' ? z.en : (lang === 'zh-CN' ? z.zh : z.vi);
+        }
+
+        // Build analog dial ticks
+        (function initTicks() {
+            const g = document.getElementById('dial-ticks');
+            for (let i = 0; i < 60; i++) {
+                const a = (i / 60) * Math.PI * 2;
+                const isMajor = i % 5 === 0;
+                const r1 = isMajor ? 46 : 50;
+                const r2 = 54;
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('x1', (60 + Math.sin(a) * r1).toFixed(2));
+                line.setAttribute('y1', (60 - Math.cos(a) * r1).toFixed(2));
+                line.setAttribute('x2', (60 + Math.sin(a) * r2).toFixed(2));
+                line.setAttribute('y2', (60 - Math.cos(a) * r2).toFixed(2));
+                line.setAttribute('stroke', isMajor ? 'var(--title-color)' : 'var(--muted-color)');
+                line.setAttribute('stroke-width', isMajor ? '2' : '0.9');
+                line.setAttribute('stroke-linecap', 'round');
+                line.setAttribute('opacity', isMajor ? '0.88' : '0.45');
+                g.appendChild(line);
             }
+        })();
 
-            const m = dateObj.getMonth() + 1; // 1 - 12
-            const d = dateObj.getDate();
-
-            if (m === 1 && d === 1) return FESTIVAL_THEMES.newyear;
-            if (m === 2 && d === 14) return FESTIVAL_THEMES.val;
-            if (m === 3 && d === 8) return FESTIVAL_THEMES.women;
-            if (m === 4 && d === 30) return FESTIVAL_THEMES.reunite;
-            if (m === 5 && d === 1) return FESTIVAL_THEMES.labor;
-            if (m === 9 && d === 2) return FESTIVAL_THEMES.national;
-            if (m === 10 && d === 31) return FESTIVAL_THEMES.halloween;
-            if (m === 12 && (d === 24 || d === 25)) return FESTIVAL_THEMES.noel;
-            
-            // Xấp xỉ Tết Nguyên Đán (thường rơi vào tháng 1 hoặc tháng 2 dương lịch)
-            if ((m === 1 && d >= 20) || (m === 2 && d <= 15)) return FESTIVAL_THEMES.tet;
-
-            return null; // Ngày thường
+        // Timezone helpers
+        function getPartsInTz(date, tz) {
+            const fmt = new Intl.DateTimeFormat('en-US', {
+                timeZone: tz,
+                year: 'numeric', month: 'numeric', day: 'numeric',
+                hour: 'numeric', minute: 'numeric', second: 'numeric',
+                weekday: 'short', hour12: false
+            });
+            const map = {};
+            fmt.formatToParts(date).forEach(p => { map[p.type] = p.value; });
+            return {
+                year: Number(map.year),
+                month: Number(map.month),
+                day: Number(map.day),
+                hour: Number(map.hour) % 24,
+                minute: Number(map.minute),
+                second: Number(map.second),
+                weekday: map.weekday
+            };
         }
 
-        // TIMEZONE SELECTOR LOGIC
-        const tzTriggerEl = document.getElementById('tzTrigger');
-        const tzCurrentEl = document.getElementById('tzCurrent');
-        const tzMenuEl = document.getElementById('tzMenu');
-        const tzListWrap = document.getElementById('tzListWrap');
-        const tzSearchInput = document.getElementById('tzSearchInput');
-        const systemTZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
-        let currentSelectedTZ = 'local';
+        function getOffsetMinutes(date, tz) {
+            const p = getPartsInTz(date, tz);
+            const asUtc = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+            return Math.round((asUtc - date.getTime()) / 60000);
+        }
 
-        function renderTimezoneOptions(filterText = '') {
-            tzListWrap.innerHTML = '';
-            const q = filterText.toLowerCase().trim();
+        function fmtOffset(mins) {
+            const sign = mins >= 0 ? '+' : '-';
+            const abs = Math.abs(mins);
+            return `UTC${sign}${String(Math.floor(abs / 60)).padStart(2, '0')}:${String(abs % 60).padStart(2, '0')}`;
+        }
 
-            timezones.forEach(tz => {
-                let label = tz.name;
-                
-                if (tz.id === 'local') {
-                    const c = trClock();
-                    if (systemTZ === 'Asia/Bangkok' || systemTZ === 'Asia/Ho_Chi_Minh' || systemTZ === 'Asia/Saigon') {
-                        label = c.localPrefix + c.localSaigon;
-                    } else {
-                        let sysDisplayName = systemTZ.replace(/_/g, ' ');
-                        if (sysDisplayName.includes('/')) {
-                            const parts = sysDisplayName.split('/');
-                            sysDisplayName = `${parts[parts.length - 1]} (${parts[0]})`;
-                        }
-                        label = c.localPrefix + sysDisplayName;
-                    }
-                }
+        function getIsoWeek(p) {
+            const d = new Date(Date.UTC(p.year, p.month - 1, p.day));
+            const dayNum = d.getUTCDay() || 7;
+            d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+            const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+            return Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+        }
 
-                if (q && !label.toLowerCase().includes(q) && !tz.id.toLowerCase().includes(q)) return;
-
-                const optionDiv = document.createElement('div');
-                optionDiv.className = 'custom-tz-option' + (tz.id === currentSelectedTZ ? ' selected' : '');
-                optionDiv.dataset.id = tz.id;
-                optionDiv.textContent = label;
-
-                optionDiv.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    selectTimezone(tz.id, label);
+        function renderTzList(filter = '') {
+            const list = document.getElementById('tz-list');
+            const q = filter.trim().toLowerCase();
+            const now = new Date();
+            list.innerHTML = '';
+            ZONES.filter(z => {
+                if (!q) return true;
+                return (z.vi + ' ' + z.en + ' ' + z.zh + ' ' + z.id).toLowerCase().includes(q);
+            }).forEach(z => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'tz-option' + (z.id === selectedTz ? ' selected' : '');
+                const off = fmtOffset(getOffsetMinutes(now, z.id));
+                btn.innerHTML = `<span>${zoneName(z)}</span><span class="tz-opt-meta">${off}</span>`;
+                btn.addEventListener('click', () => {
+                    selectedTz = z.id;
+                    closeTzMenu();
+                    renderTzList(document.getElementById('tz-search').value);
+                    updateClockFrame();
+                    playTone(720, 0.05, 0.03);
                 });
-                
-                tzListWrap.appendChild(optionDiv);
+                list.appendChild(btn);
             });
         }
 
-        tzTriggerEl.addEventListener('click', (e) => {
+        const tzTrigger = document.getElementById('tz-trigger');
+        const tzMenu = document.getElementById('tz-menu');
+        function closeTzMenu() { tzTrigger.classList.remove('open'); tzMenu.classList.remove('open'); }
+        tzTrigger.addEventListener('click', (e) => {
             e.stopPropagation();
-            tzMenuEl.classList.toggle('open');
-            tzTriggerEl.classList.toggle('active');
-            playClickSound();
-            if (tzMenuEl.classList.contains('open')) {
-                tzSearchInput.value = '';
-                renderTimezoneOptions();
-                setTimeout(() => tzSearchInput.focus(), 100);
-            }
+            const open = !tzMenu.classList.contains('open');
+            tzTrigger.classList.toggle('open', open);
+            tzMenu.classList.toggle('open', open);
+            if (open) { renderTzList(document.getElementById('tz-search').value); document.getElementById('tz-search').focus(); }
         });
+        document.getElementById('tz-search').addEventListener('input', (e) => renderTzList(e.target.value));
+        tzMenu.addEventListener('click', (e) => e.stopPropagation());
+        document.addEventListener('click', closeTzMenu);
 
-        tzSearchInput.addEventListener('click', e => e.stopPropagation());
-        tzSearchInput.addEventListener('input', e => renderTimezoneOptions(e.target.value));
-
-        document.addEventListener('click', () => {
-            tzMenuEl.classList.remove('open');
-            tzTriggerEl.classList.remove('active');
-        });
-
-        function selectTimezone(tzId, displayName) {
-            currentSelectedTZ = tzId;
-            const prefix = trClock().localPrefix;
-            tzCurrentEl.textContent = displayName.startsWith(prefix) ? '📍 ' + displayName.slice(prefix.length) : displayName.replace('Local: ', '');
-            tzMenuEl.classList.remove('open');
-            tzTriggerEl.classList.remove('active');
-            playClickSound();
-            updateDatesAndTheme();
-        }
-
-        function applyClockLang(lang) {
-            currentLang = resolveClockLang(lang);
-            document.documentElement.lang = currentLang;
-            const c = trClock();
-            tzSearchInput.placeholder = c.searchPh;
-            document.getElementById('day-progress-label').textContent = c.dayProgress;
-            document.getElementById('lbl-hours').textContent = c.hours;
-            document.getElementById('lbl-minutes').textContent = c.minutes;
-            document.getElementById('lbl-seconds').textContent = c.seconds;
-            document.getElementById('ms-label-text').textContent = isMsFrozen ? c.captured : c.ms;
-            document.getElementById('theme-toggle-btn').setAttribute('aria-label', c.themeAria);
-            document.querySelectorAll('#debugMenu .debug-option').forEach(opt => {
-                const k = opt.dataset.fest;
-                if (c.debugOpts[k]) opt.textContent = c.debugOpts[k];
+        // Style & format controls
+        document.querySelectorAll('[data-style]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                clockStyle = btn.dataset.style;
+                document.querySelectorAll('[data-style]').forEach(b => b.classList.toggle('active', b === btn));
+                const stage = document.getElementById('clock-stage');
+                stage.classList.remove('mode-analog', 'mode-digital');
+                if (clockStyle !== 'both') stage.classList.add('mode-' + clockStyle);
+                playTone(640, 0.04, 0.025);
             });
-            if (currentSelectedTZ === 'local') {
-                if (systemTZ === 'Asia/Bangkok' || systemTZ === 'Asia/Ho_Chi_Minh' || systemTZ === 'Asia/Saigon') {
-                    tzCurrentEl.textContent = `📍 ${c.localSaigon}`;
+        });
+
+        document.getElementById('format-btn').addEventListener('click', () => {
+            use12H = !use12H;
+            document.getElementById('format-btn').textContent = use12H ? '12H' : '24H';
+            updateClockFrame();
+            playTone(660, 0.04, 0.025);
+        });
+
+        // Zen Desk Clock mode
+        let enteredNativeFs = false;
+        function applyZenState(on) {
+            document.body.classList.toggle('zen-mode', !!on);
+            if (window.tomorrowShell && typeof window.tomorrowShell.setStillView === 'function') {
+                window.tomorrowShell.setStillView(!!on);
+            }
+        }
+        function setZen(on) {
+            const next = !!on;
+            applyZenState(next);
+            try {
+                if (next && document.documentElement.requestFullscreen) {
+                    document.documentElement.requestFullscreen().then(() => {
+                        enteredNativeFs = Boolean(document.fullscreenElement);
+                    }).catch(() => { enteredNativeFs = false; });
+                } else if (!next && document.fullscreenElement && document.exitFullscreen) {
+                    enteredNativeFs = false;
+                    document.exitFullscreen().catch(() => {});
                 } else {
-                    let sysDisplayName = systemTZ.replace(/_/g, ' ');
-                    if (sysDisplayName.includes('/')) {
-                        const parts = sysDisplayName.split('/');
-                        sysDisplayName = `${parts[parts.length - 1]} (${parts[0]})`;
-                    }
-                    tzCurrentEl.textContent = `📍 ${sysDisplayName}`;
+                    enteredNativeFs = false;
                 }
-            }
-            renderTimezoneOptions(tzSearchInput.value);
-            updateDatesAndTheme();
+            } catch (_) { enteredNativeFs = false; }
         }
-
-        window.addEventListener('tomorrow:lang-change', (e) => {
-            if (e && e.detail && e.detail.lang) applyClockLang(e.detail.lang);
+        document.getElementById('zen-btn').addEventListener('click', () => setZen(true));
+        document.getElementById('zen-exit-btn').addEventListener('click', () => setZen(false));
+        document.addEventListener('fullscreenchange', () => {
+            if (document.fullscreenElement) {
+                enteredNativeFs = true;
+            } else if (enteredNativeFs && document.body.classList.contains('zen-mode')) {
+                enteredNativeFs = false;
+                applyZenState(false);
+            }
         });
 
-        function getActiveTimezone() {
-            return currentSelectedTZ === 'local' ? systemTZ : currentSelectedTZ;
+        // Sub-tabs
+        function switchTab(idx) {
+            activeTab = idx;
+            document.getElementById('nav-indicator').style.transform = `translate3d(${idx * 100}%, 0, 0)`;
+            document.querySelectorAll('.nav-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+            document.querySelectorAll('.glass-card').forEach((c, i) => c.classList.toggle('active-card', i === idx));
+            playTone(620 + idx * 40, 0.045, 0.025);
         }
+        document.querySelectorAll('.nav-btn').forEach((b, i) => b.addEventListener('click', () => switchTab(i)));
 
-        // TÍNH NĂNG ẨN 5 LẦN TAP TRÊN NÚT 24H ĐỂ BẬT MENU TEST LỄ HỘI
-        const formatToggleBtn = document.getElementById('format-toggle-btn');
-        const ampmBadge = document.getElementById('ampm-badge');
-        const debugMenu = document.getElementById('debugMenu');
-        let tapCount = 0;
-        let tapTimer = null;
+        // Clock update loop
+        let lastSecondKey = -1;
+        function updateClockFrame() {
+            const now = new Date();
+            const ms = now.getMilliseconds();
+            const p = getPartsInTz(now, selectedTz);
+            const t = I18N[lang] || I18N.vi;
 
-        formatToggleBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            tapCount++;
-            clearTimeout(tapTimer);
-            
-            if (tapCount >= 5) {
-                tapCount = 0;
-                debugMenu.classList.toggle('open');
-                playClickSound();
-                return;
+            const hDisplay = use12H ? (p.hour % 12 || 12) : p.hour;
+            const hh = String(hDisplay).padStart(2, '0');
+            const mm = String(p.minute).padStart(2, '0');
+            const ss = String(p.second).padStart(2, '0');
+            document.getElementById('clock-hms').textContent = `${hh}:${mm}:${ss}`;
+            document.getElementById('clock-ms').textContent = String(ms).padStart(3, '0');
+            const ampm = document.getElementById('clock-ampm');
+            if (use12H) { ampm.style.display = 'inline'; ampm.textContent = p.hour >= 12 ? 'PM' : 'AM'; }
+            else { ampm.style.display = 'none'; }
+
+            // 60fps sweeping analog hands
+            const secFrac = p.second + ms / 1000;
+            const minFrac = p.minute + secFrac / 60;
+            const hourFrac = (p.hour % 12) + minFrac / 60;
+            document.getElementById('hand-sec').setAttribute('transform', `rotate(${secFrac * 6} 60 60)`);
+            document.getElementById('hand-min').setAttribute('transform', `rotate(${minFrac * 6} 60 60)`);
+            document.getElementById('hand-hour').setAttribute('transform', `rotate(${hourFrac * 30} 60 60)`);
+
+            if (p.second === lastSecondKey) return;
+            lastSecondKey = p.second;
+
+            const zObj = ZONES.find(z => z.id === selectedTz);
+            document.getElementById('tz-current').textContent = '📍 ' + zoneName(zObj);
+            const selOff = getOffsetMinutes(now, selectedTz);
+            document.getElementById('offset-badge').textContent = fmtOffset(selOff);
+            document.getElementById('daypart-badge').textContent = (p.hour >= 6 && p.hour < 18) ? t.day : t.night;
+            const wk = getIsoWeek(p);
+            document.getElementById('week-badge').textContent = lang === 'zh-CN' ? `第 ${wk} 周` : `${t.week} ${wk}`;
+
+            const locale = lang === 'en' ? 'en-US' : (lang === 'zh-CN' ? 'zh-CN' : 'vi-VN');
+            try {
+                const sd = new Intl.DateTimeFormat(locale, {
+                    timeZone: selectedTz, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+                }).format(now);
+                document.getElementById('solar-date').textContent = sd.charAt(0).toUpperCase() + sd.slice(1);
+            } catch (_) {}
+
+            try {
+                const ld = new Intl.DateTimeFormat(locale, {
+                    timeZone: selectedTz, calendar: 'chinese', day: 'numeric', month: 'long', year: 'numeric'
+                }).format(now);
+                document.getElementById('lunar-date').textContent = `${t.lunarPrefix} ${ld}`;
+            } catch (_) {
+                document.getElementById('lunar-date').textContent = '';
             }
 
-            tapTimer = setTimeout(() => {
-                tapCount = 0;
-                // Chức năng gốc: Đổi 24H / 12H
-                is12HourFormat = !is12HourFormat;
-                formatToggleBtn.textContent = is12HourFormat ? '12H' : '24H';
-                ampmBadge.style.display = is12HourFormat ? 'inline-flex' : 'none';
-                playClickSound();
-            }, 300);
+            // Day, Week, Month, Year Progress
+            const dayPct = ((p.hour * 3600 + p.minute * 60 + p.second) / 86400) * 100;
+            const dayOfWeekMap = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 };
+            const dow = dayOfWeekMap[p.weekday] ?? 0;
+            const weekPct = ((dow + dayPct / 100) / 7) * 100;
+            const daysInMonth = new Date(p.year, p.month, 0).getDate();
+            const monthPct = (((p.day - 1) + dayPct / 100) / daysInMonth) * 100;
+            const isLeap = (p.year % 4 === 0 && p.year % 100 !== 0) || p.year % 400 === 0;
+            const yStart = Date.UTC(p.year, 0, 1);
+            const curTzUtc = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+            const yearPct = ((curTzUtc - yStart) / ((isLeap ? 366 : 365) * 86400000)) * 100;
+
+            [['day', dayPct], ['week', weekPct], ['month', monthPct], ['year', yearPct]].forEach(([k, val]) => {
+                const clamped = Math.max(0, Math.min(100, val));
+                document.getElementById('pct-' + k).textContent = clamped.toFixed(k === 'day' ? 2 : 1) + '%';
+                document.getElementById('fill-' + k).style.width = clamped + '%';
+            });
+
+            // World compare strip
+            const grid = document.getElementById('world-grid');
+            grid.innerHTML = '';
+            ZONES.filter(z => z.pin).forEach(z => {
+                const zp = getPartsInTz(now, z.id);
+                const zOff = getOffsetMinutes(now, z.id);
+                const diffH = (zOff - selOff) / 60;
+                const diffStr = diffH === 0 ? t.sameTime : `${diffH > 0 ? '+' : ''}${Number.isInteger(diffH) ? diffH : diffH.toFixed(1)}h`;
+                const icon = (zp.hour >= 6 && zp.hour < 18) ? '☀️' : '🌙';
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'world-card' + (z.id === selectedTz ? ' active' : '');
+                btn.innerHTML = `
+                    <div class="world-top"><span>${zoneName(z).split(' (')[0]}</span><span>${icon}</span></div>
+                    <div class="world-time">${String(zp.hour).padStart(2, '0')}:${String(zp.minute).padStart(2, '0')}</div>
+                    <div class="world-diff">${diffStr} · ${fmtOffset(zOff)}</div>
+                `;
+                btn.addEventListener('click', () => {
+                    selectedTz = z.id;
+                    lastSecondKey = -1;
+                    updateClockFrame();
+                    playTone(720, 0.045, 0.025);
+                });
+                grid.appendChild(btn);
+            });
+        }
+
+        // STOPWATCH
+        let swRunning = false, swStartTs = 0, swElapsed = 0, swLaps = [];
+        function fmtSw(ms) {
+            const totalS = Math.floor(ms / 1000);
+            const m = Math.floor(totalS / 60);
+            const s = totalS % 60;
+            const cs = Math.floor((ms % 1000) / 10);
+            return { main: `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`, cs: `.${String(cs).padStart(2, '0')}` };
+        }
+        function renderLaps() {
+            const t = I18N[lang] || I18N.vi;
+            const box = document.getElementById('lap-list');
+            const stats = document.getElementById('sw-stats');
+            if (!swLaps.length) { box.innerHTML = ''; stats.style.display = 'none'; return; }
+            stats.style.display = 'flex';
+            const avg = swLaps.reduce((a, b) => a + b.split, 0) / swLaps.length;
+            const avgFmt = fmtSw(avg);
+            document.getElementById('sw-count').textContent = `${swLaps.length} ${t.laps}`;
+            document.getElementById('sw-avg').textContent = `${t.avg}: ${avgFmt.main}${avgFmt.cs}`;
+            let minS = Infinity, maxS = -Infinity;
+            if (swLaps.length >= 2) {
+                swLaps.forEach(l => { if (l.split < minS) minS = l.split; if (l.split > maxS) maxS = l.split; });
+            }
+            box.innerHTML = '';
+            for (let i = swLaps.length - 1; i >= 0; i--) {
+                const l = swLaps[i];
+                const sf = fmtSw(l.split), tf = fmtSw(l.total);
+                let cls = 'lap-row', badge = '';
+                if (swLaps.length >= 2 && l.split === minS) { cls += ' fastest'; badge = ` · ${t.fastest}`; }
+                else if (swLaps.length >= 2 && l.split === maxS) { cls += ' slowest'; badge = ` · ${t.slowest}`; }
+                const row = document.createElement('div');
+                row.className = cls;
+                row.innerHTML = `<span class="lap-idx">#${String(i + 1).padStart(2, '0')}</span><span class="lap-split">${sf.main}${sf.cs}${badge}</span><span class="lap-total">${tf.main}${tf.cs}</span>`;
+                box.appendChild(row);
+            }
+        }
+        function syncSwButtons() {
+            const t = I18N[lang] || I18N.vi;
+            document.getElementById('sw-start-btn').textContent = swRunning ? t.swPause : (swElapsed > 0 ? t.swResume : t.swStart);
+            document.getElementById('sw-lap-btn').disabled = !swRunning;
+            document.getElementById('sw-reset-btn').disabled = swElapsed <= 0 && !swRunning;
+        }
+        document.getElementById('sw-start-btn').addEventListener('click', () => {
+            if (swRunning) { swElapsed += performance.now() - swStartTs; swRunning = false; }
+            else { swStartTs = performance.now(); swRunning = true; }
+            syncSwButtons(); playTone(swRunning ? 740 : 520, 0.06, 0.03);
+        });
+        document.getElementById('sw-lap-btn').addEventListener('click', () => {
+            if (!swRunning) return;
+            const total = swElapsed + (performance.now() - swStartTs);
+            const prevTotal = swLaps.length ? swLaps[swLaps.length - 1].total : 0;
+            swLaps.push({ split: total - prevTotal, total });
+            renderLaps(); playTone(880, 0.05, 0.03);
+        });
+        document.getElementById('sw-reset-btn').addEventListener('click', () => {
+            swRunning = false; swElapsed = 0; swLaps = [];
+            document.getElementById('sw-main').textContent = '00:00';
+            document.getElementById('sw-cs').textContent = '.00';
+            renderLaps(); syncSwButtons(); playTone(460, 0.06, 0.03);
         });
 
-        // Xử lý chọn trong menu debug ẩn
-        document.querySelectorAll('.debug-option').forEach(opt => {
-            opt.addEventListener('click', (e) => {
-                e.stopPropagation();
-                forcedFestival = opt.dataset.fest;
-                debugMenu.classList.remove('open');
-                playClickSound();
-                updateDatesAndTheme();
+        // TIMER
+        const RING_C = 2 * Math.PI * 106;
+        const tmRing = document.getElementById('timer-ring-fill');
+        tmRing.style.strokeDasharray = RING_C;
+        tmRing.style.strokeDashoffset = 0;
+        let tmTotalSec = 300, tmRemainMs = 300000, tmRunning = false, tmEndTs = 0, tmDone = false;
+
+        function fmtTimer(ms) {
+            const totalS = Math.ceil(Math.max(0, ms) / 1000);
+            const h = Math.floor(totalS / 3600);
+            const m = Math.floor((totalS % 3600) / 60);
+            const s = totalS % 60;
+            return h > 0
+                ? `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+                : `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+        function syncSteppers() {
+            const h = Math.floor(tmTotalSec / 3600);
+            const m = Math.floor((tmTotalSec % 3600) / 60);
+            const s = tmTotalSec % 60;
+            document.getElementById('st-h').textContent = String(h).padStart(2, '0');
+            document.getElementById('st-m').textContent = String(m).padStart(2, '0');
+            document.getElementById('st-s').textContent = String(s).padStart(2, '0');
+        }
+        function syncTimerUI() {
+            const t = I18N[lang] || I18N.vi;
+            document.getElementById('timer-display').textContent = fmtTimer(tmRemainMs);
+            const frac = tmTotalSec > 0 ? Math.max(0, Math.min(1, tmRemainMs / (tmTotalSec * 1000))) : 0;
+            tmRing.style.strokeDashoffset = RING_C * (1 - frac);
+            document.getElementById('timer-state-lbl').textContent = tmDone ? t.tmDone : (tmRunning ? t.tmRun : (tmRemainMs < tmTotalSec * 1000 ? t.tmPause : t.tmReady));
+            document.getElementById('tm-start-btn').textContent = tmRunning ? t.swPause : (tmDone ? t.swStart : (tmRemainMs < tmTotalSec * 1000 ? t.swResume : t.swStart));
+            document.getElementById('timer-steppers').style.opacity = tmRunning ? '0.45' : '1';
+        }
+        function setTimerTotal(sec) {
+            tmRunning = false; tmDone = false;
+            tmTotalSec = Math.max(15, Math.min(35999, sec));
+            tmRemainMs = tmTotalSec * 1000;
+            syncSteppers(); syncTimerUI();
+        }
+        document.querySelectorAll('#timer-presets .pill-chip').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('#timer-presets .pill-chip').forEach(b => b.classList.toggle('active', b === btn));
+                setTimerTotal(Number(btn.dataset.sec));
+                playTone(680, 0.045, 0.025);
             });
         });
-
-        document.addEventListener('click', () => {
-            debugMenu.classList.remove('open');
+        document.querySelectorAll('.stepper-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (tmRunning) return;
+                const d = Number(btn.dataset.d);
+                const mult = btn.dataset.step === 'h' ? 3600 : (btn.dataset.step === 'm' ? 60 : 1);
+                document.querySelectorAll('#timer-presets .pill-chip').forEach(b => b.classList.remove('active'));
+                setTimerTotal(tmTotalSec + d * mult);
+                playTone(620, 0.04, 0.022);
+            });
+        });
+        document.getElementById('tm-start-btn').addEventListener('click', () => {
+            if (tmRunning) { tmRemainMs = Math.max(0, tmEndTs - performance.now()); tmRunning = false; }
+            else {
+                if (tmDone || tmRemainMs <= 0) tmRemainMs = tmTotalSec * 1000;
+                tmDone = false; tmEndTs = performance.now() + tmRemainMs; tmRunning = true;
+            }
+            syncTimerUI(); playTone(tmRunning ? 740 : 520, 0.055, 0.03);
+        });
+        document.getElementById('tm-reset-btn').addEventListener('click', () => {
+            tmRunning = false; tmDone = false; tmRemainMs = tmTotalSec * 1000;
+            syncTimerUI(); playTone(460, 0.055, 0.03);
         });
 
-        // AUTO DAY/NIGHT BY TIMEZONE + MANUAL OVERRIDE
-        const themeToggleBtn = document.getElementById('theme-toggle-btn');
-        const themeIcon = document.getElementById('theme-icon');
+        // Language & Theme
+        function applyLang(next) {
+            lang = next === 'en' ? 'en' : (next === 'zh-CN' ? 'zh-CN' : 'vi');
+            document.documentElement.lang = lang;
+            const t = I18N[lang];
+            t.tabs.forEach((lbl, i) => { document.getElementById('tab-btn-' + i).textContent = lbl; });
+            document.getElementById('tz-search').placeholder = t.searchPh;
+            document.getElementById('style-both').textContent = t.styles.both;
+            document.getElementById('style-analog').textContent = t.styles.analog;
+            document.getElementById('style-digital').textContent = t.styles.digital;
+            document.getElementById('lbl-prog-day').textContent = t.prog[0];
+            document.getElementById('lbl-prog-week').textContent = t.prog[1];
+            document.getElementById('lbl-prog-month').textContent = t.prog[2];
+            document.getElementById('lbl-prog-year').textContent = t.prog[3];
+            document.getElementById('lbl-world').textContent = t.world;
+            document.getElementById('zen-btn').title = t.zenTip;
+            document.getElementById('zen-btn').setAttribute('aria-label', t.zenTip);
+            document.getElementById('zen-exit-btn').textContent = t.zenExit;
+            document.getElementById('sw-lap-btn').textContent = t.swLap;
+            document.getElementById('sw-reset-btn').textContent = t.swReset;
+            document.getElementById('tm-reset-btn').textContent = t.swReset;
+            document.querySelectorAll('#timer-presets .pill-chip').forEach(b => {
+                b.textContent = (Number(b.dataset.sec) / 60) + t.unitSuffix;
+            });
+            document.getElementById('lbl-st-h').textContent = t.stepLbl[0];
+            document.getElementById('lbl-st-m').textContent = t.stepLbl[1];
+            document.getElementById('lbl-st-s').textContent = t.stepLbl[2];
+            lastSecondKey = -1;
+            updateClockFrame(); renderLaps(); syncSwButtons(); syncTimerUI();
+        }
+        window.addEventListener('tomorrow:lang-change', (e) => { if (e && e.detail && e.detail.lang) applyLang(e.detail.lang); });
 
-        function applyThemeUI(dark) {
-            isDarkMode = dark;
+        function applyTheme(dark) {
+            isDark = !!dark;
             document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
-            if (dark) {
-                themeIcon.innerHTML = `<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>`;
-            } else {
-                themeIcon.innerHTML = `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>`;
-            }
-            updateMinimalistRGB(performance.now());
         }
-
-        function evaluateAutoThemeByHour(tzHour24) {
-            if (manualThemeOverride) return;
-            const isNightHour = (tzHour24 >= 18 || tzHour24 < 6);
-            if (isNightHour !== isDarkMode) {
-                applyThemeUI(isNightHour);
-            }
-        }
-
-        let lastThemeTap = 0;
-        themeToggleBtn.addEventListener('click', () => {
-            const now = Date.now();
-            playClickSound();
-            if (!document.documentElement.classList.contains('tomorrow-shell-mounted') && now - lastThemeTap < 350) {
-                manualThemeOverride = false;
-                themeToggleBtn.classList.add('auto-mode');
-                updateDatesAndTheme();
-            } else {
-                manualThemeOverride = true;
-                themeToggleBtn.classList.remove('auto-mode');
-                applyThemeUI(!isDarkMode);
-            }
-            lastThemeTap = now;
-        });
-
+        const hNow = new Date().getHours();
+        applyTheme(hNow >= 18 || hNow < 6);
         window.addEventListener('tomorrow:theme-change', (e) => {
-            if (e && e.detail && (e.detail.theme === 'dark' || e.detail.theme === 'light')) {
-                manualThemeOverride = true;
-                applyThemeUI(e.detail.theme === 'dark');
-            }
+            if (e && e.detail && (e.detail.theme === 'dark' || e.detail.theme === 'light')) applyTheme(e.detail.theme === 'dark');
         });
 
-        // CHAMELEON RGB ENGINE (TÍCH HỢP MÀU LỄ HỘI)
+        // Subtle Ambient RGB sync
         function hslToRgb(h, s, l) {
             s /= 100; l /= 100;
             const k = n => (n + h / 30) % 12;
@@ -1238,271 +1600,54 @@
             const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
             return [Math.round(255 * f(0)), Math.round(255 * f(8)), Math.round(255 * f(4))];
         }
+        function tick(ts) {
+            if (!document.hidden) {
+                const h1 = ((ts * 0.001 * 8) + 205) % 360;
+                const [r, g, b] = hslToRgb(h1, isDark ? 86 : 78, isDark ? 65 : 45);
+                const root = document.documentElement.style;
+                root.setProperty('--rgb-accent', `rgb(${r},${g},${b})`);
+                root.setProperty('--rgb-accent-soft', `rgba(${r},${g},${b},${isDark ? 0.14 : 0.11})`);
+                root.setProperty('--rgb-border', `rgba(${r},${g},${b},${isDark ? 0.30 : 0.25})`);
+                root.setProperty('--rgb-ambient-1', `rgba(${r},${g},${b},${isDark ? 0.10 : 0.07})`);
 
-        function updateMinimalistRGB(timestamp) {
-            const now = new Date(getExactNowMs());
-            const activeFest = detectActiveFestival(now);
-            const root = document.documentElement.style;
-            const festivalBadge = document.getElementById('festival-badge');
-
-            if (activeFest) {
-                festivalBadge.style.display = 'inline-flex';
-                festivalBadge.textContent = (activeFest.badge && activeFest.badge[currentLang]) || activeFest.badge.en || activeFest.badge;
-                
-                // Cố định tone màu theo chủ đề lễ hội cực kỳ sang trọng
-                let r1, g1, b1, r2, g2, b2;
-                if (!isDarkMode) {
-                    [r1, g1, b1] = hslToRgb(activeFest.hue1, 82, 48);
-                    [r2, g2, b2] = hslToRgb(activeFest.hue2, 75, 52);
-                    root.setProperty('--rgb-accent', `rgb(${r1}, ${g1}, ${b1})`);
-                    root.setProperty('--rgb-accent-soft', `rgba(${r1}, ${g1}, ${b1}, 0.12)`);
-                    root.setProperty('--rgb-border', `rgba(${r1}, ${g1}, ${b1}, 0.32)`);
-                    root.setProperty('--rgb-ambient-1', `rgba(${r1}, ${g1}, ${b1}, 0.08)`);
-                    root.setProperty('--rgb-ambient-2', `rgba(${r2}, ${g2}, ${b2}, 0.06)`);
-                } else {
-                    [r1, g1, b1] = hslToRgb(activeFest.hue1, 90, 62);
-                    [r2, g2, b2] = hslToRgb(activeFest.hue2, 85, 58);
-                    root.setProperty('--rgb-accent', `rgb(${r1}, ${g1}, ${b1})`);
-                    root.setProperty('--rgb-accent-soft', `rgba(${r1}, ${g1}, ${b1}, 0.18)`);
-                    root.setProperty('--rgb-border', `rgba(${r1}, ${g1}, ${b1}, 0.4)`);
-                    root.setProperty('--rgb-ambient-1', `rgba(${r1}, ${g1}, ${b1}, 0.12)`);
-                    root.setProperty('--rgb-ambient-2', `rgba(${r2}, ${g2}, ${b2}, 0.09)`);
+                updateClockFrame();
+                if (swRunning) {
+                    const fmt = fmtSw(swElapsed + (performance.now() - swStartTs));
+                    document.getElementById('sw-main').textContent = fmt.main;
+                    document.getElementById('sw-cs').textContent = fmt.cs;
                 }
-            } else {
-                festivalBadge.style.display = 'none';
-                // Ngày thường chạy Ambient RGB êm dịu gốc
-                const timeInSeconds = timestamp * 0.001;
-                const h1 = (timeInSeconds * CONFIG.colorSpeed) % 360;
-                const h2 = (h1 + 90) % 360;
-
-                if (!isDarkMode) {
-                    const [r, g, b] = hslToRgb(h1, 78, 44);
-                    const [r2, g2, b2] = hslToRgb(h2, 75, 50);
-                    root.setProperty('--rgb-accent', `rgb(${r}, ${g}, ${b})`);
-                    root.setProperty('--rgb-accent-soft', `rgba(${r}, ${g}, ${b}, 0.09)`);
-                    root.setProperty('--rgb-border', `rgba(${r}, ${g}, ${b}, 0.24)`);
-                    root.setProperty('--rgb-ambient-1', `rgba(${r}, ${g}, ${b}, 0.06)`);
-                    root.setProperty('--rgb-ambient-2', `rgba(${r2}, ${g2}, ${b2}, 0.05)`);
-                } else {
-                    const [r, g, b] = hslToRgb(h1, 85, 64);
-                    const [r2, g2, b2] = hslToRgb(h2, 80, 60);
-                    root.setProperty('--rgb-accent', `rgb(${r}, ${g}, ${b})`);
-                    root.setProperty('--rgb-accent-soft', `rgba(${r}, ${g}, ${b}, 0.14)`);
-                    root.setProperty('--rgb-border', `rgba(${r}, ${g}, ${b}, 0.32)`);
-                    root.setProperty('--rgb-ambient-1', `rgba(${r}, ${g}, ${b}, 0.09)`);
-                    root.setProperty('--rgb-ambient-2', `rgba(${r2}, ${g2}, ${b2}, 0.07)`);
-                }
-            }
-        }
-
-        // BUILD NUMBER SCROLLERS
-        function buildScrollerElements() {
-            document.querySelectorAll('.num-scroller').forEach(scroller => {
-                scroller.innerHTML = '';
-                for(let i = 0; i <= 9; i++) {
-                    const div = document.createElement('div');
-                    div.className = 'num-digit';
-                    div.textContent = i;
-                    scroller.appendChild(div);
-                }
-            });
-        }
-
-        function updateSingleScroller(scrollerId, targetDigit) {
-            const scrollerEl = document.getElementById(scrollerId);
-            if (!scrollerEl || scrollerEl.dataset.lastDigit === targetDigit) return;
-            scrollerEl.dataset.lastDigit = targetDigit;
-            const val = parseInt(targetDigit, 10) || 0;
-            scrollerEl.style.transform = `translateY(-${val * 100}%)`;
-        }
-
-        // UPDATE DATES (FULL ENGLISH + CUSTOM 61-DAY OCTOBER)
-        function updateDatesAndTheme() {
-            const now = new Date(getExactNowMs());
-            const tz = getActiveTimezone();
-            
-            try {
-                const offsetParts = new Intl.DateTimeFormat('en-US', { timeZone: tz, timeZoneName: 'shortOffset' }).formatToParts(now);
-                const tzNamePart = offsetParts.find(p => p.type === 'timeZoneName');
-                document.getElementById('utc-offset-badge').textContent = tzNamePart ? tzNamePart.value.replace('GMT', 'UTC') : tz;
-            } catch (e) {
-                document.getElementById('utc-offset-badge').textContent = tz;
-            }
-
-            const solarParts = new Intl.DateTimeFormat('en-US', {
-                weekday: 'short', month: 'numeric', day: 'numeric', year: 'numeric', timeZone: tz
-            }).formatToParts(now);
-            
-            let sWdIdx = new Date(now.toLocaleString('en-US', { timeZone: tz })).getDay();
-            let sM = 0, sD = 0, sY = 0;
-            solarParts.forEach(p => {
-                if (p.type === 'month') sM = parseInt(p.value, 10);
-                if (p.type === 'day') sD = parseInt(p.value, 10);
-                if (p.type === 'year') sY = p.value;
-            });
-
-            let displayMonthNum = sM;
-            let displayDay = sD;
-            if (sM === 11) {
-                displayMonthNum = 10;
-                displayDay = sD + 31;
-            }
-
-            const c = trClock();
-            const weekdayStr = c.weekdays[sWdIdx] || '';
-            const monthNamesEn = ["", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-            const solarFormatted = currentLang === 'vi'
-                ? `${weekdayStr}, ${String(displayDay).padStart(2, '0')}/${String(displayMonthNum).padStart(2, '0')}/${sY}`
-                : (currentLang === 'zh-CN'
-                    ? `${sY}年${displayMonthNum}月${displayDay}日 ${weekdayStr}`
-                    : `${weekdayStr}, ${monthNamesEn[displayMonthNum]} ${displayDay}, ${sY}`);
-            document.getElementById('solarDate').textContent = solarFormatted;
-
-            const hourStr = new Intl.DateTimeFormat('en-US', { hour: '2-digit', hour12: false, timeZone: tz }).format(now);
-            const hour24 = parseInt(hourStr, 10) % 24;
-            evaluateAutoThemeByHour(hour24);
-
-            try {
-                const lunarFormatter = new Intl.DateTimeFormat('en-US-u-ca-chinese', { year: 'numeric', month: 'numeric', day: 'numeric', timeZone: tz });
-                const parts = lunarFormatter.formatToParts(now);
-                let ld = '', lm = '', rYear = '';
-                parts.forEach(p => {
-                    if (p.type === 'day') ld = p.value.padStart(2, '0');
-                    if (p.type === 'month') lm = p.value;
-                    if (p.type === 'relatedYear' || p.type === 'year') rYear = p.value;
-                });
-                const numYear = parseInt(rYear, 10) || now.getFullYear();
-                const zodiacYear = getLocalizedLunarYearName(numYear);
-                const zodiacHour = getLocalizedLunarHour(hour24);
-                document.getElementById('lunarDate').textContent = c.lunarFmt(lm, ld, zodiacYear, zodiacHour);
-            } catch (e) {
-                document.getElementById('lunarDate').textContent = c.lunarSyncFallback;
-            }
-        }
-
-        if (CONFIG.enableHover) {
-            window.addEventListener('mousemove', (e) => { 
-                const card = document.getElementById('main-clock-card');
-                const rect = card.getBoundingClientRect();
-                card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
-                card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
-            }, { passive: true });
-        }
-
-        // MAIN LOOP WITH EXACT MILLISECOND PRECISION
-        let prevHour24 = -1;
-        const timeFormatterCache = {};
-
-        function getFormatter(tz) {
-            if (!timeFormatterCache[tz]) {
-                timeFormatterCache[tz] = new Intl.DateTimeFormat('en-US', {
-                    hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false, timeZone: tz
-                });
-            }
-            return timeFormatterCache[tz];
-        }
-
-        function mainLoop(timestamp) {
-            updateMinimalistRGB(timestamp);
-
-            const exactMs = getExactNowMs();
-            const now = new Date(exactMs);
-            const tz = getActiveTimezone();
-            const timeParts = getFormatter(tz).formatToParts(now);
-
-            let h24 = 0, mNum = 0, sNum = 0;
-            timeParts.forEach(p => {
-                if (p.type === 'hour') h24 = parseInt(p.value, 10) % 24;
-                if (p.type === 'minute') mNum = parseInt(p.value, 10);
-                if (p.type === 'second') sNum = parseInt(p.value, 10);
-            });
-
-            const msNum = Math.floor(exactMs % 1000);
-
-            let displayHour = h24;
-            if (is12HourFormat) {
-                ampmBadge.textContent = h24 >= 12 ? 'PM' : 'AM';
-                displayHour = h24 % 12 || 12;
-            }
-
-            const hStr = String(displayHour).padStart(2, '0');
-            const mStr = String(mNum).padStart(2, '0');
-            const sStr = String(sNum).padStart(2, '0');
-
-            updateSingleScroller('h-tens', hStr[0]);
-            updateSingleScroller('h-units', hStr[1]);
-            updateSingleScroller('m-tens', mStr[0]);
-            updateSingleScroller('m-units', mStr[1]);
-            updateSingleScroller('s-tens', sStr[0]);
-            updateSingleScroller('s-units', sStr[1]);
-
-            if (!isMsFrozen) {
-                document.getElementById('ms-val').textContent = String(msNum).padStart(3, '0');
-            }
-
-            const secAngle = (sNum + msNum / 1000) * 6;
-            const minAngle = (mNum + sNum / 60) * 6;
-            const hourAngle = ((h24 % 12) + mNum / 60) * 30;
-
-            document.getElementById('analog-sec').setAttribute('transform', `rotate(${secAngle} 50 50)`);
-            document.getElementById('analog-min').setAttribute('transform', `rotate(${minAngle} 50 50)`);
-            document.getElementById('analog-hour').setAttribute('transform', `rotate(${hourAngle} 50 50)`);
-
-            const totalDayMs = (h24 * 3600000) + (mNum * 60000) + (sNum * 1000) + msNum;
-            const dayPct = (totalDayMs / 86400000) * 100;
-            document.getElementById('day-progress-pct').textContent = `${dayPct.toFixed(3)}%`;
-            document.getElementById('day-progress-fill').style.width = `${dayPct}%`;
-
-            if (h24 !== prevHour24) {
-                prevHour24 = h24;
-                updateDatesAndTheme();
-            }
-
-            requestAnimationFrame(mainLoop);
-        }
-
-        function createRippleOnElement(element) {
-            const ripple = document.createElement('span');
-            ripple.className = 'ripple';
-            const diameter = Math.max(element.clientWidth, element.clientHeight);
-            ripple.style.width = ripple.style.height = diameter + 'px';
-            ripple.style.left = (element.clientWidth / 2 - diameter / 2) + 'px';
-            ripple.style.top = (element.clientHeight / 2 - diameter / 2) + 'px';
-            element.appendChild(ripple);
-            setTimeout(() => ripple.remove(), 600);
-        }
-
-        function attachInteractions() {
-            document.querySelectorAll('.time-box, .graphic-container').forEach(box => {
-                box.addEventListener('click', () => {
-                    playClickSound();
-                    if (box.classList.contains('time-box')) {
-                        createRippleOnElement(box);
+                if (tmRunning) {
+                    tmRemainMs = Math.max(0, tmEndTs - performance.now());
+                    if (tmRemainMs <= 0) {
+                        tmRunning = false; tmDone = true;
+                        playCompleteChime();
+                        showToast((I18N[lang] || I18N.vi).tmToast);
                     }
-                });
-            });
-
-            const msBox = document.getElementById('box-ms');
-            const msLabel = document.getElementById('ms-label-text');
-            msBox.addEventListener('click', () => {
-                isMsFrozen = !isMsFrozen;
-                msBox.classList.toggle('frozen-ms', isMsFrozen);
-                msLabel.textContent = isMsFrozen ? trClock().captured : trClock().ms;
-            });
+                    syncTimerUI();
+                }
+            }
+            requestAnimationFrame(tick);
         }
 
-        function init() {
-            buildScrollerElements();
-            applyClockLang(currentLang);
-            attachInteractions();
-            requestAnimationFrame(mainLoop);
-        }
+        // Keyboard shortcuts
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') { closeTzMenu(); if (document.body.classList.contains('zen-mode')) setZen(false); return; }
+            const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+            if (tag === 'input' || tag === 'textarea') return;
+            if (e.code === 'Space' && (activeTab === 1 || activeTab === 2)) {
+                e.preventDefault();
+                document.getElementById(activeTab === 1 ? 'sw-start-btn' : 'tm-start-btn').click();
+            } else if ((e.key === 'l' || e.key === 'L') && activeTab === 1 && swRunning) {
+                document.getElementById('sw-lap-btn').click();
+            } else if ((e.key === 'z' || e.key === 'Z') && activeTab === 0) {
+                setZen(!document.body.classList.contains('zen-mode'));
+            }
+        });
 
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', init);
-        } else {
-            init();
-        }
+        applyLang(lang);
+        syncSteppers();
+        syncTimerUI();
+        requestAnimationFrame(tick);
     </script>
     <script src="../assets/tomorrow-shell.js" defer></script>
 </body>

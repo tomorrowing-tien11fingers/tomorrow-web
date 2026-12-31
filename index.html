@@ -3,50 +3,60 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>TOMORROW - Coming Soon</title>
+    <title>TOMORROW - Trang chủ</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,400&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style id="tomorrow-vt-optin">@view-transition{navigation:auto;}</style>
     <style>
-        .acronym-card, .theme-toggle {
+        .acronym-card, .theme-toggle, .portal-card, .hero-cta {
             user-select: none;
             -webkit-tap-highlight-color: transparent;
             touch-action: manipulation;
         }
 
         :root {
-            --transition-fast: 0.2s cubic-bezier(0.25, 1, 0.5, 1);
-            --transition-normal: 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+            --transition-fast: 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+            --transition-normal: 0.38s cubic-bezier(0.22, 1, 0.36, 1);
 
             --rgb-accent: rgb(0, 122, 255);
-            --rgb-accent-soft: rgba(0, 122, 255, 0.12);
-            --rgb-border: rgba(0, 122, 255, 0.3);
+            --rgb-accent-soft: rgba(0, 122, 255, 0.11);
+            --rgb-border: rgba(0, 122, 255, 0.25);
             --rgb-ambient-1: rgba(0, 122, 255, 0.08);
             --rgb-ambient-2: rgba(140, 80, 255, 0.06);
 
-            --card-surface: rgba(255, 255, 255, 0.78);
-            --card-inner-shine: inset 0 1px 1px rgba(255, 255, 255, 0.95);
-            --title-color: #1d1d1f;
-            --desc-color: #48484a;
-            --muted-color: #86868b;
-            --reflection-color: rgba(255, 255, 255, 0.6);
+            --card-surface: rgba(255, 255, 255, 0.8);
+            --sub-surface: rgba(255, 255, 255, 0.62);
+            --card-inner-shine: inset 0 1px 1px rgba(255, 255, 255, 0.96);
+            --title-color: #161820;
+            --desc-color: #484c5a;
+            --muted-color: #707586;
+            --divider-color: rgba(15, 23, 42, 0.09);
+            --reflection-color: rgba(255, 255, 255, 0.65);
+            --cta-primary-bg: linear-gradient(135deg, #161820 0%, #2c354c 100%);
+            --cta-primary-ink: #ffffff;
+            --dawn-glow: rgba(245, 158, 11, 0.14);
         }
 
         [data-theme="dark"] {
-            --card-surface: rgba(20, 20, 24, 0.84);
+            --card-surface: rgba(16, 18, 26, 0.82);
+            --sub-surface: rgba(26, 29, 40, 0.68);
             --card-inner-shine: inset 0 1px 1px rgba(255, 255, 255, 0.08);
-            --title-color: #f5f5f7;
-            --desc-color: #aeaeb2;
-            --muted-color: #6e6e73;
-            --reflection-color: rgba(255, 255, 255, 0.04);
+            --title-color: #f5f6fa;
+            --desc-color: #b4b9c8;
+            --muted-color: #848a9c;
+            --divider-color: rgba(255, 255, 255, 0.1);
+            --reflection-color: rgba(255, 255, 255, 0.05);
+            --cta-primary-bg: linear-gradient(135deg, #f5f6fa 0%, #d9e4ff 100%);
+            --cta-primary-ink: #12151f;
+            --dawn-glow: rgba(251, 191, 36, 0.16);
         }
 
-        * {
+        *, *::before, *::after {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-family: 'Plus Jakarta Sans', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
         }
@@ -54,22 +64,34 @@
         html {
             min-height: 100%;
             background:
-                radial-gradient(ellipse 80% 55% at 15% 0%, rgba(0, 122, 255, 0.08), transparent 60%),
-                radial-gradient(ellipse 70% 55% at 90% 95%, rgba(140, 80, 255, 0.07), transparent 60%),
+                radial-gradient(ellipse 80% 52% at 15% 0%, rgba(0, 122, 255, 0.08), transparent 60%),
+                radial-gradient(ellipse 72% 52% at 90% 95%, rgba(140, 80, 255, 0.07), transparent 60%),
                 #f4f6fb;
-            transition: background 0.4s ease;
+            transition: background 0.5s ease;
         }
 
         html[data-theme="dark"] {
             background:
-                radial-gradient(ellipse 80% 55% at 15% 0%, rgba(56, 189, 248, 0.11), transparent 60%),
-                radial-gradient(ellipse 70% 55% at 90% 95%, rgba(139, 92, 246, 0.09), transparent 60%),
-                #080a0f;
+                radial-gradient(ellipse 80% 52% at 15% 0%, rgba(56, 189, 248, 0.11), transparent 60%),
+                radial-gradient(ellipse 72% 52% at 90% 95%, rgba(139, 92, 246, 0.1), transparent 60%),
+                #07090f;
         }
 
-        html.is-embedded, html.is-embedded body {
-            background: transparent !important;
+        html.is-new-year-2027 {
+            background:
+                radial-gradient(ellipse 90% 56% at 50% 0%, rgba(251, 191, 36, 0.16), transparent 62%),
+                radial-gradient(ellipse 75% 52% at 88% 96%, rgba(56, 189, 248, 0.12), transparent 62%),
+                #f6f7fb;
         }
+
+        html.is-new-year-2027[data-theme="dark"] {
+            background:
+                radial-gradient(ellipse 92% 58% at 50% 0%, rgba(245, 158, 11, 0.16), transparent 62%),
+                radial-gradient(ellipse 75% 52% at 88% 96%, rgba(56, 189, 248, 0.11), transparent 62%),
+                #08090f;
+        }
+
+        html.is-embedded, html.is-embedded body { background: transparent !important; }
 
         body {
             background-color: transparent;
@@ -78,25 +100,25 @@
             min-height: 100dvh;
             display: flex;
             flex-direction: column;
-            justify-content: flex-start;
             align-items: center;
-            padding: max(16px, env(safe-area-inset-top, 0px)) max(28px, env(safe-area-inset-right, 0px)) max(48px, env(safe-area-inset-bottom, 0px)) max(28px, env(safe-area-inset-left, 0px));
+            padding: max(16px, env(safe-area-inset-top, 0px)) max(22px, env(safe-area-inset-right, 0px)) max(54px, env(safe-area-inset-bottom, 0px)) max(22px, env(safe-area-inset-left, 0px));
             color: var(--title-color);
             overflow-x: clip;
             position: relative;
         }
 
         #particle-canvas {
-            position: fixed; 
-            top: 0; left: 0; 
-            width: 100%; height: 100%;
-            z-index: 9999; 
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
             pointer-events: none;
         }
 
         .landing-wrapper {
             width: 100%;
-            max-width: 1080px;
+            max-width: 1060px;
             display: flex;
             flex-direction: column;
             gap: 20px;
@@ -104,7 +126,6 @@
             z-index: 10;
         }
 
-        /* TOP BAR */
         .top-meta-bar {
             display: flex;
             justify-content: space-between;
@@ -112,12 +133,14 @@
             padding: 0 4px;
         }
 
+        #tomorrow-shell-host ~ .landing-wrapper .top-meta-bar { display: none; }
+
         .status-pill {
             display: inline-flex;
             align-items: center;
             gap: 7px;
             padding: 6px 14px;
-            border-radius: 99px;
+            border-radius: 999px;
             background: var(--card-surface);
             backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
@@ -125,7 +148,6 @@
             font-size: 11.5px;
             font-weight: 700;
             color: var(--title-color);
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03), var(--card-inner-shine);
         }
 
         .status-dot {
@@ -134,12 +156,12 @@
             border-radius: 50%;
             background: #34c759;
             box-shadow: 0 0 8px #34c759;
-            animation: pulseDot 2s infinite ease-in-out;
+            animation: pulseDot 2.2s infinite ease-in-out;
         }
 
         @keyframes pulseDot {
             0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.45; transform: scale(0.85); }
+            50% { opacity: 0.45; transform: scale(0.84); }
         }
 
         .theme-toggle {
@@ -147,66 +169,64 @@
             height: 38px;
             border-radius: 50%;
             background: var(--card-surface);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
             border: 1px solid var(--rgb-border);
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03), var(--card-inner-shine);
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
             color: var(--rgb-accent);
-            transition: transform var(--transition-fast), background var(--transition-normal);
-            position: relative;
         }
+        .theme-toggle svg { width: 17px; height: 17px; }
 
-        .theme-toggle.auto-mode::after {
-            content: '';
-            position: absolute;
-            bottom: 4px;
-            right: 4px;
-            width: 5px;
-            height: 5px;
-            border-radius: 50%;
-            background: #34c759;
-            box-shadow: 0 0 5px #34c759;
-        }
-
-        .theme-toggle:hover { transform: scale(1.06); }
-        .theme-toggle:active { transform: scale(0.92); }
-        .theme-toggle svg { width: 17px; height: 17px; transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
-        [data-theme="dark"] .theme-toggle svg { transform: rotate(360deg); }
-
-        /* HERO CARD CHÍNH */
+        /* HERO GLASS CARD */
         .hero-glass-card {
-            background: 
-                radial-gradient(circle at 0% 0%, var(--rgb-ambient-1) 0%, transparent 55%),
+            background:
+                radial-gradient(ellipse 68% 48% at 50% 0%, var(--rgb-ambient-1) 0%, transparent 65%),
                 radial-gradient(circle at 100% 100%, var(--rgb-ambient-2) 0%, transparent 55%),
                 var(--card-surface);
-            backdrop-filter: blur(28px);
-            -webkit-backdrop-filter: blur(28px);
+            backdrop-filter: blur(28px) saturate(145%);
+            -webkit-backdrop-filter: blur(28px) saturate(145%);
             border: 1px solid var(--rgb-border);
             border-radius: 32px;
-            padding: 50px 44px 42px;
+            padding: 46px 42px 38px;
             width: 100%;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.05), var(--card-inner-shine);
+            box-shadow: 0 22px 54px rgba(15, 23, 42, 0.06), var(--card-inner-shine);
             text-align: center;
             position: relative;
             overflow: hidden;
-            animation: cardAppear 0.4s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+            animation: cardAppear 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        html.is-new-year-2027 .hero-glass-card {
+            background:
+                radial-gradient(ellipse 74% 52% at 50% -6%, var(--dawn-glow) 0%, transparent 64%),
+                radial-gradient(circle at 8% 95%, var(--rgb-ambient-1) 0%, transparent 52%),
+                radial-gradient(circle at 92% 90%, var(--rgb-ambient-2) 0%, transparent 52%),
+                var(--card-surface);
+        }
+
+        .hero-horizon {
+            position: absolute;
+            top: 0;
+            left: 12%;
+            right: 12%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--rgb-accent), transparent);
+            opacity: 0.52;
+            pointer-events: none;
         }
 
         @keyframes cardAppear {
-            from { opacity: 0; transform: translateY(10px) scale(0.98); }
-            to { opacity: 1; transform: translateY(0) scale(1); }
+            from { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.985); }
+            to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
         }
 
         .glass-reflection {
             position: absolute;
-            top: 0; left: 0; right: 0; bottom: 0;
+            inset: 0;
             pointer-events: none;
             z-index: 1;
-            background: radial-gradient(ellipse 320px at var(--mouse-x, 50%) var(--mouse-y, 50%), var(--reflection-color), transparent 75%);
+            background: radial-gradient(ellipse 360px at var(--mouse-x, 50%) var(--mouse-y, 50%), var(--reflection-color), transparent 72%);
             opacity: 0;
             transition: opacity var(--transition-normal);
             border-radius: inherit;
@@ -222,144 +242,379 @@
             gap: 12px;
         }
 
+        .badge-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .coming-soon-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: clamp(0.72rem, 1.8vw, 0.84rem);
+            font-weight: 800;
+            letter-spacing: 0.22em;
+            text-indent: 0.22em;
+            text-transform: uppercase;
+            color: var(--rgb-accent);
+            background: var(--rgb-accent-soft);
+            padding: 7px 17px;
+            border-radius: 999px;
+            border: 1px solid var(--rgb-border);
+            max-width: 100%;
+            text-wrap: balance;
+            line-height: 1.3;
+            animation: pulseGlow 2.8s infinite ease-in-out;
+        }
+
+        html[lang="zh-CN"] .coming-soon-badge {
+            letter-spacing: 0.16em;
+            text-indent: 0.16em;
+        }
+
+        .year-tick-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11.5px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            padding: 6.5px 14px;
+            border-radius: 999px;
+            background: var(--sub-surface);
+            border: 1px solid var(--divider-color);
+            color: var(--desc-color);
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 8px var(--rgb-accent-soft); }
+            50% { box-shadow: 0 0 22px var(--rgb-border); }
+        }
+
         .brand-title {
             font-family: 'Playfair Display', serif;
-            font-size: clamp(2.5rem, 7vw, 4.2rem);
+            font-size: clamp(2.6rem, 7.6vw, 4.5rem);
             font-weight: 900;
-            letter-spacing: 2px;
+            letter-spacing: 0.04em;
+            line-height: 1.06;
             background: linear-gradient(135deg, var(--title-color) 0%, var(--rgb-accent) 100%);
             background-clip: text;
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            margin-bottom: 2px;
-        }
-
-        .coming-soon-badge {
-            display: inline-block;
-            font-size: clamp(0.75rem, 2vw, 0.9rem);
-            font-weight: 800;
-            letter-spacing: 4.5px;
-            text-indent: 4.5px;
-            text-transform: uppercase;
-            color: var(--rgb-accent);
-            background: var(--rgb-accent-soft);
-            padding: 7px 18px;
-            border-radius: 99px;
-            border: 1px solid var(--rgb-border);
-            animation: pulseGlow 2.5s infinite ease-in-out;
-        }
-
-        html[lang="zh-CN"] .coming-soon-badge {
-            letter-spacing: 3px;
-            text-indent: 3px;
-        }
-
-        @keyframes pulseGlow {
-            0%, 100% { box-shadow: 0 0 10px var(--rgb-accent-soft); }
-            50% { box-shadow: 0 0 22px var(--rgb-border); }
+            margin-top: 4px;
         }
 
         .brand-subtitle {
-            font-size: clamp(1rem, 2.2vw, 1.2rem);
+            font-size: clamp(1.02rem, 2.3vw, 1.24rem);
             font-weight: 700;
             color: var(--title-color);
-            margin-top: 10px;
+            text-wrap: balance;
         }
 
         .brand-desc {
-            font-size: clamp(0.9rem, 2vw, 1.05rem);
+            font-size: clamp(0.9rem, 2vw, 1.02rem);
             color: var(--desc-color);
-            max-width: 540px;
-            line-height: 1.6;
-            margin-bottom: 10px;
-        }
-        .brand-desc:empty { display: none; }
-
-        #tomorrow-shell-host ~ .landing-wrapper .top-meta-bar {
-            display: none;
-        }
-        #tomorrow-shell-host ~ .landing-wrapper .top-meta-bar .status-pill {
-            display: none;
+            max-width: 590px;
+            line-height: 1.66;
+            text-wrap: balance;
         }
 
-        /* HỆ THỐNG THẺ GIÁ TRỊ CỐT LÕI T-O-M-O-R-R-O-W */
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin: 6px 0 8px;
+        }
+
+        .hero-cta {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            height: 44px;
+            padding: 0 22px;
+            border-radius: 999px;
+            font-size: 13.5px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast);
+        }
+        .hero-cta svg { width: 15px; height: 15px; flex-shrink: 0; }
+        .hero-cta:hover { transform: translateY(-2px); }
+        .hero-cta:active { transform: scale(0.96); }
+
+        .hero-cta.primary {
+            background: var(--cta-primary-bg);
+            color: var(--cta-primary-ink);
+            box-shadow: 0 12px 26px rgba(15, 23, 42, 0.16);
+        }
+        [data-theme="dark"] .hero-cta.primary {
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+        }
+
+        .hero-cta.secondary {
+            background: var(--sub-surface);
+            color: var(--title-color);
+            border: 1px solid var(--rgb-border);
+        }
+        .hero-cta.secondary:hover {
+            background: var(--rgb-accent-soft);
+            color: var(--rgb-accent);
+        }
+
+        /* 8 PILLARS T-O-M-O-R-R-O-W WITH SMOOTH GRID EXPAND */
+        .pillars-header {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 10px;
+            padding: 0 4px;
+        }
+        .pillars-label {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--muted-color);
+        }
+        .pillars-hint {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--muted-color);
+        }
+
         .acronym-grid {
             display: grid;
             grid-template-columns: repeat(4, minmax(0, 1fr));
             align-items: start;
-            gap: 14px;
+            gap: 12px;
             width: 100%;
-            margin-top: 16px;
         }
 
         .acronym-card {
-            background: var(--card-surface);
-            border: 1px solid var(--rgb-border);
-            border-radius: 22px;
-            padding: 20px 18px;
+            background: var(--sub-surface);
+            border: 1px solid var(--divider-color);
+            border-radius: 20px;
+            padding: 16px 16px 15px;
             text-align: left;
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.025), var(--card-inner-shine);
-            transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.025), var(--card-inner-shine);
+            transition: transform var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast), box-shadow var(--transition-fast);
             cursor: pointer;
             position: relative;
-            overflow: hidden;
         }
-
         .acronym-card:hover {
-            transform: translateY(-4px);
-            border-color: var(--rgb-accent);
+            transform: translateY(-3px);
+            border-color: var(--rgb-border);
             background: var(--rgb-accent-soft);
-            box-shadow: 0 12px 28px var(--rgb-accent-soft);
         }
-
         .acronym-card.expanded {
             border-color: var(--rgb-accent);
             background: var(--rgb-accent-soft);
-            box-shadow: 0 10px 24px var(--rgb-accent-soft);
+            box-shadow: 0 10px 26px var(--rgb-accent-soft);
+        }
+
+        .acronym-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 6px;
         }
 
         .acronym-letter {
             font-family: 'Playfair Display', serif;
-            font-size: 1.5rem;
+            font-size: 1.52rem;
             font-weight: 900;
             color: var(--rgb-accent);
-            margin-bottom: 4px;
             line-height: 1;
+        }
+
+        .acronym-plus {
+            width: 18px;
+            height: 18px;
+            color: var(--muted-color);
+            opacity: 0.65;
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
+            flex-shrink: 0;
+        }
+        .acronym-card.expanded .acronym-plus {
+            transform: rotate(45deg);
+            color: var(--rgb-accent);
+            opacity: 1;
         }
 
         .acronym-word {
             font-size: 0.9rem;
             font-weight: 800;
             color: var(--title-color);
-            margin-bottom: 2px;
+            line-height: 1.25;
         }
 
+        .acronym-detail-wrap {
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .acronym-card.expanded .acronym-detail-wrap {
+            grid-template-rows: 1fr;
+        }
+        .acronym-detail-inner {
+            overflow: hidden;
+        }
         .acronym-detail {
-            font-size: 0.76rem;
+            font-size: 0.78rem;
             color: var(--desc-color);
-            margin-top: 8px;
-            padding-top: 8px;
+            margin-top: 9px;
+            padding-top: 9px;
             border-top: 1px dashed var(--rgb-border);
-            display: none;
-            line-height: 1.48;
-            animation: fadeInDetail 0.25s ease forwards;
+            line-height: 1.52;
         }
 
-        .acronym-card.expanded .acronym-detail {
-            display: block;
+        /* ECOSYSTEM PORTAL GUIDE (DISCOVERABILITY FOR MOBILE & DESKTOP) */
+        .portal-section {
+            background: var(--card-surface);
+            backdrop-filter: blur(26px) saturate(140%);
+            -webkit-backdrop-filter: blur(26px) saturate(140%);
+            border: 1px solid var(--divider-color);
+            border-radius: 30px;
+            padding: 30px 28px 26px;
+            box-shadow: 0 18px 46px rgba(15, 23, 42, 0.045), var(--card-inner-shine);
+            animation: cardAppear 0.62s 0.08s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
-        @keyframes fadeInDetail {
-            from { opacity: 0; transform: translateY(-4px); }
-            to { opacity: 1; transform: translateY(0); }
+        .portal-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 8px 16px;
+            margin-bottom: 18px;
+            padding: 0 4px;
+        }
+        .portal-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(1.3rem, 3vw, 1.65rem);
+            font-weight: 800;
+            color: var(--title-color);
+            line-height: 1.2;
+        }
+        .portal-sub {
+            font-size: 13px;
+            color: var(--muted-color);
+            font-weight: 600;
         }
 
-        /* RESPONSIVE TABLET & MOBILE */
+        .portal-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .portal-card {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 18px 17px 16px;
+            border-radius: 20px;
+            background: var(--sub-surface);
+            border: 1px solid var(--divider-color);
+            text-decoration: none;
+            color: inherit;
+            position: relative;
+            transition: transform var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast), box-shadow var(--transition-fast);
+        }
+        .portal-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--rgb-border);
+            background: var(--rgb-accent-soft);
+            box-shadow: 0 12px 26px var(--rgb-accent-soft);
+        }
+        .portal-card:active { transform: scale(0.97); }
+
+        .portal-card.featured {
+            grid-column: span 2;
+            background:
+                radial-gradient(circle at 95% 15%, var(--dawn-glow), transparent 60%),
+                var(--sub-surface);
+            border-color: var(--rgb-border);
+        }
+
+        .portal-card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .portal-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 12px;
+            background: var(--rgb-accent-soft);
+            color: var(--rgb-accent);
+            border: 1px solid var(--rgb-border);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .portal-icon svg { width: 17px; height: 17px; }
+
+        .portal-arrow {
+            width: 15px;
+            height: 15px;
+            color: var(--muted-color);
+            opacity: 0.7;
+            transition: transform var(--transition-fast), color var(--transition-fast), opacity var(--transition-fast);
+            flex-shrink: 0;
+        }
+        .portal-card:hover .portal-arrow {
+            transform: translate(2px, -2px);
+            color: var(--rgb-accent);
+            opacity: 1;
+        }
+
+        .portal-name {
+            font-size: 14.5px;
+            font-weight: 800;
+            color: var(--title-color);
+            line-height: 1.28;
+        }
+
+        .portal-desc {
+            font-size: 12.2px;
+            color: var(--desc-color);
+            line-height: 1.5;
+            font-weight: 500;
+        }
+
+        .portal-tip {
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px dashed var(--divider-color);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--muted-color);
+            text-align: center;
+            line-height: 1.5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .portal-tip svg { width: 14px; height: 14px; flex-shrink: 0; color: var(--rgb-accent); }
+
         @media (max-width: 1023px) {
-            body { padding: max(14px, env(safe-area-inset-top, 0px)) max(18px, env(safe-area-inset-right, 0px)) max(36px, env(safe-area-inset-bottom, 0px)) max(18px, env(safe-area-inset-left, 0px)); }
             .hero-glass-card { padding: 38px 26px 32px; }
-            .acronym-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; }
-            .acronym-card { padding: 16px 14px; border-radius: 18px; }
+            .portal-section { padding: 26px 22px 22px; }
+            .portal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .portal-card.featured { grid-column: span 2; }
         }
 
         @media (max-width: 860px) {
@@ -367,25 +622,44 @@
         }
 
         @media (max-width: 767px) {
-            body { padding: max(12px, env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px)) max(96px, calc(env(safe-area-inset-bottom, 0px) + 84px)) max(14px, env(safe-area-inset-left, 0px)); }
+            body { padding: max(12px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) max(96px, calc(env(safe-area-inset-bottom, 0px) + 84px)) max(12px, env(safe-area-inset-left, 0px)); }
             .landing-wrapper { gap: 14px; }
-            .hero-glass-card { padding: 28px 18px 24px; border-radius: 24px; }
-            .acronym-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
-            .acronym-card { padding: 15px 13px; border-radius: 17px; }
+            .hero-glass-card { padding: 26px 16px 22px; border-radius: 24px; }
+            .pillars-header { flex-direction: column; align-items: center; gap: 3px; text-align: center; }
+            .acronym-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+            .acronym-card { padding: 13px 12px 12px; border-radius: 16px; }
+            .acronym-word { font-size: 0.84rem; }
+            .hero-actions { width: 100%; }
+            .hero-cta { flex: 1 1 auto; min-width: 140px; height: 42px; font-size: 12.8px; padding: 0 15px; }
+            .portal-section { padding: 22px 15px 18px; border-radius: 24px; }
+            .portal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+            .portal-card { padding: 14px 13px; border-radius: 17px; gap: 8px; }
+            .portal-card.featured { grid-column: span 2; }
+            .portal-name { font-size: 13.5px; }
+            .portal-desc { font-size: 11.6px; }
+        }
+
+        @media (max-width: 359px) {
+            .portal-grid { grid-template-columns: 1fr; }
+            .portal-card.featured { grid-column: span 1; }
+            .hero-actions { flex-direction: column; }
+            .hero-cta { width: 100%; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .hero-glass-card, .portal-section, .coming-soon-badge, .status-dot { animation: none !important; }
+            .acronym-detail-wrap, .acronym-plus, .portal-card, .hero-cta { transition: none !important; }
         }
     </style>
-    <style id="tomorrow-vt-optin">@view-transition{navigation:auto;}</style>
 </head>
 <body>
-
     <canvas id="particle-canvas"></canvas>
 
     <div class="landing-wrapper">
-        <!-- TOP META BAR -->
         <div class="top-meta-bar">
             <div class="status-pill">
                 <span class="status-dot"></span>
-                <span>TOMORROW Ecosystem</span>
+                <span>TOMORROW</span>
             </div>
             <button type="button" class="theme-toggle auto-mode" id="theme-toggle-btn" aria-label="Chế độ giao diện">
                 <svg id="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -395,131 +669,221 @@
         </div>
 
         <!-- HERO CARD CHÍNH -->
-        <div class="hero-glass-card" id="hero-card">
+        <section class="hero-glass-card" id="hero-card">
+            <div class="hero-horizon"></div>
             <div class="glass-reflection"></div>
             <div class="hero-content">
-                <div class="coming-soon-badge" id="coming-badge">COMING SOON</div>
+                <div class="badge-row">
+                    <div class="coming-soon-badge" id="coming-badge">COMING SOON</div>
+                    <div class="year-tick-chip" id="year-tick-chip">...</div>
+                </div>
                 <h1 class="brand-title">TOMORROW</h1>
                 <p class="brand-subtitle" id="brand-subtitle">TOMORROW - Hay còn gọi là Ngày Mai</p>
-                <p class="brand-desc"></p>
+                <p class="brand-desc" id="brand-desc">Một khoảng lặng tinh tế để sắp xếp lại tâm trí, trân trọng hiện tại và bước nhẹ nhàng vào ngày mai.</p>
 
-                <!-- DẢI THẺ GIÁ TRỊ CỐT LÕI T-O-M-O-R-R-O-W (CLICK ĐỂ MỞ RỘNG CHI TIẾT) -->
+                <div class="hero-actions">
+                    <a class="hero-cta primary" href="moments/" id="cta-moments">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2L12 3z"/></svg>
+                        <span id="cta-moments-lbl">Mở Khoảnh khắc 3D</span>
+                    </a>
+                    <a class="hero-cta secondary" href="let-it-go/" id="cta-release">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 4.8C15.5 4.6 10.6 7.1 7.6 11.4c-1.7 2.4-2.4 5.2-2.6 8.1 2.9-.2 5.7-.9 8.1-2.6 4.3-3 6.8-7.9 7.1-12.1z"/><path d="M4 20l9-9"/></svg>
+                        <span id="cta-release-lbl">Buông bỏ hôm qua</span>
+                    </a>
+                </div>
+
+                <div class="pillars-header">
+                    <span class="pillars-label" id="pillars-label">8 GIÁ TRỊ CỐT LÕI</span>
+                    <span class="pillars-hint" id="pillars-hint">Chạm vào từng thẻ để xem ý nghĩa</span>
+                </div>
+
                 <div class="acronym-grid">
                     <div class="acronym-card" data-key="T">
-                        <div class="acronym-letter">T</div>
+                        <div class="acronym-top"><div class="acronym-letter">T</div><svg class="acronym-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
                         <div class="acronym-word">Trust</div>
-                        <div class="acronym-detail">Xây dựng sự tin tưởng từ gốc rễ trong từng mối quan hệ và hành động.</div>
+                        <div class="acronym-detail-wrap"><div class="acronym-detail-inner"><div class="acronym-detail">Xây dựng sự tin tưởng từ gốc rễ trong từng mối quan hệ và hành động.</div></div></div>
                     </div>
                     <div class="acronym-card" data-key="O1">
-                        <div class="acronym-letter">O</div>
+                        <div class="acronym-top"><div class="acronym-letter">O</div><svg class="acronym-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
                         <div class="acronym-word">Order</div>
-                        <div class="acronym-detail">Thiết lập trật tự, quy trình chuẩn mực và kỷ luật thép để tối ưu hiệu suất.</div>
+                        <div class="acronym-detail-wrap"><div class="acronym-detail-inner"><div class="acronym-detail">Thiết lập trật tự, nhịp sống rõ ràng và kỷ luật vững vàng.</div></div></div>
                     </div>
                     <div class="acronym-card" data-key="M">
-                        <div class="acronym-letter">M</div>
+                        <div class="acronym-top"><div class="acronym-letter">M</div><svg class="acronym-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
                         <div class="acronym-word">Mindset</div>
-                        <div class="acronym-detail">Luôn giữ tư duy cầu tiến, sẵn sàng học hỏi và vượt qua giới hạn bản thân.</div>
+                        <div class="acronym-detail-wrap"><div class="acronym-detail-inner"><div class="acronym-detail">Luôn giữ tư duy cầu tiến, sẵn sàng học hỏi và vượt qua giới hạn.</div></div></div>
                     </div>
                     <div class="acronym-card" data-key="O2">
-                        <div class="acronym-letter">O</div>
+                        <div class="acronym-top"><div class="acronym-letter">O</div><svg class="acronym-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
                         <div class="acronym-word">Opportunity</div>
-                        <div class="acronym-detail">Nhạy bén nhận diện thời cơ, biến thách thức thành bàn đạp vươn lên.</div>
+                        <div class="acronym-detail-wrap"><div class="acronym-detail-inner"><div class="acronym-detail">Nhạy bén nhận diện thời cơ, biến thách thức thành bàn đạp vươn lên.</div></div></div>
                     </div>
                     <div class="acronym-card" data-key="R1">
-                        <div class="acronym-letter">R</div>
+                        <div class="acronym-top"><div class="acronym-letter">R</div><svg class="acronym-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
                         <div class="acronym-word">Resilience</div>
-                        <div class="acronym-detail">Bản lĩnh vững vàng trước giông bão, ngã ở đâu đứng dậy mạnh mẽ ở đó.</div>
+                        <div class="acronym-detail-wrap"><div class="acronym-detail-inner"><div class="acronym-detail">Bản lĩnh vững vàng trước giông bão, ngã ở đâu đứng dậy mạnh mẽ ở đó.</div></div></div>
                     </div>
                     <div class="acronym-card" data-key="R2">
-                        <div class="acronym-letter">R</div>
+                        <div class="acronym-top"><div class="acronym-letter">R</div><svg class="acronym-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
                         <div class="acronym-word">Respect</div>
-                        <div class="acronym-detail">Trân trọng giá trị con người, biết lắng nghe để cùng nhau phát triển.</div>
+                        <div class="acronym-detail-wrap"><div class="acronym-detail-inner"><div class="acronym-detail">Trân trọng giá trị con người, biết lắng nghe để cùng nhau phát triển.</div></div></div>
                     </div>
                     <div class="acronym-card" data-key="O3">
-                        <div class="acronym-letter">O</div>
+                        <div class="acronym-top"><div class="acronym-letter">O</div><svg class="acronym-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
                         <div class="acronym-word">Objective</div>
-                        <div class="acronym-detail">Tập trung cao độ vào đích đến, rõ ràng trong tầm nhìn và hành động.</div>
+                        <div class="acronym-detail-wrap"><div class="acronym-detail-inner"><div class="acronym-detail">Tập trung cao độ vào đích đến, rõ ràng trong tầm nhìn và hành động.</div></div></div>
                     </div>
                     <div class="acronym-card" data-key="W">
-                        <div class="acronym-letter">W</div>
+                        <div class="acronym-top"><div class="acronym-letter">W</div><svg class="acronym-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
                         <div class="acronym-word">Winner</div>
-                        <div class="acronym-detail">Thi đấu hết mình với tinh thần dẫn đầu, gặt hái thành công bền vững.</div>
+                        <div class="acronym-detail-wrap"><div class="acronym-detail-inner"><div class="acronym-detail">Nỗ lực hết mình với tinh thần dẫn đầu, gặt hái thành công bền vững.</div></div></div>
                     </div>
                 </div>
             </div>
-        </div>
+        </section>
+
+        <!-- ECOSYSTEM PORTAL GUIDE (GIÚP NGƯỜI DÙNG MOBILE & PC KHÁM PHÁ TOÀN BỘ 7 KHÔNG GIAN KHÁC) -->
+        <section class="portal-section" aria-labelledby="portal-heading">
+            <div class="portal-head">
+                <h2 class="portal-title" id="portal-heading">Khám phá không gian TOMORROW</h2>
+                <span class="portal-sub" id="portal-sub">7 góc trải nghiệm đang chờ bạn</span>
+            </div>
+
+            <div class="portal-grid">
+                <a class="portal-card featured" href="moments/" data-portal="moments">
+                    <div class="portal-card-top">
+                        <span class="portal-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2L12 3z"/><circle cx="18.5" cy="18.5" r="1.5"/></svg></span>
+                        <svg class="portal-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+                    </div>
+                    <div class="portal-name">Khoảnh khắc</div>
+                    <div class="portal-desc">Quần đảo 3D theo mùa với pháo hoa Giao thừa, đèn trời và cảnh sắc Việt Nam.</div>
+                </a>
+
+                <a class="portal-card" href="sanctuary/" data-portal="sanctuary">
+                    <div class="portal-card-top">
+                        <span class="portal-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c2.5 3.2 4 6 4 8.5a4 4 0 1 1-8 0C8 9 9.5 6.2 12 3z"/><path d="M5 17.5c2-1.2 4.5-1 7 .5 2.5-1.5 5-1.7 7-.5"/><path d="M7 21h10"/></svg></span>
+                        <svg class="portal-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+                    </div>
+                    <div class="portal-name">An trú</div>
+                    <div class="portal-desc">Thắp hương, gieo quẻ, chuông gió & âm thanh chữa lành.</div>
+                </a>
+
+                <a class="portal-card" href="let-it-go/" data-portal="let-it-go">
+                    <div class="portal-card-top">
+                        <span class="portal-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 4.8C15.5 4.6 10.6 7.1 7.6 11.4c-1.7 2.4-2.4 5.2-2.6 8.1 2.9-.2 5.7-.9 8.1-2.6 4.3-3 6.8-7.9 7.1-12.1z"/><path d="M4 20l9-9"/></svg></span>
+                        <svg class="portal-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+                    </div>
+                    <div class="portal-name">Buông bỏ</div>
+                    <div class="portal-desc">Gửi lại điều cũ theo 5 nghi thức riêng tư và nhẹ lòng.</div>
+                </a>
+
+                <a class="portal-card" href="countdown/" data-portal="countdown">
+                    <div class="portal-card-top">
+                        <span class="portal-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12"/><path d="M6 21h12"/><path d="M8 3v4.2a4 4 0 0 0 1.4 3l2.6 2.3 2.6-2.3a4 4 0 0 0 1.4-3V3"/><path d="M8 21v-4.2a4 4 0 0 1 1.4-3l2.6-2.3 2.6 2.3a4 4 0 0 1 1.4 3V21"/></svg></span>
+                        <svg class="portal-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+                    </div>
+                    <div class="portal-name">Đếm ngược</div>
+                    <div class="portal-desc">Đếm tới những cột mốc lớn với pháo hoa & chế độ Zen.</div>
+                </a>
+
+                <a class="portal-card" href="clock/" data-portal="clock">
+                    <div class="portal-card-top">
+                        <span class="portal-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg></span>
+                        <svg class="portal-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+                    </div>
+                    <div class="portal-name">Đồng hồ</div>
+                    <div class="portal-desc">Giờ thế giới, tiến độ ngày/năm, bấm giờ & hẹn giờ.</div>
+                </a>
+
+                <a class="portal-card" href="focusing/" data-portal="focusing">
+                    <div class="portal-card-top">
+                        <span class="portal-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></span>
+                        <svg class="portal-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+                    </div>
+                    <div class="portal-name">Tập trung</div>
+                    <div class="portal-desc">Deep Work, Pomodoro và âm thanh nền tĩnh lặng.</div>
+                </a>
+
+                <a class="portal-card" href="contact/" data-portal="contact">
+                    <div class="portal-card-top">
+                        <span class="portal-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4.5 7l7.5 6 7.5-6"/></svg></span>
+                        <svg class="portal-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+                    </div>
+                    <div class="portal-name">Liên hệ</div>
+                    <div class="portal-desc">Gửi lời nhắn, hợp tác hoặc chia sẻ cảm nghĩ của bạn.</div>
+                </a>
+            </div>
+
+            <div class="portal-tip" id="portal-tip">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                <span id="portal-tip-text">Mẹo nhỏ: Nhấn vào nút tên trang (kèm số 8) trên thanh menu để mở nhanh cả 8 không gian bất cứ lúc nào.</span>
+            </div>
+        </section>
     </div>
 
     <script>
         const CONFIG = {
-            particleCount: { desktop: 42, mobile: 24 },
+            particleCount: { desktop: 46, mobile: 24 },
             particleUpdateRate: 30,
             enableHover: !('ontouchstart' in window),
-            colorSpeed: 10
+            colorSpeed: 9
         };
 
+        const NEW_YEAR_START = new Date(2027, 0, 1, 0, 0, 0, 0);
         let isDarkMode = false;
         let manualThemeOverride = false;
         let globalBaseHue = 210;
+        let currentLang = 'vi';
         let audioContext = null;
 
         function playSoftTick() {
             try {
+                if (window.tomorrowShell && window.tomorrowShell.audio && window.tomorrowShell.audio.isMuted()) return;
+                const vol = (window.tomorrowShell && window.tomorrowShell.audio) ? window.tomorrowShell.audio.getVolume() : 0.75;
+                if (vol <= 0.005) return;
                 if (!audioContext) {
-                    const AudioContext = window.AudioContext || window.webkitAudioContext;
-                    if (AudioContext) audioContext = new AudioContext();
+                    const AC = window.AudioContext || window.webkitAudioContext;
+                    if (AC) audioContext = new AC();
                 }
                 if (audioContext && audioContext.state === 'suspended') audioContext.resume();
                 const osc = audioContext.createOscillator();
                 const gain = audioContext.createGain();
                 osc.type = 'sine';
-                osc.frequency.setValueAtTime(2400, audioContext.currentTime);
-                gain.gain.setValueAtTime(0.02, audioContext.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.04);
+                osc.frequency.setValueAtTime(2200, audioContext.currentTime);
+                gain.gain.setValueAtTime(0.022 * vol, audioContext.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.045);
                 osc.connect(gain);
                 gain.connect(audioContext.destination);
                 osc.start();
-                osc.stop(audioContext.currentTime + 0.05);
-            } catch (err) {}
-            if (navigator.vibrate) navigator.vibrate(6);
+                osc.stop(audioContext.currentTime + 0.055);
+            } catch (_) {}
+            if (navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) navigator.vibrate(5);
         }
 
-        // SMART AUTO DAY/NIGHT + MANUAL OVERRIDE
         const themeToggleBtn = document.getElementById('theme-toggle-btn');
         const themeIcon = document.getElementById('theme-icon');
 
         function applyThemeUI(dark) {
-            isDarkMode = dark;
+            isDarkMode = !!dark;
             document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
-            if (dark) {
-                themeIcon.innerHTML = `<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>`;
-            } else {
-                themeIcon.innerHTML = `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>`;
-            }
+            themeIcon.innerHTML = dark
+                ? '<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>'
+                : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
             renderMinimalistRGBFrame(performance.now());
         }
 
         function evaluateAutoTheme() {
             if (manualThemeOverride) return;
             const hour = new Date().getHours();
-            const isNight = (hour >= 18 || hour < 6);
+            const isNight = hour >= 18 || hour < 6;
             if (isNight !== isDarkMode) applyThemeUI(isNight);
         }
 
-        let lastThemeTap = 0;
         themeToggleBtn.addEventListener('click', () => {
-            const now = Date.now();
             playSoftTick();
-            if (!document.documentElement.classList.contains('tomorrow-shell-mounted') && now - lastThemeTap < 350) {
-                manualThemeOverride = false;
-                themeToggleBtn.classList.add('auto-mode');
-                evaluateAutoTheme();
-            } else {
-                manualThemeOverride = true;
-                themeToggleBtn.classList.remove('auto-mode');
-                applyThemeUI(!isDarkMode);
-            }
-            lastThemeTap = now;
+            manualThemeOverride = true;
+            themeToggleBtn.classList.remove('auto-mode');
+            applyThemeUI(!isDarkMode);
         });
 
         window.addEventListener('tomorrow:theme-change', (e) => {
@@ -539,36 +903,35 @@
 
         function renderMinimalistRGBFrame(timestamp) {
             const t = timestamp * 0.001;
-            const h1 = (t * CONFIG.colorSpeed) % 360;
-            const h2 = (h1 + 90) % 360;
+            const isNY = document.documentElement.classList.contains('is-new-year-2027');
+            const h1 = isNY ? (28 + Math.sin(t * 0.16) * 16 + 360) % 360 : (t * CONFIG.colorSpeed) % 360;
+            const h2 = (h1 + (isNY ? 185 : 90)) % 360;
             globalBaseHue = h1;
             const root = document.documentElement.style;
-
             if (!isDarkMode) {
-                const [r, g, b] = hslToRgb(h1, 78, 44);
-                const [r2, g2, b2] = hslToRgb(h2, 75, 50);
+                const [r, g, b] = hslToRgb(h1, isNY ? 82 : 76, isNY ? 42 : 44);
+                const [r2, g2, b2] = hslToRgb(h2, 72, 50);
                 root.setProperty('--rgb-accent', `rgb(${r}, ${g}, ${b})`);
                 root.setProperty('--rgb-accent-soft', `rgba(${r}, ${g}, ${b}, 0.1)`);
-                root.setProperty('--rgb-border', `rgba(${r}, ${g}, ${b}, 0.26)`);
-                root.setProperty('--rgb-ambient-1', `rgba(${r}, ${g}, ${b}, 0.07)`);
-                root.setProperty('--rgb-ambient-2', `rgba(${r2}, ${g2}, ${b2}, 0.05)`);
+                root.setProperty('--rgb-border', `rgba(${r}, ${g}, ${b}, 0.25)`);
+                root.setProperty('--rgb-ambient-1', `rgba(${r}, ${g}, ${b}, 0.08)`);
+                root.setProperty('--rgb-ambient-2', `rgba(${r2}, ${g2}, ${b2}, 0.06)`);
             } else {
-                const [r, g, b] = hslToRgb(h1, 85, 64);
+                const [r, g, b] = hslToRgb(h1, isNY ? 90 : 84, isNY ? 66 : 64);
                 const [r2, g2, b2] = hslToRgb(h2, 80, 60);
                 root.setProperty('--rgb-accent', `rgb(${r}, ${g}, ${b})`);
-                root.setProperty('--rgb-accent-soft', `rgba(${r}, ${g}, ${b}, 0.15)`);
-                root.setProperty('--rgb-border', `rgba(${r}, ${g}, ${b}, 0.34)`);
+                root.setProperty('--rgb-accent-soft', `rgba(${r}, ${g}, ${b}, 0.14)`);
+                root.setProperty('--rgb-border', `rgba(${r}, ${g}, ${b}, 0.32)`);
                 root.setProperty('--rgb-ambient-1', `rgba(${r}, ${g}, ${b}, 0.1)`);
                 root.setProperty('--rgb-ambient-2', `rgba(${r2}, ${g2}, ${b2}, 0.08)`);
             }
         }
 
         function updateMinimalistRGB(timestamp) {
-            renderMinimalistRGBFrame(timestamp);
+            if (!document.hidden) renderMinimalistRGBFrame(timestamp);
             requestAnimationFrame(updateMinimalistRGB);
         }
 
-        // PARTICLES ENGINE
         const canvas = document.getElementById('particle-canvas');
         const ctx = canvas.getContext('2d', { alpha: true });
         let particlesArray = [];
@@ -576,53 +939,52 @@
         const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
 
         if (CONFIG.enableHover) {
+            const heroCard = document.getElementById('hero-card');
             window.addEventListener('mousemove', (e) => {
-                const card = document.getElementById('hero-card');
-                const rect = card.getBoundingClientRect();
-                card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
-                card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+                const rect = heroCard.getBoundingClientRect();
+                heroCard.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+                heroCard.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
             }, { passive: true });
         }
 
         function resizeCanvas() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
+            const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+            canvas.width = Math.floor(window.innerWidth * dpr);
+            canvas.height = Math.floor(window.innerHeight * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             initParticles();
         }
+        let resizeTimer = 0;
         window.addEventListener('resize', () => {
-            clearTimeout(window.resizeTimer);
-            window.resizeTimer = setTimeout(resizeCanvas, 150);
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(resizeCanvas, 160);
         });
 
         class Particle {
-            constructor(x, y) {
-                this.x = x !== undefined ? x : Math.random() * canvas.width;
-                this.y = y !== undefined ? y : Math.random() * canvas.height;
-                this.size = Math.random() * 2.5 + 1;
-                this.hueOffset = Math.random() * 90;
-                this.alpha = Math.random() * 0.25 + 0.15;
-                this.speedX = (Math.random() - 0.5) * 0.3;
-                this.speedY = Math.random() * 0.3 + 0.12;
+            constructor() { this.reset(true); }
+            reset(init) {
+                this.x = Math.random() * window.innerWidth;
+                this.y = init ? Math.random() * window.innerHeight : -10;
+                this.size = Math.random() * 2.1 + 0.9;
+                this.hueOffset = Math.random() * 72;
+                this.alpha = Math.random() * 0.24 + 0.12;
+                this.speedX = (Math.random() - 0.5) * 0.24;
+                this.speedY = Math.random() * 0.26 + 0.1;
             }
-
             update() {
                 this.x += this.speedX;
                 this.y += this.speedY;
-                if (this.y > canvas.height + 10) { this.y = -10; this.x = Math.random() * canvas.width; }
-                if (this.x < -10 || this.x > canvas.width + 10) this.speedX *= -0.95;
+                if (this.y > window.innerHeight + 10) this.reset(false);
+                if (this.x < -10) this.x = window.innerWidth + 10;
+                else if (this.x > window.innerWidth + 10) this.x = -10;
             }
-
             draw() {
-                ctx.save();
-                ctx.translate(this.x, this.y);
                 const pHue = (globalBaseHue + this.hueOffset) % 360;
-                const [r, g, b] = hslToRgb(pHue, 85, isDarkMode ? 65 : 55);
-                ctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
-                ctx.globalAlpha = this.alpha;
+                const [r, g, b] = hslToRgb(pHue, 82, isDarkMode ? 68 : 54);
+                ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${this.alpha})`;
                 ctx.beginPath();
-                ctx.arc(0, 0, this.size * 0.9, 0, Math.PI * 2);
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
                 ctx.fill();
-                ctx.restore();
             }
         }
 
@@ -633,8 +995,8 @@
         }
 
         function animateLoop(timestamp) {
-            if (!lastParticleUpdate || timestamp - lastParticleUpdate >= 1000 / CONFIG.particleUpdateRate) {
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if (!document.hidden && (!lastParticleUpdate || timestamp - lastParticleUpdate >= 1000 / CONFIG.particleUpdateRate)) {
+                ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
                 for (let i = particlesArray.length - 1; i >= 0; i--) {
                     particlesArray[i].update();
                     particlesArray[i].draw();
@@ -646,23 +1008,58 @@
 
         const HOME_I18N = {
             vi: {
-                badge: 'COMING SOON',
-                subtitle: 'TOMORROW - Hay còn gọi là Ngày Mai',
+                preBadge: 'COMING SOON',
+                preChip: 'Khởi hành 01/01/2027',
+                preSubtitle: 'TOMORROW - Hay còn gọi là Ngày Mai',
+                preDesc: 'Một khoảng lặng tinh tế để sắp xếp lại tâm trí, trân trọng hiện tại và nhẹ nhàng chuẩn bị cho chương mới.',
+                nyBadge: 'HÀNH TRÌNH MỚI BẮT ĐẦU',
+                nyChip: '2027 - CHƯƠNG ĐẦU TIÊN',
+                nySubtitle: 'Buông điều cũ lại phía sau, bước vào ngày mai thật sáng',
+                nyDesc: 'Khép lại những mỏi mệt của năm cũ với sự biết ơn. Giữ lòng bình an, đầu óc sáng rõ và bắt đầu năm mới theo nhịp riêng của bạn.',
+                ctaMoments: 'Mở Khoảnh khắc 3D',
+                ctaRelease: 'Buông bỏ hôm qua',
+                pillarsLabel: '8 GIÁ TRỊ CỐT LÕI',
+                pillarsHint: 'Chạm từng thẻ để xem ý nghĩa',
+                portalTitle: 'Khám phá không gian TOMORROW',
+                portalSub: '7 góc trải nghiệm đang chờ bạn',
+                portalTip: 'Mẹo nhỏ: Chạm vào nút tên trang (kèm số 8) trên thanh menu để mở nhanh cả 8 không gian bất cứ lúc nào.',
                 themeAria: 'Chế độ sáng / tối',
                 details: {
                     T: 'Xây dựng sự tin tưởng từ gốc rễ trong từng mối quan hệ và hành động.',
-                    O1: 'Thiết lập trật tự, quy trình chuẩn mực và kỷ luật vững vàng.',
+                    O1: 'Thiết lập trật tự, nhịp sống chuẩn mực và kỷ luật vững vàng.',
                     M: 'Luôn giữ tư duy cầu tiến, sẵn sàng học hỏi và vượt qua giới hạn.',
                     O2: 'Nhạy bén nhận diện thời cơ, biến thách thức thành bàn đạp vươn lên.',
                     R1: 'Bản lĩnh vững vàng trước giông bão, ngã ở đâu đứng dậy mạnh mẽ ở đó.',
                     R2: 'Trân trọng giá trị con người, lắng nghe để cùng nhau phát triển.',
                     O3: 'Tập trung cao độ vào đích đến, rõ ràng trong tầm nhìn và hành động.',
                     W: 'Nỗ lực hết mình với tinh thần dẫn đầu và gặt hái thành tựu bền vững.'
+                },
+                portals: {
+                    moments: ['Khoảnh khắc', 'Quần đảo 3D theo mùa với pháo hoa Giao thừa, đèn trời và cảnh sắc Việt Nam.'],
+                    sanctuary: ['An trú', 'Thắp hương, gieo quẻ, chuông gió và âm thanh chữa lành.'],
+                    'let-it-go': ['Buông bỏ', 'Gửi lại điều cũ theo 5 nghi thức riêng tư và nhẹ lòng.'],
+                    countdown: ['Đếm ngược', 'Đếm tới những cột mốc lớn với pháo hoa và chế độ Zen.'],
+                    clock: ['Đồng hồ', 'Giờ thế giới, tiến độ ngày/năm, bấm giờ và hẹn giờ.'],
+                    focusing: ['Tập trung', 'Deep Work, Pomodoro và âm thanh nền tĩnh lặng.'],
+                    contact: ['Liên hệ', 'Gửi lời nhắn, hợp tác hoặc chia sẻ cảm nghĩ của bạn.']
                 }
             },
             en: {
-                badge: 'COMING SOON',
-                subtitle: 'TOMORROW - Where Clarity Begins',
+                preBadge: 'COMING SOON',
+                preChip: 'Launching Jan 1, 2027',
+                preSubtitle: 'TOMORROW - Where Clarity Begins',
+                preDesc: 'A calm space to quiet the noise, release yesterday, and step gently into what comes next.',
+                nyBadge: 'A NEW JOURNEY BEGINS',
+                nyChip: '2027 - CHAPTER ONE',
+                nySubtitle: 'Leave the old weight behind, walk clearly into tomorrow',
+                nyDesc: 'Close the past year with quiet gratitude. Keep your mind clear, your pace steady, and welcome 2027 on your own terms.',
+                ctaMoments: 'Open 3D Moments',
+                ctaRelease: 'Release Yesterday',
+                pillarsLabel: '8 CORE PILLARS',
+                pillarsHint: 'Tap any card to read more',
+                portalTitle: 'Explore TOMORROW Spaces',
+                portalSub: '7 interactive rooms waiting for you',
+                portalTip: 'Tip: Tap the current page pill (with the number 8) in the top bar anytime to jump between all spaces.',
                 themeAria: 'Toggle light / dark theme',
                 details: {
                     T: 'Building fundamental trust in every action and relationship.',
@@ -673,11 +1070,33 @@
                     R2: 'Valuing perspectives and fostering mutual understanding.',
                     O3: 'Staying laser-focused on clear targets and thoughtful execution.',
                     W: 'Giving your best with quiet confidence to achieve lasting mastery.'
+                },
+                portals: {
+                    moments: ['Moments', 'Seasonal 3D islands with fireworks, lanterns, and living Vietnamese scenery.'],
+                    sanctuary: ['Sanctuary', 'Incense, oracle sticks, chimes, and soothing temple soundscapes.'],
+                    'let-it-go': ['Let It Go', 'Release yesterday privately through 5 calming visual rituals.'],
+                    countdown: ['Countdown', 'Track meaningful milestones with fireworks and Zen mode.'],
+                    clock: ['Clock', 'World time zones, day/year progress, stopwatch, and timer.'],
+                    focusing: ['Focusing', 'Deep Work, Pomodoro, and gentle ambient noise for flow.'],
+                    contact: ['Contact', 'Send a message, collaborate, or share your thoughts.']
                 }
             },
             'zh-CN': {
-                badge: '即将开启',
-                subtitle: 'TOMORROW - 致敬更好的明天',
+                preBadge: '即将开启',
+                preChip: '2027-01-01 启程',
+                preSubtitle: 'TOMORROW - 致敬更好的明天',
+                preDesc: '留一隅安静的空间，整理思绪、放下喧嚣，从容迎接新的篇章。',
+                nyBadge: '新旅程就此启程',
+                nyChip: '2027 - 第一章',
+                nySubtitle: '轻放下过往，清澈地走向崭新的明天',
+                nyDesc: '带着感谢告别旧年。保持内心安宁、思维清明，按自己的节奏开启崭新的 2027。',
+                ctaMoments: '打开 3D 时光',
+                ctaRelease: '放下昨天',
+                pillarsLabel: '八大核心理念',
+                pillarsHint: '轻触卡片查看释义',
+                portalTitle: '探索 TOMORROW 空间',
+                portalSub: '7 个交互空间等你发现',
+                portalTip: '小提示：随时点击顶部带有数字 8 的菜单按钮，即可快速切换全部空间。',
                 themeAria: '切换浅色 / 深色模式',
                 details: {
                     T: '在每一次行动与关系中建立发自内心的笃实信任。',
@@ -688,6 +1107,15 @@
                     R2: '尊重每个人的价值，真诚倾听以实现共同成长。',
                     O3: '高度聚焦目标，让远见与行动始终清晰一致。',
                     W: '全力以赴追求卓越，收获可持续的丰盈成果。'
+                },
+                portals: {
+                    moments: ['时光', '随季节切换的 3D 浮岛、除夕烟花、天灯与人文风景。'],
+                    sanctuary: ['静修', '燃香、求签、风铃与治愈系自然环境音。'],
+                    'let-it-go': ['释怀', '通过 5 种私密温柔的仪式，轻放下昨日的负担。'],
+                    countdown: ['倒计时', '记录重要节点，配有烟花庆典与禅意模式。'],
+                    clock: ['时钟', '世界时区、日/年进度、秒表与倒计时器。'],
+                    focusing: ['专注', '深度工作、番茄钟与柔和白噪音陪伴心流。'],
+                    contact: ['联系', '留言交流、合作探讨或分享你的想法。']
                 }
             }
         };
@@ -696,7 +1124,6 @@
             const val = String(raw || '').trim().toLowerCase();
             if (val.startsWith('zh')) return 'zh-CN';
             if (val.startsWith('en')) return 'en';
-            if (val.startsWith('vi')) return 'vi';
             return 'vi';
         }
 
@@ -708,25 +1135,65 @@
             return resolvePageLang((navigator.languages && navigator.languages[0]) || navigator.language || 'vi');
         }
 
+        let lastPhaseNY = null;
+        function updateYearPhaseUI(nowArg) {
+            const now = nowArg || new Date();
+            const isNY = now >= NEW_YEAR_START;
+            document.documentElement.classList.toggle('is-new-year-2027', isNY);
+            const t = HOME_I18N[currentLang] || HOME_I18N.vi;
+            document.getElementById('coming-badge').textContent = isNY ? t.nyBadge : t.preBadge;
+            document.getElementById('brand-subtitle').textContent = isNY ? t.nySubtitle : t.preSubtitle;
+            document.getElementById('brand-desc').textContent = isNY ? t.nyDesc : t.preDesc;
+
+            const chip = document.getElementById('year-tick-chip');
+            if (isNY) {
+                chip.textContent = t.nyChip;
+            } else {
+                const diff = Math.max(0, NEW_YEAR_START.getTime() - now.getTime());
+                const hrs = String(Math.floor(diff / 3600000)).padStart(2, '0');
+                const mins = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+                const secs = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+                chip.textContent = `${t.preChip} · ${hrs}:${mins}:${secs}`;
+            }
+            if (lastPhaseNY !== isNY) {
+                lastPhaseNY = isNY;
+                renderMinimalistRGBFrame(performance.now());
+            }
+        }
+
         function applyHomeLang(lang) {
-            const code = resolvePageLang(lang);
-            document.documentElement.lang = code;
-            const t = HOME_I18N[code] || HOME_I18N.vi;
-            document.getElementById('coming-badge').textContent = t.badge;
-            document.getElementById('brand-subtitle').textContent = t.subtitle;
+            currentLang = resolvePageLang(lang);
+            document.documentElement.lang = currentLang;
+            const t = HOME_I18N[currentLang] || HOME_I18N.vi;
             themeToggleBtn.setAttribute('aria-label', t.themeAria);
+            document.getElementById('cta-moments-lbl').textContent = t.ctaMoments;
+            document.getElementById('cta-release-lbl').textContent = t.ctaRelease;
+            document.getElementById('pillars-label').textContent = t.pillarsLabel;
+            document.getElementById('pillars-hint').textContent = t.pillarsHint;
+            document.getElementById('portal-heading').textContent = t.portalTitle;
+            document.getElementById('portal-sub').textContent = t.portalSub;
+            document.getElementById('portal-tip-text').textContent = t.portalTip;
+
             document.querySelectorAll('.acronym-card').forEach(card => {
                 const key = card.dataset.key;
                 const detailEl = card.querySelector('.acronym-detail');
                 if (detailEl && t.details[key]) detailEl.textContent = t.details[key];
             });
+            document.querySelectorAll('.portal-card').forEach(card => {
+                const key = card.dataset.portal;
+                const info = t.portals[key];
+                if (info) {
+                    card.querySelector('.portal-name').textContent = info[0];
+                    card.querySelector('.portal-desc').textContent = info[1];
+                }
+            });
+            updateYearPhaseUI();
         }
 
         window.addEventListener('tomorrow:lang-change', (e) => {
             if (e && e.detail && e.detail.lang) applyHomeLang(e.detail.lang);
         });
 
-        // INTERACTIVE ACRONYM CARDS (CLICK / KEYBOARD TO EXPAND DETAILS)
         function toggleAcronymCard(card) {
             playSoftTick();
             const isExpanded = card.classList.contains('expanded');
@@ -752,10 +1219,10 @@
             });
         });
 
-        // INIT
         applyHomeLang(detectHomeLang());
         evaluateAutoTheme();
         setInterval(evaluateAutoTheme, 60000);
+        setInterval(() => updateYearPhaseUI(), 1000);
         resizeCanvas();
         requestAnimationFrame(updateMinimalistRGB);
         requestAnimationFrame(animateLoop);

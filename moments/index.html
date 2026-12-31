@@ -521,6 +521,7 @@
       stroke-width: 1.9;
       stroke-linecap: round;
       stroke-linejoin: round;
+      pointer-events: none;
       transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
@@ -646,7 +647,7 @@
       position: absolute;
       top: calc(100% + 10px);
       right: 0;
-      width: min(244px, calc(100vw - 24px));
+      width: min(304px, calc(100vw - 20px));
       padding: 10px;
       border-radius: 20px;
       background: var(--popover-bg);
@@ -662,6 +663,50 @@
       transition: opacity 0.22s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .switcher-popover.open { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+
+    /* Still View / Fullscreen immersive mode */
+    html.tomorrow-still-view .brand-pill,
+    html.tomorrow-still-view .corner-controls,
+    html.tomorrow-still-view .festive-dock,
+    html.tomorrow-still-view .tet-story-wrap,
+    html.tomorrow-still-view .tet-story-cap {
+      opacity: 0 !important;
+      pointer-events: none !important;
+      transition: opacity 0.35s ease !important;
+    }
+    .still-exit-btn {
+      position: fixed;
+      bottom: max(18px, calc(env(safe-area-inset-bottom, 0px) + 12px));
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      z-index: 990;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--btn-border);
+      background: var(--btn-bg);
+      color: var(--btn-color);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.24);
+      opacity: 0;
+      pointer-events: none;
+      cursor: pointer;
+      transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    html.tomorrow-still-view .still-exit-btn {
+      opacity: 0.68;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+    html.tomorrow-still-view .still-exit-btn:hover,
+    html.tomorrow-still-view .still-exit-btn:active { opacity: 0.96; }
+    .still-exit-btn svg { width: 13px; height: 13px; flex-shrink: 0; }
 
     .sw-group + .sw-group {
       margin-top: 8px;
@@ -681,7 +726,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 8px 10px;
+      padding: 9px 10px;
       border-radius: 12px;
       border: none;
       background: transparent;
@@ -700,9 +745,9 @@
       font-weight: 700;
     }
     .sw-item-icon { font-size: 15px; width: 20px; text-align: center; flex-shrink: 0; }
-    .sw-item-meta { display: flex; flex-direction: column; min-width: 0; flex: 1; }
-    .sw-item-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .sw-item-sub { font-size: 10px; font-weight: 500; opacity: 0.62; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sw-item-meta { display: flex; flex-direction: column; gap: 1.5px; min-width: 0; flex: 1; }
+    .sw-item-name { white-space: normal; line-height: 1.25; }
+    .sw-item-sub { font-size: 10.5px; font-weight: 500; opacity: 0.72; white-space: normal; line-height: 1.32; }
     .sw-check { font-size: 12px; opacity: 0; flex-shrink: 0; }
     .sw-item.active .sw-check { opacity: 1; }
 
@@ -804,7 +849,7 @@
       }
       .icon-btn { width: 31px; height: 31px; flex-shrink: 0; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
       .icon-btn svg { width: 13.5px; height: 13.5px; }
-      .switcher-popover { width: min(232px, calc(100vw - 20px)); padding: 8px; }
+      .switcher-popover { width: min(296px, calc(100vw - 20px)); padding: 8px; }
       .festive-dock {
         right: max(12px, env(safe-area-inset-right, 0px));
         bottom: max(26px, calc(env(safe-area-inset-bottom, 0px) + 16px));
@@ -953,6 +998,14 @@
           <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
         </svg>
       </button>
+      <button id="stillBtn" class="icon-btn" type="button" aria-label="Xem tĩnh toàn màn hình" title="Xem tĩnh toàn màn hình">
+        <svg viewBox="0 0 24 24">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
+          <path d="M21 8V5a2 2 0 0 0-2-2h-3"></path>
+          <path d="M3 16v3a2 2 0 0 0 2 2h3"></path>
+          <path d="M16 21h3a2 2 0 0 0 2-2v-3"></path>
+        </svg>
+      </button>
       <div class="switcher-wrap">
         <button id="switcherBtn" class="icon-btn" type="button" aria-label="Chọn khoảnh khắc" title="Chọn khoảnh khắc" aria-expanded="false">
           <svg viewBox="0 0 24 24">
@@ -971,6 +1024,17 @@
       <div class="hint-pill" id="hintPill">...</div>
       <div class="countdown-chip" id="countdownChip">...</div>
     </div>
+
+    <!-- Subtle Exit Pill shown only in Still View / Fullscreen -->
+    <button id="stillExitBtn" class="still-exit-btn" type="button" aria-label="Thoát xem tĩnh">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 3v3a2 2 0 0 1-2 2H3"></path>
+        <path d="M21 8h-3a2 2 0 0 1-2-2V3"></path>
+        <path d="M3 16h3a2 2 0 0 1 2 2v3"></path>
+        <path d="M16 21v-3a2 2 0 0 1 2-2h3"></path>
+      </svg>
+      <span id="stillExitLabel">Thoát toàn màn hình</span>
+    </button>
   </div>
 
   <script>
@@ -1211,6 +1275,8 @@
           eventsGroup: 'Sự kiện',
           originalsGroup: 'Sáng tạo',
           switcherTitle: 'Chọn khoảnh khắc',
+          stillTitle: 'Xem tĩnh toàn màn hình',
+          stillExit: 'Thoát xem tĩnh',
           loading: 'Đang tải không gian 3D...',
           loadError: 'Không tải được cảnh 3D.'
         },
@@ -1219,6 +1285,8 @@
           eventsGroup: 'Events',
           originalsGroup: 'Originals',
           switcherTitle: 'Switch Moment',
+          stillTitle: 'Still View (Fullscreen)',
+          stillExit: 'Exit Still View',
           loading: 'Loading 3D moment...',
           loadError: 'Could not load 3D scene.'
         },
@@ -1227,6 +1295,8 @@
           eventsGroup: '节庆',
           originalsGroup: '原创',
           switcherTitle: '切换时光场景',
+          stillTitle: '沉浸全屏静赏',
+          stillExit: '退出沉浸',
           loading: '正在加载 3D 场景...',
           loadError: '无法加载 3D 场景。'
         }
@@ -1532,6 +1602,9 @@
       const replayBtn = document.getElementById('replayBtn');
       const themeBtn = document.getElementById('themeBtn');
       const themeIcon = document.getElementById('themeIcon');
+      const stillBtn = document.getElementById('stillBtn');
+      const stillExitBtn = document.getElementById('stillExitBtn');
+      const stillExitLabel = document.getElementById('stillExitLabel');
       const switcherBtn = document.getElementById('switcherBtn');
       const switcherPopover = document.getElementById('switcherPopover');
       const hintPill = document.getElementById('hintPill');
@@ -1717,6 +1790,9 @@
         setTip(snowBtn, t.particleTitle);
         setTip(replayBtn, t.replayTitle);
         setTip(themeBtn, t.themeTitle);
+        setTip(stillBtn, hubT.stillTitle);
+        setTip(stillExitBtn, hubT.stillExit);
+        if (stillExitLabel) stillExitLabel.textContent = hubT.stillExit;
         setTip(switcherBtn, hubT.switcherTitle);
         const volLabel = currentLang === 'en' ? 'Volume' : (currentLang === 'zh-CN' ? '音量' : 'Âm lượng');
         [volCaret, volPopover, volRange].forEach((el) => { if (el) el.setAttribute('aria-label', volLabel); });
@@ -2099,6 +2175,53 @@
         applyThemeAttr(!isDarkMode);
       });
 
+      let isStillView = false;
+      let enteredNativeFs = false;
+      function applyStillViewClass(active) {
+        isStillView = !!active;
+        document.documentElement.classList.toggle('tomorrow-still-view', isStillView);
+        if (window.tomorrowShell && typeof window.tomorrowShell.setStillView === 'function') {
+          window.tomorrowShell.setStillView(isStillView);
+        }
+      }
+      function setStillView(on) {
+        const next = !!on;
+        if (next) { closeSwitcher(); closeVolPopover(); }
+        applyStillViewClass(next);
+        try {
+          if (next && document.documentElement.requestFullscreen) {
+            document.documentElement.requestFullscreen().then(() => {
+              enteredNativeFs = Boolean(document.fullscreenElement);
+            }).catch(() => { enteredNativeFs = false; });
+          } else if (!next && document.fullscreenElement && document.exitFullscreen) {
+            enteredNativeFs = false;
+            document.exitFullscreen().catch(() => {});
+          } else {
+            enteredNativeFs = false;
+          }
+        } catch (_) { enteredNativeFs = false; }
+      }
+      if (stillBtn) {
+        stillBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          setStillView(!isStillView);
+        });
+      }
+      if (stillExitBtn) {
+        stillExitBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          setStillView(false);
+        });
+      }
+      document.addEventListener('fullscreenchange', () => {
+        if (document.fullscreenElement) {
+          enteredNativeFs = true;
+        } else if (enteredNativeFs && isStillView) {
+          enteredNativeFs = false;
+          applyStillViewClass(false);
+        }
+      });
+
       switcherBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         closeVolPopover();
@@ -2118,6 +2241,7 @@
       // Silent Enter & Spacebar start shortcut (no UI hint shown)
       window.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
+          if (isStillView) { setStillView(false); return; }
           if (switcherOpen) closeSwitcher();
           if (volOpen) closeVolPopover();
           return;

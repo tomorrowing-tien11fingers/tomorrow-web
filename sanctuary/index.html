@@ -3300,35 +3300,28 @@
             }
             .lang-btn { padding: 6px 8px; font-size: 10.5px; }
 
-            /* Horizontal smooth snap-scrolling strips for multi-button rows */
+            /* Clean wrapping multi-button rows so no words clip on mobile */
             .mode-switcher, .starter-row, .pond-filter-row, .oracle-topics {
                 display: flex;
-                flex-wrap: nowrap !important;
-                justify-content: flex-start !important;
-                overflow-x: auto;
-                scroll-snap-type: x mandatory;
-                -webkit-overflow-scrolling: touch;
-                scrollbar-width: none;
-                padding: 3px 12px;
+                flex-wrap: wrap !important;
+                justify-content: center !important;
+                overflow-x: visible;
+                padding: 2px 0;
                 max-width: 100%;
                 width: 100%;
                 gap: 7px;
-                -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 10px, #000 calc(100% - 14px), transparent 100%);
-                mask-image: linear-gradient(90deg, transparent 0, #000 10px, #000 calc(100% - 14px), transparent 100%);
-            }
-            .mode-switcher::-webkit-scrollbar,
-            .starter-row::-webkit-scrollbar,
-            .pond-filter-row::-webkit-scrollbar,
-            .oracle-topics::-webkit-scrollbar {
-                display: none;
+                -webkit-mask-image: none;
+                mask-image: none;
             }
             .mode-tab-btn, .starter-chip, .pond-filter-pill, .oracle-topic-btn {
-                flex: 0 0 auto;
-                scroll-snap-align: center;
-                white-space: nowrap;
+                flex: 0 1 auto;
+                white-space: normal;
+                text-align: center;
+                line-height: 1.25;
             }
-            .mode-tab-btn { padding: 7px 12px; font-size: 11.5px; }
-            .starter-label { flex: 0 0 auto; white-space: nowrap; }
+            .mode-tab-btn { padding: 7px 11px; font-size: 11.5px; }
+            .oracle-topic-btn { padding: 6.5px 12px; font-size: 11.8px; }
+            .starter-label { flex: 0 0 100%; text-align: center; white-space: normal; }
 
             .pond-actions { width: 100%; justify-content: flex-end; flex-wrap: wrap; }
             .nav-bar { width: 100%; border-radius: 24px; padding: 4px; }
@@ -4392,7 +4385,7 @@
                     id="oracle-wish-input"
                     class="oracle-wish-input"
                     maxlength="140"
-                    placeholder="Tự viết điều bạn mong ước hoặc câu hỏi riêng (không bắt buộc)..."
+                    placeholder="Điều bạn mong ước (tùy chọn)..."
                 >
                 <div class="oracle-quick-chips">
                     <button class="starter-chip oracle-wish-chip" data-wish="Xin quẻ cho công việc sắp tới và dự định khởi sự mới">Khởi sự công việc</button>
@@ -5313,7 +5306,7 @@
                     "Lựa chọn & Bước ngoặt",
                     "Chuyển giao & Ngày mai"
                 ],
-                oracleWishPlaceholder: "Tự viết điều bạn mong ước hoặc câu hỏi riêng (không bắt buộc)...",
+                oracleWishPlaceholder: "Điều bạn mong ước (tùy chọn)...",
                 oracleWishChips: [
                     { label: "Khởi sự công việc", wish: "Xin quẻ cho công việc sắp tới và dự định khởi sự mới" },
                     { label: "Tình duyên", wish: "Xin quẻ về chuyện tình duyên và sự bình yên trong lòng" },
@@ -5558,7 +5551,7 @@
                     "Choices & Turning Points",
                     "Transition & Tomorrow"
                 ],
-                oracleWishPlaceholder: "Write your own wish or quiet question here (optional)...",
+                oracleWishPlaceholder: "Your wish or question (optional)...",
                 oracleWishChips: [
                     { label: "New career step", wish: "Guidance for my upcoming work path and a fresh venture" },
                     { label: "Love & peace", wish: "Clarity and calm in matters of love and the heart" },
@@ -5803,7 +5796,7 @@
                     "抉择与转折",
                     "过渡与明天"
                 ],
-                oracleWishPlaceholder: "亲手写下你的心愿或困惑（选填）……",
+                oracleWishPlaceholder: "写下心愿或问题（选填）...",
                 oracleWishChips: [
                     { label: "新程与事业", wish: "祈愿近期工作顺遂，新计划稳步展开" },
                     { label: "感情与心安", wish: "愿感情顺遂真诚，内心少些波澜" },
@@ -7052,10 +7045,37 @@
             if (typeof syncPondAtmosphere === 'function') syncPondAtmosphere();
         }
 
+        // Sync TempleAudio with unified global shell audio control
+        function applySanctuaryMasterAudio(muted, vol) {
+            const safeVol = Math.max(0, Math.min(1, Number.isFinite(vol) ? vol : 0.75));
+            audio.muteAll(!!muted);
+            soundToggleBtn.classList.toggle('muted', !!muted);
+            if (audio.masterBus && audio.ctx) {
+                audio.masterBus.gain.setTargetAtTime(muted ? 0 : safeVol, audio.ctx.currentTime, 0.14);
+            }
+        }
+        function syncSanctuaryAudioBridge() {
+            if (window.tomorrowShell && window.tomorrowShell.audio) {
+                window.tomorrowShell.audio.register({
+                    setMuted: (m) => applySanctuaryMasterAudio(m, window.tomorrowShell.audio.getVolume()),
+                    setVolume: (v) => applySanctuaryMasterAudio(window.tomorrowShell.audio.isMuted(), v)
+                });
+            }
+        }
+        window.addEventListener('tomorrow:audio-change', (e) => {
+            if (e && e.detail) applySanctuaryMasterAudio(e.detail.muted, e.detail.volume);
+        });
+        syncSanctuaryAudioBridge();
+        window.addEventListener('load', syncSanctuaryAudioBridge);
+
         soundToggleBtn.addEventListener('click', () => {
             const willMute = audio.enabled;
-            audio.muteAll(willMute);
-            soundToggleBtn.classList.toggle('muted', willMute);
+            if (window.tomorrowShell && window.tomorrowShell.audio) {
+                window.tomorrowShell.audio.setMuted(willMute);
+            } else {
+                audio.muteAll(willMute);
+                soundToggleBtn.classList.toggle('muted', willMute);
+            }
             if (!willMute) {
                 soundIcon.innerHTML = `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>`;
                 audio.playChime(587.33);
