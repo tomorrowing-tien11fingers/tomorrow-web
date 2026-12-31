@@ -858,7 +858,7 @@
     <div class="start-overlay" id="startOverlay">
       <div class="welcome-card">
         <span class="welcome-eyebrow" id="welcomeEyebrow">✦ TOMORROW</span>
-        <h1 class="welcome-title" id="welcomeTitle">Chúc Mừng Năm Mới 2027</h1>
+        <h1 class="welcome-title" id="welcomeTitle">Chúc Mừng Năm Mới</h1>
         <div class="welcome-countdown" id="welcomeCountdown">...</div>
         <div class="welcome-actions">
           <button id="startBtn" class="start-play-btn" type="button" aria-label="Khám phá">
@@ -876,13 +876,13 @@
     <div class="intro-overlay" id="introOverlay">
       <div class="intro-orb"></div>
       <div class="intro-content">
-        <div class="intro-kicker" id="introKicker">XUÂN ĐINH MÙI 2027</div>
+        <div class="intro-kicker" id="introKicker">NĂM MỚI</div>
         <div class="intro-title-mask">
           <div class="intro-title" id="introTitle">TOMORROW</div>
         </div>
         <div class="intro-divider"></div>
         <div class="intro-sub-mask">
-          <div class="intro-sub" id="introSub">Tết Là Đường Về Nhà</div>
+          <div class="intro-sub" id="introSub">Khởi Đầu Rực Rỡ</div>
         </div>
       </div>
     </div>
@@ -895,7 +895,7 @@
       <span class="brand-dot"></span>
       <span>TOMORROW</span>
       <span class="sep">&bull;</span>
-      <span id="brandHolidayLabel">Tết Đinh Mùi</span>
+      <span id="brandHolidayLabel">Năm Mới</span>
     </div>
 
     <!-- Top-right Minimal Controls + Moment Switcher -->
@@ -989,12 +989,27 @@
 
       window.TOMORROW_MOMENTS_SCENES = window.TOMORROW_MOMENTS_SCENES || {};
 
+      // Verified Vietnamese Lunar New Year dates (Mung 1 thang Gieng, UTC+7)
+      const LUNAR_NEW_YEAR_TABLE = {
+        2026: { date: '2026-02-17', canChi: 'Bính Ngọ', en: 'Year of the Horse', zh: '丙午' },
+        2027: { date: '2027-02-06', canChi: 'Đinh Mùi', en: 'Year of the Goat', zh: '丁未' },
+        2028: { date: '2028-01-26', canChi: 'Mậu Thân', en: 'Year of the Monkey', zh: '戊申' },
+        2029: { date: '2029-02-13', canChi: 'Kỷ Dậu', en: 'Year of the Rooster', zh: '己酉' },
+        2030: { date: '2030-02-02', canChi: 'Canh Tuất', en: 'Year of the Dog', zh: '庚戌' },
+        2031: { date: '2031-01-23', canChi: 'Tân Hợi', en: 'Year of the Pig', zh: '辛亥' },
+        2032: { date: '2032-02-11', canChi: 'Nhâm Tý', en: 'Year of the Rat', zh: '壬子' },
+        2033: { date: '2033-01-31', canChi: 'Quý Sửu', en: 'Year of the Ox', zh: '癸丑' },
+        2034: { date: '2034-02-19', canChi: 'Giáp Dần', en: 'Year of the Tiger', zh: '甲寅' },
+        2035: { date: '2035-02-08', canChi: 'Ất Mão', en: 'Year of the Cat', zh: '乙卯' }
+      };
+
       const SCENE_REGISTRY = [
         // Category 1: 'event' (dated seasonal events with live countdowns)
         {
           id: 'tet-2027',
           category: 'event',
-          icon: '🌼',
+          cycleType: 'solar-lunar',
+          icon: '🎆',
           module: './scenes/tet2027.js',
           targetDate: '2027-02-06',
           graceEnd: '2027-02-20',
@@ -1192,6 +1207,7 @@
 
       const HUB_UI = {
         vi: {
+          pageTitle: 'TOMORROW - Khoảnh khắc',
           eventsGroup: 'Sự kiện',
           originalsGroup: 'Sáng tạo',
           switcherTitle: 'Chọn khoảnh khắc',
@@ -1199,6 +1215,7 @@
           loadError: 'Không tải được cảnh 3D.'
         },
         en: {
+          pageTitle: 'TOMORROW - Moments',
           eventsGroup: 'Events',
           originalsGroup: 'Originals',
           switcherTitle: 'Switch Moment',
@@ -1206,6 +1223,7 @@
           loadError: 'Could not load 3D scene.'
         },
         'zh-CN': {
+          pageTitle: 'TOMORROW - 时光',
           eventsGroup: '节庆',
           originalsGroup: '原创',
           switcherTitle: '切换时光场景',
@@ -1220,7 +1238,7 @@
       const ICON_PETAL = '<path d="M12 3c2.4 3 5.2 4.6 5.2 8.2a5.2 5.2 0 1 1-10.4 0C6.8 7.6 9.6 6 12 3z"></path><path d="M12 11v5.5"></path>';
 
       // =========================================================================
-      // 3-TIER AUTO-ROUTER
+      // 3-TIER AUTO-ROUTER + ANNUAL SOLAR <-> LUNAR NEW YEAR CYCLE
       // =========================================================================
       function findScene(id) {
         return SCENE_REGISTRY.find((s) => s.id === id) || null;
@@ -1231,7 +1249,202 @@
         return endOfDay ? new Date(y, m - 1, d, 23, 59, 59, 999) : new Date(y, m - 1, d, 0, 0, 0, 0);
       }
 
+      function formatDisplayDate(iso, lang) {
+        const [y, m, d] = iso.split('-').map(Number);
+        if (lang === 'en') {
+          const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+          return `${months[m - 1] || 'Feb'} ${d}, ${y}`;
+        }
+        if (lang === 'zh-CN') return iso;
+        return `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y}`;
+      }
+
+      function getSolarLunarPhase(now) {
+        const y = now.getFullYear();
+        const entry = LUNAR_NEW_YEAR_TABLE[y] || null;
+        const lunarStart = entry ? parseLocalDate(entry.date, false) : new Date(y, 1, 1, 0, 0, 0, 0);
+        const lunarGraceEnd = new Date(lunarStart.getFullYear(), lunarStart.getMonth(), lunarStart.getDate() + 14, 23, 59, 59, 999);
+        const lunarIso = entry ? entry.date : `${y}-02-01`;
+
+        // Jan 1 00:00:00 -> day before Lunar New Year: countdown to Tet Am
+        if (now < lunarStart) {
+          return {
+            phase: 'lunar',
+            year: y,
+            meta: entry,
+            lunarIso,
+            inWindow: true,
+            isToday: false,
+            isGrace: false,
+            nextTarget: lunarStart
+          };
+        }
+        // Mung 1 -> Ram thang Gieng (15 days inclusive): celebrate Tet Am
+        if (now <= lunarGraceEnd) {
+          const isToday = (now.getMonth() === lunarStart.getMonth() && now.getDate() === lunarStart.getDate());
+          return {
+            phase: 'lunar',
+            year: y,
+            meta: entry,
+            lunarIso,
+            inWindow: true,
+            isToday,
+            isGrace: !isToday,
+            nextTarget: lunarStart
+          };
+        }
+        // After Ram thang Gieng -> Dec 31 23:59:59: countdown to Tet Duong of next year
+        const solarYear = y + 1;
+        const nextSolar = new Date(solarYear, 0, 1, 0, 0, 0, 0);
+        return {
+          phase: 'solar',
+          year: solarYear,
+          meta: null,
+          lunarIso: `${solarYear}-01-01`,
+          inWindow: (now.getMonth() === 11 && now.getDate() >= 27),
+          isToday: false,
+          isGrace: false,
+          nextTarget: nextSolar
+        };
+      }
+
+      function getSceneIcon(sc, now) {
+        if (sc && sc.cycleType === 'solar-lunar') {
+          return getSolarLunarPhase(now || new Date()).phase === 'solar' ? '🎆' : '🌼';
+        }
+        return (sc && sc.icon) || '✦';
+      }
+
+      function getSceneLabels(sc, lang, now) {
+        const base = (sc && sc.labels && (sc.labels[lang] || sc.labels.vi)) || {};
+        if (!sc || sc.cycleType !== 'solar-lunar') return base;
+        const st = getSolarLunarPhase(now || new Date());
+        const y = st.year;
+        if (st.phase === 'solar') {
+          if (lang === 'en') {
+            return {
+              ...base,
+              name: `New Year ${y}`,
+              sub: `Jan 1, ${y} - New Year Countdown`,
+              brand: `New Year ${y}`,
+              eyebrow: `✦ TOMORROW - NEW YEAR ${y}`,
+              welcomeTitle: `Happy New Year ${y}`,
+              introKicker: `NEW YEAR ${y}`,
+              introSub: 'A Bright Beginning Together',
+              audioTitle: 'Toggle New Year Music',
+              fireworkTitle: "Launch New Year's Eve Fireworks",
+              cdPrefix: '🎆 New Year:',
+              cdPrefixSoon: `🎆 New Year ${y}`,
+              cdDay: 'd left',
+              cdToday: `🎆 Happy New Year ${y}!`,
+              cdGrace: `🎆 Happy New Year ${y}!`
+            };
+          }
+          if (lang === 'zh-CN') {
+            return {
+              ...base,
+              name: `${y} 元旦`,
+              sub: `${y}-01-01 - 跨年倒计时`,
+              brand: `元旦 ${y}`,
+              eyebrow: `✦ TOMORROW - ${y} 元旦`,
+              welcomeTitle: `${y} 元旦快乐`,
+              introKicker: `${y} 新年元旦`,
+              introSub: '辞旧迎新，开启新的一年',
+              audioTitle: '开启 / 关闭新年音乐',
+              fireworkTitle: '燃放跨年烟花',
+              cdPrefix: '🎆 距元旦',
+              cdPrefixSoon: '🎆 元旦倒计时',
+              cdDay: '天',
+              cdToday: `🎆 ${y} 元旦快乐！`,
+              cdGrace: `🎆 ${y} 元旦快乐！`
+            };
+          }
+          return {
+            ...base,
+            name: `Tết Dương ${y}`,
+            sub: `01/01/${y} - Đếm ngược Giao thừa`,
+            brand: `Tết Dương ${y}`,
+            eyebrow: `✦ TOMORROW - NĂM MỚI ${y}`,
+            welcomeTitle: `Chúc Mừng Năm Mới ${y}`,
+            introKicker: `TẾT DƯƠNG LỊCH ${y}`,
+            introSub: 'Khởi Đầu Rực Rỡ - Đón Xuân An Lành',
+            audioTitle: 'Bật / Tắt nhạc Năm Mới',
+            fireworkTitle: 'Bắn pháo hoa Giao thừa',
+            cdPrefix: '🎆 Tết Dương còn',
+            cdPrefixSoon: '🎆 Tết Dương',
+            cdDay: 'ngày',
+            cdToday: `🎆 Chúc Mừng Năm Mới ${y}!`,
+            cdGrace: `🎆 Chúc Mừng Năm Mới ${y}!`
+          };
+        }
+        // Lunar New Year (Tet Am) phase: flips live at midnight Jan 1
+        const meta = st.meta;
+        const dateStr = formatDisplayDate(st.lunarIso, lang);
+        const canChi = meta ? meta.canChi : '';
+        const canChiUpper = canChi ? canChi.toLocaleUpperCase('vi-VN') : '';
+        const enZodiac = meta ? meta.en : 'Vietnam Spring Island';
+        const zhCanChi = meta ? meta.zh : '';
+        if (lang === 'en') {
+          return {
+            ...base,
+            name: `Lunar New Year ${y}`,
+            sub: `${dateStr} - ${enZodiac}`,
+            brand: `Lunar NY ${y}`,
+            eyebrow: `✦ TOMORROW - SPRING ${y}`,
+            welcomeTitle: `Happy Lunar New Year ${y}`,
+            introKicker: `LUNAR NEW YEAR ${y}`,
+            introSub: 'Tet Is The Way Home',
+            audioTitle: 'Toggle Spring Music',
+            fireworkTitle: 'Launch New Year Fireworks',
+            cdPrefix: '🌼 Lunar NY:',
+            cdPrefixSoon: '🌼 Lunar NY Eve',
+            cdDay: 'd left',
+            cdToday: `🧧 Happy Lunar New Year ${y}!`,
+            cdGrace: '🏮 Wishing You a Peaceful Spring!'
+          };
+        }
+        if (lang === 'zh-CN') {
+          return {
+            ...base,
+            name: `${y} ${zhCanChi}新春`.replace(/\s+/g, ' ').trim(),
+            sub: `${dateStr} - 越春浮岛`,
+            brand: `${zhCanChi}新春`,
+            eyebrow: `✦ TOMORROW - ${y} 新春`,
+            welcomeTitle: `${y} 新春快乐`,
+            introKicker: `${y} ${zhCanChi}新春`.replace(/\s+/g, ' ').trim(),
+            introSub: '年味，是回家的路',
+            audioTitle: '开启 / 关闭新春音乐',
+            fireworkTitle: '燃放除夕烟花',
+            cdPrefix: '🌼 距新春',
+            cdPrefixSoon: '🌼 除夕倒计时',
+            cdDay: '天',
+            cdToday: '🧧 新春快乐，万事如意！',
+            cdGrace: '🏮 元宵安康，阖家团圆！'
+          };
+        }
+        return {
+          ...base,
+          name: `Tết Âm ${y}`,
+          sub: `${dateStr} - ${canChi ? `Tết ${canChi} ${y}` : 'Đảo Xuân Đất Việt'}`,
+          brand: `Tết Âm ${y}`,
+          eyebrow: `✦ TOMORROW - ${canChiUpper ? `XUÂN ${canChiUpper} ${y}` : `TẾT ÂM ${y}`}`,
+          welcomeTitle: canChi ? `Chúc Mừng Tết ${canChi} ${y}` : `Chúc Mừng Tết Âm ${y}`,
+          introKicker: canChiUpper ? `TẾT ÂM LỊCH ${canChiUpper} ${y}` : `TẾT ÂM LỊCH ${y}`,
+          introSub: 'Tết Là Đường Về Nhà',
+          audioTitle: 'Bật / Tắt nhạc Xuân',
+          fireworkTitle: 'Bắn pháo hoa Giao thừa',
+          cdPrefix: '🌼 Tết Âm còn',
+          cdPrefixSoon: '🌼 Giao thừa Tết Âm',
+          cdDay: 'ngày',
+          cdToday: canChi ? `🧧 Chúc Mừng Năm Mới ${canChi} ${y}!` : `🧧 Chúc Mừng Tết Âm ${y}!`,
+          cdGrace: `🏮 Chúc Du Xuân An Khang ${y}!`
+        };
+      }
+
       function getEventWindowStatus(sc, now) {
+        if (sc.cycleType === 'solar-lunar') {
+          return getSolarLunarPhase(now);
+        }
         if (sc.recurring) {
           const y = now.getFullYear();
           const start = new Date(y, sc.activeStartMonth - 1, sc.activeStartDay, 0, 0, 0, 0);
@@ -1433,17 +1646,27 @@
         }
       }
 
+      let lastCycleKey = '';
       function updateCountdownOrQuote() {
         if (!activeSceneDef) return;
-        const labels = (activeSceneDef.labels && activeSceneDef.labels[currentLang]) || activeSceneDef.labels.vi;
+        const now = new Date();
+        const st = activeSceneDef.category === 'event' ? getEventWindowStatus(activeSceneDef, now) : null;
+        if (activeSceneDef.cycleType === 'solar-lunar' && st) {
+          const cycleKey = `${st.phase}-${st.year}`;
+          if (lastCycleKey && cycleKey !== lastCycleKey) {
+            lastCycleKey = cycleKey;
+            updateSceneCopy();
+            return;
+          }
+          lastCycleKey = cycleKey;
+        }
+        const labels = getSceneLabels(activeSceneDef, currentLang, now);
         if (activeSceneDef.category === 'original') {
           const quote = (activeSceneDef.quote && (activeSceneDef.quote[currentLang] || activeSceneDef.quote.vi)) || labels.name;
           welcomeCountdown.textContent = quote;
           countdownChip.textContent = quote;
           return;
         }
-        const now = new Date();
-        const st = getEventWindowStatus(activeSceneDef, now);
         let text = '';
         if (st.isToday) {
           text = labels.cdToday;
@@ -1455,9 +1678,13 @@
           const hrs = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0');
           const mins = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
           const secs = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
-          text = currentLang === 'en'
-            ? `${labels.cdPrefix} ${days}${labels.cdDay} · ${hrs}:${mins}:${secs}`
-            : `${labels.cdPrefix} ${days} ${labels.cdDay} · ${hrs}:${mins}:${secs}`;
+          if (days === 0 && labels.cdPrefixSoon) {
+            text = `${labels.cdPrefixSoon} · ${hrs}:${mins}:${secs}`;
+          } else {
+            text = currentLang === 'en'
+              ? `${labels.cdPrefix} ${days}${labels.cdDay} · ${hrs}:${mins}:${secs}`
+              : `${labels.cdPrefix} ${days} ${labels.cdDay} · ${hrs}:${mins}:${secs}`;
+          }
         } else {
           text = labels.name;
         }
@@ -1467,9 +1694,11 @@
 
       function updateSceneCopy() {
         if (!activeSceneDef) return;
+        const now = new Date();
         document.documentElement.lang = currentLang;
-        const t = (activeSceneDef.labels && activeSceneDef.labels[currentLang]) || activeSceneDef.labels.vi;
+        const t = getSceneLabels(activeSceneDef, currentLang, now);
         const hubT = HUB_UI[currentLang] || HUB_UI.vi;
+        if (hubT.pageTitle) document.title = hubT.pageTitle;
         const setTip = (el, v) => { if (el && v) { el.title = v; el.setAttribute('aria-label', v); } };
 
         brandHolidayLabel.textContent = t.brand;
@@ -1499,10 +1728,11 @@
         globeBtn.classList.toggle('is-hidden', !activeSceneDef.supportsGlobe);
 
         updateCountdownOrQuote();
-        renderSwitcherMenu();
+        renderSwitcherMenu(now);
       }
 
-      function renderSwitcherMenu() {
+      function renderSwitcherMenu(nowArg) {
+        const now = nowArg || new Date();
         const hubT = HUB_UI[currentLang] || HUB_UI.vi;
         const events = SCENE_REGISTRY.filter((s) => s.category === 'event');
         const originals = SCENE_REGISTRY.filter((s) => s.category === 'original');
@@ -1510,10 +1740,10 @@
         const buildGroup = (title, items) => {
           if (!items.length) return '';
           const rows = items.map((sc) => {
-            const lb = (sc.labels && sc.labels[currentLang]) || sc.labels.vi;
+            const lb = getSceneLabels(sc, currentLang, now);
             const active = activeSceneDef && activeSceneDef.id === sc.id;
             return `<button class="sw-item${active ? ' active' : ''}" type="button" role="menuitem" data-scene-id="${sc.id}">
-              <span class="sw-item-icon">${sc.icon || '✦'}</span>
+              <span class="sw-item-icon">${getSceneIcon(sc, now)}</span>
               <span class="sw-item-meta">
                 <span class="sw-item-name">${lb.name}</span>
                 ${lb.sub ? `<span class="sw-item-sub">${lb.sub}</span>` : ''}

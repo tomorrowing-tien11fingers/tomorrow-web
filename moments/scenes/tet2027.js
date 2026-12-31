@@ -3139,10 +3139,10 @@
 
       // 4 Floating Mini Spring Islands orbiting cleanly outside the 3-World Triangular Archipelago!
       const miniIslands = [
-        { r: 176.0, y: 24.0, ang: 0.55, spd: 0.022, kind: 'dao' },
-        { r: 186.0, y: 18.5, ang: 2.25, spd: 0.019, kind: 'mai' },
-        { r: 180.0, y: 28.5, ang: 3.95, spd: 0.024, kind: 'dao' },
-        { r: 190.0, y: 20.5, ang: 5.45, spd: 0.018, kind: 'mai' }
+        { r: 152.0, y: 28.0, ang: 0.62, spd: 0.022, kind: 'dao' },
+        { r: 162.0, y: 24.0, ang: 2.30, spd: 0.019, kind: 'mai' },
+        { r: 156.0, y: 34.5, ang: 3.92, spd: 0.024, kind: 'dao' },
+        { r: 164.0, y: 26.5, ang: 5.38, spd: 0.018, kind: 'mai' }
       ].map((sp) => {
         const g = new THREE.Group();
         const top = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 2.6, 1.0, 7), stdMat(0x5c8b43, 0.86));
@@ -7472,8 +7472,9 @@
         [[-3.6, -1.6, 0.9], [3.6, 1.4, 0.82], [-0.4, -3.0, 0.78]].forEach(([px, pz, sc]) => {
           const pm = createCoconutPalm(4.4 * sc); pm.position.set(px, 1.55, pz); hsGrp.add(pm);
         });
-        // Hoàng Sa Flagpole + Waving 2:3 Vietnamese Flag #4!
+        // Hoàng Sa Flagpole + Golden Finial + Waving 2:3 Vietnamese Flag #4!
         hsGrp.add(new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.16, 10.6, 8), stdMat(0xe5e7eb, 0.3, 0.78)).translateX(0).translateY(6.9).translateZ(-1.2));
+        hsGrp.add(new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 6), stdMat(0xffd25e, 0.28, 0.82)).translateX(0).translateY(12.28).translateZ(-1.2));
         const hsFlag = new THREE.Mesh(flagGeo, flagMesh.material);
         hsFlag.position.set(0.12, 7.6, -1.2); hsFlag.rotation.y = 0.14; hsFlag.scale.set(0.02, 0.62, 0.62); hsFlag.visible = false;
         hsGrp.add(hsFlag); eastSeaState.hsFlagMesh = hsFlag;
@@ -7514,21 +7515,23 @@
         [[-4.4, 1.8, 0.92], [5.2, 0.6, 0.85], [0.8, -3.8, 0.80], [4.0, 3.8, 0.78]].forEach(([px, pz, sc]) => {
           const pm = createCoconutPalm(4.6 * sc); pm.position.set(px, 1.65, pz); tsGrp.add(pm);
         });
-        // Trường Sa Flagpole + Waving 2:3 Vietnamese Flag #5!
-        tsGrp.add(new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.18, 12.2, 8), stdMat(0xe5e7eb, 0.3, 0.78)).translateX(0).translateY(7.8).translateZ(-1.4));
+        // Trường Sa Flagpole + Golden Finial + Waving 2:3 Vietnamese Flag #5!
+        tsGrp.add(new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.18, 13.4, 8), stdMat(0xe5e7eb, 0.3, 0.78)).translateX(0).translateY(8.4).translateZ(-1.4));
+        tsGrp.add(new THREE.Mesh(new THREE.SphereGeometry(0.25, 8, 6), stdMat(0xffd25e, 0.28, 0.82)).translateX(0).translateY(15.18).translateZ(-1.4));
         const tsFlag = new THREE.Mesh(flagGeo, flagMesh.material);
         tsFlag.position.set(0.12, 8.6, -1.4); tsFlag.rotation.y = 0.14; tsFlag.scale.set(0.02, 0.72, 0.72); tsFlag.visible = false;
         tsGrp.add(tsFlag); eastSeaState.tsFlagMesh = tsFlag;
 
         // 4. White-Blue Patrol Vessel (Tàu Cảnh sát biển / Kiểm ngư) & Fishing Boat (Tàu cá ngư dân)
+        const boatFlagMat = new THREE.MeshBasicMaterial({ map: vnFlagUniforms.uTex.value, side: THREE.DoubleSide, toneMapped: false });
         const makeVessel = (hullCol, cabCol, isPatrol) => {
           const vg = new THREE.Group();
           vg.add(new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.68, 3.6), stdMat(hullCol, 0.55)).translateY(0.35));
           vg.add(new THREE.Mesh(new THREE.ConeGeometry(0.95, 1.35, 4).rotateX(Math.PI / 2).rotateZ(Math.PI / 4).scale(0.85, 0.5, 1.0), stdMat(hullCol, 0.55)).translateY(0.35).translateZ(2.2));
           vg.add(new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.88, 1.45), stdMat(cabCol, 0.5)).translateY(1.05).translateZ(-0.2));
           vg.add(new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.2, 0.08), stdMat(0xd4a348, 0.4, 0.7)).translateY(1.75).translateZ(-0.6));
-          const miniFlag = new THREE.Mesh(new THREE.PlaneGeometry(0.65, 0.44), basicMat(0xda251d, { double: true, toneMapped: false }));
-          miniFlag.position.set(0.34, 2.15, -0.6); vg.add(miniFlag);
+          const miniFlag = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.50), boatFlagMat);
+          miniFlag.position.set(0.39, 2.15, -0.6); vg.add(miniFlag);
           if (isPatrol) {
             vg.add(new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.18, 2.6), stdMat(0xf59e0b, 0.45)).translateY(0.55).translateZ(0.2));
           }
@@ -7540,7 +7543,7 @@
         eastSeaState.patrolBoat = pBoat;
         eastSeaState.fishingBoat = fBoat;
 
-        // 5. Countryside National Pride Monument: Trống Đồng Đông Sơn Pedestal (x=24.5, z=49.0)
+        // 5. Countryside National Pride Monument: Trống Đồng Đông Sơn Pedestal (x=36.5, z=44.5)
         const dsG = new THREE.Group();
         const dsY = groundY(36.5, 44.5);
         dsG.position.set(36.5, dsY, 44.5); dsG.rotation.y = 0.25;
@@ -7556,19 +7559,19 @@
         islandRoot.add(dsG);
         registerAsm(dsG, 4.6, 1.6, 'rise', dsY);
 
-        // 6. Modern City Pride LED Ribbon: "VIỆT NAM 2027" atop front plaza arch!
+        // 6. Modern City Pride LED Ribbon: "VIỆT NAM 2027" atop clear southern waterfront promenade!
         const vnRibG = new THREE.Group();
-        vnRibG.position.set(CITY_X - 6.0, 0.25, CITY_Z + 35.0);
-        [-8.0, 8.0].forEach((px) => {
-          vnRibG.add(new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.48, 8.8, 8), stdMat(0xe5e7eb, 0.3, 0.78)).translateX(px).translateY(4.4));
+        vnRibG.position.set(CITY_X - 2.0, 0.25, CITY_Z + 55.5);
+        [-9.2, 9.2].forEach((px) => {
+          vnRibG.add(new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.52, 10.6, 8), stdMat(0xe5e7eb, 0.3, 0.78)).translateX(px).translateY(5.3));
         });
         const vnRibTex = createSovereigntySignTex('VIỆT NAM 2027', 'VỮNG BƯỚC TƯƠNG LAI');
-        const vnRibBoard = new THREE.Mesh(new THREE.BoxGeometry(19.0, 3.6, 0.45), [
+        const vnRibBoard = new THREE.Mesh(new THREE.BoxGeometry(21.0, 4.0, 0.48), [
           stdMat(0xffd166, 0.3, 0.75), stdMat(0xffd166, 0.3, 0.75), stdMat(0xffd166, 0.3, 0.75), stdMat(0xffd166, 0.3, 0.75),
           new THREE.MeshBasicMaterial({ map: vnRibTex, toneMapped: false }),
           new THREE.MeshBasicMaterial({ map: vnRibTex, toneMapped: false })
         ]);
-        vnRibBoard.position.y = 8.4; vnRibG.add(vnRibBoard);
+        vnRibBoard.position.y = 10.2; vnRibG.add(vnRibBoard);
         islandRoot.add(vnRibG);
         registerAsm(vnRibG, 4.9, 1.6, 'rise', 0.25);
 
@@ -7611,12 +7614,15 @@
 
       function updateEastSeaAndPride(time, dt) {
         eastSeaState.beaconBoost = Math.max(0, eastSeaState.beaconBoost - dt * 0.35);
-        const bGlow = isDarkMode ? (0.34 + eastSeaState.beaconBoost * 0.42) : (0.12 + eastSeaState.beaconBoost * 0.25);
+        const showBeam = isDarkMode || eastSeaState.beaconBoost > 0.02;
+        const bGlow = isDarkMode ? (0.34 + eastSeaState.beaconBoost * 0.42) : Math.min(0.26, eastSeaState.beaconBoost * 0.22);
         if (eastSeaState.hsBeam) {
+          eastSeaState.hsBeam.beam.visible = showBeam;
           eastSeaState.hsBeam.beam.rotation.y += (0.85 + eastSeaState.beaconBoost * 1.2) * dt;
           eastSeaState.hsBeam.beamMat.opacity = bGlow;
         }
         if (eastSeaState.tsBeam) {
+          eastSeaState.tsBeam.beam.visible = showBeam;
           eastSeaState.tsBeam.beam.rotation.y -= (0.72 + eastSeaState.beaconBoost * 1.2) * dt;
           eastSeaState.tsBeam.beamMat.opacity = bGlow;
         }
@@ -10728,7 +10734,7 @@
         if (isBuilding && buildTime >= 18.4 && eastSeaState.hsFlagMesh) {
           eastSeaState.hsFlagMesh.visible = true;
           const ehh = easeOutCubic(clamp((buildTime - 18.4) / 3.2, 0, 1));
-          eastSeaState.hsFlagMesh.position.y = lerp(7.6, 10.6, ehh);
+          eastSeaState.hsFlagMesh.position.y = lerp(7.6, 10.1, ehh);
           eastSeaState.hsFlagMesh.scale.set(clamp(0.12 + ehh * 0.50, 0.08, 0.62), 0.62, 0.62);
         }
         if (isBuilding && buildTime >= 18.6 && eastSeaState.tsFlagMesh) {
@@ -10957,7 +10963,7 @@
           const mi = miniIslands[i]; mi.group.visible = showMini;
           if (!showMini) continue;
           mi.ang += mi.spd * dt;
-          mi.group.position.set(WORLD_CX + Math.cos(mi.ang) * mi.r, mi.y + Math.sin(time * 1.2 + i) * 1.2, WORLD_CZ + Math.sin(mi.ang) * mi.r);
+          mi.group.position.set(WORLD_CX + Math.cos(mi.ang) * mi.r, mi.y + Math.sin(time * 1.2 + i) * 1.2, WORLD_CZ + Math.sin(mi.ang) * mi.r * 0.76);
           mi.group.rotation.y += 0.1 * dt;
           mi.group.scale.setScalar(clamp(smootherstep((buildTime - 18.6) / 2.2), 0.01, 1.0));
         }
