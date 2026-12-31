@@ -153,9 +153,10 @@
       const SHELL_MAX = isMobile ? 3600 : (isTablet ? 5400 : 7800);
       const TRAIL_SEGS = isMobile ? 6 : 10;
 
-      const BUILD_DONE_AT = 13.6;
-      const BUILD_SPEED_SCALE = 0.78;
+      const BUILD_DONE_AT = 16.0;
+      const BUILD_SPEED_SCALE = 1.0;
       const FINALE_DURATION = 10.0;
+      const COSMIC_DUST_N = isMobile ? 4200 : (isTablet ? 6800 : 9800);
 
       // =========================================================================
       // 2. SMART AUDIO ENGINE (Fade-In/Out + Slider + Grand-Show Ducking + iOS GainNode)
@@ -3284,10 +3285,285 @@
       scene.add(skyBeam);
 
       const gRuneMat1 = new THREE.MeshBasicMaterial({ map: dongSonTex, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
-      const gRuneMat2 = new THREE.MeshBasicMaterial({ color: 0xffb3c6, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
-      const groundRune1 = new THREE.Mesh(new THREE.PlaneGeometry(16, 16), gRuneMat1); groundRune1.rotation.x = -Math.PI / 2; groundRune1.position.y = 0.38;
-      const groundRune2 = new THREE.Mesh(new THREE.RingGeometry(4.5, 6.0, 40), gRuneMat2); groundRune2.rotation.x = -Math.PI / 2; groundRune2.position.y = 0.32;
+      const gRuneMat2 = new THREE.MeshBasicMaterial({ map: dongSonTex, color: 0x7dd3fc, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+      const groundRune1 = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), gRuneMat1); groundRune1.rotation.x = -Math.PI / 2; groundRune1.position.set(0, 0.38, 0);
+      const groundRune2 = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), gRuneMat2); groundRune2.rotation.x = -Math.PI / 2; groundRune2.position.set(CITY_X, 0.38, CITY_Z);
       scene.add(groundRune1, groundRune2);
+
+      // 16-SECOND GPU COSMIC STARDUST COALESCENCE (1 single draw call, 0 CPU loop cost!)
+      const cosmicDustUni = {
+        uTime: { value: 0 },
+        uProgress: { value: 0 },
+        uActive: { value: 0 },
+        uIsDark: { value: isDarkMode ? 1.0 : 0.0 },
+        uPixelScale: { value: Math.max(460, (container.clientHeight || 720) * (renderer.getPixelRatio ? renderer.getPixelRatio() : 1) * 1.15) },
+        uWorldCX: { value: WORLD_CX },
+        uWorldCZ: { value: WORLD_CZ },
+        uCityX: { value: CITY_X },
+        uCityZ: { value: CITY_Z }
+      };
+      const cdTarget = new Float32Array(COSMIC_DUST_N * 3);
+      const cdStart = new Float32Array(COSMIC_DUST_N * 3);
+      const cdColor = new Float32Array(COSMIC_DUST_N * 3);
+      const cdMeta = new Float32Array(COSMIC_DUST_N * 4); // delay, dur, seed, size
+      const cdExtra = new Float32Array(COSMIC_DUST_N * 3); // swirlTurns, islandMode (0=country,1=city,2=bridge/ambient), isAmbient
+      const cdPalette = [0xfff8dc, 0xffd56a, 0xff8ab8, 0x67e8f9, 0x3ef095, 0xc4b5fd, 0xffb347];
+      for (let i = 0; i < COSMIC_DUST_N; i++) {
+        const i3 = i * 3, i4 = i * 4;
+        const rFrac = i / COSMIC_DUST_N;
+        const seed = rand();
+        let tx = 0, ty = 0, tz = 0, delay = 0, dur = 0.28, islMode = 2, isAmb = 0, hex = cdPalette[i % cdPalette.length];
+
+        if (rFrac < 0.34) {
+          // Countryside Island silhouette targets (plateau, cliffs, river, Mai/Dao, Flagpole, Pagoda!)
+          islMode = 0;
+          const q = rand();
+          if (q < 0.34) {
+            const a = rand() * Math.PI * 2, rr = Math.sqrt(rand()) * 64.0;
+            tx = Math.cos(a) * rr; tz = Math.sin(a) * rr; ty = randRange(-1.0, 1.4);
+            delay = 0.04 + (rr / 64.0) * 0.16; dur = randRange(0.24, 0.34);
+            hex = q < 0.10 ? 0x3ef095 : (rand() > 0.5 ? 0xffd56a : 0xfff8dc);
+          } else if (q < 0.48) {
+            const a = rand() * Math.PI * 2, dep = Math.pow(rand(), 0.7);
+            const rr = (1.0 - dep * 0.85) * 60.0;
+            tx = Math.cos(a) * rr; tz = Math.sin(a) * rr; ty = -dep * 28.0;
+            delay = 0.06 + dep * 0.16; dur = 0.30; hex = 0xffcf70;
+          } else if (q < 0.62) {
+            // Winding emerald river
+            const rx = randRange(-60, 60);
+            tx = rx; tz = riverZ(rx) + randRange(-4.5, 4.5); ty = randRange(-0.2, 0.8);
+            delay = 0.14 + rand() * 0.16; dur = 0.28; hex = 0x5eead4;
+          } else if (q < 0.80) {
+            // Mai & Dao blossom domes!
+            const isMai = rand() < 0.6;
+            const bx = isMai ? MAI_X : DAO_X, bz = isMai ? MAI_Z : DAO_Z;
+            const a = rand() * Math.PI * 2, rr = Math.sqrt(rand()) * (isMai ? 9.5 : 7.0);
+            tx = bx + Math.cos(a) * rr; tz = bz + Math.sin(a) * rr; ty = randRange(7.0, isMai ? 21.0 : 16.0);
+            delay = 0.32 + rand() * 0.22; dur = 0.28; hex = isMai ? 0xffd84d : 0xff8ab8;
+          } else if (q < 0.90) {
+            // Flagpole column + waving Vietnamese flag!
+            tx = FLAG_X + randRange(0, 9.2); tz = FLAG_Z + randRange(-0.6, 0.6); ty = randRange(6.0, 35.5);
+            delay = 0.44 + rand() * 0.18; dur = 0.26; hex = rand() > 0.35 ? 0xff4d6d : 0xffea00;
+          } else {
+            // House, Pagoda Hill & Village landmarks
+            const a = rand() * Math.PI * 2, rr = randRange(12, 48);
+            tx = Math.cos(a) * rr; tz = Math.sin(a) * rr; ty = randRange(1.5, 11.0);
+            delay = 0.24 + rand() * 0.24; dur = 0.28; hex = 0xffe49e;
+          }
+        } else if (rFrac < 0.70) {
+          // Modern R=66 Metropolis silhouette targets (plateau, cliffs, Landmark 81, Bitexco, Twin, Stadium, Sun Wheel!)
+          islMode = 1;
+          const q = rand();
+          if (q < 0.28) {
+            const a = rand() * Math.PI * 2, rr = Math.sqrt(rand()) * 65.0;
+            tx = CITY_X + Math.cos(a) * rr; tz = CITY_Z + Math.sin(a) * rr; ty = randRange(-1.0, 1.5);
+            delay = 0.05 + (rr / 65.0) * 0.16; dur = randRange(0.24, 0.34);
+            hex = rand() > 0.45 ? 0x38bdf8 : 0xfff8dc;
+          } else if (q < 0.40) {
+            const a = rand() * Math.PI * 2, dep = Math.pow(rand(), 0.7);
+            const rr = (1.0 - dep * 0.85) * 60.0;
+            tx = CITY_X + Math.cos(a) * rr; tz = CITY_Z + Math.sin(a) * rr; ty = -dep * 30.0;
+            delay = 0.07 + dep * 0.15; dur = 0.30; hex = 0x67e8f9;
+          } else if (q < 0.56) {
+            // Towering Landmark 81 Spire + Top Vietnam Flag!
+            const h = rand() * 83.0;
+            const spread = h > 68 ? 1.2 : lerp(5.5, 2.2, h / 68.0);
+            tx = (CITY_X - 14.0) + randRange(-spread, spread); tz = (CITY_Z - 24.0) + randRange(-spread, spread); ty = h;
+            delay = 0.24 + (h / 83.0) * 0.32; dur = 0.26;
+            hex = h > 73 ? (rand() > 0.35 ? 0xff4d6d : 0xffea00) : (rand() > 0.5 ? 0x67e8f9 : 0xffd56a);
+          } else if (q < 0.72) {
+            // Bitexco, Twin Towers, Helix, Shibuya & Pagoda skyscrapers
+            const hubs = [[-34, -28, 46], [28, -26, 48], [46, -18, 42], [24, -4, 32], [18, 40, 42]];
+            const h0 = hubs[Math.floor(rand() * hubs.length)];
+            const y0 = rand() * h0[2];
+            tx = CITY_X + h0[0] + randRange(-4.5, 4.5); tz = CITY_Z + h0[1] + randRange(-4.5, 4.5); ty = y0;
+            delay = 0.22 + (y0 / 50.0) * 0.28; dur = 0.28;
+            hex = cdPalette[Math.floor(rand() * 5)];
+          } else if (q < 0.84) {
+            // Sun Wheel Ferris Wheel ring + Sports Stadium oval
+            if (rand() < 0.5) {
+              const a = rand() * Math.PI * 2;
+              tx = (CITY_X + 49.0) + Math.cos(a) * 13.0 * Math.cos(-0.35);
+              ty = 18.8 + Math.sin(a) * 13.0;
+              tz = (CITY_Z + 11.0) + Math.cos(a) * 13.0 * Math.sin(-0.35);
+              hex = 0xff7eb3;
+            } else {
+              const a = rand() * Math.PI * 2;
+              tx = (CITY_X + 32.0) + Math.cos(a) * 12.5 * 1.2;
+              ty = randRange(1.0, 6.2);
+              tz = (CITY_Z + 26.0) + Math.sin(a) * 10.5 * 0.9;
+              hex = 0x3ef095;
+            }
+            delay = 0.30 + rand() * 0.24; dur = 0.26;
+          } else {
+            // Metro viaduct & Nguyễn Huệ Plaza Hologram Globe
+            if (rand() < 0.65) {
+              const a = rand() * Math.PI * 2, rr = randRange(44, 58);
+              tx = CITY_X + Math.cos(a) * rr; tz = CITY_Z + Math.sin(a) * rr; ty = 6.2 + randRange(-0.8, 1.2);
+              hex = 0x38bdf8;
+            } else {
+              const u = rand() * Math.PI * 2, v = rand() * Math.PI;
+              tx = (CITY_X - 6.0) + Math.sin(v) * Math.cos(u) * 3.8;
+              ty = 5.4 + Math.cos(v) * 3.8;
+              tz = CITY_Z + Math.sin(v) * Math.sin(u) * 3.8;
+              hex = 0xffd56a;
+            }
+            delay = 0.28 + rand() * 0.22; dur = 0.26;
+          }
+        } else if (rFrac < 0.86) {
+          // Ba Son Twin-Pylon Bridge & Inter-island Milky-Way Energy Stream!
+          islMode = 2;
+          if (rand() < 0.45) {
+            tx = randRange(56.0, 92.0); tz = BRIDGE_CITY_Z + randRange(-4.2, 4.2);
+            ty = rand() < 0.35 ? randRange(1.0, 34.0) : randRange(0.2, 2.0);
+            delay = 0.16 + rand() * 0.22; dur = 0.28; hex = 0x67e8f9;
+          } else {
+            const u = rand();
+            tx = lerp(-24.0, CITY_X + 24.0, u);
+            ty = Math.sin(u * Math.PI) * 26.0 + randRange(-5.0, 9.0);
+            tz = Math.sin(u * Math.PI * 2.0) * 18.0 + randRange(-12.0, 12.0);
+            delay = 0.10 + rand() * 0.38; dur = 0.32;
+            hex = u < 0.5 ? 0xffd56a : 0x7dd3fc;
+          }
+        } else {
+          // Ethereal Outer Cosmic Nebula Halo (twinkles around horizon & evaporates cleanly at 16s!)
+          islMode = 2; isAmb = 1;
+          const a = rand() * Math.PI * 2, rr = randRange(115, 290);
+          tx = WORLD_CX + Math.cos(a) * rr;
+          ty = randRange(-36, 98);
+          tz = WORLD_CZ + Math.sin(a) * rr * 0.72;
+          delay = 0.08 + rand() * 0.32; dur = 0.48;
+          hex = cdPalette[i % cdPalette.length];
+        }
+
+        // Wide swirling galactic starting cloud position!
+        const sa = rand() * Math.PI * 2;
+        const sRad = randRange(95, 340);
+        const sFlat = Math.pow(rand(), 1.4) * (rand() > 0.5 ? 1 : -1);
+        cdStart[i3] = WORLD_CX + Math.cos(sa) * sRad;
+        cdStart[i3 + 1] = 22.0 + sFlat * 135.0 + Math.sin(sa * 2.0) * 18.0;
+        cdStart[i3 + 2] = WORLD_CZ + Math.sin(sa) * sRad * 0.78;
+
+        cdTarget[i3] = tx; cdTarget[i3 + 1] = ty; cdTarget[i3 + 2] = tz;
+        tmpColor.setHex(hex);
+        cdColor[i3] = tmpColor.r; cdColor[i3 + 1] = tmpColor.g; cdColor[i3 + 2] = tmpColor.b;
+        cdMeta[i4] = delay;
+        cdMeta[i4 + 1] = dur;
+        cdMeta[i4 + 2] = seed;
+        cdMeta[i4 + 3] = rand() > 0.90 ? randRange(3.2, 5.2) : randRange(1.25, 2.75);
+        cdExtra[i3] = randRange(1.2, 2.8) * (seed > 0.5 ? 1.0 : -1.0);
+        cdExtra[i3 + 1] = islMode;
+        cdExtra[i3 + 2] = isAmb;
+      }
+      const cosmicDustGeo = new THREE.BufferGeometry();
+      cosmicDustGeo.setAttribute('position', new THREE.BufferAttribute(cdTarget, 3));
+      cosmicDustGeo.setAttribute('aStart', new THREE.BufferAttribute(cdStart, 3));
+      cosmicDustGeo.setAttribute('aColor', new THREE.BufferAttribute(cdColor, 3));
+      cosmicDustGeo.setAttribute('aMeta', new THREE.BufferAttribute(cdMeta, 4));
+      cosmicDustGeo.setAttribute('aExtra', new THREE.BufferAttribute(cdExtra, 3));
+      const cosmicDustMat = new THREE.ShaderMaterial({
+        uniforms: cosmicDustUni,
+        transparent: true,
+        depthWrite: false,
+        blending: isDarkMode ? THREE.AdditiveBlending : THREE.NormalBlending,
+        toneMapped: false,
+        vertexShader: `
+          uniform float uTime;
+          uniform float uProgress;
+          uniform float uActive;
+          uniform float uIsDark;
+          uniform float uPixelScale;
+          uniform float uWorldCX;
+          uniform float uWorldCZ;
+          uniform float uCityX;
+          uniform float uCityZ;
+          attribute vec3 aStart;
+          attribute vec3 aColor;
+          attribute vec4 aMeta;
+          attribute vec3 aExtra;
+          varying vec3 vColor;
+          varying float vAlpha;
+          float smoother(float x) {
+            x = clamp(x, 0.0, 1.0);
+            return x * x * x * (x * (x * 6.0 - 15.0) + 10.0);
+          }
+          void main() {
+            float delay = aMeta.x;
+            float dur = aMeta.y;
+            float seed = aMeta.z;
+            float baseSize = aMeta.w;
+            float swirlTurns = aExtra.x;
+            float islMode = aExtra.y;
+            float isAmb = aExtra.z;
+
+            vec2 pivot = islMode < 0.5 ? vec2(0.0, 0.0) : (islMode < 1.5 ? vec2(uCityX, uCityZ) : vec2(uWorldCX, uWorldCZ));
+            float tw = 0.65 + 0.35 * sin(uTime * (2.6 + seed * 4.2) + seed * 31.4);
+
+            vec3 pos;
+            float alpha;
+            float flare = 1.0;
+
+            if (uActive < 0.5) {
+              // Calm pre-start swirling cosmic nebula spanning the universe!
+              float ang = uTime * (0.04 + seed * 0.05) * (seed > 0.5 ? 1.0 : -1.0);
+              vec2 rel = aStart.xz - vec2(uWorldCX, uWorldCZ);
+              float ca = cos(ang), sa = sin(ang);
+              pos = vec3(
+                uWorldCX + rel.x * ca - rel.y * sa,
+                aStart.y + sin(uTime * 0.45 + seed * 12.0) * 6.0,
+                uWorldCZ + rel.x * sa + rel.y * ca
+              );
+              alpha = (0.42 + 0.42 * tw) * mix(0.65, 1.0, uIsDark);
+              vColor = mix(aColor, vec3(1.0, 0.96, 0.86), 0.25);
+            } else {
+              float rawT = clamp((uProgress - delay) / max(0.01, dur), 0.0, 1.0);
+              float e = smoother(rawT);
+
+              // Curved helical vortex flight from cosmic cloud -> exact landmark target!
+              vec3 lin = mix(aStart, position, e);
+              vec2 rel = lin.xz - pivot;
+              float spin = swirlTurns * pow(1.0 - e, 1.45) * 3.14159;
+              float ca = cos(spin), sa = sin(spin);
+              vec2 spun = vec2(rel.x * ca - rel.y * sa, rel.x * sa + rel.y * ca);
+              float arcLift = sin(e * 3.14159) * (10.0 + seed * 22.0) * (1.0 - isAmb * 0.7);
+              pos = vec3(pivot.x + spun.x, lin.y + arcLift, pivot.y + spun.y);
+
+              // Diamond crystallization flash right on landing, then clean dissolve!
+              float arriveFlash = smoothstep(0.66, 0.90, rawT) * (1.0 - smoothstep(0.92, 1.0, rawT));
+              flare = 1.0 + arriveFlash * 1.45;
+              float landFade = isAmb > 0.5
+                ? (1.0 - smoothstep(0.76, 1.0, uProgress)) * 0.65
+                : (1.0 - smoothstep(0.91, 1.0, rawT));
+              float startIn = smoothstep(0.0, 0.05, uProgress);
+              alpha = mix(0.55, 0.98, arriveFlash) * tw * landFade * startIn * mix(0.80, 1.0, uIsDark);
+              // Gentle global exit before fireworks ignite at 16.0s
+              alpha *= (1.0 - smoothstep(0.94, 1.0, uProgress));
+              vColor = mix(aColor, vec3(1.0, 0.99, 0.92), arriveFlash * 0.85);
+            }
+
+            vec4 mv = modelViewMatrix * vec4(pos, 1.0);
+            gl_Position = projectionMatrix * mv;
+            gl_PointSize = clamp(baseSize * flare * (uPixelScale / max(45.0, -mv.z)), 1.2, 18.0);
+            vAlpha = alpha;
+          }
+        `,
+        fragmentShader: `
+          varying vec3 vColor;
+          varying float vAlpha;
+          void main() {
+            vec2 p = gl_PointCoord - vec2(0.5);
+            float d = length(p) * 2.0;
+            if (d > 1.0 || vAlpha < 0.01) discard;
+            float soft = pow(max(0.0, 1.0 - d), 2.15);
+            float core = pow(max(0.0, 1.0 - d), 5.8);
+            vec3 col = mix(vColor, vec3(1.0), core * 0.65);
+            gl_FragColor = vec4(col, (soft * 0.82 + core * 0.55) * vAlpha);
+          }
+        `
+      });
+      const cosmicDust = new THREE.Points(cosmicDustGeo, cosmicDustMat);
+      cosmicDust.frustumCulled = false;
+      scene.add(cosmicDust);
 
       const comets = [0xffd700, 0xff758f, 0x34d399].map((col, idx) => {
         const g = new THREE.Group();
@@ -4955,6 +5231,8 @@
         cyberBlossomMats: [],
         rooftopPads: [],
         cityHeroPad: null,
+        cityFlagMesh: null,
+        cityFlagAnchor: null,
         dynamicGrp: null,
         metroBoost: 0,
         ledPulse: 0,
@@ -5605,11 +5883,15 @@
           const cap = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.42, 3.4), basicMat(0xffe17a, { toneMapped: false }));
           cap.position.set(sx, sh + 0.15, sz); lmG.add(cap);
         });
-        const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.55, 14.0, 6), stdMat(0xe2e8f0, 0.3, 0.8));
-        spire.position.set(0, 75.0, 0); lmG.add(spire);
+        const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.55, 16.0, 6), stdMat(0xe2e8f0, 0.3, 0.8));
+        spire.position.set(0, 76.0, 0); lmG.add(spire);
         modernState.beaconMat = basicMat(0xff2e55, { toneMapped: false });
         const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.55, 8, 6), modernState.beaconMat);
-        beacon.position.set(0, 82.0, 0); lmG.add(beacon);
+        beacon.position.set(0, 84.4, 0); lmG.add(beacon);
+        const cityFlagFinialHalo = makeGlowSprite(0xffde6a, 4.4, 0.65);
+        cityFlagFinialHalo.position.set(0, 83.2, 0); lmG.add(cityFlagFinialHalo);
+        modernState.cityNightHalos.push(cityFlagFinialHalo);
+        modernState.cityFlagAnchor = { x: lmX + 0.22, yBase: 68.8, yTop: 78.6, z: lmZ };
         modernState.cityNightHalos.push(zoneD.addNightHalo(lmG, 0x38bdf8, 0, 64.0, 0, 22.0, 0.38));
         skyGrp.add(lmG); registerAsm(lmG, 3.5, 2.6, 'growY', 0.18);
         modernState.cityHeroPad = { x: lmX, y: 69.2, z: lmZ };
@@ -5908,7 +6190,18 @@
           ct.add(tr, crown); cityBaseGrp.add(ct);
         });
 
-        registerAsm(cityBaseGrp, 2.2, 2.5, 'spiralRise', 0);
+        registerAsm(cityBaseGrp, 0.4, 2.25, 'spiralRise', 0);
+
+        // Grand Waving Vietnamese Flag flying atop Landmark 81 Spire (exact 2:3 ratio, GPU wind + night lighting!)
+        if (modernState.cityFlagAnchor) {
+          const cf = new THREE.Mesh(flagGeo, flagMesh.material);
+          cf.position.set(modernState.cityFlagAnchor.x, modernState.cityFlagAnchor.yBase, modernState.cityFlagAnchor.z);
+          cf.rotation.y = -0.22;
+          cf.scale.set(0.02, 1.18, 1.18);
+          cf.visible = false;
+          islandRoot.add(cf);
+          modernState.cityFlagMesh = cf;
+        }
 
         // =========================================================================
         // 8. LIVING MOBILITY: 14 VARIED EVs/BUSES, 6 ROBOTS, 8 DRONES, 2 eVTOLs, 26 CITIZENS!
@@ -5981,7 +6274,7 @@
         modernState.ledPulse = Math.max(0, modernState.ledPulse - dt * 0.32);
         const ledTime = time + modernState.ledPulse * 3.0;
         const speedMul = 1.0 + modernState.metroBoost * 1.45;
-        if (modernState.dynamicGrp) modernState.dynamicGrp.visible = isBuilding && buildTime >= 5.2;
+        if (modernState.dynamicGrp) modernState.dynamicGrp.visible = isBuilding && buildTime >= 10.6;
         for (let i = 0; i < modernState.ledUniforms.length; i++) {
           const u = modernState.ledUniforms[i];
           u.uTime.value = ledTime; u.uIsDark.value = darkF;
@@ -6003,7 +6296,7 @@
         if (modernState.edgeRimMat) modernState.edgeRimMat.color.setHex(isDarkMode ? (modernState.ledPulse > 0.15 ? 0xffd25e : 0x38bdf8) : 0x94a3b8);
         if (modernState.beaconMat) modernState.beaconMat.color.setHex(Math.sin(time * 4.2) > 0.25 ? 0xff2e55 : 0x550816);
         for (let i = 0; i < modernState.cityNightHalos.length; i++) {
-          modernState.cityNightHalos[i].visible = isDarkMode && isBuilding && buildTime >= 4.2;
+          modernState.cityNightHalos[i].visible = isDarkMode && isBuilding && buildTime >= 8.2;
         }
         if (modernState.holoGlobe) {
           modernState.holoGlobe.rotation.y += (0.55 + modernState.ledPulse * 1.4) * dt;
@@ -6014,7 +6307,7 @@
         if (modernState.sunWheelRim) {
           modernState.sunWheelRim.rotation.z += (0.24 + modernState.ledPulse * 0.55) * dt;
         }
-        if (!isBuilding || buildTime < 5.2) return;
+        if (!isBuilding || buildTime < 10.6) return;
         // Dancing water fountain jets
         if (modernState.fountainJets) {
           const pos = modernState.fountainJets.geometry.attributes.position.array;
@@ -6531,7 +6824,7 @@
           kw.p.armR.rotation.x = -0.9 + Math.sin(time * 3.2 + kw.phase) * 0.2;
           kw.p.armL.rotation.x = -0.9 - Math.sin(time * 3.2 + kw.phase) * 0.15;
         }
-        if (zoneD.kitchenSteamMesh && isBuilding && buildTime > 9.0) {
+        if (zoneD.kitchenSteamMesh && isBuilding && buildTime > 12.6) {
           for (let i = 0; i < zoneD.kitchenSteamPuffs.length; i++) {
             const sp = zoneD.kitchenSteamPuffs[i], t = (sp.phase + time * (0.36 + zoneD.hearthBoost * 0.26)) % 1;
             tmpDummy.position.set((sp.potIdx === 0 ? 1.4 : 3.2) + Math.sin(time + i) * 0.24, 1.55 + t * (3.2 + zoneD.hearthBoost * 1.8), 0.6);
@@ -6605,7 +6898,7 @@
             ss.ln.position.x += ss.vx * dt; ss.ln.position.y += ss.vy * dt; ss.ln.position.z += ss.vz * dt;
             ss.mat.opacity = Math.sin((ss.t / ss.dur) * Math.PI) * 0.85;
           }
-          if (zoneD.countryFireflyMesh && isBuilding && buildTime > 9.5) {
+          if (zoneD.countryFireflyMesh && isBuilding && buildTime > 13.8) {
             zoneD.countryFireflyMesh.visible = true;
             for (let i = 0; i < zoneD.countryFireflies.length; i++) {
               const ff = zoneD.countryFireflies[i];
@@ -6622,7 +6915,7 @@
         }
 
         // 18 Extra Closed-Loop Villagers linking all Zone D landmarks!
-        if (isBuilding && buildTime > 9.4) {
+        if (isBuilding && buildTime > 13.4) {
           for (let i = 0; i < zoneD.extraWalkers.length; i++) {
             const wk = zoneD.extraWalkers[i];
             wk.t = (wk.t + (1.15 / wk.len) * dt) % 1;
@@ -6647,6 +6940,9 @@
         isDarkMode = !!dark;
         riverUniforms.uIsDark.value = isDarkMode ? 1.0 : 0.0;
         vnFlagUniforms.uIsDark.value = isDarkMode ? 1.0 : 0.0;
+        cosmicDustUni.uIsDark.value = isDarkMode ? 1.0 : 0.0;
+        const targetBlend = isDarkMode ? THREE.AdditiveBlending : THREE.NormalBlending;
+        if (cosmicDustMat.blending !== targetBlend) { cosmicDustMat.blending = targetBlend; cosmicDustMat.needsUpdate = true; }
         maiFlowerMat.color.setHex(isDarkMode ? 0xf5e2a4 : 0xffffff);
         daoFlowerMat.color.setHex(isDarkMode ? 0xf8cfdc : 0xffffff);
         if (maiBlossomMesh && maiBlossomMesh.material) maiBlossomMesh.material.color.setHex(isDarkMode ? 0xf5e2a4 : 0xffffff);
@@ -6655,8 +6951,8 @@
         bLeafMat.color.setHex(isDarkMode ? 0x6e9870 : 0xd0e6c7);
         for (let i = 0; i < shopWinMats.length; i++) shopWinMats[i].color.setHex(isDarkMode ? 0xffcb6b : 0x3b2a1e);
         for (let i = 0; i < houseGlowMats.length; i++) houseGlowMats[i].color.setHex(isDarkMode ? 0xffc864 : 0x4b3120);
-        for (let i = 0; i < lanternHalos.length; i++) lanternHalos[i].visible = isDarkMode && isBuilding && buildTime > 4.2;
-        for (let i = 0; i < zoneD.nightHalos.length; i++) zoneD.nightHalos[i].visible = isDarkMode && isBuilding && buildTime > 4.2;
+        for (let i = 0; i < lanternHalos.length; i++) lanternHalos[i].visible = isDarkMode && isBuilding && buildTime > 8.2;
+        for (let i = 0; i < zoneD.nightHalos.length; i++) zoneD.nightHalos[i].visible = isDarkMode && isBuilding && buildTime > 8.2;
         for (let i = 0; i < zoneD.nightEmissiveMats.length; i++) {
           const [m, dHex, lHex] = zoneD.nightEmissiveMats[i];
           m.color.setHex(isDarkMode ? dHex : lHex);
@@ -6667,9 +6963,9 @@
           sunLight.color.setHex(0xffe0a3); sunLight.intensity = 0.58;
           plazaLight.intensity = 1.75; hearthLight.intensity = 1.95; riverLight.intensity = 1.55;
           daySkyGroup.visible = false; nightSkyGroup.visible = true;
-          lotusMesh.visible = lotusFlameMesh.visible = isBuilding && buildTime >= 10.2;
-          fairyMesh.visible = isBuilding && buildTime >= 8.0;
-          skyLanternMesh.visible = skyLanternFlameMesh.visible = isBuilding && buildTime >= 10.5;
+          lotusMesh.visible = lotusFlameMesh.visible = isBuilding && buildTime >= 13.8;
+          fairyMesh.visible = isBuilding && buildTime >= 12.2;
+          skyLanternMesh.visible = skyLanternFlameMesh.visible = isBuilding && buildTime >= 14.0;
           for (let i = 0; i < swallows.length; i++) swallows[i].group.visible = false;
         } else {
           hemiLight.color.setHex(0xdff0ff); hemiLight.groundColor.setHex(0x6f8e56); hemiLight.intensity = 0.96;
@@ -6714,7 +7010,9 @@
 
       const pyroPixelScaleUni = { value: Math.max(460, (container.clientHeight || 720) * (renderer.getPixelRatio ? renderer.getPixelRatio() : 1) * 1.38) };
       function syncPyroScale() {
-        pyroPixelScaleUni.value = Math.max(460, (container.clientHeight || 720) * (renderer.getPixelRatio ? renderer.getPixelRatio() : 1) * 1.38);
+        const pScale = Math.max(460, (container.clientHeight || 720) * (renderer.getPixelRatio ? renderer.getPixelRatio() : 1) * 1.38);
+        pyroPixelScaleUni.value = pScale;
+        cosmicDustUni.uPixelScale.value = pScale * 0.85;
       }
 
       const activePointers = new Map();
@@ -7009,7 +7307,7 @@
       const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), hit = new THREE.Vector3();
       const boatSpot = spots.find((sp) => sp.kind === 'boat');
       function pick(e) {
-        if (!hasStarted || buildTime < 9.4) return null;
+        if (!hasStarted || buildTime < 13.4) return null;
         const b = renderer.domElement.getBoundingClientRect();
         ndc.set(((e.clientX - b.left) / b.width) * 2 - 1, 1 - ((e.clientY - b.top) / b.height) * 2);
         ray.setFromCamera(ndc, camera);
@@ -7062,7 +7360,7 @@
 
       let lastFade = -1;
       function extrasUpdate(time, dt) {
-        const fade = isBuilding ? clamp((buildTime - 9.2) / 1.4, 0, 1) : 0;
+        const fade = isBuilding ? clamp((buildTime - 13.2) / 1.6, 0, 1) : 0;
         extra.visible = fade > 0;
         fallUni.uTime.value = time; fallUni.uFade.value = fade; fallUni.uNight.value = isDarkMode ? 1 : 0;
         if (Math.abs(fade - lastFade) > 0.001) {
@@ -8755,13 +9053,19 @@
         if (modernState.dynamicGrp) modernState.dynamicGrp.visible = false;
         modernState.metroBoost = 0; modernState.ledPulse = 0;
         flagMesh.visible = false; flagMesh.scale.set(0.02, 1, 1); flagMesh.position.y = 14.0;
+        if (modernState.cityFlagMesh && modernState.cityFlagAnchor) {
+          modernState.cityFlagMesh.visible = false;
+          modernState.cityFlagMesh.scale.set(0.02, 1.18, 1.18);
+          modernState.cityFlagMesh.position.y = modernState.cityFlagAnchor.yBase;
+        }
         if (heroBoatObj.sigWrap) heroBoatObj.sigWrap.visible = false;
         storyCam.active = false; storyCam.holdChapter = false; storyCam.userOrbitedChapter = false; storyCam.holdT = 0;
         if (zoneD.setStoryVisible) zoneD.setStoryVisible(false);
         if (zoneD.countryFireflyMesh) zoneD.countryFireflyMesh.visible = false;
         lotusMesh.visible = lotusFlameMesh.visible = false; fairyMesh.visible = false; skyLanternMesh.visible = skyLanternFlameMesh.visible = false;
         for (let i = 0; i < childSparklers.length; i++) { childSparklers[i].glow.visible = childSparklers[i].core.visible = false; }
-        coreGroup.visible = true; coreGroup.scale.setScalar(1); coreGroup.position.y = 14.0;
+        coreGroup.visible = true; coreGroup.scale.setScalar(0.85); coreGroup.position.set(WORLD_CX, 20.0, WORLD_CZ);
+        cosmicDust.visible = true; cosmicDustUni.uActive.value = 0; cosmicDustUni.uProgress.value = 0;
         skyBeam.visible = false; beamMat.opacity = 0;
         groundRune1.visible = false; groundRune2.visible = false; gRuneMat1.opacity = 0; gRuneMat2.opacity = 0;
         for (let i = 0; i < comets.length; i++) comets[i].group.visible = false;
@@ -8785,13 +9089,13 @@
       }
 
       // STRICT SEQUENTIAL INTRO (IDENTICAL TO CHRISTMAS!):
-      // Text plays in calm sky FIRST -> exits completely -> ONLY THEN does beam & 6-act build begin!
+      // Text plays in calm starry dust nebula FIRST -> exits completely -> ONLY THEN does 16s cosmic coalescence begin!
       function playIntroAndBuild() {
         resetSceneForBuild();
         cinematicActive = true;
         targetCenter.set(WORLD_CX, 20.0, WORLD_CZ);
-        camTheta = -0.52; camPhi = 1.20; targetPhi = 1.20;
-        camRadius = clamp(baseFitRadius * 0.56, 42, 1200);
+        camTheta = -0.45; camPhi = 1.04; targetPhi = 1.04;
+        camRadius = clamp(baseFitRadius * 0.78, 42, 1200);
         targetRadius = camRadius;
         hintDismissed = false;
         uiPatch({ showBrand: false, showCountdown: false, showHint: false, introState: 'reset' });
@@ -8804,22 +9108,22 @@
           uiPatch({ introState: 'exit' });
         }, 2250));
 
-        // Wait until the 0.85s CSS exit transition finishes completely BEFORE firing sky beam & build!
+        // Wait until the 0.85s CSS exit transition finishes completely BEFORE launching 16s cosmic coalescence!
         introTimers.push(trackTimeout(() => {
           isBuilding = true;
-          triggerFlash(isDarkMode ? 0.34 : 0.2, 200);
+          triggerFlash(isDarkMode ? 0.30 : 0.16, 220);
         }, 3250));
 
         introTimers.push(trackTimeout(() => {
           uiPatch({ showBrand: true, showCountdown: true });
           if (zoneD.setStoryVisible) zoneD.setStoryVisible(true);
-        }, 3850));
+        }, 3950));
 
         introTimers.push(trackTimeout(() => {
           if (!hintDismissed) uiPatch({ showHint: true });
-        }, 12200));
+        }, 19800));
 
-        introTimers.push(trackTimeout(() => dismissHint(), 20200));
+        introTimers.push(trackTimeout(() => dismissHint(), 27800));
       }
 
       function triggerStart(withMusic) {
@@ -8840,14 +9144,21 @@
         lastTime = now; elapsed += dt; const time = elapsed;
 
         if (isBuilding) buildTime += dt * (buildTime < BUILD_DONE_AT ? BUILD_SPEED_SCALE : 1.0);
+        const asmT = isBuilding ? Math.max(0, buildTime - 1.85) / 1.24 : 0;
+        const dustP = isBuilding ? clamp(buildTime / BUILD_DONE_AT, 0, 1) : 0;
+        cosmicDustUni.uTime.value = time;
+        cosmicDustUni.uActive.value = isBuilding ? 1.0 : 0.0;
+        cosmicDustUni.uProgress.value = dustP;
+        cosmicDust.visible = !isBuilding || buildTime < BUILD_DONE_AT + 0.5;
+
         updateMusicEnvelope(dt);
         riverUniforms.uTime.value = time;
         riverUniforms.uFlashAmt.value = Math.max(0, riverUniforms.uFlashAmt.value - dt * 0.40);
         riverUniforms.uFlashAmt2.value = Math.max(0, riverUniforms.uFlashAmt2.value - dt * 0.40);
         vnFlagUniforms.uTime.value = time + Math.sin(time * 0.7) * 0.45;
-        bloomUni.value = buildTime;
+        bloomUni.value = asmT;
 
-        // SILKY C2 SMOOTHERSTEP CAMERA CURVES (full R=66 twin-world framing + zero-jitter Story Tour sway!)
+        // SILKY C2 SMOOTHERSTEP CAMERA CURVES (full 16s cosmic vista sweep + zero-jitter Story Tour sway!)
         if (tributeShow.camOwning && tributeShow.active) {
           const gp = clamp(tributeShow.t / 3.8, 0, 1);
           const eg = smootherstep(gp);
@@ -8862,10 +9173,10 @@
           if (gp >= 1) tributeShow.camOwning = false;
         } else if (cinematicActive && isBuilding) {
           const p = clamp(buildTime / BUILD_DONE_AT, 0, 1), e = smootherstep(p);
-          camTheta = lerp(-0.52, 0.22, e);
-          camPhi = lerp(1.20, 1.12, e); targetPhi = camPhi;
-          camRadius = clamp(baseFitRadius * lerp(0.56, 1.0, e), 42, 1200); targetRadius = camRadius;
-          targetCenter.set(lerp(18.0, WORLD_CX, e), lerp(12.0, 20.0, e), lerp(1.0, WORLD_CZ, e));
+          camTheta = lerp(-0.45, 0.22, e);
+          camPhi = lerp(1.04, 1.12, e); targetPhi = camPhi;
+          camRadius = clamp(baseFitRadius * lerp(0.78, 1.0, e), 42, 1200); targetRadius = camRadius;
+          targetCenter.set(WORLD_CX, lerp(17.5, 20.0, e), WORLD_CZ);
           if (p >= 1) cinematicActive = false;
         } else if (storyCam.active) {
           storyCam.t += smoothDt;
@@ -8933,48 +9244,49 @@
 
         extrasUpdate(time, dt);
 
-        // Pre-Start Calm Hovering Core & Act 1 Awakening (ONLY after text exits!)
+        // Pre-Start Calm Cosmic Core & Subtle Twin-World Vortex Awakening
         if (!isBuilding) {
           coreGroup.visible = true;
-          coreGroup.position.y = 14.0 + Math.sin(time * 2.0) * 1.0;
-          lotusCore.rotation.y += 1.1 * dt;
-          coreRing1.rotation.z += 0.45 * dt;
-          coreRing2.rotation.z -= 0.34 * dt;
+          coreGroup.position.set(WORLD_CX, 20.0 + Math.sin(time * 1.4) * 1.6, WORLD_CZ);
+          lotusCore.rotation.y += 0.9 * dt;
+          coreRing1.rotation.z += 0.32 * dt;
+          coreRing2.rotation.z -= 0.24 * dt;
         } else {
-          if (buildTime < 1.15) {
-            const p = buildTime / 1.15;
-            coreGroup.visible = true; coreGroup.scale.setScalar(1 + p * 0.9);
-            coreGroup.position.y = lerp(14.0, 0.8, easeInOutCubic(p));
-            coreRing1.rotation.z += 2.6 * dt;
+          if (buildTime < 2.2) {
+            const p = buildTime / 2.2;
+            coreGroup.visible = true; coreGroup.scale.setScalar(0.85 * (1 - p * 0.85));
+            coreGroup.position.set(WORLD_CX, lerp(20.0, 2.0, easeInOutCubic(p)), WORLD_CZ);
+            coreRing1.rotation.z += 2.2 * dt;
           } else coreGroup.visible = false;
 
-          if (buildTime < 2.1) {
+          if (buildTime < 2.4) {
             skyBeam.visible = true;
-            beamMat.opacity = Math.sin(clamp(buildTime / 2.1, 0, 1) * Math.PI) * 0.36;
-            skyBeam.rotation.y += 1.8 * dt;
+            skyBeam.position.set(WORLD_CX, 46, WORLD_CZ);
+            beamMat.opacity = Math.sin(clamp(buildTime / 2.4, 0, 1) * Math.PI) * 0.20;
+            skyBeam.rotation.y += 1.6 * dt;
           } else skyBeam.visible = false;
 
-          if (buildTime > 0.25 && buildTime < 4.5) {
-            const rp = (buildTime - 0.25) / 4.25;
+          if (buildTime > 0.45 && buildTime < 6.4) {
+            const rp = (buildTime - 0.45) / 5.95;
             groundRune1.visible = true; groundRune2.visible = true;
-            groundRune1.scale.setScalar(1.0 + rp * 7.8); groundRune1.rotation.z += 0.55 * dt; gRuneMat1.opacity = (1 - rp) * 0.62;
-            groundRune2.scale.setScalar(0.8 + rp * 9.2); gRuneMat2.opacity = (1 - rp) * 0.38;
+            groundRune1.scale.setScalar(1.0 + rp * 7.6); groundRune1.rotation.z += 0.42 * dt; gRuneMat1.opacity = (1 - rp) * 0.56;
+            groundRune2.scale.setScalar(1.0 + rp * 7.6); groundRune2.rotation.z -= 0.42 * dt; gRuneMat2.opacity = (1 - rp) * 0.52;
           } else { groundRune1.visible = false; groundRune2.visible = false; }
         }
 
-        // Smooth C2 Smootherstep Group Assembly (all instanced batches are GPU shader-driven!)
+        // Smooth C2 Smootherstep Group Materialization synced to 16s Cosmic Stardust (via asmT!)
         if (isBuilding && !allAsmSettled) {
           let pending = 0;
           for (let i = 0; i < asmGroups.length; i++) {
             const it = asmGroups[i]; if (it.settled) continue;
-            const p = (buildTime - it.delay) / it.duration;
+            const p = (asmT - it.delay) / it.duration;
             if (p <= 0) { it.obj.visible = false; pending++; continue; }
             it.obj.visible = true;
             if (p >= 1) { it.obj.position.y = it.baseY; it.obj.scale.set(1, 1, 1); it.obj.rotation.y = it.origRy; it.settled = true; continue; }
             pending++; const es = smootherstep(p);
-            if (it.mode === 'spiralRise') { it.obj.position.y = it.baseY - (1 - es) * 20.0; it.obj.rotation.y = it.origRy + (1 - es) * 0.52; }
-            else if (it.mode === 'rise') { it.obj.position.y = it.baseY - (1 - es) * 5.8; it.obj.scale.setScalar(clamp(0.36 + 0.64 * es, 0.01, 1)); }
-            else if (it.mode === 'growY') { it.obj.position.y = it.baseY; it.obj.scale.set(clamp(0.34 + 0.66 * es, 0.01, 1), clamp(es, 0.01, 1), clamp(0.34 + 0.66 * es, 0.01, 1)); }
+            if (it.mode === 'spiralRise') { it.obj.position.y = it.baseY - (1 - es) * 18.0; it.obj.rotation.y = it.origRy + (1 - es) * 0.35; }
+            else if (it.mode === 'rise') { it.obj.position.y = it.baseY - (1 - es) * 5.2; it.obj.scale.setScalar(clamp(0.28 + 0.72 * es, 0.01, 1)); }
+            else if (it.mode === 'growY') { it.obj.position.y = it.baseY; it.obj.scale.set(clamp(0.32 + 0.68 * es, 0.01, 1), clamp(es, 0.01, 1), clamp(0.32 + 0.68 * es, 0.01, 1)); }
             else { it.obj.position.y = it.baseY; it.obj.scale.setScalar(clamp(es, 0.01, 1)); }
           }
           for (let b = 0; b < instAsmBatches.length; b++) {
@@ -8982,7 +9294,7 @@
             let bp = 0, dirty = false; const items = batch.items;
             for (let i = 0; i < items.length; i++) {
               const it = items[i]; if (it.settled) continue;
-              const p = (buildTime - it.delay) / it.dur;
+              const p = (asmT - it.delay) / it.dur;
               if (p <= 0) { bp++; continue; }
               dirty = true;
               if (p >= 1) {
@@ -9005,14 +9317,14 @@
           }
         }
 
-        // Act 3 Comets
-        if (isBuilding && buildTime > 4.4 && buildTime < 9.8) {
+        // Act 3 Comets threading softly around Countryside Mai/Dao while dust swirls
+        if (isBuilding && buildTime > 6.4 && buildTime < 13.0) {
           cometTrailMesh.visible = true;
-          const cp = (buildTime - 4.4) / 5.4;
+          const cp = (buildTime - 6.4) / 6.6;
           for (let c = 0; c < comets.length; c++) {
             const cm = comets[c]; cm.group.visible = true;
-            const ang = cp * Math.PI * 5.2 + cm.phase, rad = lerp(22.0, 5.2, Math.sin(cp * Math.PI * 0.85));
-            const cx = Math.cos(ang) * rad - 3.0, cy = lerp(1.5, 24.5, easeInOutCubic(cp)), cz = Math.sin(ang) * rad - 2.0;
+            const ang = cp * Math.PI * 5.2 + cm.phase, rad = lerp(28.0, 6.2, Math.sin(cp * Math.PI * 0.85));
+            const cx = Math.cos(ang) * rad - 3.0, cy = lerp(2.0, 26.5, easeInOutCubic(cp)), cz = Math.sin(ang) * rad - 2.0;
             cm.group.position.set(cx, cy, cz);
             const tr = cometTrails[cometCursor], ti = cometCursor; cometCursor = (cometCursor + 1) % COMET_TRAIL_COUNT;
             tr.active = true; tr.x = cx; tr.y = cy; tr.z = cz; tr.life = 0; cometTrailMesh.setColorAt(ti, tmpColor.setHex(cm.col));
@@ -9029,21 +9341,28 @@
         }
         if (trDirty) cometTrailMesh.instanceMatrix.needsUpdate = true;
 
-        // Act 4 Hoisting Vietnamese Flag to y = 35!
-        if (isBuilding && buildTime >= 8.2) {
+        // Act 4 Hoisting BOTH Vietnamese Flags (Countryside y=31.2 & Landmark 81 Spire y=78.6!)
+        if (isBuilding && buildTime >= 11.4) {
           flagMesh.visible = true;
-          const eh = easeOutCubic(clamp((buildTime - 8.2) / 2.2, 0, 1));
+          const eh = easeOutCubic(clamp((buildTime - 11.4) / 2.6, 0, 1));
           flagMesh.position.y = lerp(14.0, 31.2, eh);
           flagMesh.scale.set(clamp(0.18 + eh * 0.82, 0.1, 1), 1, 1);
         }
-        if (!boatSigShown && isBuilding && buildTime >= 6.4 && heroBoatObj.sigWrap) {
+        if (isBuilding && buildTime >= 11.6 && modernState.cityFlagMesh && modernState.cityFlagAnchor) {
+          const cfa = modernState.cityFlagAnchor;
+          modernState.cityFlagMesh.visible = true;
+          const ehc = easeOutCubic(clamp((buildTime - 11.6) / 2.6, 0, 1));
+          modernState.cityFlagMesh.position.y = lerp(cfa.yBase, cfa.yTop, ehc);
+          modernState.cityFlagMesh.scale.set(clamp(0.18 + ehc * 1.0, 0.1, 1.18), 1.18, 1.18);
+        }
+        if (!boatSigShown && isBuilding && buildTime >= 11.2 && heroBoatObj.sigWrap) {
           heroBoatObj.sigWrap.visible = true; boatSigShown = true;
         }
 
-        // Hoi An Lanterns (smooth damped easeOutQuart)
-        if (isBuilding && buildTime > 4.0) {
+        // Hoi An Lanterns (smooth damped easeOutQuart synced via asmT)
+        if (isBuilding && asmT > 4.0) {
           for (let i = 0; i < lanternPositions.length; i++) {
-            const lp = lanternPositions[i], lpAge = (buildTime - lp.delay) / 0.65; if (lpAge <= 0) continue;
+            const lp = lanternPositions[i], lpAge = (asmT - lp.delay) / 0.65; if (lpAge <= 0) continue;
             const sc = clamp(easeOutQuart(Math.min(1, lpAge)), 0.01, 1.0), sw = Math.sin(time * 2.1 + lp.phase) * 0.14;
             tmpDummy.position.set(lp.x + sw, lp.y, lp.z); tmpDummy.rotation.set(0, 0, sw * 1.2);
             tmpDummy.scale.set(0.95 * sc, 1.24 * sc, 0.95 * sc); tmpDummy.updateMatrix(); lanternBulbs.setMatrixAt(i, tmpDummy.matrix);
@@ -9053,7 +9372,7 @@
         }
 
         // Calm moored Hero Boat + 2-lane collision-free merchant sampans
-        if (isBuilding && buildTime > 5.0) {
+        if (isBuilding && buildTime > 9.6) {
           heroBoat.position.set(HERO_BOAT_BASE_X, 0.06 + Math.sin(time * 1.5) * 0.065, riverZ(HERO_BOAT_BASE_X) - 3.45);
           heroBoat.rotation.set(Math.sin(time * 1.2) * 0.016, -Math.atan(riverSlope(HERO_BOAT_BASE_X)), Math.sin(time * 1.0) * 0.01);
 
@@ -9062,7 +9381,7 @@
             b.x += b.spd * b.dir * dt;
             if (b.x > 58) b.x -= 116;
             if (b.x < -58) b.x += 116;
-            if (buildTime > 7.0) b.obj.group.scale.setScalar(b.sc * clamp((58 - Math.abs(b.x)) / 6.5, 0.001, 1));
+            if (buildTime > 12.2) b.obj.group.scale.setScalar(b.sc * clamp((58 - Math.abs(b.x)) / 6.5, 0.001, 1));
             const slope = riverSlope(b.x);
             b.obj.group.position.set(b.x, 0.04 + Math.sin(time * 2.1 + i) * 0.07, riverZ(b.x) + b.zOff);
             b.obj.group.rotation.y = (b.dir > 0 ? -Math.atan(slope) : Math.PI - Math.atan(slope));
@@ -9086,7 +9405,7 @@
         }
 
         // ANIMATED VIETNAMESE PEOPLE (Children, Closed-Loop Walkers, Ông Đồ, Seated Family, Lì Xì, Bridge Couple, Lion Dance!)
-        if (isBuilding && buildTime > 9.4) {
+        if (isBuilding && buildTime > 13.2) {
           for (let i = 0; i < circleRunners.length; i++) {
             const cr = circleRunners[i];
             cr.ang += cr.spd * dt;
@@ -9171,7 +9490,7 @@
         }
 
         // Hearth, Lion Dance, Drum, Cây Nêu, Firecrackers & Village Dog Tail
-        if (isBuilding && buildTime > 9.6) {
+        if (isBuilding && buildTime > 13.4) {
           const hb = 1 + (zoneD.hearthBoost || 0) * 0.9;
           const fl = (0.8 + Math.sin(time * 16.0) * 0.2) * (1 + (zoneD.hearthBoost || 0) * 0.45);
           fireCore.scale.set(fl, (0.9 + Math.cos(time * 19.0) * 0.26) * hb, fl);
@@ -9205,7 +9524,7 @@
           incenseSmoke.material.opacity = (1 - it) * 0.34;
         }
         // Children's crackling golden sparklers & Mai/Đào canopy fairy lights (Night Mode!)
-        const spNight = isDarkMode && isBuilding && buildTime > 9.8;
+        const spNight = isDarkMode && isBuilding && buildTime > 13.6;
         for (let i = 0; i < childSparklers.length; i++) {
           const cs = childSparklers[i];
           cs.glow.visible = cs.core.visible = spNight;
@@ -9214,7 +9533,7 @@
             cs.glow.scale.setScalar(1.35 * flick); cs.core.scale.setScalar(0.85 * flick);
           }
         }
-        if (isDarkMode && isBuilding && buildTime >= 8.0) {
+        if (isDarkMode && isBuilding && buildTime >= 12.2) {
           fairyMesh.visible = true;
           const ft = Math.floor(time * 20);
           if (ft !== fairyTick) {
@@ -9229,7 +9548,7 @@
           }
         } else fairyMesh.visible = false;
 
-        const stActive = isBuilding && buildTime > 9.8;
+        const stActive = isBuilding && buildTime > 13.6;
         for (let i = 0; i < STEAM_COUNT; i++) {
           const sp = steamPuffs[i], t = (sp.phase + time * 0.34) % 1;
           if (!stActive) tmpDummy.scale.set(0.0001, 0.0001, 0.0001);
@@ -9257,7 +9576,7 @@
           mi.group.rotation.y += 0.1 * dt;
         }
 
-        if (isDarkMode && isBuilding && buildTime > 10.2) {
+        if (isDarkMode && isBuilding && buildTime > 13.8) {
           lotusMesh.visible = lotusFlameMesh.visible = true;
           for (let i = 0; i < LOTUS_COUNT; i++) {
             const lt = lotusItems[i]; lt.x += lt.spd * dt; if (lt.x > 58) lt.x = -58;
