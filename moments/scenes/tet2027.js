@@ -3313,6 +3313,7 @@
           attribute vec3 aExtra;
           varying vec3 vColor;
           varying float vAlpha;
+          varying float vIsDark;
           float smoother(float x) {
             x = clamp(x, 0.0, 1.0);
             return x * x * x * (x * (x * 6.0 - 15.0) + 10.0);
@@ -3331,70 +3332,85 @@
               : (islMode < 1.5
                 ? vec2(uCityX, uCityZ)
                 : (islMode < 2.5 ? vec2(uMtnX, uMtnZ) : vec2(uWorldCX, uWorldCZ)));
-            float tw = 0.62 + 0.38 * sin(uTime * (2.4 + seed * 4.8) + seed * 43.1);
+            float tw = 0.68 + 0.32 * sin(uTime * (2.6 + seed * 4.8) + seed * 43.1);
+
+            // Rich high-contrast jewel palette in Day Mode so particles POP vividly on sunlit sky!
+            vec3 dayPalette = seed < 0.25 ? vec3(0.86, 0.16, 0.24)
+              : (seed < 0.50 ? vec3(0.88, 0.52, 0.02)
+              : (seed < 0.72 ? vec3(0.84, 0.20, 0.52)
+              : (seed < 0.88 ? vec3(0.04, 0.56, 0.42) : vec3(0.10, 0.40, 0.78))));
+            vec3 dayCol = mix(dayPalette, aColor * 0.68, 0.38);
 
             vec3 pos;
             float alpha;
             float flare = 1.0;
 
             if (uActive < 0.5) {
-              // Pure tranquil deep-space cosmic dust drifting in wide 3D space (zero islands/beams!)
-              float ang = uTime * (0.025 + seed * 0.032) * (seed > 0.5 ? 1.0 : -1.0);
+              // Pure tranquil deep-space stardust drifting in wide 3D space (zero islands/beams!)
+              float ang = uTime * (0.026 + seed * 0.032) * (seed > 0.5 ? 1.0 : -1.0);
               vec2 rel = aStart.xz - vec2(uWorldCX, uWorldCZ);
               float ca = cos(ang), sa = sin(ang);
               pos = vec3(
                 uWorldCX + rel.x * ca - rel.y * sa,
-                aStart.y + sin(uTime * 0.36 + seed * 19.0) * 8.5,
+                aStart.y + sin(uTime * 0.38 + seed * 19.0) * 8.5,
                 uWorldCZ + rel.x * sa + rel.y * ca
               );
-              alpha = (0.36 + 0.44 * tw) * mix(0.68, 1.0, uIsDark);
-              vColor = mix(aColor, vec3(1.0, 0.96, 0.88), 0.32);
+              alpha = (0.50 + 0.46 * tw) * mix(0.92, 1.0, uIsDark);
+              vColor = mix(dayCol, mix(aColor, vec3(1.0, 0.96, 0.86), 0.32), uIsDark);
             } else {
               float rawT = clamp((uProgress - delay) / max(0.02, dur), 0.0, 1.0);
               float e = smoother(rawT);
 
-              // Phase 1 (0..0.16): gentle drift tightening toward the 3 galactic vortex wells
+              // Curved helical vortex flight from cosmic cloud -> exact landmark target!
               vec3 lin = mix(aStart, position, e);
               vec2 rel = lin.xz - pivot;
-              float spinEnv = pow(1.0 - e, 1.65);
+              float spinEnv = pow(1.0 - e, 1.6);
               float spin = swirlTurns * spinEnv * 3.14159;
               float ca = cos(spin), sa = sin(spin);
               vec2 spun = vec2(rel.x * ca - rel.y * sa, rel.x * sa + rel.y * ca);
-              // Subtle harmonic wave while coalescing into crisp exact silhouettes
               float wave = sin(e * 3.14159);
               float lift = wave * (8.0 + seed * 20.0) * (1.0 - isAmb * 0.72);
-              float flutter = sin(uTime * 3.2 + seed * 51.0) * 1.8 * (1.0 - e);
+              float flutter = sin(uTime * 3.2 + seed * 51.0) * 1.9 * (1.0 - e);
               pos = vec3(pivot.x + spun.x + flutter, lin.y + lift, pivot.y + spun.y - flutter * 0.6);
 
-              // Crisp micro-diamond crystallization glint right as each particle locks onto real geometry!
-              float arriveFlash = smoothstep(0.72, 0.92, rawT) * (1.0 - smoothstep(0.93, 1.0, rawT));
-              flare = 1.0 + arriveFlash * 1.15;
+              // Crisp crystallization flash right on landing, then clean dissolve!
+              float arriveFlash = smoothstep(0.70, 0.90, rawT) * (1.0 - smoothstep(0.92, 1.0, rawT));
+              flare = 1.0 + arriveFlash * 1.25;
               float landFade = isAmb > 0.5
-                ? (1.0 - smoothstep(0.78, 0.99, uProgress)) * 0.52
+                ? (1.0 - smoothstep(0.78, 0.99, uProgress)) * 0.62
                 : (1.0 - smoothstep(0.94, 1.0, rawT));
-              float startIn = smoothstep(0.0, 0.03, uProgress);
-              alpha = mix(0.46, 0.96, arriveFlash) * tw * landFade * startIn * mix(0.78, 1.0, uIsDark);
+              float startIn = smoothstep(0.0, 0.025, uProgress);
+              alpha = mix(0.68, 1.0, arriveFlash) * tw * landFade * startIn * mix(0.96, 1.0, uIsDark);
               alpha *= (1.0 - smoothstep(0.95, 1.0, uProgress));
-              vColor = mix(aColor, vec3(1.0, 0.98, 0.90), arriveFlash * 0.72);
+              vec3 nightCol = mix(aColor, vec3(1.0, 0.98, 0.90), arriveFlash * 0.72);
+              vec3 dayHit = mix(dayCol, vec3(1.0, 0.72, 0.14), arriveFlash * 0.55);
+              vColor = mix(dayHit, nightCol, uIsDark);
             }
 
             vec4 mv = modelViewMatrix * vec4(pos, 1.0);
             gl_Position = projectionMatrix * mv;
-            gl_PointSize = clamp(baseSize * flare * (uPixelScale / max(55.0, -mv.z)), 0.95, 7.6);
+            float dayBoost = mix(1.48, 1.0, uIsDark);
+            gl_PointSize = clamp(baseSize * dayBoost * flare * (uPixelScale / max(55.0, -mv.z)), mix(2.0, 1.05, uIsDark), mix(10.8, 8.2, uIsDark));
             vAlpha = alpha;
+            vIsDark = uIsDark;
           }
         `,
         fragmentShader: `
           varying vec3 vColor;
           varying float vAlpha;
+          varying float vIsDark;
           void main() {
             vec2 p = gl_PointCoord - vec2(0.5);
             float d = length(p) * 2.0;
             if (d > 1.0 || vAlpha < 0.01) discard;
-            float soft = pow(max(0.0, 1.0 - d), 2.55);
-            float core = pow(max(0.0, 1.0 - d), 6.8);
-            vec3 col = mix(vColor, vec3(1.0), core * 0.70);
-            gl_FragColor = vec4(col, (soft * 0.76 + core * 0.62) * vAlpha);
+            float soft = pow(max(0.0, 1.0 - d), mix(1.35, 2.45, vIsDark));
+            float core = pow(max(0.0, 1.0 - d), mix(3.2, 6.4, vIsDark));
+            // Night sparkles to white core; Day keeps rich saturated jewel center (never washes out to white sky!)
+            vec3 dayCore = mix(vColor * 0.90, vec3(1.0, 0.85, 0.25), core * 0.45);
+            vec3 nightCore = mix(vColor, vec3(1.0), core * 0.72);
+            vec3 col = mix(dayCore, nightCore, vIsDark);
+            float outA = mix(soft * 0.92 + core * 0.45, soft * 0.78 + core * 0.64, vIsDark) * vAlpha;
+            gl_FragColor = vec4(col, clamp(outA, 0.0, 1.0));
           }
         `
       });
@@ -3514,21 +3530,21 @@
               islMode = 0;
               delay = Math.min(0.10, Math.sqrt(d0) / 900);
             }
-            // Pure bottom-up progressive crystallization across the 24s span!
+            // Dust converges slightly BEFORE its solid landmark scales out from 0.001 -> 1.0!
             if (ty < -2.0) {
-              delay += 0.04 + clamp((-ty) / 48.0, 0, 1) * 0.14;
-              dur = randRange(0.22, 0.30);
-            } else if (ty < 2.8) {
-              delay += 0.14 + rand() * 0.14;
-              dur = randRange(0.22, 0.30);
-            } else if (ty < 28.0) {
-              delay += 0.28 + (ty / 28.0) * 0.22 + rand() * 0.08;
-              dur = randRange(0.22, 0.30);
-            } else {
-              delay += 0.44 + clamp((ty - 28.0) / 56.0, 0, 1) * 0.22 + rand() * 0.06;
+              delay += 0.02 + clamp((-ty) / 48.0, 0, 1) * 0.12;
               dur = randRange(0.20, 0.28);
+            } else if (ty < 2.8) {
+              delay += 0.10 + rand() * 0.12;
+              dur = randRange(0.20, 0.28);
+            } else if (ty < 28.0) {
+              delay += 0.22 + (ty / 28.0) * 0.20 + rand() * 0.08;
+              dur = randRange(0.20, 0.28);
+            } else {
+              delay += 0.36 + clamp((ty - 28.0) / 56.0, 0, 1) * 0.20 + rand() * 0.06;
+              dur = randRange(0.18, 0.26);
             }
-            delay = clamp(delay, 0.02, 0.72);
+            delay = clamp(delay, 0.02, 0.66);
           } else {
             // Ethereal deep-space micro-dust halo surrounding the 3-world archipelago
             islMode = 3; isAmb = 1;
@@ -3536,17 +3552,17 @@
             tx = WORLD_CX + Math.cos(a) * rr;
             ty = randRange(-48, 128);
             tz = WORLD_CZ + Math.sin(a) * rr * 0.85;
-            delay = 0.05 + rand() * 0.32; dur = 0.56;
+            delay = 0.04 + rand() * 0.30; dur = 0.56;
             tmpColor.setHex(cdPalette[i % cdPalette.length]);
             cr = tmpColor.r; cg = tmpColor.g; cb = tmpColor.b;
           }
 
           // Vast 3D swirling cosmic dust field (no central orb, no beam, no islands!)
           const sa = rand() * Math.PI * 2;
-          const sRad = randRange(125, 450);
+          const sRad = randRange(125, 440);
           const sFlat = Math.pow(rand(), 1.35) * (rand() > 0.5 ? 1 : -1);
           cdStart[i3] = WORLD_CX + Math.cos(sa) * sRad;
-          cdStart[i3 + 1] = 28.0 + sFlat * 185.0 + Math.sin(sa * 2.0) * 24.0;
+          cdStart[i3 + 1] = 28.0 + sFlat * 180.0 + Math.sin(sa * 2.0) * 24.0;
           cdStart[i3 + 2] = WORLD_CZ + Math.sin(sa) * sRad * 0.88;
 
           cdTarget[i3] = tx; cdTarget[i3 + 1] = ty; cdTarget[i3 + 2] = tz;
@@ -3554,9 +3570,9 @@
           cdMeta[i4] = delay;
           cdMeta[i4 + 1] = dur;
           cdMeta[i4 + 2] = seed;
-          // Razor-fine pinpoint dust sizes (no giant blobs!)
-          cdMeta[i4 + 3] = rand() > 0.94 ? randRange(2.35, 3.25) : randRange(0.90, 1.95);
-          cdExtra[i3] = randRange(1.1, 2.5) * (seed > 0.5 ? 1.0 : -1.0);
+          // Crisp visible pinpoint dust sizes (no giant blobs, clearly visible in Day & Night!)
+          cdMeta[i4 + 3] = rand() > 0.90 ? randRange(2.55, 3.55) : randRange(1.25, 2.25);
+          cdExtra[i3] = randRange(1.1, 2.4) * (seed > 0.5 ? 1.0 : -1.0);
           cdExtra[i3 + 1] = islMode;
           cdExtra[i3 + 2] = isAmb;
         }
@@ -3566,6 +3582,37 @@
         cosmicDustGeo.setAttribute('aMeta', new THREE.BufferAttribute(cdMeta, 4));
         cosmicDustGeo.setAttribute('aExtra', new THREE.BufferAttribute(cdExtra, 3));
         cosmicDustGeo.computeBoundingSphere();
+      }
+
+      // Auto-stagger EVERY asmGroup sequentially across the 24s stardust build so pieces emerge one-by-one!
+      function schedulePiecewiseAssembly() {
+        const bases = [];
+        const actors = [];
+        const details = [];
+        for (let i = 0; i < asmGroups.length; i++) {
+          const it = asmGroups[i];
+          if (it.mode === 'spiralRise') bases.push(it);
+          else if (it.delay >= 7.0) actors.push(it);
+          else details.push(it);
+        }
+        // Act 1: 3 Island bases stagger smoothly (Countryside -> City -> Mountain) inside dust swirls!
+        bases.forEach((it, bi) => {
+          it.delay = 0.25 + bi * 0.65;
+          it.duration = 2.0;
+        });
+        // Act 2: Individual buildings, bridges, stilt houses, towers & trees emerge one-by-one across [1.8 .. 6.9]
+        details.sort((a, b) => a.delay - b.delay);
+        const dSpan = details.length > 1 ? 5.1 : 0;
+        details.forEach((it, di) => {
+          it.delay = 1.8 + (di / Math.max(1, details.length - 1)) * dSpan;
+          it.duration = 1.45;
+        });
+        // Act 3: Flagpoles, centerpiece characters & finale elements
+        actors.sort((a, b) => a.delay - b.delay);
+        actors.forEach((it, ai) => {
+          it.delay = 6.9 + (ai / Math.max(1, actors.length)) * 1.1;
+          it.duration = 1.05;
+        });
       }
 
       function triggerFlash(op = 0.26, dur = 160) {
@@ -6532,15 +6579,16 @@
             topPos.push(lx, ly, lz);
             // Natural highland biome vertex color: valley lush green -> golden terrace -> slate rock -> pale mist peak!
             let hx = 0x4d7c42;
-            if (ly > 36) hx = 0x8d959e;
-            else if (ly > 24) hx = 0x627268;
-            else if (ly > 13 && lx < -6) hx = 0x6e8c3d;
-            else if (ly > 7 && lx > 14) hx = 0x64833e;
-            else if (rf > 0.90) hx = 0x736355;
-            else if (Math.abs(lx - 10) < 6 && lz > 10) hx = 0x4a7b58;
+            if (ly > 36) hx = 0x9aa3ad;
+            else if (ly > 24) hx = 0x627a68;
+            else if (ly > 13 && lx < -6) hx = 0x7ca042;
+            else if (ly > 7 && lx > 14) hx = 0x6d9344;
+            else if (rf > 0.90) hx = 0x7c6858;
+            else if (Math.abs(lx - 10) < 6 && lz > 10) hx = 0x458b66;
+            else hx = 0x568d46;
             tmpColor.setHex(hx);
             // Subtle organic tint variation
-            const nv = 0.93 + 0.14 * Math.sin(lx * 0.21 + lz * 0.17);
+            const nv = 0.94 + 0.14 * Math.sin(lx * 0.21 + lz * 0.17);
             topCol.push(clamp(tmpColor.r * nv, 0, 1), clamp(tmpColor.g * nv, 0, 1), clamp(tmpColor.b * nv, 0, 1));
           }
         }
@@ -6548,23 +6596,24 @@
         for (let ri = 0; ri < ringSeg; ri++) {
           for (let ai = 0; ai < radSeg; ai++) {
             const i0 = ri * stride + ai, i1 = i0 + 1, i2 = i0 + stride, i3 = i2 + 1;
-            topIdx.push(i0, i2, i1, i1, i2, i3);
+            // Fixed CCW upward-facing winding so terrain is 100% solid from above!
+            topIdx.push(i0, i1, i2, i1, i3, i2);
           }
         }
         const topGeo = new THREE.BufferGeometry();
         topGeo.setAttribute('position', new THREE.Float32BufferAttribute(topPos, 3));
         topGeo.setAttribute('color', new THREE.Float32BufferAttribute(topCol, 3));
         topGeo.setIndex(topIdx); topGeo.computeVertexNormals();
-        const topMesh = enableShadows(new THREE.Mesh(topGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0.03, flatShading: true })), false, true);
+        const topMesh = enableShadows(new THREE.Mesh(topGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.90, metalness: 0.03, flatShading: true, side: THREE.DoubleSide })), false, true);
         baseGrp.add(topMesh);
 
-        // Dramatic Underside Rocky Stalactite Roots (y = 0.85 -> -44)
+        // Dramatic Underside Rocky Stalactite Roots (y = 0.95 -> -42)
         const cliffSeg = isMobile ? 28 : 40;
         const clPos = [], clCol = [], clIdx = [];
         const tiers = 7;
         for (let ti = 0; ti <= tiers; ti++) {
           const tf = ti / tiers;
-          const baseY = lerp(0.95, -42.0, Math.pow(tf, 1.08));
+          const baseY = lerp(1.05, -42.0, Math.pow(tf, 1.08));
           const radScale = lerp(1.0, 0.08, Math.pow(tf, 1.15));
           for (let ai = 0; ai <= cliffSeg; ai++) {
             const a = (ai / cliffSeg) * Math.PI * 2;
@@ -6573,7 +6622,7 @@
             const rr = Math.max(1.0, maxR * radScale + jag);
             const yJag = tf > 0 && tf < 1 ? Math.sin(a * 7 + ti * 1.7) * 2.2 : 0;
             clPos.push(Math.cos(a) * rr, baseY + yJag, Math.sin(a) * rr);
-            tmpColor.setHex(ti < 2 ? 0x6f5e50 : (ti < 5 ? 0x57524f : 0x3b3d44));
+            tmpColor.setHex(ti < 2 ? 0x7c6756 : (ti < 5 ? 0x5c5552 : 0x3b3f4a));
             clCol.push(tmpColor.r, tmpColor.g, tmpColor.b);
           }
         }
@@ -6588,7 +6637,12 @@
         clGeo.setAttribute('position', new THREE.Float32BufferAttribute(clPos, 3));
         clGeo.setAttribute('color', new THREE.Float32BufferAttribute(clCol, 3));
         clGeo.setIndex(clIdx); clGeo.computeVertexNormals();
-        baseGrp.add(new THREE.Mesh(clGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.96, metalness: 0.02, flatShading: true })));
+        baseGrp.add(new THREE.Mesh(clGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.94, metalness: 0.02, flatShading: true, side: THREE.DoubleSide })));
+
+        // Solid rocky stone rim ring tying top plateau smoothly into the cliff face
+        const rimCollar = new THREE.Mesh(new THREE.TorusGeometry(MTN_R - 0.5, 1.35, 6, isMobile ? 28 : 42).rotateX(Math.PI / 2), stdMat(0x7d6b5b, 0.92));
+        rimCollar.position.y = 0.65;
+        baseGrp.add(rimCollar);
 
         // 2. Sculpted Mù Cang Chải / Sa Pa Golden & Emerald Terraced Rice Paddies (7 crisp curved steps!)
         const terraceColors = [0x4c9a5e, 0x62b05a, 0xd4a938, 0xe2be4c, 0x8cc256, 0x69b578, 0xdfb43e];
@@ -6600,14 +6654,14 @@
           const aLen = Math.PI * 0.92 - ti * 0.06;
           const arcGeo = new THREE.RingGeometry(Math.max(2, rIn), rOut, isMobile ? 20 : 30, 1, aStart, aLen);
           arcGeo.rotateX(-Math.PI / 2);
-          const pad = new THREE.Mesh(arcGeo, stdMat(terraceColors[ti], ti % 3 === 0 ? 0.32 : 0.78, ti % 3 === 0 ? 0.25 : 0.04));
+          const pad = new THREE.Mesh(arcGeo, stdMat(terraceColors[ti], ti % 3 === 0 ? 0.32 : 0.78, ti % 3 === 0 ? 0.25 : 0.04, { double: true }));
           pad.position.set(-28.0, yStep + 0.14, 6.0);
           baseGrp.add(pad);
           // Earthen curved bund wall lip
-          const rimGeo = new THREE.TorusGeometry(rOut, 0.32, 5, isMobile ? 20 : 30, aLen);
+          const rimGeo = new THREE.TorusGeometry(rOut, 0.36, 5, isMobile ? 20 : 30, aLen);
           rimGeo.rotateX(-Math.PI / 2); rimGeo.rotateY(aStart);
           const rim = new THREE.Mesh(rimGeo, stdMat(0x5f462e, 0.94));
-          rim.position.set(-28.0, yStep + 0.10, 6.0);
+          rim.position.set(-28.0, yStep + 0.12, 6.0);
           baseGrp.add(rim);
           const tufts = isMobile ? 16 : 26;
           for (let k = 0; k < tufts; k++) {
@@ -6856,7 +6910,7 @@
           [24, 34, -0.45, 0x8b3a2b, 6.6, 4.4, 'tile'],
           [38, 22, -0.82, 0x5c4033, 7.2, 4.8, 'thatch']
         ];
-        stiltSpecs.forEach(([sx, sz, ry, roofCol, w, d, kind]) => {
+        stiltSpecs.forEach(([sx, sz, ry, roofCol, w, d, kind], sIdx) => {
           const gy = mtnGroundY(sx, sz);
           const hg = new THREE.Group(); hg.position.set(sx, gy, sz); hg.rotation.y = ry;
           // 6 wooden stilts plunging slightly into hillside so zero floating!
@@ -6888,7 +6942,8 @@
           const ld = new THREE.Mesh(new THREE.BoxGeometry(0.85, 3.6, 0.18), stdMat(0x5c3820, 0.90));
           ld.position.set(0, 1.3, d * 0.5 + 1.3); ld.rotation.x = -0.52; hg.add(ld);
           makeNightHalo(hg, 0, 4.2, d * 0.5 + 0.8, 0xffc864, 5.4, 0.48);
-          archGrp.add(hg);
+          mtnRoot.add(hg);
+          registerAsm(hg, 3.0 + sIdx * 0.25, 1.4, 'rise', gy);
         });
         mountainState.rooftopPads.push({ x: MTN_X - 18.0, y: mtnGroundY(-18.0, 26.0) + 4.0, z: MTN_Z + 26.0 });
 
@@ -6905,7 +6960,8 @@
         gRoof.rotation.y = Math.PI / 4; gRoof.scale.set(1.55, 0.65, 0.48); gRoof.position.y = 6.7; gateG.add(gRoof);
         makeNightHalo(gateG, -3.4, 5.0, 0.9, 0xff5a5f, 3.8, 0.55);
         makeNightHalo(gateG, 3.4, 5.0, 0.9, 0xff5a5f, 3.8, 0.55);
-        marketGrp.add(gateG);
+        mtnRoot.add(gateG);
+        registerAsm(gateG, 3.6, 1.4, 'rise', gY);
 
         const awningPal = [
           ['#b91c1c', '#f59e0b', '#1e3a8a'],
@@ -6931,7 +6987,8 @@
             g.position.set(k * 0.95, 1.36, 0); sg.add(g);
           }
           makeNightHalo(sg, 0, 2.35, 0.6, 0xffd166, 3.8, 0.45);
-          marketGrp.add(sg);
+          mtnRoot.add(sg);
+          registerAsm(sg, 4.0 + idx * 0.2, 1.25, 'rise', sy);
         });
 
         // 10. LUSH INSTANCED HIGHLAND FLORA (120 Pines, 520 White Plum, 360 Wild Peach, 140 Dã Quỳ, Boulders!)
@@ -7096,7 +7153,7 @@
             }
           });
           mtnRoot.add(bg);
-          registerAsm(bg, 2.8, 2.8, 'rise', 0);
+          registerAsm(bg, 2.8, 2.8, 'rise', mid.y);
         }
         // West Suspension Bridge: Countryside NE (30, 0.9, -55) <-> Mountain SW (43, 2.0, -78)
         buildSuspensionBridge(30.0, 0.95, -55.0, 43.0, 2.0, -78.0);
@@ -7107,7 +7164,6 @@
         registerAsm(archGrp, 2.4, 3.0, 'rise', 0);
         registerAsm(peakGrp, 3.4, 3.0, 'rise', 0);
         registerAsm(floraGrp, 3.2, 3.0, 'growY', 0);
-        registerAsm(marketGrp, 3.8, 2.6, 'rise', 0);
       }
 
       function updateMountainHighlands(time, dt) {
@@ -7200,7 +7256,7 @@
       // --- 15H. INTERACTIVE 12-CHAPTER STORYBOOK TOUR UI (3-World Archipelago!) ---
       const STORY_CHAPTERS = [
         {
-          cam: { isPanorama: true, th: 0.22, phi: 1.04, tx: WORLD_CX, ty: 22.0, tz: WORLD_CZ },
+          cam: { isPanorama: true, th: 0.22, phi: 1.04, tx: WORLD_CX, ty: 17.5, tz: WORLD_CZ },
           icon: '🏮',
           act: { vi: 'Tung hoa', en: 'Release petals', 'zh-CN': '撒花瓣' },
           vi: ['Toàn cảnh 3 đảo', 'Quê nhà, Phố thị 2027 và Miền núi Đinh Mùi.'],
@@ -7846,14 +7902,14 @@
         if (renderer.shadowMap.enabled && allAsmSettled) renderer.shadowMap.needsUpdate = true;
       }
 
-      const targetCenter = new THREE.Vector3(WORLD_CX, 22.0, WORLD_CZ);
+      const targetCenter = new THREE.Vector3(WORLD_CX, 17.5, WORLD_CZ);
       function getOptimalCamRadius() {
         const w = Math.max(1, container.clientWidth), h = Math.max(1, container.clientHeight);
         const aspect = w / h;
         const tanV = Math.tan((FOV_DEG * 0.5) * (Math.PI / 180));
         const tanH = tanV * aspect;
-        const halfHeight = aspect < 0.85 ? 112.0 : 96.0;
-        const halfWidth = aspect < 0.85 ? 168.0 : 176.0;
+        const halfHeight = aspect < 0.85 ? 120.0 : 108.0;
+        const halfWidth = aspect < 0.85 ? 192.0 : 188.0;
         return clamp(Math.max(halfHeight / tanV, halfWidth / tanH), 48, 1600);
       }
       let camTheta = 0.22, camPhi = 1.04, targetPhi = 1.04;
@@ -9661,17 +9717,17 @@
       });
       for (let n = 10; n >= 0; n--) {
         const t = 11.2 - n;
-        addOpen(t, () => textShot(textShape(String(n)), 0, 58, [hues[n % 7], hues[n % 7], 0xfff5d4], 0.54, 1.02, 0.95, false));
+        addOpen(t, () => textShot(textShape(String(n)), 0, 88, [hues[n % 7], hues[n % 7], 0xfff5d4], 0.54, 1.02, 0.95, false));
         if (n % 2 === 0 || n === 1) openFlank(t, n % 4 === 0 ? 'kamuro' : (n === 10 || n === 0 ? 'superHanabi' : (n % 3 === 0 ? 'shiniri' : 'colorShift')));
       }
-      // Hero Dual-World Skyrockets right after countdown 0!
+      // Hero 3-World Skyrockets right after countdown 0!
       addOpen(11.4, () => launchHeroMegaChain(WORLD_CX, 62, -24, null, false));
-      addOpen(12.8, () => textShot(textShape('Happy Lunar New Year 2027'), 0, 62, hues, 3.9, 5.6, 1.05, true));
-      addOpen(13.3, () => shapeShot(goatShape(false, 1.48), -74, 46, [0xffde6a, 0xffaa2b, 0xfff8dc], 3.0, 5.0, 1.15));
-      addOpen(13.7, () => shapeShot(goatShape(false, 1.48), 74, 58, [0xffde6a, 0xffaa2b, 0xfff8dc], 3.0, 5.0, 1.15));
+      addOpen(12.8, () => textShot(textShape('Happy Lunar New Year 2027'), 0, 94, hues, 3.9, 5.6, 1.05, true));
+      addOpen(13.3, () => shapeShot(goatShape(false, 1.48), -74, 74, [0xffde6a, 0xffaa2b, 0xfff8dc], 3.0, 5.0, 1.15));
+      addOpen(13.7, () => shapeShot(goatShape(false, 1.48), 74, 82, [0xffde6a, 0xffaa2b, 0xfff8dc], 3.0, 5.0, 1.15));
       openFlank(15.4, 'superHanabi');
       openFlank(17.2, 'shiniri');
-      addOpen(18.6, () => textShot(textShape('Chúc bạn một năm gặt hái được nhiều thành công trong cuộc sống!'), 0, 60, [0xffdc73, 0xffc845, 0xfff4cc], 5.6, 7.8, 1.05, true));
+      addOpen(18.6, () => textShot(textShape('Chúc bạn một năm gặt hái được nhiều thành công trong cuộc sống!'), 0, 92, [0xffdc73, 0xffc845, 0xfff4cc], 5.6, 7.8, 1.05, true));
       [19.4, 21.6].forEach((t, i) => openFlank(t, ['superHanabi', 'senrin'][i % 2]));
       // Grand Finale: Dual-World Titan Skyrockets (Countryside + Landmark 81) + Rooftop Fountains!
       addOpen(26.8, () => launchHeroMegaChain(WORLD_CX, 64, -26, null, false));
@@ -9987,7 +10043,7 @@
       function playIntroAndBuild() {
         resetSceneForBuild();
         cinematicActive = true;
-        targetCenter.set(WORLD_CX, 22.0, WORLD_CZ);
+        targetCenter.set(WORLD_CX, 17.5, WORLD_CZ);
         camTheta = -0.38; camPhi = 1.00; targetPhi = 1.00;
         camRadius = clamp(baseFitRadius * 0.80, 48, 1600);
         targetRadius = camRadius;
@@ -10037,8 +10093,8 @@
         lastTime = now; elapsed += dt; const time = elapsed;
 
         if (isBuilding) buildTime += dt * (buildTime < BUILD_DONE_AT ? BUILD_SPEED_SCALE : 1.0);
-        // Pure dust gathers freely during 0..4.2s; real 3-world geometry materializes slowly across 4.2..20.2s!
-        const asmT = isBuilding ? Math.max(0, buildTime - 4.2) / 2.28 : 0;
+        // Pure dust gathers freely during 0..3.6s; individual landmarks emerge piece-by-piece across 3.6..20.4s!
+        const asmT = isBuilding ? Math.max(0, buildTime - 3.6) / 2.05 : 0;
         const dustP = isBuilding ? clamp(buildTime / BUILD_DONE_AT, 0, 1) : 0;
         cosmicDustUni.uTime.value = time;
         cosmicDustUni.uActive.value = isBuilding ? 1.0 : 0.0;
@@ -10061,7 +10117,7 @@
           camPhi = lerp(tributeShow.startPhi, 1.04, eg);
           targetPhi = camPhi;
           camTheta = lerp(tributeShow.startTheta, tributeShow.endTheta, eg);
-          targetCenter.y = lerp(tributeShow.startTargetY, 22.0, eg);
+          targetCenter.y = lerp(tributeShow.startTargetY, 17.5, eg);
           targetCenter.x = lerp(targetCenter.x, WORLD_CX, Math.min(1, smoothDt * 2.4));
           targetCenter.z = lerp(targetCenter.z, WORLD_CZ, Math.min(1, smoothDt * 2.4));
           if (gp >= 1) tributeShow.camOwning = false;
@@ -10070,7 +10126,7 @@
           camTheta = lerp(-0.38, 0.22, e);
           camPhi = lerp(1.00, 1.04, e); targetPhi = camPhi;
           camRadius = clamp(baseFitRadius * lerp(0.80, 1.0, e), 48, 1600); targetRadius = camRadius;
-          targetCenter.set(WORLD_CX, lerp(19.0, 22.0, e), WORLD_CZ);
+          targetCenter.set(WORLD_CX, lerp(15.5, 17.5, e), WORLD_CZ);
           if (p >= 1) cinematicActive = false;
         } else if (storyCam.active) {
           storyCam.t += smoothDt;
@@ -10100,7 +10156,7 @@
             camPhi += (targetPhi - camPhi) * Math.min(1, smoothDt * 6.2);
             camRadius += (targetRadius - camRadius) * Math.min(1, smoothDt * 5.4);
             if (!tributeShow.active && !storyCam.holdChapter) {
-              const restTy = titanLiftTimer > 0 ? 31.0 : 20.0;
+              const restTy = titanLiftTimer > 0 ? 31.0 : 17.5;
               targetCenter.x += (WORLD_CX - targetCenter.x) * Math.min(1, smoothDt * 1.5);
               targetCenter.y += (restTy - targetCenter.y) * Math.min(1, smoothDt * 1.35);
               targetCenter.z += (WORLD_CZ - targetCenter.z) * Math.min(1, smoothDt * 1.5);
@@ -10147,13 +10203,26 @@
             const it = asmGroups[i]; if (it.settled) continue;
             const p = (asmT - it.delay) / it.duration;
             if (p <= 0) { it.obj.visible = false; pending++; continue; }
-            it.obj.visible = true;
-            if (p >= 1) { it.obj.position.y = it.baseY; it.obj.scale.set(1, 1, 1); it.obj.rotation.y = it.origRy; it.settled = true; continue; }
+            if (p >= 1) { it.obj.visible = true; it.obj.position.y = it.baseY; it.obj.scale.set(1, 1, 1); it.obj.rotation.y = it.origRy; it.settled = true; continue; }
             pending++; const es = smootherstep(p);
-            if (it.mode === 'spiralRise') { it.obj.position.y = it.baseY - (1 - es) * 16.0; it.obj.rotation.y = it.origRy + (1 - es) * 0.25; }
-            else if (it.mode === 'rise') { it.obj.position.y = it.baseY - (1 - es) * 4.5; it.obj.scale.setScalar(clamp(0.18 + 0.82 * es, 0.01, 1)); }
-            else if (it.mode === 'growY') { it.obj.position.y = it.baseY; it.obj.scale.set(clamp(0.24 + 0.76 * es, 0.01, 1), clamp(es, 0.01, 1), clamp(0.24 + 0.76 * es, 0.01, 1)); }
-            else { it.obj.position.y = it.baseY; it.obj.scale.setScalar(clamp(es, 0.01, 1)); }
+            if (es < 0.012) { it.obj.visible = false; continue; }
+            it.obj.visible = true;
+            if (it.mode === 'spiralRise') {
+              const sc = clamp(es, 0.001, 1);
+              it.obj.position.y = it.baseY - (1 - es) * 14.0;
+              it.obj.rotation.y = it.origRy + (1 - es) * 0.22;
+              it.obj.scale.set(sc, clamp(0.15 + 0.85 * es, 0.001, 1), sc);
+            } else if (it.mode === 'rise') {
+              const sc = clamp(es, 0.001, 1);
+              it.obj.position.y = it.baseY - (1 - es) * 3.8;
+              it.obj.scale.setScalar(sc);
+            } else if (it.mode === 'growY') {
+              it.obj.position.y = it.baseY;
+              it.obj.scale.set(clamp(es * 0.85 + 0.15 * es, 0.001, 1), clamp(es, 0.001, 1), clamp(es * 0.85 + 0.15 * es, 0.001, 1));
+            } else {
+              it.obj.position.y = it.baseY;
+              it.obj.scale.setScalar(clamp(es, 0.001, 1));
+            }
           }
           for (let b = 0; b < instAsmBatches.length; b++) {
             const batch = instAsmBatches[b]; if (batch.allSettled) continue;
@@ -10515,7 +10584,8 @@
         renderer.render(scene, camera);
       }
 
-      // Sample TRUE world-space vertices & InstancedMesh matrices across ALL 3 islands BEFORE hiding them!
+      // Auto-stagger every landmark sequentially & sample TRUE world vertices across ALL 3 islands!
+      schedulePiecewiseAssembly();
       buildCosmicDustFromScene();
       resetSceneForBuild();
       // Pre-compile all WebGL shaders UPFRONT before user clicks Start (zero mid-animation stutter!)
