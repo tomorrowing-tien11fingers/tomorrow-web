@@ -135,7 +135,11 @@
       const CITY_X = 148.0, CITY_Z = 0.0;
       const CITY_RX = 66.0, CITY_RZ = 66.0;
       const BRIDGE_CITY_Z = -13.5;
-      const WORLD_CX = 74.0, WORLD_CZ = 0.0;
+
+      // Third Full-Scale Island: Vietnamese Highlands / Mountain World (Exact R=66 parity - Triangular Archipelago!)
+      const MTN_X = 74.0, MTN_Z = -134.0;
+      const MTN_R = 66.0;
+      const WORLD_CX = 74.0, WORLD_CZ = -42.0;
 
       // Adaptive performance budgets (crisp visuals across Mobile / Tablet / Desktop)
       const MAI_COUNT = isMobile ? 1500 : (isTablet ? 2000 : 2500);
@@ -147,16 +151,16 @@
       const SKY_STAR_COUNT = isMobile ? 180 : (isTablet ? 240 : 340);
       const STEAM_COUNT = isMobile ? 12 : 18;
       const EMBER_COUNT = isMobile ? 14 : 22;
-      // Dedicated pools for cinema-grade twin-world fireworks (never overwrite text!)
+      // Dedicated pools for cinema-grade 3-world fireworks (never overwrite text!)
       const TEXT_SKY_N = isMobile ? 2800 : (isTablet ? 3600 : 4800);
       const SHAPE_SKY_N = isMobile ? 2400 : (isTablet ? 3200 : 4400);
       const SHELL_MAX = isMobile ? 3600 : (isTablet ? 5400 : 7800);
       const TRAIL_SEGS = isMobile ? 6 : 10;
 
-      const BUILD_DONE_AT = 16.0;
+      const BUILD_DONE_AT = 24.0;
       const BUILD_SPEED_SCALE = 1.0;
       const FINALE_DURATION = 10.0;
-      const COSMIC_DUST_N = isMobile ? 4200 : (isTablet ? 6800 : 9800);
+      const COSMIC_DUST_N = isMobile ? 10000 : (isTablet ? 16000 : 26000);
 
       // =========================================================================
       // 2. SMART AUDIO ENGINE (Fade-In/Out + Slider + Grand-Show Ducking + iOS GainNode)
@@ -256,7 +260,7 @@
       let currentLang = ctx.lang || 'vi';
       const scene = new THREE.Scene();
       const FOV_DEG = 40;
-      const camera = new THREE.PerspectiveCamera(FOV_DEG, 1, 0.5, 2600);
+      const camera = new THREE.PerspectiveCamera(FOV_DEG, 1, 0.5, 3200);
 
       // Sharp rendering on mobile & desktop (no blurry DPR=1 upscaling!)
       const renderer = new THREE.WebGLRenderer({
@@ -3127,20 +3131,20 @@
       islandRoot.add(trellisGroup);
       registerAsm(trellisGroup, 5.2, 1.4, 'pop', 0);
 
-      // 4 Floating Mini Spring Islands orbiting cleanly outside the Twin-World skyline!
+      // 4 Floating Mini Spring Islands orbiting cleanly outside the 3-World Triangular Archipelago!
       const miniIslands = [
-        { r: 128.0, y: 24.0, ang: 0.55, spd: 0.026, kind: 'dao' },
-        { r: 136.0, y: 18.5, ang: 2.25, spd: 0.022, kind: 'mai' },
-        { r: 132.0, y: 26.5, ang: 3.95, spd: 0.028, kind: 'dao' },
-        { r: 140.0, y: 20.5, ang: 5.45, spd: 0.020, kind: 'mai' }
+        { r: 176.0, y: 24.0, ang: 0.55, spd: 0.022, kind: 'dao' },
+        { r: 186.0, y: 18.5, ang: 2.25, spd: 0.019, kind: 'mai' },
+        { r: 180.0, y: 28.5, ang: 3.95, spd: 0.024, kind: 'dao' },
+        { r: 190.0, y: 20.5, ang: 5.45, spd: 0.018, kind: 'mai' }
       ].map((sp) => {
         const g = new THREE.Group();
-        const top = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 2.5, 0.95, 7), stdMat(0x5c8b43, 0.86));
-        const rock = new THREE.Mesh(new THREE.ConeGeometry(2.5, 4.4, 7), stdMat(0x6e5a4f, 0.94));
-        rock.rotation.x = Math.PI; rock.position.y = -2.6;
-        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.28, 1.7, 5), stdMat(0x523422, 0.88)); trunk.position.y = 1.05;
-        const fl = new THREE.Mesh(createCrossedFlowerGeo(3.4), sp.kind === 'mai' ? maiFlowerMat : daoFlowerMat); fl.position.y = 2.45;
-        g.add(top, rock, trunk, fl); scene.add(g);
+        const top = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 2.6, 1.0, 7), stdMat(0x5c8b43, 0.86));
+        const rock = new THREE.Mesh(new THREE.ConeGeometry(2.6, 4.6, 7), stdMat(0x6e5a4f, 0.94));
+        rock.rotation.x = Math.PI; rock.position.y = -2.7;
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.28, 1.8, 5), stdMat(0x523422, 0.88)); trunk.position.y = 1.1;
+        const fl = new THREE.Mesh(createCrossedFlowerGeo(3.6), sp.kind === 'mai' ? maiFlowerMat : daoFlowerMat); fl.position.y = 2.55;
+        g.add(top, rock, trunk, fl); g.visible = false; scene.add(g);
         return { group: g, ...sp };
       });
 
@@ -3266,201 +3270,25 @@
       scene.add(petalMesh);
 
       // =========================================================================
-      // 11. PRE-START LOTUS CORE, SOFT LAYERED SKY BEAM, COMETS & FIREWORKS
+      // 11. PURE 24-SECOND GEOMETRY-SAMPLED MICRO-STARDUST COALESCENCE
+      //     Zero orbs, zero sky beams, zero rune rings, zero pre-existing islands!
+      //     Samples real world-space mesh vertices & InstancedMesh matrices across
+      //     ALL 3 R=66 islands (Countryside, Modern City, Highlands Mountain)!
       // =========================================================================
-      const coreGroup = new THREE.Group(); coreGroup.position.set(0, 14.0, 0);
-      const lotusCore = new THREE.Mesh(new THREE.OctahedronGeometry(1.9, 0), basicMat(0xffe066, { toneMapped: false }));
-      const coreHalo = makeGlowSprite(0xffbe0b, 16, 0.78);
-      const coreRing1 = new THREE.Mesh(new THREE.PlaneGeometry(13.0, 13.0), new THREE.MeshBasicMaterial({ map: dongSonTex, transparent: true, opacity: 0.78, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
-      coreRing1.rotation.x = Math.PI / 2;
-      const coreRing2 = new THREE.Mesh(new THREE.PlaneGeometry(17.5, 17.5), new THREE.MeshBasicMaterial({ map: dongSonTex, transparent: true, opacity: 0.54, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
-      coreRing2.rotation.set(Math.PI / 3, 0, 0.4);
-      coreGroup.add(lotusCore, coreHalo, coreRing1, coreRing2);
-      scene.add(coreGroup);
-
-      // Soft ethereal translucent sky beam (fades in ONLY after intro text exits!)
-      const beamMat = new THREE.MeshBasicMaterial({ color: 0xffe484, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
-      const skyBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 3.8, 92, 16, 1, true), beamMat);
-      skyBeam.position.set(0, 42, 0); skyBeam.visible = false;
-      scene.add(skyBeam);
-
-      const gRuneMat1 = new THREE.MeshBasicMaterial({ map: dongSonTex, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
-      const gRuneMat2 = new THREE.MeshBasicMaterial({ map: dongSonTex, color: 0x7dd3fc, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
-      const groundRune1 = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), gRuneMat1); groundRune1.rotation.x = -Math.PI / 2; groundRune1.position.set(0, 0.38, 0);
-      const groundRune2 = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), gRuneMat2); groundRune2.rotation.x = -Math.PI / 2; groundRune2.position.set(CITY_X, 0.38, CITY_Z);
-      scene.add(groundRune1, groundRune2);
-
-      // 16-SECOND GPU COSMIC STARDUST COALESCENCE (1 single draw call, 0 CPU loop cost!)
       const cosmicDustUni = {
         uTime: { value: 0 },
         uProgress: { value: 0 },
         uActive: { value: 0 },
         uIsDark: { value: isDarkMode ? 1.0 : 0.0 },
-        uPixelScale: { value: Math.max(460, (container.clientHeight || 720) * (renderer.getPixelRatio ? renderer.getPixelRatio() : 1) * 1.15) },
+        uPixelScale: { value: Math.max(460, (container.clientHeight || 720) * (renderer.getPixelRatio ? renderer.getPixelRatio() : 1) * 0.92) },
         uWorldCX: { value: WORLD_CX },
         uWorldCZ: { value: WORLD_CZ },
         uCityX: { value: CITY_X },
-        uCityZ: { value: CITY_Z }
+        uCityZ: { value: CITY_Z },
+        uMtnX: { value: MTN_X },
+        uMtnZ: { value: MTN_Z }
       };
-      const cdTarget = new Float32Array(COSMIC_DUST_N * 3);
-      const cdStart = new Float32Array(COSMIC_DUST_N * 3);
-      const cdColor = new Float32Array(COSMIC_DUST_N * 3);
-      const cdMeta = new Float32Array(COSMIC_DUST_N * 4); // delay, dur, seed, size
-      const cdExtra = new Float32Array(COSMIC_DUST_N * 3); // swirlTurns, islandMode (0=country,1=city,2=bridge/ambient), isAmbient
-      const cdPalette = [0xfff8dc, 0xffd56a, 0xff8ab8, 0x67e8f9, 0x3ef095, 0xc4b5fd, 0xffb347];
-      for (let i = 0; i < COSMIC_DUST_N; i++) {
-        const i3 = i * 3, i4 = i * 4;
-        const rFrac = i / COSMIC_DUST_N;
-        const seed = rand();
-        let tx = 0, ty = 0, tz = 0, delay = 0, dur = 0.28, islMode = 2, isAmb = 0, hex = cdPalette[i % cdPalette.length];
-
-        if (rFrac < 0.34) {
-          // Countryside Island silhouette targets (plateau, cliffs, river, Mai/Dao, Flagpole, Pagoda!)
-          islMode = 0;
-          const q = rand();
-          if (q < 0.34) {
-            const a = rand() * Math.PI * 2, rr = Math.sqrt(rand()) * 64.0;
-            tx = Math.cos(a) * rr; tz = Math.sin(a) * rr; ty = randRange(-1.0, 1.4);
-            delay = 0.04 + (rr / 64.0) * 0.16; dur = randRange(0.24, 0.34);
-            hex = q < 0.10 ? 0x3ef095 : (rand() > 0.5 ? 0xffd56a : 0xfff8dc);
-          } else if (q < 0.48) {
-            const a = rand() * Math.PI * 2, dep = Math.pow(rand(), 0.7);
-            const rr = (1.0 - dep * 0.85) * 60.0;
-            tx = Math.cos(a) * rr; tz = Math.sin(a) * rr; ty = -dep * 28.0;
-            delay = 0.06 + dep * 0.16; dur = 0.30; hex = 0xffcf70;
-          } else if (q < 0.62) {
-            // Winding emerald river
-            const rx = randRange(-60, 60);
-            tx = rx; tz = riverZ(rx) + randRange(-4.5, 4.5); ty = randRange(-0.2, 0.8);
-            delay = 0.14 + rand() * 0.16; dur = 0.28; hex = 0x5eead4;
-          } else if (q < 0.80) {
-            // Mai & Dao blossom domes!
-            const isMai = rand() < 0.6;
-            const bx = isMai ? MAI_X : DAO_X, bz = isMai ? MAI_Z : DAO_Z;
-            const a = rand() * Math.PI * 2, rr = Math.sqrt(rand()) * (isMai ? 9.5 : 7.0);
-            tx = bx + Math.cos(a) * rr; tz = bz + Math.sin(a) * rr; ty = randRange(7.0, isMai ? 21.0 : 16.0);
-            delay = 0.32 + rand() * 0.22; dur = 0.28; hex = isMai ? 0xffd84d : 0xff8ab8;
-          } else if (q < 0.90) {
-            // Flagpole column + waving Vietnamese flag!
-            tx = FLAG_X + randRange(0, 9.2); tz = FLAG_Z + randRange(-0.6, 0.6); ty = randRange(6.0, 35.5);
-            delay = 0.44 + rand() * 0.18; dur = 0.26; hex = rand() > 0.35 ? 0xff4d6d : 0xffea00;
-          } else {
-            // House, Pagoda Hill & Village landmarks
-            const a = rand() * Math.PI * 2, rr = randRange(12, 48);
-            tx = Math.cos(a) * rr; tz = Math.sin(a) * rr; ty = randRange(1.5, 11.0);
-            delay = 0.24 + rand() * 0.24; dur = 0.28; hex = 0xffe49e;
-          }
-        } else if (rFrac < 0.70) {
-          // Modern R=66 Metropolis silhouette targets (plateau, cliffs, Landmark 81, Bitexco, Twin, Stadium, Sun Wheel!)
-          islMode = 1;
-          const q = rand();
-          if (q < 0.28) {
-            const a = rand() * Math.PI * 2, rr = Math.sqrt(rand()) * 65.0;
-            tx = CITY_X + Math.cos(a) * rr; tz = CITY_Z + Math.sin(a) * rr; ty = randRange(-1.0, 1.5);
-            delay = 0.05 + (rr / 65.0) * 0.16; dur = randRange(0.24, 0.34);
-            hex = rand() > 0.45 ? 0x38bdf8 : 0xfff8dc;
-          } else if (q < 0.40) {
-            const a = rand() * Math.PI * 2, dep = Math.pow(rand(), 0.7);
-            const rr = (1.0 - dep * 0.85) * 60.0;
-            tx = CITY_X + Math.cos(a) * rr; tz = CITY_Z + Math.sin(a) * rr; ty = -dep * 30.0;
-            delay = 0.07 + dep * 0.15; dur = 0.30; hex = 0x67e8f9;
-          } else if (q < 0.56) {
-            // Towering Landmark 81 Spire + Top Vietnam Flag!
-            const h = rand() * 83.0;
-            const spread = h > 68 ? 1.2 : lerp(5.5, 2.2, h / 68.0);
-            tx = (CITY_X - 14.0) + randRange(-spread, spread); tz = (CITY_Z - 24.0) + randRange(-spread, spread); ty = h;
-            delay = 0.24 + (h / 83.0) * 0.32; dur = 0.26;
-            hex = h > 73 ? (rand() > 0.35 ? 0xff4d6d : 0xffea00) : (rand() > 0.5 ? 0x67e8f9 : 0xffd56a);
-          } else if (q < 0.72) {
-            // Bitexco, Twin Towers, Helix, Shibuya & Pagoda skyscrapers
-            const hubs = [[-34, -28, 46], [28, -26, 48], [46, -18, 42], [24, -4, 32], [18, 40, 42]];
-            const h0 = hubs[Math.floor(rand() * hubs.length)];
-            const y0 = rand() * h0[2];
-            tx = CITY_X + h0[0] + randRange(-4.5, 4.5); tz = CITY_Z + h0[1] + randRange(-4.5, 4.5); ty = y0;
-            delay = 0.22 + (y0 / 50.0) * 0.28; dur = 0.28;
-            hex = cdPalette[Math.floor(rand() * 5)];
-          } else if (q < 0.84) {
-            // Sun Wheel Ferris Wheel ring + Sports Stadium oval
-            if (rand() < 0.5) {
-              const a = rand() * Math.PI * 2;
-              tx = (CITY_X + 49.0) + Math.cos(a) * 13.0 * Math.cos(-0.35);
-              ty = 18.8 + Math.sin(a) * 13.0;
-              tz = (CITY_Z + 11.0) + Math.cos(a) * 13.0 * Math.sin(-0.35);
-              hex = 0xff7eb3;
-            } else {
-              const a = rand() * Math.PI * 2;
-              tx = (CITY_X + 32.0) + Math.cos(a) * 12.5 * 1.2;
-              ty = randRange(1.0, 6.2);
-              tz = (CITY_Z + 26.0) + Math.sin(a) * 10.5 * 0.9;
-              hex = 0x3ef095;
-            }
-            delay = 0.30 + rand() * 0.24; dur = 0.26;
-          } else {
-            // Metro viaduct & Nguyễn Huệ Plaza Hologram Globe
-            if (rand() < 0.65) {
-              const a = rand() * Math.PI * 2, rr = randRange(44, 58);
-              tx = CITY_X + Math.cos(a) * rr; tz = CITY_Z + Math.sin(a) * rr; ty = 6.2 + randRange(-0.8, 1.2);
-              hex = 0x38bdf8;
-            } else {
-              const u = rand() * Math.PI * 2, v = rand() * Math.PI;
-              tx = (CITY_X - 6.0) + Math.sin(v) * Math.cos(u) * 3.8;
-              ty = 5.4 + Math.cos(v) * 3.8;
-              tz = CITY_Z + Math.sin(v) * Math.sin(u) * 3.8;
-              hex = 0xffd56a;
-            }
-            delay = 0.28 + rand() * 0.22; dur = 0.26;
-          }
-        } else if (rFrac < 0.86) {
-          // Ba Son Twin-Pylon Bridge & Inter-island Milky-Way Energy Stream!
-          islMode = 2;
-          if (rand() < 0.45) {
-            tx = randRange(56.0, 92.0); tz = BRIDGE_CITY_Z + randRange(-4.2, 4.2);
-            ty = rand() < 0.35 ? randRange(1.0, 34.0) : randRange(0.2, 2.0);
-            delay = 0.16 + rand() * 0.22; dur = 0.28; hex = 0x67e8f9;
-          } else {
-            const u = rand();
-            tx = lerp(-24.0, CITY_X + 24.0, u);
-            ty = Math.sin(u * Math.PI) * 26.0 + randRange(-5.0, 9.0);
-            tz = Math.sin(u * Math.PI * 2.0) * 18.0 + randRange(-12.0, 12.0);
-            delay = 0.10 + rand() * 0.38; dur = 0.32;
-            hex = u < 0.5 ? 0xffd56a : 0x7dd3fc;
-          }
-        } else {
-          // Ethereal Outer Cosmic Nebula Halo (twinkles around horizon & evaporates cleanly at 16s!)
-          islMode = 2; isAmb = 1;
-          const a = rand() * Math.PI * 2, rr = randRange(115, 290);
-          tx = WORLD_CX + Math.cos(a) * rr;
-          ty = randRange(-36, 98);
-          tz = WORLD_CZ + Math.sin(a) * rr * 0.72;
-          delay = 0.08 + rand() * 0.32; dur = 0.48;
-          hex = cdPalette[i % cdPalette.length];
-        }
-
-        // Wide swirling galactic starting cloud position!
-        const sa = rand() * Math.PI * 2;
-        const sRad = randRange(95, 340);
-        const sFlat = Math.pow(rand(), 1.4) * (rand() > 0.5 ? 1 : -1);
-        cdStart[i3] = WORLD_CX + Math.cos(sa) * sRad;
-        cdStart[i3 + 1] = 22.0 + sFlat * 135.0 + Math.sin(sa * 2.0) * 18.0;
-        cdStart[i3 + 2] = WORLD_CZ + Math.sin(sa) * sRad * 0.78;
-
-        cdTarget[i3] = tx; cdTarget[i3 + 1] = ty; cdTarget[i3 + 2] = tz;
-        tmpColor.setHex(hex);
-        cdColor[i3] = tmpColor.r; cdColor[i3 + 1] = tmpColor.g; cdColor[i3 + 2] = tmpColor.b;
-        cdMeta[i4] = delay;
-        cdMeta[i4 + 1] = dur;
-        cdMeta[i4 + 2] = seed;
-        cdMeta[i4 + 3] = rand() > 0.90 ? randRange(3.2, 5.2) : randRange(1.25, 2.75);
-        cdExtra[i3] = randRange(1.2, 2.8) * (seed > 0.5 ? 1.0 : -1.0);
-        cdExtra[i3 + 1] = islMode;
-        cdExtra[i3 + 2] = isAmb;
-      }
       const cosmicDustGeo = new THREE.BufferGeometry();
-      cosmicDustGeo.setAttribute('position', new THREE.BufferAttribute(cdTarget, 3));
-      cosmicDustGeo.setAttribute('aStart', new THREE.BufferAttribute(cdStart, 3));
-      cosmicDustGeo.setAttribute('aColor', new THREE.BufferAttribute(cdColor, 3));
-      cosmicDustGeo.setAttribute('aMeta', new THREE.BufferAttribute(cdMeta, 4));
-      cosmicDustGeo.setAttribute('aExtra', new THREE.BufferAttribute(cdExtra, 3));
       const cosmicDustMat = new THREE.ShaderMaterial({
         uniforms: cosmicDustUni,
         transparent: true,
@@ -3477,6 +3305,8 @@
           uniform float uWorldCZ;
           uniform float uCityX;
           uniform float uCityZ;
+          uniform float uMtnX;
+          uniform float uMtnZ;
           attribute vec3 aStart;
           attribute vec3 aColor;
           attribute vec4 aMeta;
@@ -3496,54 +3326,61 @@
             float islMode = aExtra.y;
             float isAmb = aExtra.z;
 
-            vec2 pivot = islMode < 0.5 ? vec2(0.0, 0.0) : (islMode < 1.5 ? vec2(uCityX, uCityZ) : vec2(uWorldCX, uWorldCZ));
-            float tw = 0.65 + 0.35 * sin(uTime * (2.6 + seed * 4.2) + seed * 31.4);
+            vec2 pivot = islMode < 0.5
+              ? vec2(0.0, 0.0)
+              : (islMode < 1.5
+                ? vec2(uCityX, uCityZ)
+                : (islMode < 2.5 ? vec2(uMtnX, uMtnZ) : vec2(uWorldCX, uWorldCZ)));
+            float tw = 0.62 + 0.38 * sin(uTime * (2.4 + seed * 4.8) + seed * 43.1);
 
             vec3 pos;
             float alpha;
             float flare = 1.0;
 
             if (uActive < 0.5) {
-              // Calm pre-start swirling cosmic nebula spanning the universe!
-              float ang = uTime * (0.04 + seed * 0.05) * (seed > 0.5 ? 1.0 : -1.0);
+              // Pure tranquil deep-space cosmic dust drifting in wide 3D space (zero islands/beams!)
+              float ang = uTime * (0.025 + seed * 0.032) * (seed > 0.5 ? 1.0 : -1.0);
               vec2 rel = aStart.xz - vec2(uWorldCX, uWorldCZ);
               float ca = cos(ang), sa = sin(ang);
               pos = vec3(
                 uWorldCX + rel.x * ca - rel.y * sa,
-                aStart.y + sin(uTime * 0.45 + seed * 12.0) * 6.0,
+                aStart.y + sin(uTime * 0.36 + seed * 19.0) * 8.5,
                 uWorldCZ + rel.x * sa + rel.y * ca
               );
-              alpha = (0.42 + 0.42 * tw) * mix(0.65, 1.0, uIsDark);
-              vColor = mix(aColor, vec3(1.0, 0.96, 0.86), 0.25);
+              alpha = (0.36 + 0.44 * tw) * mix(0.68, 1.0, uIsDark);
+              vColor = mix(aColor, vec3(1.0, 0.96, 0.88), 0.32);
             } else {
-              float rawT = clamp((uProgress - delay) / max(0.01, dur), 0.0, 1.0);
+              float rawT = clamp((uProgress - delay) / max(0.02, dur), 0.0, 1.0);
               float e = smoother(rawT);
 
-              // Curved helical vortex flight from cosmic cloud -> exact landmark target!
+              // Phase 1 (0..0.16): gentle drift tightening toward the 3 galactic vortex wells
               vec3 lin = mix(aStart, position, e);
               vec2 rel = lin.xz - pivot;
-              float spin = swirlTurns * pow(1.0 - e, 1.45) * 3.14159;
+              float spinEnv = pow(1.0 - e, 1.65);
+              float spin = swirlTurns * spinEnv * 3.14159;
               float ca = cos(spin), sa = sin(spin);
               vec2 spun = vec2(rel.x * ca - rel.y * sa, rel.x * sa + rel.y * ca);
-              float arcLift = sin(e * 3.14159) * (10.0 + seed * 22.0) * (1.0 - isAmb * 0.7);
-              pos = vec3(pivot.x + spun.x, lin.y + arcLift, pivot.y + spun.y);
+              // Subtle harmonic wave while coalescing into crisp exact silhouettes
+              float wave = sin(e * 3.14159);
+              float lift = wave * (8.0 + seed * 20.0) * (1.0 - isAmb * 0.72);
+              float flutter = sin(uTime * 3.2 + seed * 51.0) * 1.8 * (1.0 - e);
+              pos = vec3(pivot.x + spun.x + flutter, lin.y + lift, pivot.y + spun.y - flutter * 0.6);
 
-              // Diamond crystallization flash right on landing, then clean dissolve!
-              float arriveFlash = smoothstep(0.66, 0.90, rawT) * (1.0 - smoothstep(0.92, 1.0, rawT));
-              flare = 1.0 + arriveFlash * 1.45;
+              // Crisp micro-diamond crystallization glint right as each particle locks onto real geometry!
+              float arriveFlash = smoothstep(0.72, 0.92, rawT) * (1.0 - smoothstep(0.93, 1.0, rawT));
+              flare = 1.0 + arriveFlash * 1.15;
               float landFade = isAmb > 0.5
-                ? (1.0 - smoothstep(0.76, 1.0, uProgress)) * 0.65
-                : (1.0 - smoothstep(0.91, 1.0, rawT));
-              float startIn = smoothstep(0.0, 0.05, uProgress);
-              alpha = mix(0.55, 0.98, arriveFlash) * tw * landFade * startIn * mix(0.80, 1.0, uIsDark);
-              // Gentle global exit before fireworks ignite at 16.0s
-              alpha *= (1.0 - smoothstep(0.94, 1.0, uProgress));
-              vColor = mix(aColor, vec3(1.0, 0.99, 0.92), arriveFlash * 0.85);
+                ? (1.0 - smoothstep(0.78, 0.99, uProgress)) * 0.52
+                : (1.0 - smoothstep(0.94, 1.0, rawT));
+              float startIn = smoothstep(0.0, 0.03, uProgress);
+              alpha = mix(0.46, 0.96, arriveFlash) * tw * landFade * startIn * mix(0.78, 1.0, uIsDark);
+              alpha *= (1.0 - smoothstep(0.95, 1.0, uProgress));
+              vColor = mix(aColor, vec3(1.0, 0.98, 0.90), arriveFlash * 0.72);
             }
 
             vec4 mv = modelViewMatrix * vec4(pos, 1.0);
             gl_Position = projectionMatrix * mv;
-            gl_PointSize = clamp(baseSize * flare * (uPixelScale / max(45.0, -mv.z)), 1.2, 18.0);
+            gl_PointSize = clamp(baseSize * flare * (uPixelScale / max(55.0, -mv.z)), 0.95, 7.6);
             vAlpha = alpha;
           }
         `,
@@ -3554,10 +3391,10 @@
             vec2 p = gl_PointCoord - vec2(0.5);
             float d = length(p) * 2.0;
             if (d > 1.0 || vAlpha < 0.01) discard;
-            float soft = pow(max(0.0, 1.0 - d), 2.15);
-            float core = pow(max(0.0, 1.0 - d), 5.8);
-            vec3 col = mix(vColor, vec3(1.0), core * 0.65);
-            gl_FragColor = vec4(col, (soft * 0.82 + core * 0.55) * vAlpha);
+            float soft = pow(max(0.0, 1.0 - d), 2.55);
+            float core = pow(max(0.0, 1.0 - d), 6.8);
+            vec3 col = mix(vColor, vec3(1.0), core * 0.70);
+            gl_FragColor = vec4(col, (soft * 0.76 + core * 0.62) * vAlpha);
           }
         `
       });
@@ -3565,21 +3402,171 @@
       cosmicDust.frustumCulled = false;
       scene.add(cosmicDust);
 
-      const comets = [0xffd700, 0xff758f, 0x34d399].map((col, idx) => {
-        const g = new THREE.Group();
-        g.add(new THREE.Mesh(new THREE.OctahedronGeometry(0.7, 0), basicMat(col, { toneMapped: false })));
-        g.add(makeGlowSprite(col, 6.8, 0.9)); g.visible = false; scene.add(g);
-        return { col, phase: idx * 2.1, group: g };
-      });
-      const cometTrailMesh = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.28, 0), basicMat(0xffffff, { toneMapped: false }), COMET_TRAIL_COUNT);
-      cometTrailMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-      const cometTrails = Array.from({ length: COMET_TRAIL_COUNT }, () => ({ active: false, x: 0, y: 0, z: 0, life: 0, maxLife: 0.78 }));
-      let cometCursor = 0;
-      for (let i = 0; i < COMET_TRAIL_COUNT; i++) {
-        tmpDummy.scale.set(0.0001, 0.0001, 0.0001); tmpDummy.updateMatrix();
-        cometTrailMesh.setMatrixAt(i, tmpDummy.matrix); cometTrailMesh.setColorAt(i, tmpColor.setHex(0xffd700));
+      function buildCosmicDustFromScene() {
+        islandRoot.updateMatrixWorld(true);
+        const rawSamples = [];
+        const pTmp = new THREE.Vector3();
+        const mTmp = new THREE.Matrix4();
+        const cTmp = new THREE.Color();
+        const colBuf = new THREE.Color();
+        const skipSet = new Set([lotusMesh, lotusFlameMesh, steamMesh, emberMesh, fairyMesh]);
+        if (typeof extra !== 'undefined' && extra) skipSet.add(extra);
+
+        islandRoot.traverse((obj) => {
+          let pr = obj;
+          while (pr) { if (skipSet.has(pr)) return; pr = pr.parent; }
+          if (!obj.isMesh && !obj.isInstancedMesh) return;
+          const geo = obj.geometry;
+          if (!geo || !geo.attributes || !geo.attributes.position) return;
+          const posAttr = geo.attributes.position;
+          const vCount = posAttr.count;
+          if (vCount < 3) return;
+          const mat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
+          if (mat && mat.color) cTmp.copy(mat.color);
+          else cTmp.setHex(0xffd56a);
+          // Skip ultra-transparent helper planes / invisible proxies
+          if (mat && mat.transparent && mat.opacity !== undefined && mat.opacity < 0.20) return;
+
+          if (obj.isInstancedMesh) {
+            const ic = obj.count || 0;
+            if (ic === 0) return;
+            const take = Math.min(ic, ic > 600 ? 320 : (ic > 120 ? 110 : Math.max(8, ic)));
+            const step = ic / take;
+            for (let k = 0; k < take; k++) {
+              const ii = Math.min(ic - 1, Math.floor(k * step + rand() * Math.max(0.5, step * 0.5)));
+              obj.getMatrixAt(ii, mTmp);
+              const vi = Math.floor(rand() * vCount);
+              pTmp.fromBufferAttribute(posAttr, vi).applyMatrix4(mTmp).applyMatrix4(obj.matrixWorld);
+              if (!Number.isFinite(pTmp.x) || !Number.isFinite(pTmp.y) || !Number.isFinite(pTmp.z)) continue;
+              if (obj.instanceColor) {
+                obj.getColorAt(ii, colBuf);
+                colBuf.multiply(cTmp);
+              } else {
+                colBuf.copy(cTmp);
+              }
+              rawSamples.push(pTmp.x, pTmp.y, pTmp.z, colBuf.r, colBuf.g, colBuf.b);
+            }
+          } else {
+            // Weight each solid mesh so roofs, spires, bridges, stilt houses & peaks ALL get crisp dust detail!
+            const take = vCount > 1600 ? 64 : (vCount > 400 ? 34 : (vCount > 80 ? 18 : 8));
+            for (let k = 0; k < take; k++) {
+              const vi = Math.floor((k / take) * vCount + rand() * (vCount / take)) % vCount;
+              pTmp.fromBufferAttribute(posAttr, vi).applyMatrix4(obj.matrixWorld);
+              if (!Number.isFinite(pTmp.x) || !Number.isFinite(pTmp.y) || !Number.isFinite(pTmp.z)) continue;
+              rawSamples.push(pTmp.x, pTmp.y, pTmp.z, cTmp.r, cTmp.g, cTmp.b);
+            }
+          }
+        });
+
+        // Add crisp dedicated target points for the 3 waving Vietnamese Flags & high iconic spires
+        const flagDefs = [
+          [FLAG_X, 31.2, FLAG_Z, 7.6, 5.1, 160],
+          [CITY_X - 14.0, 78.6, CITY_Z - 24.0, 9.0, 6.0, 220],
+          [MTN_X, 60.2, MTN_Z - 24.0, 8.2, 5.4, 180]
+        ];
+        flagDefs.forEach(([fx, fy, fz, fw, fh, cnt]) => {
+          for (let i = 0; i < cnt; i++) {
+            const u = rand(), v = (rand() - 0.5);
+            const isStar = Math.hypot((u - 0.5) * fw, v * fh) < fh * 0.24;
+            rawSamples.push(
+              fx + u * fw, fy + v * fh, fz + Math.sin(u * 6.0) * 0.35,
+              isStar ? 1.0 : 0.92, isStar ? 0.92 : 0.16, isStar ? 0.15 : 0.12
+            );
+          }
+        });
+
+        const totalPool = Math.floor(rawSamples.length / 6);
+        const cdTarget = new Float32Array(COSMIC_DUST_N * 3);
+        const cdStart = new Float32Array(COSMIC_DUST_N * 3);
+        const cdColor = new Float32Array(COSMIC_DUST_N * 3);
+        const cdMeta = new Float32Array(COSMIC_DUST_N * 4);
+        const cdExtra = new Float32Array(COSMIC_DUST_N * 3);
+        const cdPalette = [0xfff8dc, 0xffd56a, 0xff8ab8, 0x67e8f9, 0x3ef095, 0xc4b5fd, 0xffb347];
+        const ambCount = Math.floor(COSMIC_DUST_N * 0.09);
+        const geoCount = COSMIC_DUST_N - ambCount;
+
+        for (let i = 0; i < COSMIC_DUST_N; i++) {
+          const i3 = i * 3, i4 = i * 4;
+          const seed = rand();
+          let tx = 0, ty = 0, tz = 0, cr = 1, cg = 0.9, cb = 0.7;
+          let delay = 0.08, dur = 0.24, islMode = 3, isAmb = 0;
+
+          if (i < geoCount && totalPool > 0) {
+            const si = Math.floor(rand() * totalPool) * 6;
+            tx = rawSamples[si] + randRange(-0.22, 0.22);
+            ty = rawSamples[si + 1] + randRange(-0.22, 0.22);
+            tz = rawSamples[si + 2] + randRange(-0.22, 0.22);
+            cr = Math.min(1.0, rawSamples[si + 3] * 1.12 + 0.10);
+            cg = Math.min(1.0, rawSamples[si + 4] * 1.12 + 0.10);
+            cb = Math.min(1.0, rawSamples[si + 5] * 1.12 + 0.10);
+
+            // Identify nearest island pivot so dust swirls organically into all 3 islands!
+            const d0 = (tx) * (tx) + (tz) * (tz);
+            const d1 = (tx - CITY_X) * (tx - CITY_X) + (tz - CITY_Z) * (tz - CITY_Z);
+            const d2 = (tx - MTN_X) * (tx - MTN_X) + (tz - MTN_Z) * (tz - MTN_Z);
+            if (d2 <= d0 && d2 <= d1) {
+              islMode = 2;
+              delay = Math.min(0.10, Math.sqrt(d2) / 900);
+            } else if (d1 <= d0) {
+              islMode = 1;
+              delay = Math.min(0.10, Math.sqrt(d1) / 900);
+            } else {
+              islMode = 0;
+              delay = Math.min(0.10, Math.sqrt(d0) / 900);
+            }
+            // Pure bottom-up progressive crystallization across the 24s span!
+            if (ty < -2.0) {
+              delay += 0.04 + clamp((-ty) / 48.0, 0, 1) * 0.14;
+              dur = randRange(0.22, 0.30);
+            } else if (ty < 2.8) {
+              delay += 0.14 + rand() * 0.14;
+              dur = randRange(0.22, 0.30);
+            } else if (ty < 28.0) {
+              delay += 0.28 + (ty / 28.0) * 0.22 + rand() * 0.08;
+              dur = randRange(0.22, 0.30);
+            } else {
+              delay += 0.44 + clamp((ty - 28.0) / 56.0, 0, 1) * 0.22 + rand() * 0.06;
+              dur = randRange(0.20, 0.28);
+            }
+            delay = clamp(delay, 0.02, 0.72);
+          } else {
+            // Ethereal deep-space micro-dust halo surrounding the 3-world archipelago
+            islMode = 3; isAmb = 1;
+            const a = rand() * Math.PI * 2, rr = randRange(150, 390);
+            tx = WORLD_CX + Math.cos(a) * rr;
+            ty = randRange(-48, 128);
+            tz = WORLD_CZ + Math.sin(a) * rr * 0.85;
+            delay = 0.05 + rand() * 0.32; dur = 0.56;
+            tmpColor.setHex(cdPalette[i % cdPalette.length]);
+            cr = tmpColor.r; cg = tmpColor.g; cb = tmpColor.b;
+          }
+
+          // Vast 3D swirling cosmic dust field (no central orb, no beam, no islands!)
+          const sa = rand() * Math.PI * 2;
+          const sRad = randRange(125, 450);
+          const sFlat = Math.pow(rand(), 1.35) * (rand() > 0.5 ? 1 : -1);
+          cdStart[i3] = WORLD_CX + Math.cos(sa) * sRad;
+          cdStart[i3 + 1] = 28.0 + sFlat * 185.0 + Math.sin(sa * 2.0) * 24.0;
+          cdStart[i3 + 2] = WORLD_CZ + Math.sin(sa) * sRad * 0.88;
+
+          cdTarget[i3] = tx; cdTarget[i3 + 1] = ty; cdTarget[i3 + 2] = tz;
+          cdColor[i3] = cr; cdColor[i3 + 1] = cg; cdColor[i3 + 2] = cb;
+          cdMeta[i4] = delay;
+          cdMeta[i4 + 1] = dur;
+          cdMeta[i4 + 2] = seed;
+          // Razor-fine pinpoint dust sizes (no giant blobs!)
+          cdMeta[i4 + 3] = rand() > 0.94 ? randRange(2.35, 3.25) : randRange(0.90, 1.95);
+          cdExtra[i3] = randRange(1.1, 2.5) * (seed > 0.5 ? 1.0 : -1.0);
+          cdExtra[i3 + 1] = islMode;
+          cdExtra[i3 + 2] = isAmb;
+        }
+        cosmicDustGeo.setAttribute('position', new THREE.BufferAttribute(cdTarget, 3));
+        cosmicDustGeo.setAttribute('aStart', new THREE.BufferAttribute(cdStart, 3));
+        cosmicDustGeo.setAttribute('aColor', new THREE.BufferAttribute(cdColor, 3));
+        cosmicDustGeo.setAttribute('aMeta', new THREE.BufferAttribute(cdMeta, 4));
+        cosmicDustGeo.setAttribute('aExtra', new THREE.BufferAttribute(cdExtra, 3));
+        cosmicDustGeo.computeBoundingSphere();
       }
-      scene.add(cometTrailMesh);
 
       function triggerFlash(op = 0.26, dur = 160) {
         if (!flashLayer) return;
@@ -6274,7 +6261,7 @@
         modernState.ledPulse = Math.max(0, modernState.ledPulse - dt * 0.32);
         const ledTime = time + modernState.ledPulse * 3.0;
         const speedMul = 1.0 + modernState.metroBoost * 1.45;
-        if (modernState.dynamicGrp) modernState.dynamicGrp.visible = isBuilding && buildTime >= 10.6;
+        if (modernState.dynamicGrp) modernState.dynamicGrp.visible = isBuilding && buildTime >= 17.4;
         for (let i = 0; i < modernState.ledUniforms.length; i++) {
           const u = modernState.ledUniforms[i];
           u.uTime.value = ledTime; u.uIsDark.value = darkF;
@@ -6296,7 +6283,7 @@
         if (modernState.edgeRimMat) modernState.edgeRimMat.color.setHex(isDarkMode ? (modernState.ledPulse > 0.15 ? 0xffd25e : 0x38bdf8) : 0x94a3b8);
         if (modernState.beaconMat) modernState.beaconMat.color.setHex(Math.sin(time * 4.2) > 0.25 ? 0xff2e55 : 0x550816);
         for (let i = 0; i < modernState.cityNightHalos.length; i++) {
-          modernState.cityNightHalos[i].visible = isDarkMode && isBuilding && buildTime >= 8.2;
+          modernState.cityNightHalos[i].visible = isDarkMode && isBuilding && buildTime >= 15.5;
         }
         if (modernState.holoGlobe) {
           modernState.holoGlobe.rotation.y += (0.55 + modernState.ledPulse * 1.4) * dt;
@@ -6307,7 +6294,7 @@
         if (modernState.sunWheelRim) {
           modernState.sunWheelRim.rotation.z += (0.24 + modernState.ledPulse * 0.55) * dt;
         }
-        if (!isBuilding || buildTime < 10.6) return;
+        if (!isBuilding || buildTime < 17.4) return;
         // Dancing water fountain jets
         if (modernState.fountainJets) {
           const pos = modernState.fountainJets.geometry.attributes.position.array;
@@ -6383,15 +6370,842 @@
         }
       }
 
-      // --- 15H. INTERACTIVE 10-CHAPTER STORYBOOK TOUR UI ---
+      // =========================================================================
+      // 11E. THIRD FULL-SCALE ISLAND (R=66): "ĐẢO MIỀN NÚI - TÂY BẮC & TÂY NGUYÊN"
+      //      Fansipan summit + 3rd waving VN flag, Cable Car, Terraced Rice Paddies,
+      //      Silver Waterfall, towering Nhà Rông, Gong Festival, 6 varied Stilt Houses,
+      //      Highland Chợ Phiên, Sea of Clouds, Flora (Pines/Plum/Wild Peach/Dã Quỳ),
+      //      Highland Wildlife, 2 Suspension Bridges & Mountain Firework Pads!
+      // =========================================================================
+      const mountainState = {
+        dynamicGrp: null,
+        flagMesh: null,
+        flagAnchor: null,
+        cabins: [],
+        cableStart: new THREE.Vector3(),
+        cableEnd: new THREE.Vector3(),
+        cableBoost: 0,
+        gongBoost: 0,
+        clouds: [],
+        fireCones: [],
+        emberMesh: null,
+        emberData: [],
+        dancers: [],
+        walkers: [],
+        animals: [],
+        nightHalos: [],
+        winMats: [],
+        rooftopPads: [],
+        heroPad: { x: MTN_X, y: 49.0, z: MTN_Z - 24.0 },
+        wfFoamPos: null,
+        wfFoamGeo: null
+      };
+
+      function mtnGroundY(lx, lz) {
+        const r = Math.hypot(lx, lz);
+        let h = 1.65;
+        // Main Fansipan alpine massif (North-Center: lx=0, lz=-24 -> y=48.0!)
+        const dp = Math.hypot(lx * 0.92, (lz + 24.0) * 1.02);
+        if (dp < 44.0) {
+          const peak = 46.5 * Math.exp(-(dp * dp) / 420.0);
+          h += peak;
+          if (dp < 8.2) {
+            const ft = smootherstep(clamp((8.2 - dp) / 3.4, 0, 1));
+            h = lerp(h, 48.0, ft);
+          }
+        }
+        // Secondary NW & NE rocky shoulders
+        const dnw = Math.hypot(lx + 24.0, lz + 26.0);
+        if (dnw < 26.0) h += 16.0 * Math.exp(-(dnw * dnw) / 200.0);
+        const dne = Math.hypot(lx - 26.0, lz + 28.0);
+        if (dne < 24.0) h += 18.0 * Math.exp(-(dne * dne) / 180.0);
+
+        // East Tây Nguyên elevated plateau (Nhà Rông & Gong Festival Plaza: y=8.8)
+        const de = Math.hypot((lx - 32.0) * 0.95, (lz + 2.0) * 0.95);
+        if (de < 22.0) {
+          const pe = smootherstep(clamp((22.0 - de) / 9.0, 0, 1));
+          h = lerp(h, 8.8, pe * 0.94);
+        }
+
+        // West Mù Cang Chải / Sa Pa gentle hillside base for sculpted rice terraces
+        const dw = Math.hypot(lx + 30.0, lz - 6.0);
+        if (dw < 28.0) {
+          const pw = 1.0 - clamp(dw / 28.0, 0, 1);
+          h = Math.max(h, 1.8 + pw * 15.5);
+        }
+
+        // South valley gentle basin for Chợ Phiên & stream
+        const ds = Math.hypot(lx * 0.9, lz - 28.0);
+        if (ds < 20.0) {
+          const ps = smootherstep(clamp((20.0 - ds) / 10.0, 0, 1));
+          h = lerp(h, 2.0, ps * 0.85);
+        }
+
+        // Outer cliff rim taper so suspension bridges & rocky cliffs meet seamlessly
+        if (r > 54.0) {
+          const rt = smootherstep(clamp((r - 54.0) / 12.5, 0, 1));
+          h = lerp(h, 0.85, rt);
+        }
+        return h;
+      }
+
+      function createRongBrocadeTex() {
+        const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+        const g = c.getContext('2d');
+        g.fillStyle = '#3b2416'; g.fillRect(0, 0, 512, 512);
+        // Subtle thatch striations
+        for (let y = 0; y < 512; y += 6) {
+          g.fillStyle = y % 12 === 0 ? 'rgba(92,62,38,0.45)' : 'rgba(28,16,8,0.35)';
+          g.fillRect(0, y, 512, 3);
+        }
+        // Authentic Central Highlands red-gold-black geometric diamond fascia band
+        const bandY = 390;
+        g.fillStyle = '#9b1c1c'; g.fillRect(0, bandY, 512, 72);
+        g.fillStyle = '#18181b'; g.fillRect(0, bandY + 12, 512, 48);
+        for (let x = 0; x < 512; x += 64) {
+          g.strokeStyle = '#ffd166'; g.lineWidth = 4;
+          g.beginPath();
+          g.moveTo(x + 32, bandY + 16);
+          g.lineTo(x + 56, bandY + 36);
+          g.lineTo(x + 32, bandY + 56);
+          g.lineTo(x + 8, bandY + 36);
+          g.closePath(); g.stroke();
+          g.fillStyle = '#ef4444';
+          g.beginPath(); g.arc(x + 32, bandY + 36, 7, 0, Math.PI * 2); g.fill();
+        }
+        g.fillStyle = '#f59e0b'; g.fillRect(0, bandY + 68, 512, 6);
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.ClampToEdgeWrapping;
+        tex.anisotropy = maxAniso;
+        return registerTex(tex);
+      }
+
+      function createBrocadeAwningTex(c1, c2, c3) {
+        const c = document.createElement('canvas'); c.width = 256; c.height = 128;
+        const g = c.getContext('2d');
+        g.fillStyle = c1; g.fillRect(0, 0, 256, 128);
+        for (let x = 0; x < 256; x += 32) {
+          g.fillStyle = (x / 32) % 2 === 0 ? c2 : c3;
+          g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 16, 64); g.lineTo(x + 32, 0); g.fill();
+          g.beginPath(); g.moveTo(x, 128); g.lineTo(x + 16, 64); g.lineTo(x + 32, 128); g.fill();
+        }
+        g.fillStyle = '#ffd166'; g.fillRect(0, 58, 256, 12);
+        const tex = new THREE.CanvasTexture(c);
+        tex.anisotropy = maxAniso;
+        return registerTex(tex);
+      }
+
+      function buildMountainHighlands2027() {
+        const mtnRoot = new THREE.Group();
+        mtnRoot.position.set(MTN_X, 0, MTN_Z);
+        islandRoot.add(mtnRoot);
+
+        const baseGrp = new THREE.Group(); mtnRoot.add(baseGrp);
+        const archGrp = new THREE.Group(); mtnRoot.add(archGrp);
+        const floraGrp = new THREE.Group(); mtnRoot.add(floraGrp);
+        const peakGrp = new THREE.Group(); mtnRoot.add(peakGrp);
+        const marketGrp = new THREE.Group(); mtnRoot.add(marketGrp);
+        const dynamicGrp = new THREE.Group(); mtnRoot.add(dynamicGrp);
+        mountainState.dynamicGrp = dynamicGrp;
+
+        const mtnWinSharedMat = new THREE.MeshBasicMaterial({ color: isDarkMode ? 0xffcb66 : 0x3b2a1e, toneMapped: false });
+        mountainState.winMats.push(mtnWinSharedMat);
+        const mtnWinMat = () => mtnWinSharedMat;
+        const makeNightHalo = (par, x, y, z, col = 0xffb347, sz = 3.4, op = 0.56) => {
+          const sp = makeGlowSprite(col, sz, op);
+          sp.position.set(x, y, z); sp.visible = false; par.add(sp);
+          mountainState.nightHalos.push(sp);
+          return sp;
+        };
+
+        // 1. Sculpted Multi-Tiered R=66 Mountain Heightfield + Underside Granite Cliffs!
+        const radSeg = isMobile ? 34 : 46, ringSeg = isMobile ? 16 : 22;
+        const topPos = [], topCol = [], topIdx = [];
+        for (let ri = 0; ri <= ringSeg; ri++) {
+          const rf = ri / ringSeg;
+          for (let ai = 0; ai <= radSeg; ai++) {
+            const a = (ai / radSeg) * Math.PI * 2;
+            const maxR = MTN_R + Math.sin(a * 5.0 + 0.6) * 2.1 + Math.cos(a * 3.0) * 1.9;
+            const rr = rf * maxR;
+            const lx = Math.cos(a) * rr, lz = Math.sin(a) * rr;
+            const ly = mtnGroundY(lx, lz);
+            topPos.push(lx, ly, lz);
+            // Natural highland biome vertex color: valley lush green -> golden terrace -> slate rock -> pale mist peak!
+            let hx = 0x4d7c42;
+            if (ly > 36) hx = 0x8d959e;
+            else if (ly > 24) hx = 0x627268;
+            else if (ly > 13 && lx < -6) hx = 0x6e8c3d;
+            else if (ly > 7 && lx > 14) hx = 0x64833e;
+            else if (rf > 0.90) hx = 0x736355;
+            else if (Math.abs(lx - 10) < 6 && lz > 10) hx = 0x4a7b58;
+            tmpColor.setHex(hx);
+            // Subtle organic tint variation
+            const nv = 0.93 + 0.14 * Math.sin(lx * 0.21 + lz * 0.17);
+            topCol.push(clamp(tmpColor.r * nv, 0, 1), clamp(tmpColor.g * nv, 0, 1), clamp(tmpColor.b * nv, 0, 1));
+          }
+        }
+        const stride = radSeg + 1;
+        for (let ri = 0; ri < ringSeg; ri++) {
+          for (let ai = 0; ai < radSeg; ai++) {
+            const i0 = ri * stride + ai, i1 = i0 + 1, i2 = i0 + stride, i3 = i2 + 1;
+            topIdx.push(i0, i2, i1, i1, i2, i3);
+          }
+        }
+        const topGeo = new THREE.BufferGeometry();
+        topGeo.setAttribute('position', new THREE.Float32BufferAttribute(topPos, 3));
+        topGeo.setAttribute('color', new THREE.Float32BufferAttribute(topCol, 3));
+        topGeo.setIndex(topIdx); topGeo.computeVertexNormals();
+        const topMesh = enableShadows(new THREE.Mesh(topGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0.03, flatShading: true })), false, true);
+        baseGrp.add(topMesh);
+
+        // Dramatic Underside Rocky Stalactite Roots (y = 0.85 -> -44)
+        const cliffSeg = isMobile ? 28 : 40;
+        const clPos = [], clCol = [], clIdx = [];
+        const tiers = 7;
+        for (let ti = 0; ti <= tiers; ti++) {
+          const tf = ti / tiers;
+          const baseY = lerp(0.95, -42.0, Math.pow(tf, 1.08));
+          const radScale = lerp(1.0, 0.08, Math.pow(tf, 1.15));
+          for (let ai = 0; ai <= cliffSeg; ai++) {
+            const a = (ai / cliffSeg) * Math.PI * 2;
+            const maxR = MTN_R + Math.sin(a * 5.0 + 0.6) * 2.1 + Math.cos(a * 3.0) * 1.9;
+            const jag = tf > 0 && tf < 1 ? (Math.sin(a * 9 + ti * 2.1) * 3.2 + Math.cos(a * 6 - ti) * 2.6) * (1 - tf * 0.5) : 0;
+            const rr = Math.max(1.0, maxR * radScale + jag);
+            const yJag = tf > 0 && tf < 1 ? Math.sin(a * 7 + ti * 1.7) * 2.2 : 0;
+            clPos.push(Math.cos(a) * rr, baseY + yJag, Math.sin(a) * rr);
+            tmpColor.setHex(ti < 2 ? 0x6f5e50 : (ti < 5 ? 0x57524f : 0x3b3d44));
+            clCol.push(tmpColor.r, tmpColor.g, tmpColor.b);
+          }
+        }
+        const cStride = cliffSeg + 1;
+        for (let ti = 0; ti < tiers; ti++) {
+          for (let ai = 0; ai < cliffSeg; ai++) {
+            const i0 = ti * cStride + ai, i1 = i0 + 1, i2 = i0 + cStride, i3 = i2 + 1;
+            clIdx.push(i0, i1, i2, i1, i3, i2);
+          }
+        }
+        const clGeo = new THREE.BufferGeometry();
+        clGeo.setAttribute('position', new THREE.Float32BufferAttribute(clPos, 3));
+        clGeo.setAttribute('color', new THREE.Float32BufferAttribute(clCol, 3));
+        clGeo.setIndex(clIdx); clGeo.computeVertexNormals();
+        baseGrp.add(new THREE.Mesh(clGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.96, metalness: 0.02, flatShading: true })));
+
+        // 2. Sculpted Mù Cang Chải / Sa Pa Golden & Emerald Terraced Rice Paddies (7 crisp curved steps!)
+        const terraceColors = [0x4c9a5e, 0x62b05a, 0xd4a938, 0xe2be4c, 0x8cc256, 0x69b578, 0xdfb43e];
+        const riceTuftDummy = [];
+        for (let ti = 0; ti < 7; ti++) {
+          const rOut = 28.0 - ti * 2.9, rIn = rOut - 2.6;
+          const yStep = 2.6 + ti * 2.35;
+          const aStart = Math.PI * 0.48 + ti * 0.04;
+          const aLen = Math.PI * 0.92 - ti * 0.06;
+          const arcGeo = new THREE.RingGeometry(Math.max(2, rIn), rOut, isMobile ? 20 : 30, 1, aStart, aLen);
+          arcGeo.rotateX(-Math.PI / 2);
+          const pad = new THREE.Mesh(arcGeo, stdMat(terraceColors[ti], ti % 3 === 0 ? 0.32 : 0.78, ti % 3 === 0 ? 0.25 : 0.04));
+          pad.position.set(-28.0, yStep + 0.14, 6.0);
+          baseGrp.add(pad);
+          // Earthen curved bund wall lip
+          const rimGeo = new THREE.TorusGeometry(rOut, 0.32, 5, isMobile ? 20 : 30, aLen);
+          rimGeo.rotateX(-Math.PI / 2); rimGeo.rotateY(aStart);
+          const rim = new THREE.Mesh(rimGeo, stdMat(0x5f462e, 0.94));
+          rim.position.set(-28.0, yStep + 0.10, 6.0);
+          baseGrp.add(rim);
+          const tufts = isMobile ? 16 : 26;
+          for (let k = 0; k < tufts; k++) {
+            const ang = aStart + (k + 0.5) / tufts * aLen;
+            const rm = (rOut + rIn) * 0.5;
+            riceTuftDummy.push({ x: -28.0 + Math.cos(ang) * rm, y: yStep + 0.36, z: 6.0 - Math.sin(ang) * rm, c: ti % 2 === 0 ? 0xf5d061 : 0x86efac });
+          }
+        }
+        const mtnRiceMesh = new THREE.InstancedMesh(new THREE.ConeGeometry(0.32, 0.85, 4), stdMat(0xffffff, 0.88), riceTuftDummy.length);
+        riceTuftDummy.forEach((rt, idx) => {
+          tmpDummy.position.set(rt.x, rt.y, rt.z); tmpDummy.rotation.set(0, rand() * Math.PI, 0); tmpDummy.scale.setScalar(randRange(0.75, 1.3));
+          tmpDummy.updateMatrix(); mtnRiceMesh.setMatrixAt(idx, tmpDummy.matrix);
+          mtnRiceMesh.setColorAt(idx, tmpColor.setHex(rt.c));
+        });
+        if (mtnRiceMesh.instanceColor) mtnRiceMesh.instanceColor.needsUpdate = true;
+        floraGrp.add(mtnRiceMesh);
+
+        // 3. Silver Mountain Waterfall (Thác Bạc), Plunge Pool & Winding Rocky Stream!
+        const poolGeo = new THREE.CircleGeometry(7.2, 18); poolGeo.rotateX(-Math.PI / 2);
+        const poolMesh = new THREE.Mesh(poolGeo, stdMat(0x28b8c5, 0.22, 0.15, { op: 0.90 }));
+        poolMesh.position.set(14.0, 2.55, 12.0); baseGrp.add(poolMesh);
+        const wfPts = [
+          new THREE.Vector3(12.0, 27.5, -14.0),
+          new THREE.Vector3(13.2, 17.5, -6.5),
+          new THREE.Vector3(13.8, 9.2, 2.0),
+          new THREE.Vector3(14.0, 2.6, 10.5)
+        ];
+        const wfCurve = new THREE.CatmullRomCurve3(wfPts);
+        const wfGeo = new THREE.TubeGeometry(wfCurve, 18, 2.15, 6, false);
+        wfGeo.scale(1.25, 1.0, 0.42);
+        const wfMesh = new THREE.Mesh(wfGeo, basicMat(0xbff3ff, { op: 0.80, double: true, toneMapped: false }));
+        baseGrp.add(wfMesh);
+        // Sparkling animated waterfall spray particles
+        const wfN = isMobile ? 28 : 48;
+        const wfFoamPos = new Float32Array(wfN * 3);
+        const wfFoamGeo = new THREE.BufferGeometry();
+        wfFoamGeo.setAttribute('position', new THREE.BufferAttribute(wfFoamPos, 3));
+        const wfFoamPts = new THREE.Points(wfFoamGeo, new THREE.PointsMaterial({ color: 0xe6faff, size: 1.35, transparent: true, opacity: 0.85, depthWrite: false, toneMapped: false }));
+        dynamicGrp.add(wfFoamPts);
+        mountainState.wfFoamPos = wfFoamPos; mountainState.wfFoamGeo = wfFoamGeo;
+        // Mist sprites at waterfall plunge base
+        for (let i = 0; i < 4; i++) {
+          const sp = makeGlowSprite(0xe0f8ff, 11.0 + i * 2.0, 0.28);
+          sp.material.blending = THREE.NormalBlending;
+          sp.position.set(13.5 + (i - 1.5) * 2.2, 3.6 + i * 0.6, 10.0 + (i % 2) * 2.0);
+          baseGrp.add(sp);
+        }
+        // Winding valley stream down to south rim
+        const stCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(14.0, 2.3, 15.0),
+          new THREE.Vector3(9.5, 2.0, 28.0),
+          new THREE.Vector3(11.5, 1.8, 44.0),
+          new THREE.Vector3(10.0, 1.4, 61.0)
+        ]);
+        const stGeo = new THREE.TubeGeometry(stCurve, 18, 2.4, 6, false);
+        stGeo.scale(1.0, 0.16, 1.0);
+        baseGrp.add(new THREE.Mesh(stGeo, stdMat(0x28b8c5, 0.22, 0.18, { op: 0.90 })));
+
+        // 4. FANSIPAN SUMMIT ("Nóc nhà Đông Dương"), 3,143m Monument, Bell Pavilion & 3RD WAVING VN FLAG!
+        const peakBase = new THREE.Mesh(new THREE.CylinderGeometry(8.2, 10.4, 1.8, 10), stdMat(0x9ca3af, 0.86));
+        peakBase.position.set(0, 47.6, -24.0); peakGrp.add(peakBase);
+        const railGeo = new THREE.TorusGeometry(8.0, 0.22, 5, 24);
+        railGeo.rotateX(Math.PI / 2);
+        const rail = new THREE.Mesh(railGeo, stdMat(0xd4a348, 0.35, 0.68));
+        rail.position.set(0, 49.4, -24.0); peakGrp.add(rail);
+        // Iconic stainless/brass 3,143m triangular pyramid marker!
+        const chop = new THREE.Mesh(new THREE.ConeGeometry(1.75, 4.6, 3), stdMat(0xe5e7eb, 0.28, 0.82));
+        chop.position.set(-2.6, 50.8, -22.2); peakGrp.add(chop);
+        const chopBase = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.9, 3.2), stdMat(0x7c2d12, 0.72));
+        chopBase.position.set(-2.6, 48.9, -22.2); peakGrp.add(chopBase);
+        // Curved-roof summit temple pavilion (Bích Vân Thiền Tự inspired)
+        const pv = new THREE.Group(); pv.position.set(3.4, 48.5, -26.2);
+        const pvFloor = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.6, 4.6), stdMat(0xb9b4aa, 0.84));
+        pv.add(pvFloor);
+        [[-2.2, -1.7], [2.2, -1.7], [-2.2, 1.7], [2.2, 1.7]].forEach(([px, pz]) => {
+          const p = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 3.4, 6), stdMat(0x7f1d1d, 0.78));
+          p.position.set(px, 2.0, pz); pv.add(p);
+        });
+        const pvRoof = new THREE.Mesh(new THREE.ConeGeometry(4.4, 2.2, 4), stdMat(0x8b3a2b, 0.74));
+        pvRoof.rotation.y = Math.PI / 4; pvRoof.scale.set(1.18, 0.72, 1.0); pvRoof.position.y = 4.55; pv.add(pvRoof);
+        const pvFinial = new THREE.Mesh(new THREE.SphereGeometry(0.32, 8, 6), stdMat(0xffd166, 0.28, 0.76));
+        pvFinial.position.y = 5.45; pv.add(pvFinial);
+        makeNightHalo(pv, 0, 2.6, 0, 0xffd166, 6.2, 0.56);
+        peakGrp.add(pv);
+        // Monumental Mountain Flagpole + 3rd Waving 2:3 Vietnamese Flag!
+        const mPoleBase = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 1.25, 1.8, 8), stdMat(0x78716c, 0.85));
+        mPoleBase.position.set(0, 49.4, -24.0); peakGrp.add(mPoleBase);
+        const mPole = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.30, 15.2, 8), stdMat(0xe5e7eb, 0.32, 0.78));
+        mPole.position.set(0, 57.2, -24.0); peakGrp.add(mPole);
+        const mFinial = new THREE.Mesh(new THREE.SphereGeometry(0.45, 8, 6), stdMat(0xffd166, 0.24, 0.82));
+        mFinial.position.set(0, 65.0, -24.0); peakGrp.add(mFinial);
+        makeNightHalo(peakGrp, 0, 64.5, -24.0, 0xffd86b, 6.0, 0.62);
+        const mFlag = new THREE.Mesh(flagGeo, flagMesh.material);
+        mFlag.position.set(0.2, 51.0, -24.0);
+        mFlag.rotation.y = 0.16;
+        mFlag.scale.set(0.02, 1.12, 1.12);
+        mFlag.visible = false;
+        mtnRoot.add(mFlag);
+        mountainState.flagMesh = mFlag;
+        mountainState.flagAnchor = { yBase: 51.0, yTop: 60.2 };
+        // Summit firework launch pad!
+        mountainState.rooftopPads.push({ x: MTN_X, y: 49.0, z: MTN_Z - 24.0 });
+
+        // 5. FANSIPAN CABLE CAR ("Cáp treo Hoàng Liên" - Base Station, 2 Pylons, Cables & 2 Gliding Cabins!)
+        const cbStart = new THREE.Vector3(-26.0, mtnGroundY(-26.0, 34.0) + 5.6, 34.0);
+        const cbEnd = new THREE.Vector3(-7.0, 48.0, -20.0);
+        mountainState.cableStart.copy(cbStart);
+        mountainState.cableEnd.copy(cbEnd);
+        // Base chalet station
+        const stBase = new THREE.Group(); stBase.position.set(-26.0, mtnGroundY(-26.0, 34.0), 34.0);
+        stBase.add(new THREE.Mesh(new THREE.BoxGeometry(8.6, 4.6, 6.4), stdMat(0x524034, 0.84)).translateY(2.3));
+        const stWin = new THREE.Mesh(new THREE.BoxGeometry(6.8, 2.8, 6.6), mtnWinMat()); stWin.position.y = 2.6; stBase.add(stWin);
+        const stRoof = new THREE.Mesh(new THREE.ConeGeometry(6.8, 3.2, 4), stdMat(0x334155, 0.72));
+        stRoof.rotation.y = Math.PI / 4; stRoof.scale.set(1.15, 0.75, 0.9); stRoof.position.y = 5.9; stBase.add(stRoof);
+        makeNightHalo(stBase, 0, 3.4, 3.8, 0xffcb66, 7.2, 0.48);
+        archGrp.add(stBase);
+        // Summit arrival canopy
+        const stTop = new THREE.Group(); stTop.position.set(-7.0, 44.8, -19.5);
+        stTop.add(new THREE.Mesh(new THREE.BoxGeometry(5.6, 3.8, 4.8), stdMat(0x475569, 0.78)).translateY(1.9));
+        const stTopWin = new THREE.Mesh(new THREE.BoxGeometry(4.4, 2.0, 5.0), mtnWinMat()); stTopWin.position.y = 2.0; stTop.add(stTopWin);
+        peakGrp.add(stTop);
+        // 2 Steel lattice support pylons along the cable line
+        [0.34, 0.68].forEach((u) => {
+          const px = lerp(cbStart.x, cbEnd.x, u), pz = lerp(cbStart.z, cbEnd.z, u);
+          const pyCable = lerp(cbStart.y, cbEnd.y, u);
+          const pyGnd = mtnGroundY(px, pz);
+          const h = Math.max(4.0, pyCable - pyGnd + 1.2);
+          const py = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.75, h, 4), stdMat(0x64748b, 0.52, 0.65));
+          py.position.set(px, pyGnd + h * 0.5 - 0.5, pz); archGrp.add(py);
+          const arm = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.38, 0.38), stdMat(0x94a3b8, 0.48, 0.70));
+          arm.position.set(px, pyCable + 0.5, pz); archGrp.add(arm);
+        });
+        // Twin taut cables
+        [-1.1, 1.1].forEach((off) => {
+          const cGeo = new THREE.TubeGeometry(new THREE.LineCurve3(
+            new THREE.Vector3(cbStart.x + off, cbStart.y + 0.3, cbStart.z),
+            new THREE.Vector3(cbEnd.x + off, cbEnd.y + 0.3, cbEnd.z)
+          ), 10, 0.10, 4, false);
+          archGrp.add(new THREE.Mesh(cGeo, stdMat(0x1f2937, 0.45, 0.80)));
+        });
+        // 2 Red-Gold Panoramic Cable Car Cabins gliding continuously!
+        [0, 1].forEach((ci) => {
+          const cab = new THREE.Group();
+          const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 1.8, 5), stdMat(0x334155, 0.4, 0.7));
+          arm.position.y = -0.9;
+          const body = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.65, 2.5), stdMat(ci === 0 ? 0xdc2626 : 0xf59e0b, 0.45, 0.25));
+          body.position.y = -2.2;
+          const win = new THREE.Mesh(new THREE.BoxGeometry(2.08, 0.85, 1.95), mtnWinMat());
+          win.position.y = -2.0;
+          cab.add(arm, body, win);
+          dynamicGrp.add(cab);
+          mountainState.cabins.push({ group: cab, off: ci === 0 ? -1.1 : 1.1, u: ci * 0.5, dir: ci === 0 ? 1 : -1 });
+        });
+
+        // 6. TOWERING NHÀ RÔNG TÂY NGUYÊN (Central Highlands Iconic Axe-Head Communal House!)
+        const rongX = 33.0, rongZ = -10.5;
+        const rongY = mtnGroundY(rongX, rongZ);
+        const rongG = new THREE.Group(); rongG.position.set(rongX, rongY, rongZ);
+        // Heavy ironwood stilt legs + raised plank veranda
+        for (let sx = -3.8; sx <= 3.8; sx += 2.53) {
+          for (let sz = -2.2; sz <= 2.2; sz += 2.2) {
+            const st = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 4.6, 6), stdMat(0x3d2414, 0.90));
+            st.position.set(sx, 2.3, sz); rongG.add(st);
+          }
+        }
+        const rongDeck = new THREE.Mesh(new THREE.BoxGeometry(10.6, 0.48, 7.2), stdMat(0x5b3822, 0.88));
+        rongDeck.position.y = 4.55; rongG.add(rongDeck);
+        const rongWall = new THREE.Mesh(new THREE.BoxGeometry(8.8, 3.6, 5.4), stdMat(0x4f311e, 0.90));
+        rongWall.position.y = 6.45; rongG.add(rongWall);
+        const rongDoor = new THREE.Mesh(new THREE.BoxGeometry(1.8, 2.4, 0.24), mtnWinMat());
+        rongDoor.position.set(0, 6.0, 2.75); rongG.add(rongDoor);
+        // Iconic soaring axe-head curved thatched roof (y = 8 -> 26!)
+        const rongTex = createRongBrocadeTex();
+        const rongShape = new THREE.Shape();
+        rongShape.moveTo(-5.8, 0);
+        rongShape.quadraticCurveTo(-2.4, 6.5, -1.35, 16.5);
+        rongShape.lineTo(1.35, 16.5);
+        rongShape.quadraticCurveTo(2.4, 6.5, 5.8, 0);
+        rongShape.closePath();
+        const rongRoofGeo = new THREE.ExtrudeGeometry(rongShape, { depth: 7.4, bevelEnabled: false, curveSegments: 10 });
+        rongRoofGeo.translate(0, 0, -3.7);
+        const rongRoof = enableShadows(new THREE.Mesh(rongRoofGeo, new THREE.MeshStandardMaterial({ map: rongTex, roughness: 0.92, flatShading: true })));
+        rongRoof.position.y = 8.1;
+        rongG.add(rongRoof);
+        // Decorative ridge bamboo cross-horns at peak
+        [-1, 1].forEach((s) => {
+          const horn = new THREE.Mesh(new THREE.BoxGeometry(0.28, 3.2, 0.28), stdMat(0xd4a348, 0.6));
+          horn.position.set(s * 0.65, 25.0, 3.6); horn.rotation.z = s * 0.55; rongG.add(horn);
+          const hornB = horn.clone(); hornB.position.z = -3.6; rongG.add(hornB);
+        });
+        // Notched wooden front ladder
+        const lad = new THREE.Mesh(new THREE.BoxGeometry(1.2, 5.6, 0.26), stdMat(0x6b442a, 0.88));
+        lad.position.set(0, 2.4, 4.65); lad.rotation.x = -0.45; rongG.add(lad);
+        makeNightHalo(rongG, 0, 6.4, 4.0, 0xffaa44, 8.6, 0.56);
+        archGrp.add(rongG);
+        mountainState.rooftopPads.push({ x: MTN_X + rongX, y: rongY + 25.0, z: MTN_Z + rongZ });
+
+        // 7. GONG FESTIVAL PLAZA ("Sân Cồng Chiêng") - Blazing Campfire, Embers, 6 Brocade Dancers & Rượu Cần!
+        const gongX = 32.0, gongZ = 2.8;
+        const gongY = mtnGroundY(gongX, gongZ);
+        const plaza = new THREE.Mesh(new THREE.CylinderGeometry(8.8, 9.6, 0.6, 16), stdMat(0x8c7b6a, 0.90));
+        plaza.position.set(gongX, gongY + 0.15, gongZ); archGrp.add(plaza);
+        // Campfire crossed logs + flame cones + warm additive glow sprite
+        for (let i = 0; i < 4; i++) {
+          const lg = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 2.8, 6), stdMat(0x4a2c18, 0.94));
+          lg.position.set(gongX, gongY + 0.65, gongZ);
+          lg.rotation.set(Math.PI / 2, 0, (i / 4) * Math.PI); archGrp.add(lg);
+        }
+        [0xff5722, 0xff9800, 0xffeb3b].forEach((fc, fi) => {
+          const cone = new THREE.Mesh(new THREE.ConeGeometry(0.95 - fi * 0.22, 2.8 - fi * 0.45, 6), basicMat(fc, { op: 0.92, toneMapped: false }));
+          cone.position.set(gongX, gongY + 1.85 + fi * 0.25, gongZ);
+          dynamicGrp.add(cone); mountainState.fireCones.push(cone);
+        });
+        const fireHalo = makeGlowSprite(0xff9a3d, 13.5, 0.72);
+        fireHalo.position.set(gongX, gongY + 2.6, gongZ);
+        dynamicGrp.add(fireHalo); mountainState.nightHalos.push(fireHalo);
+        // Campfire rising embers InstancedMesh
+        const embN = isMobile ? 16 : 26;
+        const mEmb = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.14, 0), basicMat(0xffc947, { toneMapped: false }), embN);
+        mEmb.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        dynamicGrp.add(mEmb);
+        mountainState.emberMesh = mEmb;
+        mountainState.emberData = Array.from({ length: embN }, () => ({ x: gongX, y: gongY + 1.4, z: gongZ, ph: rand(), rad: randRange(0.2, 1.3), spd: randRange(0.45, 0.95) }));
+        // 6 Ethnic Brocade Dancers holding golden bronze gongs circling the campfire!
+        const brocCols = [0xdc2626, 0x1d4ed8, 0xd97706, 0x0f766e, 0xbe185d, 0x15803d];
+        for (let i = 0; i < 6; i++) {
+          const p = buildPerson({ color: brocCols[i], aoDai: false });
+          const gong = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.08, 12), stdMat(0xf59e0b, 0.28, 0.85));
+          gong.rotation.x = Math.PI / 2; gong.position.set(0.32, 0.95, 0.42);
+          p.group.add(gong);
+          dynamicGrp.add(p.group);
+          mountainState.dancers.push({ ...p, ang: (i / 6) * Math.PI * 2, cx: gongX, cz: gongZ, rad: 4.8, baseY: gongY + 0.45, phase: i * 1.1 });
+        }
+        // Ceramic Rượu Cần wine jars beside plaza
+        [-2.2, 2.2].forEach((ox) => {
+          const jar = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.56, 1.15, 8), stdMat(0x6d3b1e, 0.65));
+          jar.position.set(gongX + ox, gongY + 0.95, gongZ + 7.2); archGrp.add(jar);
+        });
+
+        // 8. 6 DISTINCT TRADITIONAL STILT HOUSES ("Nhà sàn Tây Bắc" - Thai/H'Mông/Tày variety!)
+        const stiltSpecs = [
+          [-2, 20, 0.15, 0x8b3a2b, 7.6, 5.0, 'tile'],
+          [-14, 16, 0.48, 0x7c5b3e, 6.8, 4.6, 'thatch'],
+          [18, 22, -0.32, 0x475569, 7.4, 4.8, 'slate'],
+          [-10, 38, 0.25, 0x92400e, 7.0, 4.6, 'thatch'],
+          [24, 34, -0.45, 0x8b3a2b, 6.6, 4.4, 'tile'],
+          [38, 22, -0.82, 0x5c4033, 7.2, 4.8, 'thatch']
+        ];
+        stiltSpecs.forEach(([sx, sz, ry, roofCol, w, d, kind]) => {
+          const gy = mtnGroundY(sx, sz);
+          const hg = new THREE.Group(); hg.position.set(sx, gy, sz); hg.rotation.y = ry;
+          // 6 wooden stilts plunging slightly into hillside so zero floating!
+          for (let ix = -1; ix <= 1; ix++) for (let iz = -1; iz <= 1; iz += 2) {
+            const p = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 3.8, 5), stdMat(0x4a2f1d, 0.92));
+            p.position.set(ix * (w * 0.40), 0.7, iz * (d * 0.36)); hg.add(p);
+          }
+          // Floor deck & timber railings
+          const fl = new THREE.Mesh(new THREE.BoxGeometry(w + 1.4, 0.32, d + 1.4), stdMat(0x6b4428, 0.88));
+          fl.position.y = 2.6; hg.add(fl);
+          // Walls + glowing windows
+          const wl = new THREE.Mesh(new THREE.BoxGeometry(w, 2.8, d), stdMat(kind === 'slate' ? 0x6b5b4e : 0x7c5333, 0.90));
+          wl.position.y = 4.15; hg.add(wl);
+          const wm = mtnWinMat();
+          [-w * 0.24, w * 0.24].forEach((wx) => {
+            const wn = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.95, d + 0.14), wm);
+            wn.position.set(wx, 4.2, 0); hg.add(wn);
+          });
+          // Curved highland roof
+          const rf = new THREE.Mesh(new THREE.ConeGeometry(Math.max(w, d) * 0.72, 2.9, 4), stdMat(roofCol, 0.86));
+          rf.rotation.y = Math.PI / 4; rf.scale.set((w + 1.8) / Math.max(w, d), 0.88, (d + 1.8) / Math.max(w, d));
+          rf.position.y = 6.95; hg.add(rf);
+          // Drying golden corn cobs & red chili garlands under eaves!
+          for (let ci = -2; ci <= 2; ci++) {
+            const corn = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.55, 5), stdMat(ci % 2 === 0 ? 0xf59e0b : 0xdc2626, 0.72));
+            corn.position.set(ci * 0.85, 4.75, d * 0.5 + 0.22); hg.add(corn);
+          }
+          // Entry notched ladder
+          const ld = new THREE.Mesh(new THREE.BoxGeometry(0.85, 3.6, 0.18), stdMat(0x5c3820, 0.90));
+          ld.position.set(0, 1.3, d * 0.5 + 1.3); ld.rotation.x = -0.52; hg.add(ld);
+          makeNightHalo(hg, 0, 4.2, d * 0.5 + 0.8, 0xffc864, 5.4, 0.48);
+          archGrp.add(hg);
+        });
+        mountainState.rooftopPads.push({ x: MTN_X - 18.0, y: mtnGroundY(-18.0, 26.0) + 4.0, z: MTN_Z + 26.0 });
+
+        // 9. HIGHLAND CHỢ PHIÊN TẾT MARKET (Stone Gate + 5 Vibrant Brocade Stalls!)
+        const gateG = new THREE.Group();
+        const gY = mtnGroundY(-26.0, 48.0);
+        gateG.position.set(-26.0, gY, 48.0); gateG.rotation.y = 0.54;
+        [-3.4, 3.4].forEach((gx) => {
+          gateG.add(new THREE.Mesh(new THREE.BoxGeometry(1.4, 5.4, 1.4), stdMat(0x6b7280, 0.92)).translateX(gx).translateY(2.7));
+        });
+        const gBeam = new THREE.Mesh(new THREE.BoxGeometry(8.8, 0.9, 1.8), stdMat(0x5c3820, 0.88));
+        gBeam.position.y = 5.4; gateG.add(gBeam);
+        const gRoof = new THREE.Mesh(new THREE.ConeGeometry(5.6, 1.9, 4), stdMat(0x7c2d12, 0.82));
+        gRoof.rotation.y = Math.PI / 4; gRoof.scale.set(1.55, 0.65, 0.48); gRoof.position.y = 6.7; gateG.add(gRoof);
+        makeNightHalo(gateG, -3.4, 5.0, 0.9, 0xff5a5f, 3.8, 0.55);
+        makeNightHalo(gateG, 3.4, 5.0, 0.9, 0xff5a5f, 3.8, 0.55);
+        marketGrp.add(gateG);
+
+        const awningPal = [
+          ['#b91c1c', '#f59e0b', '#1e3a8a'],
+          ['#0f766e', '#ffd166', '#991b1b'],
+          ['#4338ca', '#ec4899', '#fde047'],
+          ['#9a3412', '#10b981', '#fef08a'],
+          ['#86198f', '#f59e0b', '#06b6d4']
+        ];
+        [[-8, 30, 0.2], [0, 32, -0.1], [7, 36, -0.35], [-16, 40, 0.42], [1, 43, 0.08]].forEach(([mx, mz, ry], idx) => {
+          const sy = mtnGroundY(mx, mz);
+          const sg = new THREE.Group(); sg.position.set(mx, sy, mz); sg.rotation.y = ry;
+          const tbl = new THREE.Mesh(new THREE.BoxGeometry(3.8, 1.1, 2.0), stdMat(0x6b4428, 0.9)); tbl.position.y = 0.55; sg.add(tbl);
+          const [c1, c2, c3] = awningPal[idx % awningPal.length];
+          const awTex = createBrocadeAwningTex(c1, c2, c3);
+          const aw = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.16, 2.8), new THREE.MeshStandardMaterial({ map: awTex, roughness: 0.85 }));
+          aw.position.set(0, 2.85, 0); aw.rotation.x = 0.16; sg.add(aw);
+          [[-1.8, -0.9], [1.8, -0.9], [-1.8, 0.9], [1.8, 0.9]].forEach(([px, pz]) => {
+            sg.add(new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.9, 5), stdMat(0x4a2f1d, 0.9)).translateX(px).translateY(1.45).translateZ(pz));
+          });
+          // Brocade bolts / honey jars / peach twigs
+          for (let k = -1; k <= 1; k++) {
+            const g = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.30, 0.52, 6), stdMat(k === 0 ? 0xf59e0b : (k < 0 ? 0xdc2626 : 0x10b981), 0.72));
+            g.position.set(k * 0.95, 1.36, 0); sg.add(g);
+          }
+          makeNightHalo(sg, 0, 2.35, 0.6, 0xffd166, 3.8, 0.45);
+          marketGrp.add(sg);
+        });
+
+        // 10. LUSH INSTANCED HIGHLAND FLORA (120 Pines, 520 White Plum, 360 Wild Peach, 140 Dã Quỳ, Boulders!)
+        const pineCount = isMobile ? 75 : 120;
+        const pTrMesh = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.22, 0.36, 3.2, 5), stdMat(0x4e342e, 0.92), pineCount);
+        const pCn1 = new THREE.InstancedMesh(new THREE.ConeGeometry(2.3, 4.4, 6), stdMat(0x1f5c3a, 0.88), pineCount);
+        const pCn2 = new THREE.InstancedMesh(new THREE.ConeGeometry(1.65, 3.6, 6), stdMat(0x287046, 0.86), pineCount);
+        const placedPines = [];
+        let pTry = 0;
+        while (placedPines.length < pineCount && pTry < 600) {
+          pTry++;
+          const a = rand() * Math.PI * 2, rr = randRange(12, 58);
+          const lx = Math.cos(a) * rr, lz = Math.sin(a) * rr;
+          // Keep Fansipan peak, Nhà Rông plaza, waterfall pool, rice terraces & village clear
+          if (Math.hypot(lx, lz + 24) < 10.5) continue;
+          if (Math.hypot(lx - 32, lz - 2) < 12.5) continue;
+          if (Math.hypot(lx - 14, lz - 12) < 8.5) continue;
+          if (lx < -10 && lx > -48 && lz > -12 && lz < 26) continue;
+          if (lz > 16 && Math.abs(lx) < 28) continue;
+          placedPines.push([lx, mtnGroundY(lx, lz), lz, randRange(0.75, 1.52)]);
+        }
+        placedPines.forEach(([lx, ly, lz, sc], idx) => {
+          tmpDummy.position.set(lx, ly + 1.4 * sc, lz); tmpDummy.rotation.set(0, rand() * 3, 0); tmpDummy.scale.setScalar(sc);
+          tmpDummy.updateMatrix(); pTrMesh.setMatrixAt(idx, tmpDummy.matrix);
+          tmpDummy.position.set(lx, ly + 4.1 * sc, lz); tmpDummy.updateMatrix(); pCn1.setMatrixAt(idx, tmpDummy.matrix);
+          tmpDummy.position.set(lx, ly + 6.4 * sc, lz); tmpDummy.updateMatrix(); pCn2.setMatrixAt(idx, tmpDummy.matrix);
+        });
+        pTrMesh.count = pCn1.count = pCn2.count = placedPines.length;
+        pTrMesh.instanceMatrix.needsUpdate = pCn1.instanceMatrix.needsUpdate = pCn2.instanceMatrix.needsUpdate = true;
+        floraGrp.add(pTrMesh, pCn1, pCn2);
+
+        // White Plum (Hoa mận trắng) & Wild Peach (Hoa đào rừng) 5-petal InstancedMeshes!
+        const plumCount = isMobile ? 280 : 520;
+        const wPeachCount = isMobile ? 220 : 360;
+        const plumMesh = new THREE.InstancedMesh(createCrossedFlowerGeo(0.95), new THREE.MeshBasicMaterial({ map: daoFlowerMat.map, color: 0xfffafa, alphaTest: 0.35, side: THREE.DoubleSide }), plumCount);
+        const wPeachMesh = new THREE.InstancedMesh(createCrossedFlowerGeo(1.05), daoFlowerMat, wPeachCount);
+        const plumClusters = [[-16, -24], [18, -32], [-34, -22], [42, -24], [-40, 26], [30, 42]];
+        plumClusters.forEach(([cx, cz]) => {
+          const gy = mtnGroundY(cx, cz);
+          const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.45, 4.2, 5), stdMat(0x4a3122, 0.9));
+          tr.position.set(cx, gy + 2.0, cz); floraGrp.add(tr);
+        });
+        for (let i = 0; i < plumCount; i++) {
+          const [cx, cz] = plumClusters[i % 4];
+          const gy = mtnGroundY(cx, cz);
+          tmpDummy.position.set(cx + randRange(-4.2, 4.2), gy + randRange(3.2, 6.8), cz + randRange(-4.2, 4.2));
+          tmpDummy.rotation.set(rand() * 3, rand() * 3, rand() * 3); tmpDummy.scale.setScalar(randRange(0.85, 1.55));
+          tmpDummy.updateMatrix(); plumMesh.setMatrixAt(i, tmpDummy.matrix);
+        }
+        for (let i = 0; i < wPeachCount; i++) {
+          const [cx, cz] = plumClusters[4 + (i % 2)];
+          const gy = mtnGroundY(cx, cz);
+          tmpDummy.position.set(cx + randRange(-4.2, 4.2), gy + randRange(3.0, 6.5), cz + randRange(-4.2, 4.2));
+          tmpDummy.rotation.set(rand() * 3, rand() * 3, rand() * 3); tmpDummy.scale.setScalar(randRange(0.85, 1.55));
+          tmpDummy.updateMatrix(); wPeachMesh.setMatrixAt(i, tmpDummy.matrix);
+        }
+        plumMesh.instanceMatrix.needsUpdate = wPeachMesh.instanceMatrix.needsUpdate = true;
+        floraGrp.add(plumMesh, wPeachMesh);
+
+        // Golden Wild Sunflowers (Hoa dã quỳ) lining Tây Nguyên plateau
+        const dqCount = isMobile ? 80 : 140;
+        const dqMesh = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.45, 0), stdMat(0xfbbf24, 0.72), dqCount);
+        for (let i = 0; i < dqCount; i++) {
+          const a = rand() * Math.PI * 2, rr = randRange(10.5, 22.0);
+          const lx = 32.0 + Math.cos(a) * rr, lz = 2.0 + Math.sin(a) * rr;
+          tmpDummy.position.set(lx, mtnGroundY(lx, lz) + 0.55, lz);
+          tmpDummy.rotation.set(0, rand() * 3, 0); tmpDummy.scale.setScalar(randRange(0.65, 1.35));
+          tmpDummy.updateMatrix(); dqMesh.setMatrixAt(i, tmpDummy.matrix);
+        }
+        dqMesh.instanceMatrix.needsUpdate = true;
+        floraGrp.add(dqMesh);
+
+        // 11. SEA OF DRIFTING CLOUDS ("Biển mây Tây Bắc" hugging mid-mountain flanks!)
+        const cloudMat = basicMat(0xfffdf9, { op: 0.74, toneMapped: false, depthWrite: false });
+        const clN = isMobile ? 10 : 16;
+        for (let i = 0; i < clN; i++) {
+          const cg = new THREE.Group();
+          [[0, 0, 0, 4.6], [-3.8, -0.5, 0.4, 3.2], [4.0, -0.4, -0.3, 3.4]].forEach(([x0, y0, z0, r0]) => {
+            const pf = new THREE.Mesh(new THREE.IcosahedronGeometry(r0, 1), cloudMat);
+            pf.scale.set(1.7, 0.42, 1.2); pf.position.set(x0, y0, z0); cg.add(pf);
+          });
+          const ang = (i / clN) * Math.PI * 2;
+          const rad = randRange(22, 46);
+          const baseY = randRange(23.5, 36.0);
+          cg.position.set(Math.cos(ang) * rad, baseY, -24.0 + Math.sin(ang) * rad * 0.65);
+          dynamicGrp.add(cg);
+          mountainState.clouds.push({ g: cg, ang, rad, baseY, spd: randRange(0.025, 0.055), ph: rand() * Math.PI * 2 });
+        }
+
+        // 12. HIGHLAND WILDLIFE (Mountain Buffalo, 2 Horses, 3 White Goats) & 12 Strolling Villagers!
+        const makeQuad = (bodyCol, legCol, sc, hasHorns) => {
+          const g = new THREE.Group();
+          g.add(new THREE.Mesh(new THREE.BoxGeometry(1.1 * sc, 0.85 * sc, 2.0 * sc), stdMat(bodyCol, 0.9)).translateY(1.0 * sc));
+          const hd = new THREE.Mesh(new THREE.BoxGeometry(0.65 * sc, 0.65 * sc, 0.85 * sc), stdMat(bodyCol, 0.88));
+          hd.position.set(0, 1.35 * sc, 1.25 * sc); g.add(hd);
+          if (hasHorns) {
+            [-0.45, 0.45].forEach((hx) => {
+              const hr = new THREE.Mesh(new THREE.ConeGeometry(0.09 * sc, 0.72 * sc, 5), stdMat(0xd6d3d1, 0.65));
+              hr.position.set(hx * sc, 1.72 * sc, 1.15 * sc); hr.rotation.z = -Math.sign(hx) * 0.75; g.add(hr);
+            });
+          }
+          [[-0.35, -0.65], [0.35, -0.65], [-0.35, 0.65], [0.35, 0.65]].forEach(([px, pz]) => {
+            g.add(new THREE.Mesh(new THREE.BoxGeometry(0.24 * sc, 0.75 * sc, 0.24 * sc), stdMat(legCol, 0.92)).translateX(px * sc).translateY(0.38 * sc).translateZ(pz * sc));
+          });
+          return g;
+        };
+        [
+          [makeQuad(0x3f3f46, 0x27272a, 1.25, true), -4, 42, 3.5],
+          [makeQuad(0x78350f, 0x451a03, 1.05, false), 14, 46, 4.0],
+          [makeQuad(0xf5f5f4, 0xd6d3d1, 0.95, false), 22, 44, 3.2],
+          [makeQuad(0xfef3c7, 0xd6d3d1, 0.68, true), 28, 22, 2.8],
+          [makeQuad(0xf8fafc, 0xcbd5e1, 0.64, true), -22, 42, 2.8],
+          [makeQuad(0xe7e5e4, 0xa8a29e, 0.62, true), 4, 49, 2.6]
+        ].forEach(([mg, ax, az, rad], i) => {
+          dynamicGrp.add(mg);
+          mountainState.animals.push({ g: mg, cx: ax, cz: az, rad, ang: i * 1.1, spd: 0.14 + (i % 3) * 0.05, ph: i });
+        });
+
+        for (let i = 0; i < 12; i++) {
+          const wk = buildPerson({ color: brocCols[i % brocCols.length], aoDai: false });
+          dynamicGrp.add(wk.group);
+          mountainState.walkers.push({ ...wk, ang: (i / 12) * Math.PI * 2, rad: 9.0 + (i % 3) * 3.8, cx: i < 6 ? 0 : 28, cz: i < 6 ? 34 : 2, spd: (i % 2 ? 0.12 : -0.10), phase: i * 0.85 });
+        }
+
+        // 13. TWO MONUMENTAL SUSPENSION BRIDGES ("Cầu Treo" connecting Mountain <-> Countryside & City!)
+        function buildSuspensionBridge(ax, ay, az, bx, by, bz) {
+          const bg = new THREE.Group();
+          const aVec = new THREE.Vector3(ax - MTN_X, ay, az - MTN_Z);
+          const bVec = new THREE.Vector3(bx - MTN_X, by, bz - MTN_Z);
+          const mid = aVec.clone().lerp(bVec, 0.5);
+          const dir = bVec.clone().sub(aVec);
+          const len = dir.length();
+          const yaw = Math.atan2(dir.x, dir.z);
+          bg.position.copy(mid); bg.rotation.y = yaw;
+          // Timber plank deck
+          const deck = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.45, len + 4.0), stdMat(0x7c4d2b, 0.88));
+          deck.position.y = 0.0; bg.add(deck);
+          // Side rope/steel railings & red pylon A-frames at both ends
+          [-len * 0.46, len * 0.46].forEach((pz) => {
+            [-2.25, 2.25].forEach((px) => {
+              const p = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.44, 12.5, 6), stdMat(0xb91c1c, 0.65));
+              p.position.set(px, 5.8, pz); bg.add(p);
+              makeNightHalo(bg, px, 12.2, pz, 0xffd166, 3.8, 0.62);
+            });
+            const cross = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.65, 0.65), stdMat(0xb91c1c, 0.65));
+            cross.position.set(0, 11.4, pz); bg.add(cross);
+          });
+          [-2.25, 2.25].forEach((px) => {
+            const cCurve = new THREE.CatmullRomCurve3([
+              new THREE.Vector3(px, 11.4, -len * 0.46),
+              new THREE.Vector3(px, 4.4, 0),
+              new THREE.Vector3(px, 11.4, len * 0.46)
+            ]);
+            bg.add(new THREE.Mesh(new THREE.TubeGeometry(cCurve, 16, 0.14, 5, false), stdMat(0xf59e0b, 0.35, 0.72)));
+            // Vertical hangers
+            for (let hi = -4; hi <= 4; hi++) {
+              const hz = hi * (len * 0.095);
+              const u = (hz + len * 0.46) / (len * 0.92);
+              const hyTop = cCurve.getPointAt(clamp(u, 0, 1)).y;
+              const hg = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, Math.max(0.5, hyTop), 4), stdMat(0x94a3b8, 0.4, 0.8));
+              hg.position.set(px, hyTop * 0.5, hz); bg.add(hg);
+            }
+          });
+          mtnRoot.add(bg);
+          registerAsm(bg, 2.8, 2.8, 'rise', 0);
+        }
+        // West Suspension Bridge: Countryside NE (30, 0.9, -55) <-> Mountain SW (43, 2.0, -78)
+        buildSuspensionBridge(30.0, 0.95, -55.0, 43.0, 2.0, -78.0);
+        // East Suspension Bridge: Modern City NW (118, 0.9, -55) <-> Mountain SE (105, 2.0, -78)
+        buildSuspensionBridge(118.0, 0.95, -55.0, 105.0, 2.0, -78.0);
+
+        registerAsm(baseGrp, 0.6, 2.8, 'spiralRise', 0);
+        registerAsm(archGrp, 2.4, 3.0, 'rise', 0);
+        registerAsm(peakGrp, 3.4, 3.0, 'rise', 0);
+        registerAsm(floraGrp, 3.2, 3.0, 'growY', 0);
+        registerAsm(marketGrp, 3.8, 2.6, 'rise', 0);
+      }
+
+      function updateMountainHighlands(time, dt) {
+        mountainState.cableBoost = Math.max(0, mountainState.cableBoost - dt * 0.35);
+        mountainState.gongBoost = Math.max(0, mountainState.gongBoost - dt * 0.35);
+        const wmCol = isDarkMode ? 0xffcb66 : 0x3b2a1e;
+        for (let i = 0; i < mountainState.winMats.length; i++) mountainState.winMats[i].color.setHex(wmCol);
+        const nightOn = isDarkMode && isBuilding && buildTime >= 16.5;
+        for (let i = 0; i < mountainState.nightHalos.length; i++) mountainState.nightHalos[i].visible = nightOn;
+        if (mountainState.dynamicGrp) mountainState.dynamicGrp.visible = isBuilding && buildTime >= 17.2;
+        if (!isBuilding || buildTime < 17.2) return;
+
+        // Gliding cable car cabins
+        const cbSpd = 0.085 * (1.0 + mountainState.cableBoost * 1.9);
+        for (let i = 0; i < mountainState.cabins.length; i++) {
+          const cb = mountainState.cabins[i];
+          cb.u += cb.dir * cbSpd * dt;
+          if (cb.u >= 0.96) { cb.u = 0.96; cb.dir = -1; }
+          if (cb.u <= 0.04) { cb.u = 0.04; cb.dir = 1; }
+          cb.group.position.set(
+            lerp(mountainState.cableStart.x, mountainState.cableEnd.x, cb.u) + cb.off,
+            lerp(mountainState.cableStart.y, mountainState.cableEnd.y, cb.u) + 0.25,
+            lerp(mountainState.cableStart.z, mountainState.cableEnd.z, cb.u)
+          );
+          cb.group.rotation.z = Math.sin(time * 1.8 + i) * 0.035;
+        }
+        // Drifting Sea of Clouds
+        for (let i = 0; i < mountainState.clouds.length; i++) {
+          const cl = mountainState.clouds[i];
+          cl.ang += cl.spd * dt;
+          cl.g.position.set(Math.cos(cl.ang) * cl.rad, cl.baseY + Math.sin(time * 0.4 + cl.ph) * 1.2, -24.0 + Math.sin(cl.ang) * cl.rad * 0.65);
+        }
+        // Waterfall spray cascade
+        if (mountainState.wfFoamPos && mountainState.wfFoamGeo) {
+          const fp = mountainState.wfFoamPos, n = fp.length / 3;
+          for (let i = 0; i < n; i++) {
+            const t = (time * 0.65 + i / n) % 1;
+            fp[i * 3] = 12.0 + t * 2.0 + Math.sin(i * 2.1 + time * 3.0) * 1.6;
+            fp[i * 3 + 1] = 27.5 * (1 - t) + 2.6 * t;
+            fp[i * 3 + 2] = -14.0 + t * 25.0 + Math.cos(i * 1.7 + time * 2.5) * 1.1;
+          }
+          mountainState.wfFoamGeo.attributes.position.needsUpdate = true;
+        }
+        // Campfire flames & rising embers
+        const gm = 1.0 + mountainState.gongBoost * 0.9;
+        for (let i = 0; i < mountainState.fireCones.length; i++) {
+          const fc = mountainState.fireCones[i];
+          const s = (0.85 + Math.sin(time * 14.0 + i * 2.0) * 0.22) * gm;
+          fc.scale.set(s, (0.95 + Math.cos(time * 18.0 + i) * 0.24) * gm, s);
+        }
+        if (mountainState.emberMesh) {
+          for (let i = 0; i < mountainState.emberData.length; i++) {
+            const ed = mountainState.emberData[i];
+            const t = (ed.ph + time * ed.spd * gm) % 1;
+            tmpDummy.position.set(ed.x + Math.sin(time * 2.8 + i) * ed.rad, ed.y + t * (5.8 + mountainState.gongBoost * 4.5), ed.z + Math.cos(time * 2.4 + i) * ed.rad);
+            tmpDummy.rotation.set(0, 0, 0); tmpDummy.scale.setScalar((1 - t) * 1.2);
+            tmpDummy.updateMatrix(); mountainState.emberMesh.setMatrixAt(i, tmpDummy.matrix);
+          }
+          mountainState.emberMesh.instanceMatrix.needsUpdate = true;
+        }
+        // Gong Festival Brocade Dancers
+        for (let i = 0; i < mountainState.dancers.length; i++) {
+          const d = mountainState.dancers[i];
+          d.ang += (0.28 + mountainState.gongBoost * 0.55) * dt;
+          const dx = d.cx + Math.cos(d.ang) * d.rad, dz = d.cz + Math.sin(d.ang) * d.rad;
+          d.group.position.set(dx, d.baseY + Math.abs(Math.sin(time * 4.8 + d.phase)) * 0.14, dz);
+          d.group.rotation.y = -d.ang;
+          d.armR.rotation.x = -0.95 + Math.sin(time * 5.2 + d.phase) * 0.35;
+        }
+        // Highland Animals grazing
+        for (let i = 0; i < mountainState.animals.length; i++) {
+          const a = mountainState.animals[i];
+          a.ang += a.spd * dt;
+          const ax = a.cx + Math.cos(a.ang) * a.rad, az = a.cz + Math.sin(a.ang) * a.rad * 0.72;
+          a.g.position.set(ax, mtnGroundY(ax, az) + 0.05, az);
+          a.g.rotation.y = -a.ang;
+        }
+        // Strolling Ethnic Villagers
+        for (let i = 0; i < mountainState.walkers.length; i++) {
+          const wk = mountainState.walkers[i];
+          wk.ang += wk.spd * dt;
+          const wx = wk.cx + Math.cos(wk.ang) * wk.rad, wz = wk.cz + Math.sin(wk.ang) * wk.rad * 0.78;
+          wk.group.position.set(wx, mtnGroundY(wx, wz) + 0.06, wz);
+          wk.group.rotation.y = -wk.ang + (wk.spd > 0 ? 0 : Math.PI);
+          const sw = Math.sin(time * 4.5 + wk.phase) * 0.36;
+          wk.legL.rotation.x = sw; wk.legR.rotation.x = -sw;
+        }
+      }
+
+      // --- 15H. INTERACTIVE 12-CHAPTER STORYBOOK TOUR UI (3-World Archipelago!) ---
       const STORY_CHAPTERS = [
         {
-          cam: { isPanorama: true, th: 0.22, phi: 1.12, tx: WORLD_CX, ty: 20.0, tz: WORLD_CZ },
+          cam: { isPanorama: true, th: 0.22, phi: 1.04, tx: WORLD_CX, ty: 22.0, tz: WORLD_CZ },
           icon: '🏮',
           act: { vi: 'Tung hoa', en: 'Release petals', 'zh-CN': '撒花瓣' },
-          vi: ['Toàn cảnh', 'Quê nhà và phố thị hiện đại Đinh Mùi 2027.'],
-          en: ['Overview', 'Countryside village and 2027 modern skyline.'],
-          'zh-CN': ['全景', '2027 丁未新春乡村与现代都会全景。']
+          vi: ['Toàn cảnh 3 đảo', 'Quê nhà, Phố thị 2027 và Miền núi Đinh Mùi.'],
+          en: ['3-Island Overview', 'Countryside, 2027 Metropolis & Mountain Highlands.'],
+          'zh-CN': ['三岛全景', '2027 乡村、现代都会与高原山地全景。']
         },
         {
           cam: { th: -0.52, phi: 1.08, fitW: 8.6, fitH: 7.4, minD: 22.5, maxD: 50, tx: HOUSE_X - 1.2, ty: 3.0, tz: HOUSE_Z + 3.2 },
@@ -6445,7 +7259,7 @@
           cam: { th: 0.72, phi: 1.04, fitW: 6.8, fitH: 6.8, minD: 20, maxD: 44, tx: GOAT_X + 0.8, ty: 3.4, tz: GOAT_Z - 0.6 },
           icon: '🐐',
           act: { vi: 'Bắn pháo', en: 'Fireworks', 'zh-CN': '放烟花' },
-          vi: ['Tượng Dê 2027', 'Linh vật năm Đinh Mùi bên cột cờ.'],
+          vi: ['Tượng Dê 2027', 'Linh vật năm Đinh Mùi số 7 bên cột cờ.'],
           en: ['2027 Goat', 'Year of the Goat statue beside the flagpole.'],
           'zh-CN': ['2027 金羊', '国旗旁的丁未年羊雕像。']
         },
@@ -6453,17 +7267,33 @@
           cam: { th: 0.34, phi: 1.06, fitW: 48.0, fitH: 40.0, minD: 82, maxD: 195, tx: CITY_X + 2.0, ty: 26.0, tz: CITY_Z - 4.0 },
           icon: '🏙️',
           act: { vi: 'Pháo đỉnh tháp', en: 'Rooftop Pyro', 'zh-CN': '楼顶烟花' },
-          vi: ['Phố thị & Tháp LED', 'Landmark 81, Bitexco, Tháp Đôi, Nhà Hát và màn LED 2027.'],
-          en: ['City Skyline', 'Landmark Spire, Bitexco, Twin Towers, Opera House & LED show.'],
-          'zh-CN': ['现代都会', '地标塔、双子塔、歌剧院与 8 种 LED 灯光秀。']
+          vi: ['Phố thị & Tháp LED', 'Landmark 81 có cờ Tổ quốc, Bitexco và 8 kiểu LED.'],
+          en: ['City Skyline', 'Landmark Spire with VN flag, Bitexco & LED towers.'],
+          'zh-CN': ['现代都会', '地标塔国旗、双子塔与 8 种 LED 灯光秀。']
         },
         {
           cam: { th: 0.14, phi: 1.05, fitW: 36.0, fitH: 20.0, minD: 54, maxD: 138, tx: CITY_X + 18.0, ty: 12.0, tz: CITY_Z + 12.0 },
-          icon: '🎡',
+          icon: '🚄',
           act: { vi: 'Tăng tốc tàu', en: 'Boost Metro', 'zh-CN': '地铁加速' },
-          vi: ['Tàu điện, Sân VĐ & Sun Wheel', 'Metro 2 ga, xe điện, robot, TTTM, bệnh viện & vòng quay.'],
-          en: ['Civic & Transit', 'Metro, EVs, robots, Mall, Hospital, Stadium & Sun Wheel.'],
-          'zh-CN': ['城市与交通', '双站地铁、电车、机器人、体育场与摩天轮。']
+          vi: ['Tàu điện & Sun Wheel', 'Metro 2 ga, xe điện, robot, TTTM, bệnh viện & sân VĐ.'],
+          en: ['Civic & Transit', 'Metro, EVs, robots, Mall, Hospital & Sun Wheel.'],
+          'zh-CN': ['城市与交通', '双站地铁、电车、机器人与摩天轮。']
+        },
+        {
+          cam: { th: -0.24, phi: 0.96, fitW: 38.0, fitH: 34.0, minD: 68, maxD: 170, tx: MTN_X - 4.0, ty: 38.0, tz: MTN_Z - 14.0 },
+          icon: '⛰️',
+          act: { vi: 'Tăng tốc cáp', en: 'Boost cable', 'zh-CN': '加速缆车' },
+          vi: ['Đỉnh Fansipan & Cáp treo', 'Nóc nhà Đông Dương, cờ Tổ quốc, biển mây & ruộng bậc thang.'],
+          en: ['Fansipan & Cable Car', 'Summit flag, sea of clouds, cable car & rice terraces.'],
+          'zh-CN': ['番西邦峰与缆车', '山顶国旗、云海、缆车与金色梯田。']
+        },
+        {
+          cam: { th: 0.56, phi: 1.00, fitW: 24.0, fitH: 20.0, minD: 42, maxD: 112, tx: MTN_X + 28.0, ty: 16.0, tz: MTN_Z + 2.0 },
+          icon: '🔥',
+          act: { vi: 'Đánh cồng chiêng', en: 'Play gongs', 'zh-CN': '敲响铜锣' },
+          vi: ['Nhà Rông & Cồng chiêng', 'Bản làng nhà sàn, lửa trại, múa cồng chiêng & chợ phiên.'],
+          en: ['Rông House & Gongs', 'Stilt village, campfire, gong dance & mountain market.'],
+          'zh-CN': ['公房与铜锣舞', '高脚屋、篝火、铜锣舞与山地集市。']
         }
       ];
 
@@ -6634,6 +7464,25 @@
               sparkVel[i] = randRange(-6, 6); sparkVel[i + 1] = randRange(2, 7); sparkVel[i + 2] = randRange(-6, 6);
             }
             ring.position.set(86.0, 1.0, -10.5); fxAge = 0; sparks.visible = true;
+          } else if (idx === 10) {
+            mountainState.cableBoost = 1.8;
+            if (isDarkMode) {
+              spawnFireworkBurst(MTN_X, 74, MTN_Z - 24, [0xffd166, 0xfff5d6, 0xff5a5f], 72, 'superHanabi', 0.96);
+            } else {
+              ring.position.set(MTN_X, 49.0, MTN_Z - 24.0); fxAge = 0;
+            }
+          } else if (idx === 11) {
+            mountainState.gongBoost = 1.8;
+            if (sfxOn) sfx('bell', MTN_X + 32.0, 11, MTN_Z + 2.8, 1.0);
+            sparks.material.color.setHex(0xff9f1c);
+            for (let i = 0; i < 180; i += 3) {
+              sparkPos[i] = MTN_X + 32.0; sparkPos[i + 1] = 10.6; sparkPos[i + 2] = MTN_Z + 2.8;
+              sparkVel[i] = randRange(-5.5, 5.5); sparkVel[i + 1] = randRange(3, 9); sparkVel[i + 2] = randRange(-5.5, 5.5);
+            }
+            sparks.visible = true;
+            if (isDarkMode) {
+              spawnFireworkBurst(MTN_X + 32.0, 56, MTN_Z - 6.0, [0xff9f1c, 0xffd166, 0xff4d6d], 70, 'kamuro', 0.92);
+            }
           }
         }
 
@@ -6712,6 +7561,7 @@
       buildEastBridgeOrchardsAndLagoon();
       buildZodiacGoatAndFlock();
       buildModernMetropolis2027();
+      buildMountainHighlands2027();
       buildCountrysideWildlifeAndWalkers();
       buildStoryTourUI();
 
@@ -6824,7 +7674,7 @@
           kw.p.armR.rotation.x = -0.9 + Math.sin(time * 3.2 + kw.phase) * 0.2;
           kw.p.armL.rotation.x = -0.9 - Math.sin(time * 3.2 + kw.phase) * 0.15;
         }
-        if (zoneD.kitchenSteamMesh && isBuilding && buildTime > 12.6) {
+        if (zoneD.kitchenSteamMesh && isBuilding && buildTime > 17.8) {
           for (let i = 0; i < zoneD.kitchenSteamPuffs.length; i++) {
             const sp = zoneD.kitchenSteamPuffs[i], t = (sp.phase + time * (0.36 + zoneD.hearthBoost * 0.26)) % 1;
             tmpDummy.position.set((sp.potIdx === 0 ? 1.4 : 3.2) + Math.sin(time + i) * 0.24, 1.55 + t * (3.2 + zoneD.hearthBoost * 1.8), 0.6);
@@ -6867,9 +7717,10 @@
           dk.g.position.set(dx, 0.04 + Math.sin(time * 3.0 + i) * 0.03, dz);
           dk.g.rotation.y = -dk.ang;
         }
+        const showEgrets = !isDarkMode && isBuilding && buildTime >= 18.2;
         for (let i = 0; i < zoneD.egrets.length; i++) {
-          const eg = zoneD.egrets[i]; eg.g.visible = !isDarkMode;
-          if (!isDarkMode) {
+          const eg = zoneD.egrets[i]; eg.g.visible = showEgrets;
+          if (showEgrets) {
             const leadA = time * 0.14;
             const a = leadA - eg.row * 0.06;
             const r = 60.0 + eg.side * eg.row * 2.8;
@@ -6898,7 +7749,7 @@
             ss.ln.position.x += ss.vx * dt; ss.ln.position.y += ss.vy * dt; ss.ln.position.z += ss.vz * dt;
             ss.mat.opacity = Math.sin((ss.t / ss.dur) * Math.PI) * 0.85;
           }
-          if (zoneD.countryFireflyMesh && isBuilding && buildTime > 13.8) {
+          if (zoneD.countryFireflyMesh && isBuilding && buildTime > 18.6) {
             zoneD.countryFireflyMesh.visible = true;
             for (let i = 0; i < zoneD.countryFireflies.length; i++) {
               const ff = zoneD.countryFireflies[i];
@@ -6915,7 +7766,7 @@
         }
 
         // 18 Extra Closed-Loop Villagers linking all Zone D landmarks!
-        if (isBuilding && buildTime > 13.4) {
+        if (isBuilding && buildTime > 18.2) {
           for (let i = 0; i < zoneD.extraWalkers.length; i++) {
             const wk = zoneD.extraWalkers[i];
             wk.t = (wk.t + (1.15 / wk.len) * dt) % 1;
@@ -6931,6 +7782,7 @@
         }
 
         updateModernCity(time, dt);
+        updateMountainHighlands(time, dt);
       }
 
       // =========================================================================
@@ -6951,8 +7803,8 @@
         bLeafMat.color.setHex(isDarkMode ? 0x6e9870 : 0xd0e6c7);
         for (let i = 0; i < shopWinMats.length; i++) shopWinMats[i].color.setHex(isDarkMode ? 0xffcb6b : 0x3b2a1e);
         for (let i = 0; i < houseGlowMats.length; i++) houseGlowMats[i].color.setHex(isDarkMode ? 0xffc864 : 0x4b3120);
-        for (let i = 0; i < lanternHalos.length; i++) lanternHalos[i].visible = isDarkMode && isBuilding && buildTime > 8.2;
-        for (let i = 0; i < zoneD.nightHalos.length; i++) zoneD.nightHalos[i].visible = isDarkMode && isBuilding && buildTime > 8.2;
+        for (let i = 0; i < lanternHalos.length; i++) lanternHalos[i].visible = isDarkMode && isBuilding && buildTime > 15.5;
+        for (let i = 0; i < zoneD.nightHalos.length; i++) zoneD.nightHalos[i].visible = isDarkMode && isBuilding && buildTime > 15.5;
         for (let i = 0; i < zoneD.nightEmissiveMats.length; i++) {
           const [m, dHex, lHex] = zoneD.nightEmissiveMats[i];
           m.color.setHex(isDarkMode ? dHex : lHex);
@@ -6963,9 +7815,9 @@
           sunLight.color.setHex(0xffe0a3); sunLight.intensity = 0.58;
           plazaLight.intensity = 1.75; hearthLight.intensity = 1.95; riverLight.intensity = 1.55;
           daySkyGroup.visible = false; nightSkyGroup.visible = true;
-          lotusMesh.visible = lotusFlameMesh.visible = isBuilding && buildTime >= 13.8;
-          fairyMesh.visible = isBuilding && buildTime >= 12.2;
-          skyLanternMesh.visible = skyLanternFlameMesh.visible = isBuilding && buildTime >= 14.0;
+          lotusMesh.visible = lotusFlameMesh.visible = isBuilding && buildTime >= 18.8;
+          fairyMesh.visible = isBuilding && buildTime >= 17.6;
+          skyLanternMesh.visible = skyLanternFlameMesh.visible = isBuilding && buildTime >= 19.2;
           for (let i = 0; i < swallows.length; i++) swallows[i].group.visible = false;
         } else {
           hemiLight.color.setHex(0xdff0ff); hemiLight.groundColor.setHex(0x6f8e56); hemiLight.intensity = 0.96;
@@ -6976,7 +7828,7 @@
           fairyMesh.visible = false;
           skyLanternMesh.visible = skyLanternFlameMesh.visible = false;
           for (let i = 0; i < childSparklers.length; i++) { childSparklers[i].glow.visible = childSparklers[i].core.visible = false; }
-          for (let i = 0; i < swallows.length; i++) swallows[i].group.visible = true;
+          for (let i = 0; i < swallows.length; i++) swallows[i].group.visible = isBuilding && buildTime >= 18.2;
           if (!tributeShow.active) {
             openingShow.active = false;
             chainEvents.length = 0; megaChainTimer = 0;
@@ -6985,6 +7837,7 @@
             rockets.forEach((r) => { r.done = null; r.t = 1; r.pauseLeft = 0; r.isHero = false; r.s.visible = false; });
             mortars.forEach((m) => { m.age = 9; m.flash.visible = m.smoke.visible = false; });
             cityMortars.forEach((m) => { m.age = 9; m.flash.visible = m.smoke.visible = false; });
+            if (typeof mountainMortars !== 'undefined') mountainMortars.forEach((m) => { m.age = 9; m.flash.visible = m.smoke.visible = false; });
             cityHeroMortar.age = 9; cityHeroMortar.flash.visible = cityHeroMortar.smoke.visible = false;
             centerHeroMortar.age = 9; centerHeroMortar.flash.visible = centerHeroMortar.smoke.visible = false;
             titanLiftTimer = 0;
@@ -6993,17 +7846,17 @@
         if (renderer.shadowMap.enabled && allAsmSettled) renderer.shadowMap.needsUpdate = true;
       }
 
-      const targetCenter = new THREE.Vector3(WORLD_CX, 20.0, WORLD_CZ);
+      const targetCenter = new THREE.Vector3(WORLD_CX, 22.0, WORLD_CZ);
       function getOptimalCamRadius() {
         const w = Math.max(1, container.clientWidth), h = Math.max(1, container.clientHeight);
         const aspect = w / h;
         const tanV = Math.tan((FOV_DEG * 0.5) * (Math.PI / 180));
         const tanH = tanV * aspect;
-        const halfHeight = aspect < 0.85 ? 78.0 : 72.0;
-        const halfWidth = aspect < 0.85 ? 148.0 : 154.0;
-        return clamp(Math.max(halfHeight / tanV, halfWidth / tanH), 42, 1200);
+        const halfHeight = aspect < 0.85 ? 112.0 : 96.0;
+        const halfWidth = aspect < 0.85 ? 168.0 : 176.0;
+        return clamp(Math.max(halfHeight / tanV, halfWidth / tanH), 48, 1600);
       }
-      let camTheta = 0.22, camPhi = 1.12, targetPhi = 1.12;
+      let camTheta = 0.22, camPhi = 1.04, targetPhi = 1.04;
       let baseFitRadius = getOptimalCamRadius();
       let camRadius = baseFitRadius, targetRadius = baseFitRadius;
       let thetaVel = 0, camShakePower = 0, cinematicActive = false;
@@ -7012,7 +7865,7 @@
       function syncPyroScale() {
         const pScale = Math.max(460, (container.clientHeight || 720) * (renderer.getPixelRatio ? renderer.getPixelRatio() : 1) * 1.38);
         pyroPixelScaleUni.value = pScale;
-        cosmicDustUni.uPixelScale.value = pScale * 0.85;
+        cosmicDustUni.uPixelScale.value = pScale * 0.72;
       }
 
       const activePointers = new Map();
@@ -7030,7 +7883,7 @@
           if (storyCam.active) storyCam.eRad = chDist;
           else if (!isDragging) camRadius = chDist;
         } else {
-          targetRadius = clamp(baseFitRadius * zr, 18, 1200);
+          targetRadius = clamp(baseFitRadius * zr, 18, 1600);
           if (!isDragging && !cinematicActive && !storyCam.active) camRadius = targetRadius;
         }
         syncPyroScale();
@@ -7441,7 +8294,7 @@
       daySkyGroup.traverse(noFog); nightSkyGroup.traverse(noFog);
       scene.updateMatrixWorld();
       const farPos = new THREE.Vector3();
-      scene.traverse((o) => { if (o.getWorldPosition(farPos).length() > 280) noFog(o); });
+      scene.traverse((o) => { if (o.getWorldPosition(farPos).length() > 380) noFog(o); });
 
       const mist = Array.from({ length: 14 }, (_, i) => {
         const sp = makeTrackedGlowSprite(0xe8f4ff, 18, 0.14);
@@ -7455,7 +8308,7 @@
         const wind = 0.6 + 0.4 * Math.sin(time * 0.7) * Math.sin(time * 0.23);
         neuGroup.rotation.z = -wind * 0.018 * (1 + (zoneD.breezeBoost || 0) * 1.45);
         scene.fog.color.setHex(isDarkMode ? 0x101531 : 0xcfe0ee);
-        scene.fog.density = camera.aspect < 0.85 ? 0.00022 : 0.00040;
+        scene.fog.density = camera.aspect < 0.85 ? 0.00016 : 0.00028;
 
         const mHex = isDarkMode ? 0x263959 : 0xeaf6ff;
         for (let i = 0; i < waterfallMistMats.length; i++) waterfallMistMats[i].color.setHex(mHex);
@@ -8094,6 +8947,23 @@
       centerHeroMortar.flash.visible = centerHeroMortar.smoke.visible = false;
       scene.add(centerHeroMortar.flash, centerHeroMortar.smoke);
 
+      // Highland Mountain Summit & Nhà Rông Pyrotechnic Launchers!
+      const mtnPadsRaw = mountainState.rooftopPads.length
+        ? mountainState.rooftopPads
+        : [{ x: MTN_X, y: 49.0, z: MTN_Z - 24.0 }];
+      const mountainMortars = mtnPadsRaw.map((pad) => {
+        const flash = makeGlowSprite(0xffd166, 5.2, 0.96), smoke = makeGlowSprite(0xb8bcc8, 3.2, 0.36);
+        flash.position.set(pad.x, pad.y + 0.6, pad.z); smoke.position.copy(flash.position); flash.visible = smoke.visible = false;
+        scene.add(flash, smoke);
+        return { x: pad.x, y: pad.y + 0.4, z: pad.z, flash, smoke, age: 9 };
+      });
+      const mtnHeroPos = mountainState.heroPad || { x: MTN_X, y: 49.0, z: MTN_Z - 24.0 };
+      const mountainHeroMortar = { x: mtnHeroPos.x, y: mtnHeroPos.y, z: mtnHeroPos.z, flash: makeGlowSprite(0xffb703, 7.2, 1.0), smoke: makeGlowSprite(0xb8bcc8, 4.8, 0.42), age: 9 };
+      mountainHeroMortar.flash.position.set(mtnHeroPos.x, mtnHeroPos.y + 0.8, mtnHeroPos.z);
+      mountainHeroMortar.smoke.position.set(mtnHeroPos.x, mtnHeroPos.y + 0.8, mtnHeroPos.z);
+      mountainHeroMortar.flash.visible = mountainHeroMortar.smoke.visible = false;
+      scene.add(mountainHeroMortar.flash, mountainHeroMortar.smoke);
+
       // Taipei 101 / Marina Bay Style Rooftop Fountain & Waterfall Pyrotechnic Cascade!
       function emitRooftopCascade(pad, cols) {
         const c0 = cols[0] || 0xffd166, c1 = cols[1 % cols.length] || 0x38bdf8, c2 = cols[2 % cols.length] || 0xffffff;
@@ -8114,7 +8984,7 @@
 
       const rockets = Array.from({ length: 72 }, () => ({ s: makeGlowSprite(0xffe099, 2.1, 1), t: 1, dur: 1.05, pauseLeft: 0, isHero: false, done: null }));
       rockets.forEach((r) => { r.s.visible = false; scene.add(r.s); });
-      let rocketCur = 0, mortarCur = 0, cityMortarCur = 0;
+      let rocketCur = 0, mortarCur = 0, cityMortarCur = 0, mtnMortarCur = 0;
       let megaChainTimer = 0, titanLiftTimer = 0;
       const chainEvents = [];
       let chainTime = 0;
@@ -8122,12 +8992,14 @@
         const r = rockets[rocketCur++ % rockets.length];
         const m = forceMortar
           ? forceMortar
-          : (isHero ? (x >= 72 ? cityHeroMortar : centerHeroMortar)
-            : (x >= 72 ? cityMortars[cityMortarCur++ % cityMortars.length] : mortars[mortarCur++ % mortars.length]));
+          : (z < -68
+            ? (isHero ? mountainHeroMortar : mountainMortars[mtnMortarCur++ % mountainMortars.length])
+            : (isHero ? (x >= 72 ? cityHeroMortar : centerHeroMortar)
+              : (x >= 72 ? cityMortars[cityMortarCur++ % cityMortars.length] : mortars[mortarCur++ % mortars.length])));
         const tx = (isHero && !forceMortar) ? m.x : x;
         const tz = (isHero && !forceMortar) ? m.z : z;
         r.s.scale.setScalar(isHero ? 6.2 : 2.1);
-        r.s.material.color.setHex(isHero ? (m === cityHeroMortar ? 0x93c5fd : 0xfff8dc) : (m.y > 10 ? 0x7dd3fc : 0xffe099));
+        r.s.material.color.setHex(isHero ? (m === cityHeroMortar ? 0x93c5fd : (m === mountainHeroMortar ? 0xffd166 : 0xfff8dc)) : (m.y > 10 ? 0x7dd3fc : 0xffe099));
         Object.assign(r, { m, x: tx, y, z: tz, t: 0, dur, pauseLeft: isHero ? 0.28 : 0, isHero, done });
         m.age = 0;
         if (isHero) sfx('heroWhoosh', m.x, m.y, m.z, 1.32 * sfxScale);
@@ -8247,8 +9119,13 @@
           [0x2ee6ff, 0xff85c0, 0xfff5d6],
           [0x3ef095, 0xffd76a, 0xffffff]
         ];
-        // ACT 1: SYNCHRONIZED DUAL-WORLD TITAN ROCKETS (Countryside + Landmark 81 Rooftop!)
+        // ACT 1: SYNCHRONIZED 3-WORLD TITAN ROCKETS (Countryside + Landmark 81 Rooftop + Fansipan Summit!)
         const cityH = cityHeroMortar;
+        const mtnH = mountainHeroMortar;
+        launch(mtnH.x, 88, mtnH.z, () => {
+          emitSuperHanabiCore(mtnH.x, 88, mtnH.z, [0xffd166, 0xfff5d6, 0xff5a5f], [0xffd166, 0x3ef095, 0xff7aa2, 0x67e8f9], 1.0, true);
+          mountainState.rooftopPads.forEach((pad, pi) => emitRooftopCascade(pad, pals[(pi + 2) % pals.length]));
+        }, 1.90, true, 1.12, mtnH);
         launch(cityH.x, 96, cityH.z, () => {
           emitSuperHanabiCore(cityH.x, 96, cityH.z, [0x67e8f9, 0xfff5d6, 0xff5ea3], [0xffd873, 0x3ef095, 0xb388ff, 0xff4f9a, 0xffffff], 1.02, true);
           modernState.rooftopPads.forEach((pad, pi) => {
@@ -8780,6 +9657,7 @@
       const openFlank = (t, style) => addOpen(t, () => {
         spawnFireworkBurst(-34, 42 + randRange(-2, 4), -14, FINALE_PALETTES[Math.floor(rand() * FINALE_PALETTES.length)], 68, style, 0.92);
         spawnFireworkBurst(CITY_X + 26, 72 + randRange(-4, 6), CITY_Z - 18, FINALE_PALETTES[Math.floor(rand() * FINALE_PALETTES.length)], 68, style, 0.95);
+        spawnFireworkBurst(MTN_X, 74 + randRange(-3, 5), MTN_Z - 24, FINALE_PALETTES[Math.floor(rand() * FINALE_PALETTES.length)], 70, style, 0.90);
       });
       for (let n = 10; n >= 0; n--) {
         const t = 11.2 - n;
@@ -8910,15 +9788,22 @@
             }
           } else if (openingShow.done) {
             openingShow.ambientTimer += dt;
-            if (openingShow.ambientTimer > 3.6) {
+            if (openingShow.ambientTimer > 3.4) {
               openingShow.ambientTimer = 0;
               const style = ['superHanabi', 'kamuro', 'shiniri', 'senrin', 'colorShift', 'palm'][Math.floor(rand() * 6)];
-              const onCity = rand() > 0.45;
-              const bx = onCity ? randRange(CITY_X - 42, CITY_X + 46) : randRange(-42, 42);
-              const by = onCity ? randRange(66, 94) : randRange(38, 52);
-              spawnFireworkBurst(bx, by, randRange(-24, 14), FINALE_PALETTES[Math.floor(rand() * FINALE_PALETTES.length)], 68, style, 0.46);
-              if (onCity && rand() > 0.5 && modernState.rooftopPads.length) {
-                emitRooftopCascade(modernState.rooftopPads[Math.floor(rand() * modernState.rooftopPads.length)], FINALE_PALETTES[Math.floor(rand() * FINALE_PALETTES.length)]);
+              const pick = rand();
+              if (pick < 0.34) {
+                spawnFireworkBurst(randRange(-42, 42), randRange(38, 52), randRange(-24, 14), FINALE_PALETTES[Math.floor(rand() * FINALE_PALETTES.length)], 68, style, 0.46);
+              } else if (pick < 0.68) {
+                spawnFireworkBurst(randRange(CITY_X - 42, CITY_X + 46), randRange(66, 94), randRange(-24, 14), FINALE_PALETTES[Math.floor(rand() * FINALE_PALETTES.length)], 68, style, 0.46);
+                if (rand() > 0.5 && modernState.rooftopPads.length) {
+                  emitRooftopCascade(modernState.rooftopPads[Math.floor(rand() * modernState.rooftopPads.length)], FINALE_PALETTES[Math.floor(rand() * FINALE_PALETTES.length)]);
+                }
+              } else {
+                spawnFireworkBurst(MTN_X + randRange(-32, 32), randRange(62, 86), MTN_Z + randRange(-26, 8), FINALE_PALETTES[Math.floor(rand() * FINALE_PALETTES.length)], 70, style, 0.46);
+                if (rand() > 0.5 && mountainState.rooftopPads.length) {
+                  emitRooftopCascade(mountainState.rooftopPads[Math.floor(rand() * mountainState.rooftopPads.length)], FINALE_PALETTES[Math.floor(rand() * FINALE_PALETTES.length)]);
+                }
               }
             }
           }
@@ -8976,7 +9861,8 @@
         };
         for (let i = 0; i < mortars.length; i++) updateMortarFlash(mortars[i]);
         for (let i = 0; i < cityMortars.length; i++) updateMortarFlash(cityMortars[i]);
-        [centerHeroMortar, cityHeroMortar].forEach((hm) => {
+        for (let i = 0; i < mountainMortars.length; i++) updateMortarFlash(mountainMortars[i]);
+        [centerHeroMortar, cityHeroMortar, mountainHeroMortar].forEach((hm) => {
           hm.age += dt;
           hm.flash.visible = hm.age < 0.24;
           hm.smoke.visible = hm.age < 1.8;
@@ -9002,8 +9888,10 @@
         rockets.forEach((r) => { r.done = null; r.t = 1; r.pauseLeft = 0; r.isHero = false; r.s.visible = false; });
         mortars.forEach((m) => { m.age = 9; m.flash.visible = m.smoke.visible = false; });
         cityMortars.forEach((m) => { m.age = 9; m.flash.visible = m.smoke.visible = false; });
+        mountainMortars.forEach((m) => { m.age = 9; m.flash.visible = m.smoke.visible = false; });
         cityHeroMortar.age = 9; cityHeroMortar.flash.visible = cityHeroMortar.smoke.visible = false;
         centerHeroMortar.age = 9; centerHeroMortar.flash.visible = centerHeroMortar.smoke.visible = false;
+        mountainHeroMortar.age = 9; mountainHeroMortar.flash.visible = mountainHeroMortar.smoke.visible = false;
         fxAge = 9; lampAge = 99; leap = 0; pondBoost = 0;
         sparks.visible = false; ring.material.opacity = 0; toast.style.opacity = '0'; clearTimeout(tapTimer);
       }
@@ -9027,12 +9915,12 @@
         dismissHint(); cinematicActive = false; tributeShow.camOwning = false;
         storyCam.active = false;
         if (storyCam.holdChapter) storyCam.userOrbitedChapter = true;
-        targetRadius = clamp(targetRadius + e.deltaY * 0.09, 18, 1200);
+        targetRadius = clamp(targetRadius + e.deltaY * 0.09, 18, 1600);
         if (storyCam.holdChapter && targetRadius > baseFitRadius * 0.78) { storyCam.holdChapter = false; storyCam.userOrbitedChapter = false; }
       }, { passive: true });
 
       // =========================================================================
-      // 13. SEQUENTIAL CHRISTMAS-STYLE INTRO -> 6-ACT CINEMATIC BUILD -> ANIMATE
+      // 13. SEQUENTIAL INTRO -> PURE 24s MICRO-STARDUST COALESCENCE -> ANIMATE
       // =========================================================================
       let hasStarted = false, isBuilding = false, buildTime = 0, allAsmSettled = false, boatSigShown = false;
       let shadowsFrozen = false;
@@ -9052,11 +9940,23 @@
         if (renderer.shadowMap.enabled) { renderer.shadowMap.autoUpdate = false; }
         if (modernState.dynamicGrp) modernState.dynamicGrp.visible = false;
         modernState.metroBoost = 0; modernState.ledPulse = 0;
+        if (mountainState.dynamicGrp) mountainState.dynamicGrp.visible = false;
+        mountainState.cableBoost = 0; mountainState.gongBoost = 0;
+        if (typeof extra !== 'undefined' && extra) extra.visible = false;
+        for (let i = 0; i < miniIslands.length; i++) miniIslands[i].group.visible = false;
+        for (let i = 0; i < swallows.length; i++) swallows[i].group.visible = false;
+        for (let i = 0; i < zoneD.egrets.length; i++) zoneD.egrets[i].g.visible = false;
+        petalMesh.visible = false;
         flagMesh.visible = false; flagMesh.scale.set(0.02, 1, 1); flagMesh.position.y = 14.0;
         if (modernState.cityFlagMesh && modernState.cityFlagAnchor) {
           modernState.cityFlagMesh.visible = false;
           modernState.cityFlagMesh.scale.set(0.02, 1.18, 1.18);
           modernState.cityFlagMesh.position.y = modernState.cityFlagAnchor.yBase;
+        }
+        if (mountainState.flagMesh && mountainState.flagAnchor) {
+          mountainState.flagMesh.visible = false;
+          mountainState.flagMesh.scale.set(0.02, 1.12, 1.12);
+          mountainState.flagMesh.position.y = mountainState.flagAnchor.yBase;
         }
         if (heroBoatObj.sigWrap) heroBoatObj.sigWrap.visible = false;
         storyCam.active = false; storyCam.holdChapter = false; storyCam.userOrbitedChapter = false; storyCam.holdT = 0;
@@ -9064,13 +9964,7 @@
         if (zoneD.countryFireflyMesh) zoneD.countryFireflyMesh.visible = false;
         lotusMesh.visible = lotusFlameMesh.visible = false; fairyMesh.visible = false; skyLanternMesh.visible = skyLanternFlameMesh.visible = false;
         for (let i = 0; i < childSparklers.length; i++) { childSparklers[i].glow.visible = childSparklers[i].core.visible = false; }
-        coreGroup.visible = true; coreGroup.scale.setScalar(0.85); coreGroup.position.set(WORLD_CX, 20.0, WORLD_CZ);
         cosmicDust.visible = true; cosmicDustUni.uActive.value = 0; cosmicDustUni.uProgress.value = 0;
-        skyBeam.visible = false; beamMat.opacity = 0;
-        groundRune1.visible = false; groundRune2.visible = false; gRuneMat1.opacity = 0; gRuneMat2.opacity = 0;
-        for (let i = 0; i < comets.length; i++) comets[i].group.visible = false;
-        for (let i = 0; i < cometTrails.length; i++) cometTrails[i].active = false;
-        cometTrailMesh.visible = false;
         for (let i = 0; i < asmGroups.length; i++) {
           const it = asmGroups[i]; it.settled = false; it.obj.visible = false; it.obj.scale.set(1, 1, 1); it.obj.rotation.y = it.origRy;
         }
@@ -9088,14 +9982,14 @@
         applyTheme(isDarkMode);
       }
 
-      // STRICT SEQUENTIAL INTRO (IDENTICAL TO CHRISTMAS!):
-      // Text plays in calm starry dust nebula FIRST -> exits completely -> ONLY THEN does 16s cosmic coalescence begin!
+      // STRICT SEQUENTIAL INTRO:
+      // Text plays in pure deep-space stardust FIRST -> exits completely -> ONLY THEN does 24s full-detail coalescence begin!
       function playIntroAndBuild() {
         resetSceneForBuild();
         cinematicActive = true;
-        targetCenter.set(WORLD_CX, 20.0, WORLD_CZ);
-        camTheta = -0.45; camPhi = 1.04; targetPhi = 1.04;
-        camRadius = clamp(baseFitRadius * 0.78, 42, 1200);
+        targetCenter.set(WORLD_CX, 22.0, WORLD_CZ);
+        camTheta = -0.38; camPhi = 1.00; targetPhi = 1.00;
+        camRadius = clamp(baseFitRadius * 0.80, 48, 1600);
         targetRadius = camRadius;
         hintDismissed = false;
         uiPatch({ showBrand: false, showCountdown: false, showHint: false, introState: 'reset' });
@@ -9108,22 +10002,21 @@
           uiPatch({ introState: 'exit' });
         }, 2250));
 
-        // Wait until the 0.85s CSS exit transition finishes completely BEFORE launching 16s cosmic coalescence!
+        // Wait until the CSS exit transition finishes completely BEFORE launching 24s pure micro-stardust coalescence!
         introTimers.push(trackTimeout(() => {
           isBuilding = true;
-          triggerFlash(isDarkMode ? 0.30 : 0.16, 220);
         }, 3250));
 
         introTimers.push(trackTimeout(() => {
           uiPatch({ showBrand: true, showCountdown: true });
           if (zoneD.setStoryVisible) zoneD.setStoryVisible(true);
-        }, 3950));
+        }, 4200));
 
         introTimers.push(trackTimeout(() => {
           if (!hintDismissed) uiPatch({ showHint: true });
-        }, 19800));
+        }, 27600));
 
-        introTimers.push(trackTimeout(() => dismissHint(), 27800));
+        introTimers.push(trackTimeout(() => dismissHint(), 35600));
       }
 
       function triggerStart(withMusic) {
@@ -9144,12 +10037,13 @@
         lastTime = now; elapsed += dt; const time = elapsed;
 
         if (isBuilding) buildTime += dt * (buildTime < BUILD_DONE_AT ? BUILD_SPEED_SCALE : 1.0);
-        const asmT = isBuilding ? Math.max(0, buildTime - 1.85) / 1.24 : 0;
+        // Pure dust gathers freely during 0..4.2s; real 3-world geometry materializes slowly across 4.2..20.2s!
+        const asmT = isBuilding ? Math.max(0, buildTime - 4.2) / 2.28 : 0;
         const dustP = isBuilding ? clamp(buildTime / BUILD_DONE_AT, 0, 1) : 0;
         cosmicDustUni.uTime.value = time;
         cosmicDustUni.uActive.value = isBuilding ? 1.0 : 0.0;
         cosmicDustUni.uProgress.value = dustP;
-        cosmicDust.visible = !isBuilding || buildTime < BUILD_DONE_AT + 0.5;
+        cosmicDust.visible = !isBuilding || buildTime < BUILD_DONE_AT + 0.6;
 
         updateMusicEnvelope(dt);
         riverUniforms.uTime.value = time;
@@ -9158,25 +10052,25 @@
         vnFlagUniforms.uTime.value = time + Math.sin(time * 0.7) * 0.45;
         bloomUni.value = asmT;
 
-        // SILKY C2 SMOOTHERSTEP CAMERA CURVES (full 16s cosmic vista sweep + zero-jitter Story Tour sway!)
+        // SILKY C2 SMOOTHERSTEP CAMERA CURVES (full 24s 3-world vista sweep + zero-jitter Story Tour sway!)
         if (tributeShow.camOwning && tributeShow.active) {
           const gp = clamp(tributeShow.t / 3.8, 0, 1);
           const eg = smootherstep(gp);
-          camRadius = lerp(tributeShow.startRadius, clamp(baseFitRadius * 1.02, 42, 1200), eg);
+          camRadius = lerp(tributeShow.startRadius, clamp(baseFitRadius * 1.02, 48, 1600), eg);
           targetRadius = camRadius;
-          camPhi = lerp(tributeShow.startPhi, 1.12, eg);
+          camPhi = lerp(tributeShow.startPhi, 1.04, eg);
           targetPhi = camPhi;
           camTheta = lerp(tributeShow.startTheta, tributeShow.endTheta, eg);
-          targetCenter.y = lerp(tributeShow.startTargetY, 21.0, eg);
+          targetCenter.y = lerp(tributeShow.startTargetY, 22.0, eg);
           targetCenter.x = lerp(targetCenter.x, WORLD_CX, Math.min(1, smoothDt * 2.4));
           targetCenter.z = lerp(targetCenter.z, WORLD_CZ, Math.min(1, smoothDt * 2.4));
           if (gp >= 1) tributeShow.camOwning = false;
         } else if (cinematicActive && isBuilding) {
           const p = clamp(buildTime / BUILD_DONE_AT, 0, 1), e = smootherstep(p);
-          camTheta = lerp(-0.45, 0.22, e);
-          camPhi = lerp(1.04, 1.12, e); targetPhi = camPhi;
-          camRadius = clamp(baseFitRadius * lerp(0.78, 1.0, e), 42, 1200); targetRadius = camRadius;
-          targetCenter.set(WORLD_CX, lerp(17.5, 20.0, e), WORLD_CZ);
+          camTheta = lerp(-0.38, 0.22, e);
+          camPhi = lerp(1.00, 1.04, e); targetPhi = camPhi;
+          camRadius = clamp(baseFitRadius * lerp(0.80, 1.0, e), 48, 1600); targetRadius = camRadius;
+          targetCenter.set(WORLD_CX, lerp(19.0, 22.0, e), WORLD_CZ);
           if (p >= 1) cinematicActive = false;
         } else if (storyCam.active) {
           storyCam.t += smoothDt;
@@ -9242,39 +10136,11 @@
           }
         }
 
-        extrasUpdate(time, dt);
+        // Gate extras (waterfalls, koi, spring insects, bronze uplights) so zero flashes appear pre-dust!
+        if (typeof extra !== 'undefined' && extra) extra.visible = isBuilding && buildTime >= 16.5;
+        if (isBuilding && buildTime >= 16.5) extrasUpdate(time, dt);
 
-        // Pre-Start Calm Cosmic Core & Subtle Twin-World Vortex Awakening
-        if (!isBuilding) {
-          coreGroup.visible = true;
-          coreGroup.position.set(WORLD_CX, 20.0 + Math.sin(time * 1.4) * 1.6, WORLD_CZ);
-          lotusCore.rotation.y += 0.9 * dt;
-          coreRing1.rotation.z += 0.32 * dt;
-          coreRing2.rotation.z -= 0.24 * dt;
-        } else {
-          if (buildTime < 2.2) {
-            const p = buildTime / 2.2;
-            coreGroup.visible = true; coreGroup.scale.setScalar(0.85 * (1 - p * 0.85));
-            coreGroup.position.set(WORLD_CX, lerp(20.0, 2.0, easeInOutCubic(p)), WORLD_CZ);
-            coreRing1.rotation.z += 2.2 * dt;
-          } else coreGroup.visible = false;
-
-          if (buildTime < 2.4) {
-            skyBeam.visible = true;
-            skyBeam.position.set(WORLD_CX, 46, WORLD_CZ);
-            beamMat.opacity = Math.sin(clamp(buildTime / 2.4, 0, 1) * Math.PI) * 0.20;
-            skyBeam.rotation.y += 1.6 * dt;
-          } else skyBeam.visible = false;
-
-          if (buildTime > 0.45 && buildTime < 6.4) {
-            const rp = (buildTime - 0.45) / 5.95;
-            groundRune1.visible = true; groundRune2.visible = true;
-            groundRune1.scale.setScalar(1.0 + rp * 7.6); groundRune1.rotation.z += 0.42 * dt; gRuneMat1.opacity = (1 - rp) * 0.56;
-            groundRune2.scale.setScalar(1.0 + rp * 7.6); groundRune2.rotation.z -= 0.42 * dt; gRuneMat2.opacity = (1 - rp) * 0.52;
-          } else { groundRune1.visible = false; groundRune2.visible = false; }
-        }
-
-        // Smooth C2 Smootherstep Group Materialization synced to 16s Cosmic Stardust (via asmT!)
+        // Smooth C2 Smootherstep Group Materialization synced to 24s Pure Micro-Stardust (via asmT!)
         if (isBuilding && !allAsmSettled) {
           let pending = 0;
           for (let i = 0; i < asmGroups.length; i++) {
@@ -9284,9 +10150,9 @@
             it.obj.visible = true;
             if (p >= 1) { it.obj.position.y = it.baseY; it.obj.scale.set(1, 1, 1); it.obj.rotation.y = it.origRy; it.settled = true; continue; }
             pending++; const es = smootherstep(p);
-            if (it.mode === 'spiralRise') { it.obj.position.y = it.baseY - (1 - es) * 18.0; it.obj.rotation.y = it.origRy + (1 - es) * 0.35; }
-            else if (it.mode === 'rise') { it.obj.position.y = it.baseY - (1 - es) * 5.2; it.obj.scale.setScalar(clamp(0.28 + 0.72 * es, 0.01, 1)); }
-            else if (it.mode === 'growY') { it.obj.position.y = it.baseY; it.obj.scale.set(clamp(0.32 + 0.68 * es, 0.01, 1), clamp(es, 0.01, 1), clamp(0.32 + 0.68 * es, 0.01, 1)); }
+            if (it.mode === 'spiralRise') { it.obj.position.y = it.baseY - (1 - es) * 16.0; it.obj.rotation.y = it.origRy + (1 - es) * 0.25; }
+            else if (it.mode === 'rise') { it.obj.position.y = it.baseY - (1 - es) * 4.5; it.obj.scale.setScalar(clamp(0.18 + 0.82 * es, 0.01, 1)); }
+            else if (it.mode === 'growY') { it.obj.position.y = it.baseY; it.obj.scale.set(clamp(0.24 + 0.76 * es, 0.01, 1), clamp(es, 0.01, 1), clamp(0.24 + 0.76 * es, 0.01, 1)); }
             else { it.obj.position.y = it.baseY; it.obj.scale.setScalar(clamp(es, 0.01, 1)); }
           }
           for (let b = 0; b < instAsmBatches.length; b++) {
@@ -9302,7 +10168,7 @@
                 tmpDummy.updateMatrix(); batch.mesh.setMatrixAt(i, tmpDummy.matrix); it.settled = true; continue;
               }
               bp++; const eq = clamp(smootherstep(p), 0.01, 1);
-              tmpDummy.position.set(it.x, it.y - (1 - eq) * 0.9, it.z);
+              tmpDummy.position.set(it.x, it.y - (1 - eq) * 0.8, it.z);
               tmpDummy.rotation.set(it.rx, it.ry, it.rz); tmpDummy.scale.set(it.sx * eq, it.sy * eq, it.sz * eq);
               tmpDummy.updateMatrix(); batch.mesh.setMatrixAt(i, tmpDummy.matrix);
             }
@@ -9317,52 +10183,35 @@
           }
         }
 
-        // Act 3 Comets threading softly around Countryside Mai/Dao while dust swirls
-        if (isBuilding && buildTime > 6.4 && buildTime < 13.0) {
-          cometTrailMesh.visible = true;
-          const cp = (buildTime - 6.4) / 6.6;
-          for (let c = 0; c < comets.length; c++) {
-            const cm = comets[c]; cm.group.visible = true;
-            const ang = cp * Math.PI * 5.2 + cm.phase, rad = lerp(28.0, 6.2, Math.sin(cp * Math.PI * 0.85));
-            const cx = Math.cos(ang) * rad - 3.0, cy = lerp(2.0, 26.5, easeInOutCubic(cp)), cz = Math.sin(ang) * rad - 2.0;
-            cm.group.position.set(cx, cy, cz);
-            const tr = cometTrails[cometCursor], ti = cometCursor; cometCursor = (cometCursor + 1) % COMET_TRAIL_COUNT;
-            tr.active = true; tr.x = cx; tr.y = cy; tr.z = cz; tr.life = 0; cometTrailMesh.setColorAt(ti, tmpColor.setHex(cm.col));
-          }
-          if (cometTrailMesh.instanceColor) cometTrailMesh.instanceColor.needsUpdate = true;
-        } else for (let c = 0; c < comets.length; c++) comets[c].group.visible = false;
-        let trDirty = false;
-        for (let i = 0; i < COMET_TRAIL_COUNT; i++) {
-          const tr = cometTrails[i]; if (!tr.active) continue;
-          tr.life += dt; trDirty = true;
-          if (tr.life >= tr.maxLife) { tr.active = false; tmpDummy.scale.set(0.0001, 0.0001, 0.0001); }
-          else { tmpDummy.position.set(tr.x, tr.y, tr.z); tmpDummy.scale.setScalar((1 - tr.life / tr.maxLife) * 1.2); }
-          tmpDummy.updateMatrix(); cometTrailMesh.setMatrixAt(i, tmpDummy.matrix);
-        }
-        if (trDirty) cometTrailMesh.instanceMatrix.needsUpdate = true;
-
-        // Act 4 Hoisting BOTH Vietnamese Flags (Countryside y=31.2 & Landmark 81 Spire y=78.6!)
-        if (isBuilding && buildTime >= 11.4) {
+        // Act 4 Hoisting ALL 3 Vietnamese Flags (Countryside y=31.2, Landmark 81 y=78.6, Fansipan Peak y=60.2!)
+        if (isBuilding && buildTime >= 17.8) {
           flagMesh.visible = true;
-          const eh = easeOutCubic(clamp((buildTime - 11.4) / 2.6, 0, 1));
+          const eh = easeOutCubic(clamp((buildTime - 17.8) / 3.4, 0, 1));
           flagMesh.position.y = lerp(14.0, 31.2, eh);
           flagMesh.scale.set(clamp(0.18 + eh * 0.82, 0.1, 1), 1, 1);
         }
-        if (isBuilding && buildTime >= 11.6 && modernState.cityFlagMesh && modernState.cityFlagAnchor) {
+        if (isBuilding && buildTime >= 18.0 && modernState.cityFlagMesh && modernState.cityFlagAnchor) {
           const cfa = modernState.cityFlagAnchor;
           modernState.cityFlagMesh.visible = true;
-          const ehc = easeOutCubic(clamp((buildTime - 11.6) / 2.6, 0, 1));
+          const ehc = easeOutCubic(clamp((buildTime - 18.0) / 3.4, 0, 1));
           modernState.cityFlagMesh.position.y = lerp(cfa.yBase, cfa.yTop, ehc);
           modernState.cityFlagMesh.scale.set(clamp(0.18 + ehc * 1.0, 0.1, 1.18), 1.18, 1.18);
         }
-        if (!boatSigShown && isBuilding && buildTime >= 11.2 && heroBoatObj.sigWrap) {
+        if (isBuilding && buildTime >= 18.2 && mountainState.flagMesh && mountainState.flagAnchor) {
+          const mfa = mountainState.flagAnchor;
+          mountainState.flagMesh.visible = true;
+          const ehm = easeOutCubic(clamp((buildTime - 18.2) / 3.4, 0, 1));
+          mountainState.flagMesh.position.y = lerp(mfa.yBase, mfa.yTop, ehm);
+          mountainState.flagMesh.scale.set(clamp(0.18 + ehm * 0.94, 0.1, 1.12), 1.12, 1.12);
+        }
+        if (!boatSigShown && isBuilding && buildTime >= 17.6 && heroBoatObj.sigWrap) {
           heroBoatObj.sigWrap.visible = true; boatSigShown = true;
         }
 
         // Hoi An Lanterns (smooth damped easeOutQuart synced via asmT)
-        if (isBuilding && asmT > 4.0) {
+        if (isBuilding && asmT > 5.0) {
           for (let i = 0; i < lanternPositions.length; i++) {
-            const lp = lanternPositions[i], lpAge = (asmT - lp.delay) / 0.65; if (lpAge <= 0) continue;
+            const lp = lanternPositions[i], lpAge = (asmT - lp.delay) / 0.85; if (lpAge <= 0) continue;
             const sc = clamp(easeOutQuart(Math.min(1, lpAge)), 0.01, 1.0), sw = Math.sin(time * 2.1 + lp.phase) * 0.14;
             tmpDummy.position.set(lp.x + sw, lp.y, lp.z); tmpDummy.rotation.set(0, 0, sw * 1.2);
             tmpDummy.scale.set(0.95 * sc, 1.24 * sc, 0.95 * sc); tmpDummy.updateMatrix(); lanternBulbs.setMatrixAt(i, tmpDummy.matrix);
@@ -9372,7 +10221,7 @@
         }
 
         // Calm moored Hero Boat + 2-lane collision-free merchant sampans
-        if (isBuilding && buildTime > 9.6) {
+        if (isBuilding && buildTime > 15.8) {
           heroBoat.position.set(HERO_BOAT_BASE_X, 0.06 + Math.sin(time * 1.5) * 0.065, riverZ(HERO_BOAT_BASE_X) - 3.45);
           heroBoat.rotation.set(Math.sin(time * 1.2) * 0.016, -Math.atan(riverSlope(HERO_BOAT_BASE_X)), Math.sin(time * 1.0) * 0.01);
 
@@ -9381,7 +10230,7 @@
             b.x += b.spd * b.dir * dt;
             if (b.x > 58) b.x -= 116;
             if (b.x < -58) b.x += 116;
-            if (buildTime > 12.2) b.obj.group.scale.setScalar(b.sc * clamp((58 - Math.abs(b.x)) / 6.5, 0.001, 1));
+            if (buildTime > 18.0) b.obj.group.scale.setScalar(b.sc * clamp((58 - Math.abs(b.x)) / 6.5, 0.001, 1));
             const slope = riverSlope(b.x);
             b.obj.group.position.set(b.x, 0.04 + Math.sin(time * 2.1 + i) * 0.07, riverZ(b.x) + b.zOff);
             b.obj.group.rotation.y = (b.dir > 0 ? -Math.atan(slope) : Math.PI - Math.atan(slope));
@@ -9405,7 +10254,7 @@
         }
 
         // ANIMATED VIETNAMESE PEOPLE (Children, Closed-Loop Walkers, Ông Đồ, Seated Family, Lì Xì, Bridge Couple, Lion Dance!)
-        if (isBuilding && buildTime > 13.2) {
+        if (isBuilding && buildTime > 18.0) {
           for (let i = 0; i < circleRunners.length; i++) {
             const cr = circleRunners[i];
             cr.ang += cr.spd * dt;
@@ -9490,7 +10339,7 @@
         }
 
         // Hearth, Lion Dance, Drum, Cây Nêu, Firecrackers & Village Dog Tail
-        if (isBuilding && buildTime > 13.4) {
+        if (isBuilding && buildTime > 18.0) {
           const hb = 1 + (zoneD.hearthBoost || 0) * 0.9;
           const fl = (0.8 + Math.sin(time * 16.0) * 0.2) * (1 + (zoneD.hearthBoost || 0) * 0.45);
           fireCore.scale.set(fl, (0.9 + Math.cos(time * 19.0) * 0.26) * hb, fl);
@@ -9524,7 +10373,7 @@
           incenseSmoke.material.opacity = (1 - it) * 0.34;
         }
         // Children's crackling golden sparklers & Mai/Đào canopy fairy lights (Night Mode!)
-        const spNight = isDarkMode && isBuilding && buildTime > 13.6;
+        const spNight = isDarkMode && isBuilding && buildTime > 18.2;
         for (let i = 0; i < childSparklers.length; i++) {
           const cs = childSparklers[i];
           cs.glow.visible = cs.core.visible = spNight;
@@ -9533,7 +10382,7 @@
             cs.glow.scale.setScalar(1.35 * flick); cs.core.scale.setScalar(0.85 * flick);
           }
         }
-        if (isDarkMode && isBuilding && buildTime >= 12.2) {
+        if (isDarkMode && isBuilding && buildTime >= 17.6) {
           fairyMesh.visible = true;
           const ft = Math.floor(time * 20);
           if (ft !== fairyTick) {
@@ -9548,7 +10397,7 @@
           }
         } else fairyMesh.visible = false;
 
-        const stActive = isBuilding && buildTime > 13.6;
+        const stActive = isBuilding && buildTime > 18.2;
         for (let i = 0; i < STEAM_COUNT; i++) {
           const sp = steamPuffs[i], t = (sp.phase + time * 0.34) % 1;
           if (!stActive) tmpDummy.scale.set(0.0001, 0.0001, 0.0001);
@@ -9570,13 +10419,17 @@
         }
         emberMesh.instanceMatrix.needsUpdate = true;
 
+        const showMini = isBuilding && buildTime >= 18.6;
         for (let i = 0; i < miniIslands.length; i++) {
-          const mi = miniIslands[i]; mi.ang += mi.spd * dt;
+          const mi = miniIslands[i]; mi.group.visible = showMini;
+          if (!showMini) continue;
+          mi.ang += mi.spd * dt;
           mi.group.position.set(WORLD_CX + Math.cos(mi.ang) * mi.r, mi.y + Math.sin(time * 1.2 + i) * 1.2, WORLD_CZ + Math.sin(mi.ang) * mi.r);
           mi.group.rotation.y += 0.1 * dt;
+          mi.group.scale.setScalar(clamp(smootherstep((buildTime - 18.6) / 2.2), 0.01, 1.0));
         }
 
-        if (isDarkMode && isBuilding && buildTime > 13.8) {
+        if (isDarkMode && isBuilding && buildTime > 18.8) {
           lotusMesh.visible = lotusFlameMesh.visible = true;
           for (let i = 0; i < LOTUS_COUNT; i++) {
             const lt = lotusItems[i]; lt.x += lt.spd * dt; if (lt.x > 58) lt.x = -58;
@@ -9621,8 +10474,11 @@
             const cl = springClouds[i]; cl.ang += cl.spd * dt; const cy = cl.baseY + Math.sin(time * 0.3 + cl.phase) * 1.8;
             cl.group.position.set(Math.cos(cl.ang) * cl.rad, cy, Math.sin(cl.ang) * cl.rad); cl.group.lookAt(0, cy, 0);
           }
+          const showSw = isBuilding && buildTime >= 18.2;
           for (let i = 0; i < swallows.length; i++) {
-            const sw = swallows[i]; sw.ang += sw.spd * (1 + sw.boost * 1.4) * dt; sw.boost = Math.max(0, sw.boost - dt * 0.7);
+            const sw = swallows[i]; sw.group.visible = showSw;
+            if (!showSw) continue;
+            sw.ang += sw.spd * (1 + sw.boost * 1.4) * dt; sw.boost = Math.max(0, sw.boost - dt * 0.7);
             sw.group.position.set(Math.cos(sw.ang) * sw.rad, sw.baseY + Math.sin(time * 1.6 + sw.phase) * 2.2, Math.sin(sw.ang) * sw.rad);
             sw.group.rotation.y = -sw.ang + Math.PI / 2;
             const flap = Math.sin(time * (12 + sw.boost * 8) + sw.phase) * 0.62;
@@ -9638,7 +10494,9 @@
           if (Math.floor(time * 15) !== twTick) { twTick = Math.floor(time * 15); skyStarMesh.instanceMatrix.needsUpdate = true; }
         }
 
-        if (petalMode > 0) {
+        const showPetals = petalMode > 0 && isBuilding && buildTime >= 17.5;
+        petalMesh.visible = showPetals;
+        if (showPetals) {
           const whirl = (!isDarkMode && isBuilding && buildTime >= BUILD_DONE_AT && buildTime < BUILD_DONE_AT + FINALE_DURATION) ? 2.3 : (tributeShow.active && !isDarkMode ? 2.0 : 1.0);
           const mult = (petalMode === 2 ? 1.85 : 1.0) * whirl;
           for (let i = 0; i < PETAL_COUNT; i++) {
@@ -9657,6 +10515,8 @@
         renderer.render(scene, camera);
       }
 
+      // Sample TRUE world-space vertices & InstancedMesh matrices across ALL 3 islands BEFORE hiding them!
+      buildCosmicDustFromScene();
       resetSceneForBuild();
       // Pre-compile all WebGL shaders UPFRONT before user clicks Start (zero mid-animation stutter!)
       try { renderer.compile(scene, camera); } catch (_) {}
