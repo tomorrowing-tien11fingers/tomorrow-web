@@ -631,43 +631,43 @@
         const PILLARS = ['TRUST', 'ORDER', 'MINDSET', 'OPPORTUNITY', 'RESILIENCE', 'RESPECT', 'OBJECTIVE', 'WINNER'];
         const I18N = {
             vi: {
-                ready: 'Sẵn sàng tập trung', running: 'Đang trong nhịp sâu', paused: 'Đang tạm dừng', breakRun: 'Đang nghỉ ngắn', done: 'Hoàn thành phiên!',
-                zen: 'Zen', zenExit: '× Thoát Zen',
-                modes: ['Deep Work · 50p', 'Pomodoro · 25p', 'Sprint · 15p', 'Nghỉ · 5p'],
-                intentionPh: 'Mục tiêu phiên này...',
-                phaseFocus: 'Phiên tập trung', phaseBreak: 'Giờ nghỉ thư giãn',
-                minSuffix: 'p', start: 'Bắt đầu', pause: 'Tạm dừng', resume: 'Tiếp tục', reset: 'Đặt lại',
-                sndHead: 'Âm thanh nền (điều khiển âm lượng tại loa menu trên)',
-                snds: { off: 'Tắt', rain: '🌧️ Mưa nhẹ', brown: '🎧 Nâu ấm', ocean: '🌊 Sóng biển', drone: '✨ Tần số êm' },
-                summary: (s, m) => `Hôm nay: ${s} phiên · ${m} phút`,
-                toastDone: 'Hoàn thành phiên tập trung! Hãy vươn vai một chút nhé.',
-                toastBreakDone: 'Hết giờ nghỉ rồi, sẵn sàng cho phiên tiếp theo!'
+                ready: 'Sẵn sàng chưa nè', running: 'Đang tập trung', paused: 'Đang nghỉ tay', breakRun: 'Nghỉ xíu nha', done: 'Xong rồi nè!',
+                zen: 'Toàn màn hình', zenExit: '× Thoát',
+                modes: ['Làm sâu · 50p', 'Pomodoro · 25p', 'Nhanh · 15p', 'Nghỉ · 5p'],
+                intentionPh: 'Hôm nay làm việc gì đây?',
+                phaseFocus: 'Giờ tập trung', phaseBreak: 'Giờ nghỉ ngơi',
+                minSuffix: 'p', start: 'Bắt đầu', pause: 'Tạm dừng', resume: 'Tiếp nha', reset: 'Làm lại',
+                sndHead: 'Âm nền nhẹ (chỉnh âm ở nút loa phía trên)',
+                snds: { off: 'Tắt', rain: '🌧️ Mưa rơi', brown: '🎧 Tiếng ấm', ocean: '🌊 Sóng biển', drone: '✨ Nhạc êm' },
+                summary: (s, m) => `Hôm nay: ${s} lần · ${m} phút`,
+                toastDone: 'Giỏi quá, xong 1 lượt rồi! Vươn vai xíu nha.',
+                toastBreakDone: 'Hết giờ nghỉ rồi, quay lại thôi nào!'
             },
             en: {
-                ready: 'Ready to focus', running: 'In deep flow', paused: 'Paused', breakRun: 'Taking a short break', done: 'Session complete!',
-                zen: 'Zen', zenExit: '× Exit Zen',
-                modes: ['Deep Work · 50m', 'Pomodoro · 25m', 'Sprint · 15m', 'Break · 5m'],
-                intentionPh: 'Intention for this session...',
-                phaseFocus: 'Focus session', phaseBreak: 'Restful break',
+                ready: 'Ready when you are', running: 'Focusing...', paused: 'Paused', breakRun: 'Short break', done: 'All done!',
+                zen: 'Full view', zenExit: '× Exit',
+                modes: ['Deep · 50m', 'Pomodoro · 25m', 'Quick · 15m', 'Break · 5m'],
+                intentionPh: 'What are you working on?',
+                phaseFocus: 'Focus time', phaseBreak: 'Break time',
                 minSuffix: 'm', start: 'Start', pause: 'Pause', resume: 'Resume', reset: 'Reset',
-                sndHead: 'Focus ambience (controlled by top bar speaker)',
-                snds: { off: 'Off', rain: '🌧️ Soft Rain', brown: '🎧 Brown Noise', ocean: '🌊 Ocean', drone: '✨ Soft Drone' },
-                summary: (s, m) => `Today: ${s} sessions · ${m} min`,
-                toastDone: 'Focus session complete! Stretch and breathe.',
-                toastBreakDone: 'Break over, ready for the next flow!'
+                sndHead: 'Background sound (volume in top bar)',
+                snds: { off: 'Off', rain: '🌧️ Rain', brown: '🎧 Warm Noise', ocean: '🌊 Ocean', drone: '✨ Soft Hum' },
+                summary: (s, m) => `Today: ${s} done · ${m} min`,
+                toastDone: 'Nice job! Go stretch a little.',
+                toastBreakDone: 'Break is over, ready for the next round!'
             },
             'zh-CN': {
-                ready: '准备专注', running: '心流进行中', paused: '已暂停', breakRun: '短暂休息中', done: '本轮已完成！',
-                zen: '沉浸', zenExit: '× 退出沉浸',
-                modes: ['深度 · 50分', '番茄 · 25分', '冲刺 · 15分', '休息 · 5分'],
-                intentionPh: '本轮专注目标...',
-                phaseFocus: '专注时段', phaseBreak: '放松休息',
-                minSuffix: '分', start: '开始', pause: '暂停', resume: '继续', reset: '重置',
-                sndHead: '专注白噪音（由顶部菜单扬声器统一控制）',
-                snds: { off: '关闭', rain: '🌧️ 细雨', brown: '🎧 棕噪', ocean: '🌊 海浪', drone: '✨ 轻频率' },
-                summary: (s, m) => `今日：${s} 轮 · ${m} 分钟`,
-                toastDone: '专注完成！起来活动一下吧。',
-                toastBreakDone: '休息结束，继续进入下一轮吧！'
+                ready: '准备好啦', running: '正在专心', paused: '暂停一下', breakRun: '休息片刻', done: '完成啦！',
+                zen: '全屏', zenExit: '× 退出',
+                modes: ['深度 · 50分', '番茄 · 25分', '小段 · 15分', '休息 · 5分'],
+                intentionPh: '这轮想先做哪件事？',
+                phaseFocus: '专注时间', phaseBreak: '休息时间',
+                minSuffix: '分', start: '开始', pause: '暂停', resume: '继续', reset: '重来',
+                sndHead: '背景音（音量在顶部小喇叭里调）',
+                snds: { off: '关掉', rain: '🌧️ 小雨', brown: '🎧 暖噪', ocean: '🌊 海浪', drone: '✨ 轻音' },
+                summary: (s, m) => `今天：${s} 次 · ${m} 分钟`,
+                toastDone: '太棒啦，完成一轮！伸个懒腰吧。',
+                toastBreakDone: '休息好啦，继续加油吧！'
             }
         };
 
