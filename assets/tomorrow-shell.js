@@ -2382,6 +2382,7 @@
     ensureHiddenDuplicateAudioControls(currentRoute);
 
     const hasShellAudio = currentRoute !== '/moments/' && currentRoute !== '/christmas/';
+    const isIndependentThemePage = currentRoute === '/moments/';
     let audioState = readStoredAudioState();
     let registeredAudioCtrl = null;
     let isVolOpen = false;
@@ -3173,7 +3174,7 @@
         if (suppressThemeSync) return;
         window.setTimeout(() => {
           const cur = document.documentElement.getAttribute('data-theme');
-          if (cur === 'dark' || cur === 'light') {
+          if (!isIndependentThemePage && (cur === 'dark' || cur === 'light')) {
             saveManualTheme(cur);
           }
           syncThemeIcon();
@@ -3517,7 +3518,7 @@
       btnEl.addEventListener('click', () => {
         playShellTap(600);
         const next = resolveDarkTheme() === 'dark' ? 'light' : 'dark';
-        setGlobalTheme(next, { notifyPage: true, persist: true });
+        setGlobalTheme(next, { notifyPage: true, persist: !isIndependentThemePage });
       });
     });
 
@@ -3525,9 +3526,11 @@
     if (isReloadNavigation()) {
       clearStoredManualTheme();
     }
-    const bootTargetTheme = readActiveManualTheme() || getAutoThemeByHour();
-    if (document.documentElement.getAttribute('data-theme') !== bootTargetTheme) {
-      setGlobalTheme(bootTargetTheme, { notifyPage: true, persist: false });
+    if (!isIndependentThemePage) {
+      const bootTargetTheme = readActiveManualTheme() || getAutoThemeByHour();
+      if (document.documentElement.getAttribute('data-theme') !== bootTargetTheme) {
+        setGlobalTheme(bootTargetTheme, { notifyPage: true, persist: false });
+      }
     }
 
     // Silently revert to auto-by-hour when crossing 06:00 or 18:00
@@ -3537,9 +3540,11 @@
       if (nowKey !== lastWindowKey) {
         lastWindowKey = nowKey;
         clearStoredManualTheme();
-        const autoNext = getAutoThemeByHour();
-        if (document.documentElement.getAttribute('data-theme') !== autoNext) {
-          setGlobalTheme(autoNext, { notifyPage: true, persist: false });
+        if (!isIndependentThemePage) {
+          const autoNext = getAutoThemeByHour();
+          if (document.documentElement.getAttribute('data-theme') !== autoNext) {
+            setGlobalTheme(autoNext, { notifyPage: true, persist: false });
+          }
         }
       }
     }, 60000);

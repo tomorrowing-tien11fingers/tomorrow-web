@@ -1638,13 +1638,8 @@
         } catch (_) {}
         return resolveLang((navigator.languages && navigator.languages[0]) || navigator.language || 'vi');
       }
-      function isNightHour() {
-        const h = new Date().getHours();
-        return h >= 18 || h < 6;
-      }
-
       let currentLang = detectLang();
-      let isDarkMode = isNightHour();
+      let isDarkMode = true;
       let activeSceneDef = null;
       let activeSceneApi = null;
       let hasStarted = false;
