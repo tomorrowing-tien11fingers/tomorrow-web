@@ -1708,7 +1708,8 @@
 
         .mobile-route-count {
           padding: 2px 4px;
-          font-size: 9px;
+          font-size: 8.5px;
+          letter-spacing: -0.02em;
         }
 
         .pill-btn {
@@ -3270,6 +3271,7 @@
       brandLink.setAttribute('aria-label', t.brandAria);
 
       const activeLabel = getTabLabel(activeTab, currentLang);
+      const activeIdx = Math.max(0, currentTabs.indexOf(activeTab));
 
       mobileRouteBtn.setAttribute('aria-label', t.openMenuAria);
       mobileRouteBtn.innerHTML =
@@ -3278,6 +3280,8 @@
         '</span><span class="mobile-route-label">' +
         activeLabel +
         '</span><span class="mobile-route-count" aria-hidden="true">' +
+        (activeIdx + 1) +
+        '/' +
         currentTabs.length +
         '</span><svg class="mobile-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>';
 
