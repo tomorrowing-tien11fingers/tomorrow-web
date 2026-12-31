@@ -139,7 +139,13 @@
       // Third Full-Scale Island: Vietnamese Highlands / Mountain World (Exact R=66 parity - Triangular Archipelago!)
       const MTN_X = 74.0, MTN_Z = -134.0;
       const MTN_R = 66.0;
-      const WORLD_CX = 74.0, WORLD_CZ = -42.0;
+
+      // Fourth Region (Foreground Sea Strait): Biển Đông - Quần Đảo Hoàng Sa & Trường Sa!
+      const EAST_SEA_X = 74.0, EAST_SEA_Z = 68.0;
+      const HS_X = 62.5, HS_Z = 64.5;
+      const TS_X = 86.5, TS_Z = 71.0;
+
+      const WORLD_CX = 74.0, WORLD_CZ = -28.0;
 
       // Adaptive performance budgets (crisp visuals across Mobile / Tablet / Desktop)
       const MAI_COUNT = isMobile ? 1500 : (isTablet ? 2000 : 2500);
@@ -3286,7 +3292,9 @@
         uCityX: { value: CITY_X },
         uCityZ: { value: CITY_Z },
         uMtnX: { value: MTN_X },
-        uMtnZ: { value: MTN_Z }
+        uMtnZ: { value: MTN_Z },
+        uSeaX: { value: EAST_SEA_X },
+        uSeaZ: { value: EAST_SEA_Z }
       };
       const cosmicDustGeo = new THREE.BufferGeometry();
       const cosmicDustMat = new THREE.ShaderMaterial({
@@ -3307,6 +3315,8 @@
           uniform float uCityZ;
           uniform float uMtnX;
           uniform float uMtnZ;
+          uniform float uSeaX;
+          uniform float uSeaZ;
           attribute vec3 aStart;
           attribute vec3 aColor;
           attribute vec4 aMeta;
@@ -3327,11 +3337,14 @@
             float islMode = aExtra.y;
             float isAmb = aExtra.z;
 
+            // 4 local gravitational wells: 0=Countryside, 1=City, 2=Mountain, 3=East Sea (HS/TS), 4=Global
             vec2 pivot = islMode < 0.5
               ? vec2(0.0, 0.0)
               : (islMode < 1.5
                 ? vec2(uCityX, uCityZ)
-                : (islMode < 2.5 ? vec2(uMtnX, uMtnZ) : vec2(uWorldCX, uWorldCZ)));
+                : (islMode < 2.5
+                  ? vec2(uMtnX, uMtnZ)
+                  : (islMode < 3.5 ? vec2(uSeaX, uSeaZ) : vec2(uWorldCX, uWorldCZ))));
             float tw = 0.68 + 0.32 * sin(uTime * (2.6 + seed * 4.8) + seed * 43.1);
 
             // Rich high-contrast jewel palette in Day Mode so particles POP vividly on sunlit sky!
@@ -3346,44 +3359,58 @@
             float flare = 1.0;
 
             if (uActive < 0.5) {
-              // Pure tranquil deep-space stardust drifting in wide 3D space (zero islands/beams!)
-              float ang = uTime * (0.026 + seed * 0.032) * (seed > 0.5 ? 1.0 : -1.0);
+              // Keplerian calm deep-space stardust drifting faster near the inner gravity center!
               vec2 rel = aStart.xz - vec2(uWorldCX, uWorldCZ);
+              float r0 = max(35.0, length(rel));
+              float omega = 1.65 / pow(r0, 0.68);
+              float ang = uTime * omega * (seed > 0.5 ? 1.0 : -1.0);
               float ca = cos(ang), sa = sin(ang);
               pos = vec3(
                 uWorldCX + rel.x * ca - rel.y * sa,
-                aStart.y + sin(uTime * 0.38 + seed * 19.0) * 8.5,
+                aStart.y + sin(uTime * 0.38 + seed * 19.0) * 8.0,
                 uWorldCZ + rel.x * sa + rel.y * ca
               );
               alpha = (0.50 + 0.46 * tw) * mix(0.92, 1.0, uIsDark);
               vColor = mix(dayCol, mix(aColor, vec3(1.0, 0.96, 0.86), 0.32), uIsDark);
             } else {
               float rawT = clamp((uProgress - delay) / max(0.02, dur), 0.0, 1.0);
-              float e = smoother(rawT);
-
-              // Curved helical vortex flight from cosmic cloud -> exact landmark target!
+              // Phase 1: gravitational pull accelerates inward; Phase 2: magnetic brake locks smoothly!
+              float e = smoother(pow(rawT, 0.88));
+              // Slight vertical proto-planetary disk flattening mid-flight before rising to exact target height!
+              float diskPhase = sin(e * 3.14159);
               vec3 lin = mix(aStart, position, e);
               vec2 rel = lin.xz - pivot;
-              float spinEnv = pow(1.0 - e, 1.6);
-              float spin = swirlTurns * spinEnv * 3.14159;
+              float rNow = max(12.0, length(rel));
+              // Physical angular momentum conservation (faster swirl as radius shrinks!)
+              float keplerBoost = clamp(90.0 / rNow, 0.45, 2.6);
+              float spinEnv = pow(1.0 - e, 1.85);
+              float spin = swirlTurns * keplerBoost * spinEnv * 2.2;
               float ca = cos(spin), sa = sin(spin);
               vec2 spun = vec2(rel.x * ca - rel.y * sa, rel.x * sa + rel.y * ca);
-              float wave = sin(e * 3.14159);
-              float lift = wave * (8.0 + seed * 20.0) * (1.0 - isAmb * 0.72);
-              float flutter = sin(uTime * 3.2 + seed * 51.0) * 1.9 * (1.0 - e);
-              pos = vec3(pivot.x + spun.x + flutter, lin.y + lift, pivot.y + spun.y - flutter * 0.6);
+              float diskPullY = mix(lin.y, 4.0, diskPhase * 0.28 * (1.0 - isAmb));
+              float lift = diskPhase * (6.0 + seed * 14.0) * (1.0 - isAmb * 0.72);
+              float flutter = sin(uTime * 3.4 + seed * 51.0) * 1.45 * (1.0 - e);
+              pos = vec3(pivot.x + spun.x + flutter, diskPullY + lift, pivot.y + spun.y - flutter * 0.6);
 
-              // Crisp crystallization flash right on landing, then clean dissolve!
-              float arriveFlash = smoothstep(0.70, 0.90, rawT) * (1.0 - smoothstep(0.92, 1.0, rawT));
-              flare = 1.0 + arriveFlash * 1.25;
+              // Phase 3: Ambient nebula dust gently sweeps outward on a radial solar-wind wave!
+              if (isAmb > 0.5) {
+                float windT = smoothstep(0.68, 1.0, uProgress);
+                vec2 outDir = normalize(rel + vec2(0.001, 0.001));
+                pos.xz += outDir * windT * 95.0;
+                pos.y += windT * 28.0;
+              }
+
+              // Crisp crystallization flash right on magnetic lock-in!
+              float arriveFlash = smoothstep(0.72, 0.91, rawT) * (1.0 - smoothstep(0.93, 1.0, rawT));
+              flare = 1.0 + arriveFlash * 1.32;
               float landFade = isAmb > 0.5
-                ? (1.0 - smoothstep(0.78, 0.99, uProgress)) * 0.62
+                ? (1.0 - smoothstep(0.76, 0.99, uProgress)) * 0.60
                 : (1.0 - smoothstep(0.94, 1.0, rawT));
               float startIn = smoothstep(0.0, 0.025, uProgress);
               alpha = mix(0.68, 1.0, arriveFlash) * tw * landFade * startIn * mix(0.96, 1.0, uIsDark);
               alpha *= (1.0 - smoothstep(0.95, 1.0, uProgress));
-              vec3 nightCol = mix(aColor, vec3(1.0, 0.98, 0.90), arriveFlash * 0.72);
-              vec3 dayHit = mix(dayCol, vec3(1.0, 0.72, 0.14), arriveFlash * 0.55);
+              vec3 nightCol = mix(aColor, vec3(1.0, 0.98, 0.90), arriveFlash * 0.76);
+              vec3 dayHit = mix(dayCol, vec3(1.0, 0.74, 0.16), arriveFlash * 0.58);
               vColor = mix(dayHit, nightCol, uIsDark);
             }
 
@@ -3474,11 +3501,13 @@
           }
         });
 
-        // Add crisp dedicated target points for the 3 waving Vietnamese Flags & high iconic spires
+        // Add crisp dedicated target points for ALL 5 waving Vietnamese Flags across North, Central, South & East Sea!
         const flagDefs = [
-          [FLAG_X, 31.2, FLAG_Z, 7.6, 5.1, 160],
-          [CITY_X - 14.0, 78.6, CITY_Z - 24.0, 9.0, 6.0, 220],
-          [MTN_X, 60.2, MTN_Z - 24.0, 8.2, 5.4, 180]
+          [FLAG_X, 31.2, FLAG_Z, 7.6, 5.1, 150],
+          [CITY_X - 14.0, 78.6, CITY_Z - 24.0, 9.0, 6.0, 200],
+          [MTN_X, 60.2, MTN_Z - 24.0, 8.2, 5.4, 170],
+          [HS_X + 0.2, 10.6, HS_Z - 1.2, 4.4, 3.0, 110],
+          [TS_X + 0.2, 12.6, TS_Z - 1.4, 5.0, 3.4, 120]
         ];
         flagDefs.forEach(([fx, fy, fz, fw, fh, cnt]) => {
           for (let i = 0; i < cnt; i++) {
@@ -3505,53 +3534,57 @@
           const i3 = i * 3, i4 = i * 4;
           const seed = rand();
           let tx = 0, ty = 0, tz = 0, cr = 1, cg = 0.9, cb = 0.7;
-          let delay = 0.08, dur = 0.24, islMode = 3, isAmb = 0;
+          let delay = 0.08, dur = 0.24, islMode = 4, isAmb = 0;
 
           if (i < geoCount && totalPool > 0) {
             const si = Math.floor(rand() * totalPool) * 6;
-            tx = rawSamples[si] + randRange(-0.22, 0.22);
-            ty = rawSamples[si + 1] + randRange(-0.22, 0.22);
-            tz = rawSamples[si + 2] + randRange(-0.22, 0.22);
+            tx = rawSamples[si] + randRange(-0.20, 0.20);
+            ty = rawSamples[si + 1] + randRange(-0.20, 0.20);
+            tz = rawSamples[si + 2] + randRange(-0.20, 0.20);
             cr = Math.min(1.0, rawSamples[si + 3] * 1.12 + 0.10);
             cg = Math.min(1.0, rawSamples[si + 4] * 1.12 + 0.10);
             cb = Math.min(1.0, rawSamples[si + 5] * 1.12 + 0.10);
 
-            // Identify nearest island pivot so dust swirls organically into all 3 islands!
-            const d0 = (tx) * (tx) + (tz) * (tz);
+            // Identify nearest of the 4 gravity wells: Countryside, City, Mountain, East Sea (HS/TS)!
+            const d0 = tx * tx + tz * tz;
             const d1 = (tx - CITY_X) * (tx - CITY_X) + (tz - CITY_Z) * (tz - CITY_Z);
             const d2 = (tx - MTN_X) * (tx - MTN_X) + (tz - MTN_Z) * (tz - MTN_Z);
-            if (d2 <= d0 && d2 <= d1) {
+            const d3 = (tx - EAST_SEA_X) * (tx - EAST_SEA_X) + (tz - EAST_SEA_Z) * (tz - EAST_SEA_Z);
+            if (d3 < 1300 && d3 <= d0 && d3 <= d1 && d3 <= d2) {
+              islMode = 3;
+              delay = 0.06 + Math.min(0.08, Math.sqrt(d3) / 600);
+            } else if (d2 <= d0 && d2 <= d1) {
               islMode = 2;
-              delay = Math.min(0.10, Math.sqrt(d2) / 900);
+              delay = 0.04 + Math.min(0.09, Math.sqrt(d2) / 900);
             } else if (d1 <= d0) {
               islMode = 1;
-              delay = Math.min(0.10, Math.sqrt(d1) / 900);
+              delay = 0.02 + Math.min(0.09, Math.sqrt(d1) / 900);
             } else {
               islMode = 0;
-              delay = Math.min(0.10, Math.sqrt(d0) / 900);
+              delay = Math.min(0.09, Math.sqrt(d0) / 900);
             }
-            // Dust converges slightly BEFORE its solid landmark scales out from 0.001 -> 1.0!
+            // Strict physical bottom-up crystallization timing: bedrock -> deck -> architecture -> spires!
             if (ty < -2.0) {
-              delay += 0.02 + clamp((-ty) / 48.0, 0, 1) * 0.12;
-              dur = randRange(0.20, 0.28);
+              delay += 0.02 + clamp((-ty) / 48.0, 0, 1) * 0.10;
+              dur = randRange(0.20, 0.27);
             } else if (ty < 2.8) {
-              delay += 0.10 + rand() * 0.12;
-              dur = randRange(0.20, 0.28);
+              delay += 0.10 + rand() * 0.11;
+              dur = randRange(0.20, 0.27);
             } else if (ty < 28.0) {
-              delay += 0.22 + (ty / 28.0) * 0.20 + rand() * 0.08;
-              dur = randRange(0.20, 0.28);
+              delay += 0.22 + (ty / 28.0) * 0.19 + rand() * 0.07;
+              dur = randRange(0.19, 0.26);
             } else {
-              delay += 0.36 + clamp((ty - 28.0) / 56.0, 0, 1) * 0.20 + rand() * 0.06;
-              dur = randRange(0.18, 0.26);
+              delay += 0.35 + clamp((ty - 28.0) / 56.0, 0, 1) * 0.20 + rand() * 0.06;
+              dur = randRange(0.18, 0.25);
             }
             delay = clamp(delay, 0.02, 0.66);
           } else {
-            // Ethereal deep-space micro-dust halo surrounding the 3-world archipelago
-            islMode = 3; isAmb = 1;
-            const a = rand() * Math.PI * 2, rr = randRange(150, 390);
+            // Outer cosmic dust halo swept gently outward by radial solar wind at finale!
+            islMode = 4; isAmb = 1;
+            const a = rand() * Math.PI * 2, rr = randRange(155, 395);
             tx = WORLD_CX + Math.cos(a) * rr;
-            ty = randRange(-48, 128);
-            tz = WORLD_CZ + Math.sin(a) * rr * 0.85;
+            ty = randRange(-44, 130);
+            tz = WORLD_CZ + Math.sin(a) * rr * 0.88;
             delay = 0.04 + rand() * 0.30; dur = 0.56;
             tmpColor.setHex(cdPalette[i % cdPalette.length]);
             cr = tmpColor.r; cg = tmpColor.g; cb = tmpColor.b;
@@ -3559,18 +3592,17 @@
 
           // Vast 3D swirling cosmic dust field (no central orb, no beam, no islands!)
           const sa = rand() * Math.PI * 2;
-          const sRad = randRange(125, 440);
+          const sRad = randRange(130, 445);
           const sFlat = Math.pow(rand(), 1.35) * (rand() > 0.5 ? 1 : -1);
           cdStart[i3] = WORLD_CX + Math.cos(sa) * sRad;
           cdStart[i3 + 1] = 28.0 + sFlat * 180.0 + Math.sin(sa * 2.0) * 24.0;
-          cdStart[i3 + 2] = WORLD_CZ + Math.sin(sa) * sRad * 0.88;
+          cdStart[i3 + 2] = WORLD_CZ + Math.sin(sa) * sRad * 0.90;
 
           cdTarget[i3] = tx; cdTarget[i3 + 1] = ty; cdTarget[i3 + 2] = tz;
           cdColor[i3] = cr; cdColor[i3 + 1] = cg; cdColor[i3 + 2] = cb;
           cdMeta[i4] = delay;
           cdMeta[i4 + 1] = dur;
           cdMeta[i4 + 2] = seed;
-          // Crisp visible pinpoint dust sizes (no giant blobs, clearly visible in Day & Night!)
           cdMeta[i4 + 3] = rand() > 0.90 ? randRange(2.55, 3.55) : randRange(1.25, 2.25);
           cdExtra[i3] = randRange(1.1, 2.4) * (seed > 0.5 ? 1.0 : -1.0);
           cdExtra[i3 + 1] = islMode;
@@ -3584,28 +3616,36 @@
         cosmicDustGeo.computeBoundingSphere();
       }
 
-      // Auto-stagger EVERY asmGroup sequentially across the 24s stardust build so pieces emerge one-by-one!
+      // Strict logical engineering build scheduler across 24s:
+      // 1) Foundations lock -> 2) Bridges span across -> 3) Landmarks build bottom-up -> 4) Spires, Flagpoles & Characters!
       function schedulePiecewiseAssembly() {
         const bases = [];
+        const bridges = [];
         const actors = [];
         const details = [];
         for (let i = 0; i < asmGroups.length; i++) {
           const it = asmGroups[i];
           if (it.mode === 'spiralRise') bases.push(it);
+          else if (it.mode === 'bridgeSpan') bridges.push(it);
           else if (it.delay >= 7.0) actors.push(it);
           else details.push(it);
         }
-        // Act 1: 3 Island bases stagger smoothly (Countryside -> City -> Mountain) inside dust swirls!
+        // Act 1: 4 Island Foundations stagger organically (Countryside -> City -> Mountain -> East Sea HS/TS)!
         bases.forEach((it, bi) => {
-          it.delay = 0.25 + bi * 0.65;
-          it.duration = 2.0;
+          it.delay = 0.20 + bi * 0.52;
+          it.duration = 1.95;
         });
-        // Act 2: Individual buildings, bridges, stilt houses, towers & trees emerge one-by-one across [1.8 .. 6.9]
+        // Act 1.5: Connective Suspension / Cable Bridges span right after both anchor islands lock!
+        bridges.forEach((it, bi) => {
+          it.delay = 2.15 + bi * 0.35;
+          it.duration = 1.55;
+        });
+        // Act 2: Individual buildings, stilt houses, obelisks, towers & flora emerge sequentially across [2.2 .. 6.9]
         details.sort((a, b) => a.delay - b.delay);
-        const dSpan = details.length > 1 ? 5.1 : 0;
+        const dSpan = details.length > 1 ? 4.7 : 0;
         details.forEach((it, di) => {
-          it.delay = 1.8 + (di / Math.max(1, details.length - 1)) * dSpan;
-          it.duration = 1.45;
+          it.delay = 2.2 + (di / Math.max(1, details.length - 1)) * dSpan;
+          it.duration = 1.38;
         });
         // Act 3: Flagpoles, centerpiece characters & finale elements
         actors.sort((a, b) => a.delay - b.delay);
@@ -5826,7 +5866,7 @@
           });
         }
         mg.add(brG);
-        registerAsm(brG, 3.0, 2.2, 'rise', 0);
+        registerAsm(brG, 3.0, 2.2, 'bridgeSpan', 0);
 
         // =========================================================================
         // 4. ELEVATED METRO VIADUCT, 2 GLASS STATIONS & 5-CAR BULLET TRAIN
@@ -7153,7 +7193,7 @@
             }
           });
           mtnRoot.add(bg);
-          registerAsm(bg, 2.8, 2.8, 'rise', mid.y);
+          registerAsm(bg, 2.8, 2.8, 'bridgeSpan', mid.y);
         }
         // West Suspension Bridge: Countryside NE (30, 0.9, -55) <-> Mountain SW (43, 2.0, -78)
         buildSuspensionBridge(30.0, 0.95, -55.0, 43.0, 2.0, -78.0);
@@ -7253,15 +7293,382 @@
         }
       }
 
-      // --- 15H. INTERACTIVE 12-CHAPTER STORYBOOK TOUR UI (3-World Archipelago!) ---
+      // =========================================================================
+      // 11F. BIỂN ĐÔNG (HOÀNG SA - TRƯỜNG SA) & VIETNAMESE NATIONAL PRIDE ICONS
+      //      Dedicated floating turquoise East Sea archipelago with 2 coral atolls,
+      //      Sovereignty Obelisks, Lighthouses w/ sweeping beams, Cultural Pavilion,
+      //      Wind Turbine, Solar Panels, Patrol & Fishing Boats, 2 Waving VN Flags,
+      //      Sovereign Plaque, Dong Son Drum Monument, City VIỆT NAM 2027 Ribbon,
+      //      Mountain Đàn T'rưng & 3 Soaring Golden Lạc Birds!
+      // =========================================================================
+      const eastSeaState = {
+        dynamicGrp: null,
+        hsFlagMesh: null,
+        tsFlagMesh: null,
+        hsBeam: null,
+        tsBeam: null,
+        beaconBoost: 0,
+        turbineRotor: null,
+        patrolBoat: null,
+        fishingBoat: null,
+        ripples: [],
+        lacBirds: [],
+        seaGlows: [],
+        heroPad: { x: TS_X, y: 8.5, z: TS_Z }
+      };
+
+      function createSovereigntySignTex(title, sub) {
+        const c = document.createElement('canvas'); c.width = 1024; c.height = 192;
+        const g = c.getContext('2d');
+        const grad = g.createLinearGradient(0, 0, 1024, 192);
+        grad.addColorStop(0, '#7f1d1d');
+        grad.addColorStop(0.5, '#b91c1c');
+        grad.addColorStop(1, '#7f1d1d');
+        g.fillStyle = grad; g.fillRect(0, 0, 1024, 192);
+        g.strokeStyle = '#ffd166'; g.lineWidth = 10; g.strokeRect(10, 10, 1004, 172);
+        g.strokeStyle = 'rgba(255,214,102,0.5)'; g.lineWidth = 3; g.strokeRect(24, 24, 976, 144);
+        g.fillStyle = '#ffe58f';
+        g.font = 'bold 54px Georgia, "Times New Roman", serif';
+        g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.shadowColor = 'rgba(0,0,0,0.45)'; g.shadowBlur = 8;
+        g.fillText(title, 512, sub ? 78 : 96);
+        if (sub) {
+          g.font = 'bold 34px Georgia, "Times New Roman", serif';
+          g.fillStyle = '#fff3c4';
+          g.fillText(sub, 512, 134);
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.anisotropy = maxAniso;
+        return registerTex(tex);
+      }
+
+      function createCoconutPalm(h = 4.6) {
+        const pg = new THREE.Group();
+        const segs = 5;
+        let cx = 0, cy = 0;
+        for (let i = 0; i < segs; i++) {
+          const t = i / segs;
+          const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.14 - t * 0.03, 0.18 - t * 0.03, h / segs + 0.15, 5), stdMat(0x7c5a3a, 0.90));
+          trunk.position.set(cx + 0.14, cy + h / (segs * 2), 0);
+          trunk.rotation.z = -0.14 - t * 0.08;
+          pg.add(trunk);
+          cx += 0.22 + t * 0.14;
+          cy += h / segs - 0.08;
+        }
+        for (let f = 0; f < 6; f++) {
+          const a = (f / 6) * Math.PI * 2;
+          const frond = new THREE.Mesh(new THREE.ConeGeometry(0.38, 2.35, 4), stdMat(0x2f8f46, 0.80));
+          frond.rotation.z = Math.PI / 2 - 0.42;
+          frond.rotation.y = a;
+          frond.scale.set(0.55, 1.0, 1.25);
+          frond.position.set(cx + Math.cos(a) * 0.95, cy + 0.15, Math.sin(a) * 0.95);
+          pg.add(frond);
+        }
+        return pg;
+      }
+
+      function buildEastSeaAndPride2027() {
+        const seaRoot = new THREE.Group();
+        seaRoot.position.set(EAST_SEA_X, 0, EAST_SEA_Z);
+        islandRoot.add(seaRoot);
+
+        const seaBase = new THREE.Group(); seaRoot.add(seaBase);
+        const hsGrp = new THREE.Group(); hsGrp.position.set(HS_X - EAST_SEA_X, 0, HS_Z - EAST_SEA_Z); seaRoot.add(hsGrp);
+        const tsGrp = new THREE.Group(); tsGrp.position.set(TS_X - EAST_SEA_X, 0, TS_Z - EAST_SEA_Z); seaRoot.add(tsGrp);
+        const dynamicGrp = new THREE.Group(); seaRoot.add(dynamicGrp);
+        eastSeaState.dynamicGrp = dynamicGrp;
+
+        // 1. Floating Turquoise East Sea Basin (RX=27, RZ=15) + Basalt Underside
+        const seaDisc = new THREE.Mesh(
+          new THREE.CylinderGeometry(1.0, 0.88, 2.0, isMobile ? 28 : 42).scale(27.0, 1.0, 15.0),
+          stdMat(0x0ea5b8, 0.24, 0.18, { double: true })
+        );
+        seaDisc.position.y = -0.85; seaBase.add(seaDisc);
+        const seaCap = new THREE.Mesh(
+          new THREE.CircleGeometry(1.0, isMobile ? 28 : 42).rotateX(-Math.PI / 2).scale(26.6, 1.0, 14.6),
+          stdMat(0x16c2d5, 0.18, 0.22, { op: 0.92, double: true })
+        );
+        seaCap.position.y = 0.18; seaBase.add(seaCap);
+        const seaRock = new THREE.Mesh(
+          new THREE.ConeGeometry(1.0, 16.5, isMobile ? 20 : 28).rotateX(Math.PI).scale(23.8, 1.0, 12.8),
+          stdMat(0x3a4252, 0.95, 0.04, { double: true })
+        );
+        seaRock.position.y = -9.9; seaBase.add(seaRock);
+        // Sculpted golden-cyan rim ring hugging ocean edge
+        const seaRim = new THREE.Mesh(
+          new THREE.TorusGeometry(1.0, 0.032, 5, isMobile ? 28 : 42).rotateX(Math.PI / 2).scale(26.8, 1.0, 14.8),
+          basicMat(0x99f6e4, { op: 0.72, toneMapped: false })
+        );
+        seaRim.position.y = 0.22; seaBase.add(seaRim);
+
+        // Front Sovereignty Plaque ("HOÀNG SA - TRƯỜNG SA LÀ CỦA VIỆT NAM")
+        const sovTex = createSovereigntySignTex('HOÀNG SA - TRƯỜNG SA', 'CHỦ QUYỀN THIÊNG LIÊNG CỦA VIỆT NAM');
+        const sovPlaque = new THREE.Mesh(
+          new THREE.BoxGeometry(19.6, 3.6, 0.42),
+          [stdMat(0xd4a348, 0.35, 0.72), stdMat(0xd4a348, 0.35, 0.72), stdMat(0xd4a348, 0.35, 0.72), stdMat(0xd4a348, 0.35, 0.72),
+           new THREE.MeshBasicMaterial({ map: sovTex, toneMapped: false }), stdMat(0x7f1d1d, 0.7)]
+        );
+        sovPlaque.position.set(0, 1.9, 14.4);
+        sovPlaque.rotation.x = -0.32;
+        seaBase.add(sovPlaque);
+        [-7.5, 7.5].forEach((px) => {
+          seaBase.add(new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 2.2, 6), stdMat(0xd4a348, 0.35, 0.72)).translateX(px).translateY(0.8).translateZ(14.3));
+        });
+
+        // Subtle expanding ocean foam ripple rings around both coral atolls
+        [[HS_X - EAST_SEA_X, HS_Z - EAST_SEA_Z, 5.2], [TS_X - EAST_SEA_X, TS_Z - EAST_SEA_Z, 6.4]].forEach(([rx, rz, rad], idx) => {
+          for (let k = 0; k < 2; k++) {
+            const rm = new THREE.MeshBasicMaterial({ color: 0xe6fbff, transparent: true, opacity: 0.45, depthWrite: false, side: THREE.DoubleSide });
+            const ring = new THREE.Mesh(new THREE.RingGeometry(rad, rad + 0.45, 24).rotateX(-Math.PI / 2), rm);
+            ring.position.set(rx, 0.24, rz);
+            dynamicGrp.add(ring);
+            eastSeaState.ripples.push({ mesh: ring, mat: rm, ph: k * 0.5 + idx * 0.25 });
+          }
+        });
+
+        // Shared helper: Sovereignty Obelisk ("Cột mốc Chủ quyền")
+        const makeObelisk = (label, x, y, z) => {
+          const og = new THREE.Group(); og.position.set(x, y, z);
+          og.add(new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.55, 2.1), stdMat(0x78716c, 0.85)).translateY(0.28));
+          og.add(new THREE.Mesh(new THREE.BoxGeometry(1.45, 2.9, 1.45), stdMat(0xf5f5f4, 0.70)).translateY(1.95));
+          og.add(new THREE.Mesh(new THREE.ConeGeometry(1.06, 0.95, 4).rotateY(Math.PI / 4), stdMat(0xdc2626, 0.62)).translateY(3.85));
+          const pTex = createPlaqueTexture(label, 'VIỆT NAM', '#b91c1c', '#ffe58c');
+          const plq = new THREE.Mesh(new THREE.PlaneGeometry(1.22, 0.52), new THREE.MeshBasicMaterial({ map: pTex, toneMapped: false }));
+          plq.position.set(0, 2.35, 0.75); og.add(plq);
+          return og;
+        };
+
+        // Shared helper: Striped Lighthouse + Rotating Soft Golden Beam
+        const makeLighthouse = (h, x, y, z) => {
+          const lg = new THREE.Group(); lg.position.set(x, y, z);
+          for (let i = 0; i < 4; i++) {
+            const band = new THREE.Mesh(new THREE.CylinderGeometry(0.56 - i * 0.05, 0.64 - i * 0.05, h / 4, 10), stdMat(i % 2 === 0 ? 0xf8fafc : 0xdc2626, 0.62));
+            band.position.y = (i + 0.5) * (h / 4); lg.add(band);
+          }
+          const top = new THREE.Mesh(new THREE.SphereGeometry(0.46, 10, 8), basicMat(0xfff3b0, { toneMapped: false }));
+          top.position.y = h + 0.35; lg.add(top);
+          const cap = new THREE.Mesh(new THREE.ConeGeometry(0.62, 0.72, 10), stdMat(0xb91c1c, 0.6));
+          cap.position.y = h + 0.9; lg.add(cap);
+          const beamWrap = new THREE.Group(); beamWrap.position.y = h + 0.35;
+          const beamGeo = new THREE.ConeGeometry(2.6, 11.5, 10, 1, true);
+          beamGeo.rotateZ(-Math.PI / 2); beamGeo.translate(5.75, 0, 0);
+          const bMat = new THREE.MeshBasicMaterial({ color: 0xffe484, transparent: true, opacity: 0.24, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+          beamWrap.add(new THREE.Mesh(beamGeo, bMat));
+          beamWrap.add(new THREE.Mesh(beamGeo.clone().rotateY(Math.PI), bMat));
+          lg.add(beamWrap);
+          const glow = makeGlowSprite(0xffe066, 4.4, 0.65); glow.position.y = h + 0.35; lg.add(glow);
+          eastSeaState.seaGlows.push(glow);
+          return { group: lg, beam: beamWrap, beamMat: bMat };
+        };
+
+        // 2. QUẦN ĐẢO HOÀNG SA (West Coral Atoll)
+        const hsSand = new THREE.Mesh(new THREE.CylinderGeometry(6.0, 6.8, 1.3, 18).scale(1.18, 1.0, 0.92), stdMat(0xecd090, 0.92));
+        hsSand.position.y = 0.52; hsGrp.add(hsSand);
+        const hsGrass = new THREE.Mesh(new THREE.CylinderGeometry(4.4, 5.2, 0.85, 14).scale(1.12, 1.0, 0.88), stdMat(0x4f9a4b, 0.86));
+        hsGrass.position.y = 1.25; hsGrp.add(hsGrass);
+        hsGrp.add(makeObelisk('HOÀNG SA', -1.8, 1.65, 1.4));
+        const hsLH = makeLighthouse(6.2, 2.2, 1.65, -0.8);
+        hsGrp.add(hsLH.group); eastSeaState.hsBeam = hsLH;
+        [[-3.6, -1.6, 0.9], [3.6, 1.4, 0.82], [-0.4, -3.0, 0.78]].forEach(([px, pz, sc]) => {
+          const pm = createCoconutPalm(4.4 * sc); pm.position.set(px, 1.55, pz); hsGrp.add(pm);
+        });
+        // Hoàng Sa Flagpole + Waving 2:3 Vietnamese Flag #4!
+        hsGrp.add(new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.16, 10.6, 8), stdMat(0xe5e7eb, 0.3, 0.78)).translateX(0).translateY(6.9).translateZ(-1.2));
+        const hsFlag = new THREE.Mesh(flagGeo, flagMesh.material);
+        hsFlag.position.set(0.12, 7.6, -1.2); hsFlag.rotation.y = 0.14; hsFlag.scale.set(0.02, 0.62, 0.62); hsFlag.visible = false;
+        hsGrp.add(hsFlag); eastSeaState.hsFlagMesh = hsFlag;
+
+        // 3. QUẦN ĐẢO TRƯỜNG SA (East Coral Atoll - Cultural Pavilion, Wind Turbine, Solar, Pier & Lighthouse!)
+        const tsSand = new THREE.Mesh(new THREE.CylinderGeometry(7.2, 8.2, 1.3, 20).scale(1.16, 1.0, 0.95), stdMat(0xeed498, 0.92));
+        tsSand.position.y = 0.52; tsGrp.add(tsSand);
+        const tsGrass = new THREE.Mesh(new THREE.CylinderGeometry(5.6, 6.4, 0.95, 16).scale(1.10, 1.0, 0.90), stdMat(0x479447, 0.86));
+        tsGrass.position.y = 1.30; tsGrp.add(tsGrass);
+        // Harbor concrete pier extending into turquoise reef
+        const tsPier = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.55, 2.0), stdMat(0xb8b8c0, 0.86));
+        tsPier.position.set(-7.6, 0.8, 1.8); tsGrp.add(tsPier);
+        tsGrp.add(makeObelisk('TRƯỜNG SA', -2.4, 1.75, 2.0));
+        // Red-tiled Trường Sa Cultural Pavilion / Chùa đảo
+        const pav = new THREE.Group(); pav.position.set(2.4, 1.75, 1.8);
+        pav.add(new THREE.Mesh(new THREE.BoxGeometry(3.4, 1.9, 2.6), stdMat(0xfff5e0, 0.82)).translateY(0.95));
+        const pRoof = new THREE.Mesh(new THREE.ConeGeometry(2.8, 1.45, 4).rotateY(Math.PI / 4).scale(1.2, 0.85, 1.0), stdMat(0x9b2c2c, 0.72));
+        pRoof.position.y = 2.55; pav.add(pRoof);
+        const pWin = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.0, 2.7), basicMat(0xffd25e, { toneMapped: false }));
+        pWin.position.y = 1.0; pav.add(pWin);
+        tsGrp.add(pav);
+        // Tall Trường Sa Lighthouse
+        const tsLH = makeLighthouse(7.4, 3.6, 1.75, -1.8);
+        tsGrp.add(tsLH.group); eastSeaState.tsBeam = tsLH;
+        // Offshore Wind Turbine (spinning blades!) + Solar Panels
+        const wtTower = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.22, 6.2, 6), stdMat(0xf8fafc, 0.4, 0.3));
+        wtTower.position.set(-4.2, 4.7, -2.0); tsGrp.add(wtTower);
+        const rotor = new THREE.Group(); rotor.position.set(-4.2, 7.8, -1.75);
+        for (let b = 0; b < 3; b++) {
+          const bl = new THREE.Mesh(new THREE.BoxGeometry(0.22, 2.2, 0.08), stdMat(0xf8fafc, 0.35, 0.25));
+          bl.position.set(Math.sin(b * 2.094) * 1.1, Math.cos(b * 2.094) * 1.1, 0);
+          bl.rotation.z = -b * 2.094; rotor.add(bl);
+        }
+        tsGrp.add(rotor); eastSeaState.turbineRotor = rotor;
+        // Solar Panel rack
+        const sp = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.14, 1.3), stdMat(0x1e3a8a, 0.22, 0.65));
+        sp.position.set(-0.6, 2.25, -3.2); sp.rotation.x = 0.42; tsGrp.add(sp);
+        [[-4.4, 1.8, 0.92], [5.2, 0.6, 0.85], [0.8, -3.8, 0.80], [4.0, 3.8, 0.78]].forEach(([px, pz, sc]) => {
+          const pm = createCoconutPalm(4.6 * sc); pm.position.set(px, 1.65, pz); tsGrp.add(pm);
+        });
+        // Trường Sa Flagpole + Waving 2:3 Vietnamese Flag #5!
+        tsGrp.add(new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.18, 12.2, 8), stdMat(0xe5e7eb, 0.3, 0.78)).translateX(0).translateY(7.8).translateZ(-1.4));
+        const tsFlag = new THREE.Mesh(flagGeo, flagMesh.material);
+        tsFlag.position.set(0.12, 8.6, -1.4); tsFlag.rotation.y = 0.14; tsFlag.scale.set(0.02, 0.72, 0.72); tsFlag.visible = false;
+        tsGrp.add(tsFlag); eastSeaState.tsFlagMesh = tsFlag;
+
+        // 4. White-Blue Patrol Vessel (Tàu Cảnh sát biển / Kiểm ngư) & Fishing Boat (Tàu cá ngư dân)
+        const makeVessel = (hullCol, cabCol, isPatrol) => {
+          const vg = new THREE.Group();
+          vg.add(new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.68, 3.6), stdMat(hullCol, 0.55)).translateY(0.35));
+          vg.add(new THREE.Mesh(new THREE.ConeGeometry(0.95, 1.35, 4).rotateX(Math.PI / 2).rotateZ(Math.PI / 4).scale(0.85, 0.5, 1.0), stdMat(hullCol, 0.55)).translateY(0.35).translateZ(2.2));
+          vg.add(new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.88, 1.45), stdMat(cabCol, 0.5)).translateY(1.05).translateZ(-0.2));
+          vg.add(new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.2, 0.08), stdMat(0xd4a348, 0.4, 0.7)).translateY(1.75).translateZ(-0.6));
+          const miniFlag = new THREE.Mesh(new THREE.PlaneGeometry(0.65, 0.44), basicMat(0xda251d, { double: true, toneMapped: false }));
+          miniFlag.position.set(0.34, 2.15, -0.6); vg.add(miniFlag);
+          if (isPatrol) {
+            vg.add(new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.18, 2.6), stdMat(0xf59e0b, 0.45)).translateY(0.55).translateZ(0.2));
+          }
+          return vg;
+        };
+        const pBoat = makeVessel(0xf8fafc, 0x0284c7, true);
+        const fBoat = makeVessel(0x0284c7, 0xdc2626, false);
+        dynamicGrp.add(pBoat, fBoat);
+        eastSeaState.patrolBoat = pBoat;
+        eastSeaState.fishingBoat = fBoat;
+
+        // 5. Countryside National Pride Monument: Trống Đồng Đông Sơn Pedestal (x=24.5, z=49.0)
+        const dsG = new THREE.Group();
+        const dsY = groundY(36.5, 44.5);
+        dsG.position.set(36.5, dsY, 44.5); dsG.rotation.y = 0.25;
+        dsG.add(new THREE.Mesh(new THREE.CylinderGeometry(3.6, 4.2, 0.7, 16), stdMat(0x8c7b6a, 0.86)).translateY(0.35));
+        dsG.add(new THREE.Mesh(new THREE.CylinderGeometry(2.6, 3.0, 0.9, 16), stdMat(0x9b1c1c, 0.70)).translateY(1.1));
+        const drumDisc = new THREE.Mesh(
+          new THREE.CylinderGeometry(2.35, 1.95, 2.1, 24).rotateX(Math.PI / 2 - 0.35),
+          new THREE.MeshStandardMaterial({ map: dongSonTex, color: 0xf5c56b, roughness: 0.32, metalness: 0.78 })
+        );
+        drumDisc.position.set(0, 3.2, 0.25); dsG.add(drumDisc);
+        const dsGlow = makeGlowSprite(0xffd166, 6.2, 0.52); dsGlow.position.set(0, 3.5, 0.5); dsG.add(dsGlow);
+        eastSeaState.seaGlows.push(dsGlow);
+        islandRoot.add(dsG);
+        registerAsm(dsG, 4.6, 1.6, 'rise', dsY);
+
+        // 6. Modern City Pride LED Ribbon: "VIỆT NAM 2027" atop front plaza arch!
+        const vnRibG = new THREE.Group();
+        vnRibG.position.set(CITY_X - 6.0, 0.25, CITY_Z + 35.0);
+        [-8.0, 8.0].forEach((px) => {
+          vnRibG.add(new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.48, 8.8, 8), stdMat(0xe5e7eb, 0.3, 0.78)).translateX(px).translateY(4.4));
+        });
+        const vnRibTex = createSovereigntySignTex('VIỆT NAM 2027', 'VỮNG BƯỚC TƯƠNG LAI');
+        const vnRibBoard = new THREE.Mesh(new THREE.BoxGeometry(19.0, 3.6, 0.45), [
+          stdMat(0xffd166, 0.3, 0.75), stdMat(0xffd166, 0.3, 0.75), stdMat(0xffd166, 0.3, 0.75), stdMat(0xffd166, 0.3, 0.75),
+          new THREE.MeshBasicMaterial({ map: vnRibTex, toneMapped: false }),
+          new THREE.MeshBasicMaterial({ map: vnRibTex, toneMapped: false })
+        ]);
+        vnRibBoard.position.y = 8.4; vnRibG.add(vnRibBoard);
+        islandRoot.add(vnRibG);
+        registerAsm(vnRibG, 4.9, 1.6, 'rise', 0.25);
+
+        // 7. Mountain Highlands Pride: Đàn T'rưng Bamboo Chimes & 2 Carved Wood Totems beside Gong Plaza!
+        const trG = new THREE.Group();
+        const trY = mtnGroundY(24.0, 10.5);
+        trG.position.set(MTN_X + 24.0, trY, MTN_Z + 10.5); trG.rotation.y = -0.35;
+        [-1.8, 1.8].forEach((px) => {
+          trG.add(new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 3.2, 6), stdMat(0x5c3820, 0.90)).translateX(px).translateY(1.6));
+        });
+        for (let b = 0; b < 7; b++) {
+          const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.12, 2.2 - b * 0.18, 6).rotateZ(Math.PI / 2), stdMat(0xd4a348, 0.65));
+          tube.position.set(0, 1.0 + b * 0.28, 0); trG.add(tube);
+        }
+        islandRoot.add(trG);
+        registerAsm(trG, 4.8, 1.5, 'rise', trY);
+
+        // 8. 3 Gleaming Golden Lạc Birds (Đàn Chim Lạc Đông Sơn) soaring high above the 4-Region Archipelago!
+        const lacMat = stdMat(0xffd75e, 0.26, 0.84, { emissive: 0xffb703, emissiveIntensity: 0.45, double: true });
+        for (let i = 0; i < 3; i++) {
+          const lg = new THREE.Group();
+          const body = new THREE.Mesh(new THREE.ConeGeometry(0.55, 4.6, 5).rotateX(Math.PI / 2), lacMat);
+          const beak = new THREE.Mesh(new THREE.ConeGeometry(0.24, 2.8, 4).rotateX(Math.PI / 2), lacMat);
+          beak.position.z = 3.2;
+          const tail = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.12, 2.6), lacMat);
+          tail.position.z = -3.0;
+          const wL = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.12, 1.35), lacMat); wL.geometry.translate(-2.0, 0, 0);
+          const wR = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.12, 1.35), lacMat); wR.geometry.translate(2.0, 0, 0);
+          lg.add(body, beak, tail, wL, wR);
+          lg.visible = false;
+          scene.add(lg);
+          eastSeaState.lacBirds.push({ g: lg, wL, wR, ang: (i / 3) * Math.PI * 2, rad: 82 + i * 14, y: 74 + i * 4.5, spd: 0.16 + i * 0.02, ph: i * 1.9 });
+        }
+
+        // Register East Sea basin & coral islands into our 3-phase physical assembly!
+        registerAsm(seaBase, 0.9, 2.4, 'spiralRise', 0);
+        registerAsm(hsGrp, 3.8, 1.6, 'rise', 0);
+        registerAsm(tsGrp, 4.1, 1.6, 'rise', 0);
+      }
+
+      function updateEastSeaAndPride(time, dt) {
+        eastSeaState.beaconBoost = Math.max(0, eastSeaState.beaconBoost - dt * 0.35);
+        const bGlow = isDarkMode ? (0.34 + eastSeaState.beaconBoost * 0.42) : (0.12 + eastSeaState.beaconBoost * 0.25);
+        if (eastSeaState.hsBeam) {
+          eastSeaState.hsBeam.beam.rotation.y += (0.85 + eastSeaState.beaconBoost * 1.2) * dt;
+          eastSeaState.hsBeam.beamMat.opacity = bGlow;
+        }
+        if (eastSeaState.tsBeam) {
+          eastSeaState.tsBeam.beam.rotation.y -= (0.72 + eastSeaState.beaconBoost * 1.2) * dt;
+          eastSeaState.tsBeam.beamMat.opacity = bGlow;
+        }
+        for (let i = 0; i < eastSeaState.seaGlows.length; i++) {
+          eastSeaState.seaGlows[i].visible = isDarkMode && isBuilding && buildTime >= 16.5;
+        }
+        if (eastSeaState.dynamicGrp) eastSeaState.dynamicGrp.visible = isBuilding && buildTime >= 17.6;
+        // Golden Lạc Birds soaring high once assembly awakens
+        const showLac = isBuilding && buildTime >= 18.6;
+        for (let i = 0; i < eastSeaState.lacBirds.length; i++) {
+          const lb = eastSeaState.lacBirds[i];
+          lb.g.visible = showLac;
+          if (!showLac) continue;
+          lb.ang += lb.spd * dt;
+          lb.g.position.set(WORLD_CX + Math.cos(lb.ang) * lb.rad, lb.y + Math.sin(time * 1.1 + lb.ph) * 2.2, WORLD_CZ + Math.sin(lb.ang) * lb.rad * 0.72);
+          lb.g.rotation.y = -lb.ang;
+          const fl = Math.sin(time * 4.2 + lb.ph) * 0.34;
+          lb.wL.rotation.z = fl; lb.wR.rotation.z = -fl;
+        }
+        if (!isBuilding || buildTime < 17.6) return;
+        if (eastSeaState.turbineRotor) eastSeaState.turbineRotor.rotation.z -= 1.65 * dt;
+        for (let i = 0; i < eastSeaState.ripples.length; i++) {
+          const rp = eastSeaState.ripples[i];
+          const u = (time * 0.28 + rp.ph) % 1;
+          rp.mesh.scale.setScalar(0.85 + u * 0.95);
+          rp.mat.opacity = (1 - u) * 0.42;
+        }
+        if (eastSeaState.patrolBoat) {
+          const a = time * 0.42;
+          const px = (HS_X - EAST_SEA_X) + Math.cos(a) * 9.2;
+          const pz = (HS_Z - EAST_SEA_Z) + Math.sin(a) * 6.4;
+          eastSeaState.patrolBoat.position.set(px, 0.22 + Math.sin(time * 2.6) * 0.06, pz);
+          eastSeaState.patrolBoat.rotation.y = -a;
+        }
+        if (eastSeaState.fishingBoat) {
+          const a = -time * 0.34 + 1.8;
+          const fx = (TS_X - EAST_SEA_X) + Math.cos(a) * 10.6;
+          const fz = (TS_Z - EAST_SEA_Z) + Math.sin(a) * 7.2;
+          eastSeaState.fishingBoat.position.set(fx, 0.20 + Math.sin(time * 2.3 + 1.0) * 0.06, fz);
+          eastSeaState.fishingBoat.rotation.y = -a + Math.PI;
+        }
+      }
+
+      // --- 15H. INTERACTIVE 13-CHAPTER STORYBOOK TOUR UI (4-Region Vietnam Archipelago!) ---
       const STORY_CHAPTERS = [
         {
           cam: { isPanorama: true, th: 0.22, phi: 1.04, tx: WORLD_CX, ty: 17.5, tz: WORLD_CZ },
           icon: '🏮',
           act: { vi: 'Tung hoa', en: 'Release petals', 'zh-CN': '撒花瓣' },
-          vi: ['Toàn cảnh 3 đảo', 'Quê nhà, Phố thị 2027 và Miền núi Đinh Mùi.'],
-          en: ['3-Island Overview', 'Countryside, 2027 Metropolis & Mountain Highlands.'],
-          'zh-CN': ['三岛全景', '2027 乡村、现代都会与高原山地全景。']
+          vi: ['Toàn cảnh Việt Nam', 'Quê hương, Phố thị 2027, Miền núi & Biển đảo Hoàng Sa - Trường Sa.'],
+          en: ['Vietnam Overview', 'Countryside, 2027 City, Highlands & Hoàng Sa - Trường Sa.'],
+          'zh-CN': ['越南全景', '乡村、现代都会、高原与黄沙长沙群岛全景。']
         },
         {
           cam: { th: -0.52, phi: 1.08, fitW: 8.6, fitH: 7.4, minD: 22.5, maxD: 50, tx: HOUSE_X - 1.2, ty: 3.0, tz: HOUSE_Z + 3.2 },
@@ -7350,6 +7757,14 @@
           vi: ['Nhà Rông & Cồng chiêng', 'Bản làng nhà sàn, lửa trại, múa cồng chiêng & chợ phiên.'],
           en: ['Rông House & Gongs', 'Stilt village, campfire, gong dance & mountain market.'],
           'zh-CN': ['公房与铜锣舞', '高脚屋、篝火、铜锣舞与山地集市。']
+        },
+        {
+          cam: { th: 0.04, phi: 1.04, fitW: 26.0, fitH: 18.0, minD: 40, maxD: 118, tx: EAST_SEA_X, ty: 4.5, tz: EAST_SEA_Z + 1.5 },
+          icon: '🇻🇳',
+          act: { vi: 'Thắp đèn hải đăng', en: 'Light beacons', 'zh-CN': '点亮灯塔' },
+          vi: ['Hoàng Sa & Trường Sa', 'Cột mốc chủ quyền, hải đăng, tàu kiểm ngư & cờ đỏ sao vàng.'],
+          en: ['Hoàng Sa & Trường Sa', 'Sovereignty obelisks, lighthouses, patrol vessels & VN flags.'],
+          'zh-CN': ['黄沙与长沙群岛', '主权界碑、灯塔、巡逻船与红旗。']
         }
       ];
 
@@ -7539,6 +7954,18 @@
             if (isDarkMode) {
               spawnFireworkBurst(MTN_X + 32.0, 56, MTN_Z - 6.0, [0xff9f1c, 0xffd166, 0xff4d6d], 70, 'kamuro', 0.92);
             }
+          } else if (idx === 12) {
+            eastSeaState.beaconBoost = 1.9;
+            sparks.material.color.setHex(0xffd166);
+            for (let i = 0; i < 180; i += 3) {
+              sparkPos[i] = EAST_SEA_X; sparkPos[i + 1] = 8.0; sparkPos[i + 2] = EAST_SEA_Z;
+              sparkVel[i] = randRange(-6.0, 6.0); sparkVel[i + 1] = randRange(3, 9); sparkVel[i + 2] = randRange(-5.0, 5.0);
+            }
+            ring.position.set(EAST_SEA_X, 0.4, EAST_SEA_Z); fxAge = 0; sparks.visible = true;
+            if (isDarkMode) {
+              spawnFireworkBurst(HS_X, 34, HS_Z, [0xff3b5c, 0xffd166, 0xffffff], 68, 'superHanabi', 0.92);
+              spawnFireworkBurst(TS_X, 38, TS_Z, [0xffd166, 0xff3b5c, 0xfff5d6], 70, 'kamuro', 0.94);
+            }
           }
         }
 
@@ -7618,6 +8045,7 @@
       buildZodiacGoatAndFlock();
       buildModernMetropolis2027();
       buildMountainHighlands2027();
+      buildEastSeaAndPride2027();
       buildCountrysideWildlifeAndWalkers();
       buildStoryTourUI();
 
@@ -7839,6 +8267,7 @@
 
         updateModernCity(time, dt);
         updateMountainHighlands(time, dt);
+        updateEastSeaAndPride(time, dt);
       }
 
       // =========================================================================
@@ -9722,15 +10151,19 @@
       }
       // Hero 3-World Skyrockets right after countdown 0!
       addOpen(11.4, () => launchHeroMegaChain(WORLD_CX, 62, -24, null, false));
-      addOpen(12.8, () => textShot(textShape('Happy Lunar New Year 2027'), 0, 94, hues, 3.9, 5.6, 1.05, true));
-      addOpen(13.3, () => shapeShot(goatShape(false, 1.48), -74, 74, [0xffde6a, 0xffaa2b, 0xfff8dc], 3.0, 5.0, 1.15));
-      addOpen(13.7, () => shapeShot(goatShape(false, 1.48), 74, 82, [0xffde6a, 0xffaa2b, 0xfff8dc], 3.0, 5.0, 1.15));
-      openFlank(15.4, 'superHanabi');
-      openFlank(17.2, 'shiniri');
-      addOpen(18.6, () => textShot(textShape('Chúc bạn một năm gặt hái được nhiều thành công trong cuộc sống!'), 0, 92, [0xffdc73, 0xffc845, 0xfff4cc], 5.6, 7.8, 1.05, true));
-      [19.4, 21.6].forEach((t, i) => openFlank(t, ['superHanabi', 'senrin'][i % 2]));
-      // Grand Finale: Dual-World Titan Skyrockets (Countryside + Landmark 81) + Rooftop Fountains!
-      addOpen(26.8, () => launchHeroMegaChain(WORLD_CX, 64, -26, null, false));
+      addOpen(12.8, () => textShot(textShape('Happy New Year 2027'), 0, 94, hues, 5.2, 7.2, 1.05, true));
+      addOpen(13.3, () => shapeShot(goatShape(false, 1.48), -74, 74, [0xffde6a, 0xffaa2b, 0xfff8dc], 3.6, 5.6, 1.15));
+      addOpen(13.7, () => shapeShot(goatShape(false, 1.48), 74, 82, [0xffde6a, 0xffaa2b, 0xfff8dc], 3.6, 5.6, 1.15));
+      openFlank(15.6, 'superHanabi');
+      openFlank(17.8, 'shiniri');
+      // 4-Region Pride Salvo over East Sea Hoàng Sa & Trường Sa (no cluttered long sentence!)
+      addOpen(19.2, () => {
+        spawnFireworkBurst(HS_X, 38, HS_Z, [0xff3b5c, 0xffd166, 0xffffff], 68, 'superHanabi', 0.92);
+        spawnFireworkBurst(TS_X, 42, TS_Z, [0xffd166, 0xff3b5c, 0xfff5d6], 70, 'kamuro', 0.95);
+      });
+      [20.4, 22.6].forEach((t, i) => openFlank(t, ['superHanabi', 'senrin'][i % 2]));
+      // Grand Finale: 3-World + East Sea Titan Skyrockets & Rooftop Fountains!
+      addOpen(25.2, () => launchHeroMegaChain(WORLD_CX, 64, -26, null, false));
       openingEvents.sort((a, b) => a.t - b.t);
 
       const openingShow = { active: false, done: false, t: 0, idx: 0, ambientTimer: 0 };
@@ -10014,6 +10447,19 @@
           mountainState.flagMesh.scale.set(0.02, 1.12, 1.12);
           mountainState.flagMesh.position.y = mountainState.flagAnchor.yBase;
         }
+        if (eastSeaState.dynamicGrp) eastSeaState.dynamicGrp.visible = false;
+        eastSeaState.beaconBoost = 0;
+        for (let i = 0; i < eastSeaState.lacBirds.length; i++) eastSeaState.lacBirds[i].g.visible = false;
+        if (eastSeaState.hsFlagMesh) {
+          eastSeaState.hsFlagMesh.visible = false;
+          eastSeaState.hsFlagMesh.scale.set(0.02, 0.62, 0.62);
+          eastSeaState.hsFlagMesh.position.y = 7.6;
+        }
+        if (eastSeaState.tsFlagMesh) {
+          eastSeaState.tsFlagMesh.visible = false;
+          eastSeaState.tsFlagMesh.scale.set(0.02, 0.72, 0.72);
+          eastSeaState.tsFlagMesh.position.y = 8.6;
+        }
         if (heroBoatObj.sigWrap) heroBoatObj.sigWrap.visible = false;
         storyCam.active = false; storyCam.holdChapter = false; storyCam.userOrbitedChapter = false; storyCam.holdT = 0;
         if (zoneD.setStoryVisible) zoneD.setStoryVisible(false);
@@ -10212,9 +10658,15 @@
               it.obj.position.y = it.baseY - (1 - es) * 14.0;
               it.obj.rotation.y = it.origRy + (1 - es) * 0.22;
               it.obj.scale.set(sc, clamp(0.15 + 0.85 * es, 0.001, 1), sc);
+            } else if (it.mode === 'bridgeSpan') {
+              // Physically spans outward from pylons to join both anchor islands cleanly!
+              const span = clamp(es, 0.001, 1);
+              it.obj.position.y = it.baseY - (1 - es) * 1.4;
+              it.obj.scale.set(clamp(0.4 + 0.6 * span, 0.001, 1), clamp(0.25 + 0.75 * span, 0.001, 1), span);
             } else if (it.mode === 'rise') {
+              const spring = 1 - Math.exp(-5.4 * p) * Math.cos(4.2 * p);
               const sc = clamp(es, 0.001, 1);
-              it.obj.position.y = it.baseY - (1 - es) * 3.8;
+              it.obj.position.y = it.baseY - (1 - clamp(spring, 0, 1.04)) * 3.6;
               it.obj.scale.setScalar(sc);
             } else if (it.mode === 'growY') {
               it.obj.position.y = it.baseY;
@@ -10252,7 +10704,7 @@
           }
         }
 
-        // Act 4 Hoisting ALL 3 Vietnamese Flags (Countryside y=31.2, Landmark 81 y=78.6, Fansipan Peak y=60.2!)
+        // Act 4 Hoisting ALL 5 Vietnamese Flags (Countryside, Landmark 81, Fansipan, Hoàng Sa & Trường Sa!)
         if (isBuilding && buildTime >= 17.8) {
           flagMesh.visible = true;
           const eh = easeOutCubic(clamp((buildTime - 17.8) / 3.4, 0, 1));
@@ -10272,6 +10724,18 @@
           const ehm = easeOutCubic(clamp((buildTime - 18.2) / 3.4, 0, 1));
           mountainState.flagMesh.position.y = lerp(mfa.yBase, mfa.yTop, ehm);
           mountainState.flagMesh.scale.set(clamp(0.18 + ehm * 0.94, 0.1, 1.12), 1.12, 1.12);
+        }
+        if (isBuilding && buildTime >= 18.4 && eastSeaState.hsFlagMesh) {
+          eastSeaState.hsFlagMesh.visible = true;
+          const ehh = easeOutCubic(clamp((buildTime - 18.4) / 3.2, 0, 1));
+          eastSeaState.hsFlagMesh.position.y = lerp(7.6, 10.6, ehh);
+          eastSeaState.hsFlagMesh.scale.set(clamp(0.12 + ehh * 0.50, 0.08, 0.62), 0.62, 0.62);
+        }
+        if (isBuilding && buildTime >= 18.6 && eastSeaState.tsFlagMesh) {
+          eastSeaState.tsFlagMesh.visible = true;
+          const eht = easeOutCubic(clamp((buildTime - 18.6) / 3.2, 0, 1));
+          eastSeaState.tsFlagMesh.position.y = lerp(8.6, 12.6, eht);
+          eastSeaState.tsFlagMesh.scale.set(clamp(0.14 + eht * 0.58, 0.08, 0.72), 0.72, 0.72);
         }
         if (!boatSigShown && isBuilding && buildTime >= 17.6 && heroBoatObj.sigWrap) {
           heroBoatObj.sigWrap.visible = true; boatSigShown = true;
