@@ -480,6 +480,94 @@
         overflow: visible !important;
         z-index: 960;
       }
+      /* International-style subtle centered brand watermark footer across all tabs */
+      html.tomorrow-shell-mounted:not(.tomorrow-shell-fullscreen) > body {
+        padding-bottom: max(22px, env(safe-area-inset-bottom, 0px)) !important;
+      }
+      #tomorrow-brand-watermark {
+        order: 9999;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        align-self: center;
+        gap: 7px;
+        width: 100%;
+        margin: auto 0 0 0;
+        padding: 30px 16px 6px;
+        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        font-size: 10.5px;
+        font-weight: 500;
+        line-height: 1;
+        letter-spacing: 0.08em;
+        white-space: nowrap;
+        color: rgba(29, 29, 31, 0.42);
+        pointer-events: none;
+        user-select: none;
+        -webkit-user-select: none;
+        z-index: 10;
+        transition: opacity 0.3s ease, color 0.3s ease;
+      }
+      #tomorrow-brand-watermark .tm-wm-brand {
+        font-weight: 600;
+      }
+      #tomorrow-brand-watermark sup {
+        font-size: 0.72em;
+        font-weight: 500;
+        vertical-align: 0.28em;
+        margin-left: 0.05em;
+        letter-spacing: 0;
+      }
+      #tomorrow-brand-watermark .tm-wm-sep {
+        opacity: 0.45;
+        font-weight: 300;
+        letter-spacing: 0;
+      }
+      #tomorrow-brand-watermark .tm-wm-est {
+        font-variant-numeric: tabular-nums;
+      }
+      html[data-theme="dark"] #tomorrow-brand-watermark,
+      html.dark #tomorrow-brand-watermark {
+        color: rgba(245, 245, 247, 0.38);
+      }
+      html.tomorrow-shell-fullscreen > body > #tomorrow-brand-watermark {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: max(12px, calc(env(safe-area-inset-bottom, 0px) + 8px));
+        width: auto;
+        margin: 0;
+        padding: 0 12px;
+        z-index: 40;
+      }
+      html.tomorrow-still-view #tomorrow-brand-watermark,
+      html.tomorrow-shell-mounted > body > #tomorrow-shell-host[data-zen-active="true"] ~ #tomorrow-brand-watermark,
+      html.tomorrow-shell-mounted > body > #tomorrow-shell-host[data-keyboard-open="true"] ~ #tomorrow-brand-watermark,
+      html.tomorrow-shell-mounted > body > #tomorrow-shell-host[data-sheet-open="true"] ~ #tomorrow-brand-watermark {
+        opacity: 0 !important;
+      }
+      @media (max-width: 767px) {
+        html.tomorrow-shell-mounted:not(.tomorrow-shell-fullscreen) > body {
+          padding-bottom: max(28px, calc(env(safe-area-inset-bottom, 0px) + 18px)) !important;
+        }
+        #tomorrow-brand-watermark {
+          padding: 40px 14px 12px;
+          font-size: 10px;
+          letter-spacing: 0.07em;
+          gap: 6px;
+        }
+        html.tomorrow-shell-fullscreen > body > #tomorrow-brand-watermark {
+          bottom: max(8px, calc(env(safe-area-inset-bottom, 0px) + 5px));
+          padding: 0 10px;
+          font-size: 9.5px;
+        }
+      }
+      @media (max-width: 360px) {
+        #tomorrow-brand-watermark {
+          font-size: 9.2px;
+          letter-spacing: 0.04em;
+          gap: 5px;
+        }
+      }
     `;
     document.head.appendChild(style);
   }
@@ -2439,18 +2527,8 @@
       }
 
       const isFullscreen = bodyStyle.overflowY === 'hidden';
-      if (!isFullscreen) {
-        if (getViewportMode() === 'mobile') {
-          const prevInline = body.style.paddingBottom;
-          if (!prevInline) {
-            const computedBottom = parseFloat(bodyStyle.paddingBottom) || 0;
-            if (computedBottom < 96) {
-              body.style.paddingBottom = 'max(96px, calc(env(safe-area-inset-bottom, 0px) + 84px))';
-            }
-          }
-        } else {
-          body.style.paddingBottom = '';
-        }
+      if (!isFullscreen && body.style.paddingBottom) {
+        body.style.paddingBottom = '';
       }
 
       return isFullscreen;
@@ -2734,6 +2812,17 @@
     shadow.appendChild(backdrop);
 
     document.body.prepend(host);
+
+    if (!document.getElementById('tomorrow-brand-watermark')) {
+      const wm = document.createElement('footer');
+      wm.id = 'tomorrow-brand-watermark';
+      wm.setAttribute('aria-label', 'Tomorrow® | Est. 2027');
+      wm.innerHTML =
+        '<span class="tm-wm-brand">Tomorrow<sup>&reg;</sup></span>' +
+        '<span class="tm-wm-sep" aria-hidden="true">|</span>' +
+        '<span class="tm-wm-est">Est. 2027</span>';
+      document.body.appendChild(wm);
+    }
 
     function syncDocumentMetadata() {
       const activeRoute = findActiveRoute(currentTabs, currentRoute);
