@@ -152,7 +152,7 @@
       const DAO_COUNT = isMobile ? 900 : (isTablet ? 1200 : 1550);
       const PETAL_COUNT = isMobile ? 200 : (isTablet ? 300 : 440);
       const LOTUS_COUNT = isMobile ? 36 : (isTablet ? 52 : 68);
-      const SKY_LANTERN_COUNT = isMobile ? 16 : (isTablet ? 22 : 30);
+      const SKY_LANTERN_COUNT = isMobile ? 22 : (isTablet ? 30 : 42);
       const COMET_TRAIL_COUNT = isMobile ? 90 : 150;
       const SKY_STAR_COUNT = isMobile ? 180 : (isTablet ? 240 : 340);
       const STEAM_COUNT = isMobile ? 12 : 18;
@@ -160,7 +160,7 @@
       // Dedicated pools for cinema-grade 3-world fireworks (never overwrite text!)
       const TEXT_SKY_N = isMobile ? 2800 : (isTablet ? 3600 : 4800);
       const SHAPE_SKY_N = isMobile ? 2400 : (isTablet ? 3200 : 4400);
-      const SHELL_MAX = isMobile ? 3600 : (isTablet ? 5400 : 7800);
+      const SHELL_MAX = isMobile ? 4200 : (isTablet ? 6400 : 9600);
       const TRAIL_SEGS = isMobile ? 6 : 10;
 
       const BUILD_DONE_AT = 24.0;
@@ -193,8 +193,9 @@
       }
       function updateMusicEnvelope(dt) {
         if (!hasMusic) return;
-        const isGrandBarrage = (openingShow.active && isDarkMode) || tributeShow.active || megaChainTimer > 0;
-        const targetDuck = isGrandBarrage ? 0.26 : 1.0;
+        const isMidnight = typeof midnightShow !== 'undefined' && midnightShow.active;
+        const isGrandBarrage = isMidnight || (openingShow.active && isDarkMode) || tributeShow.active || megaChainTimer > 0;
+        const targetDuck = isMidnight ? 0.22 : (isGrandBarrage ? 0.26 : 1.0);
         const duckRate = targetDuck < duckFactor ? 1.85 : 0.72;
         duckFactor += (targetDuck - duckFactor) * Math.min(1, dt * duckRate);
 
@@ -4131,7 +4132,7 @@
         for (let i = 0; i < lp.count; i++) {
           const ly = lp.getY(i) + 1.6;
           lp.setY(i, ly);
-          lp.setZ(i, Math.pow(ly / 3.2, 1.8) * 1.35);
+          lp.setZ(i, Math.pow(Math.max(0, ly / 3.2), 1.8) * 1.35);
         }
         leafGeo.computeVertexNormals();
         [[0, 0, 1.0], [0.65, 0.55, 0.78], [-0.55, 0.45, 0.72]].forEach(([ox, oz, s], ki) => {
@@ -8033,6 +8034,7 @@
         refreshLang();
 
         zoneD.setStoryVisible = (v) => { wrap.classList.toggle('show', !!v); };
+        zoneD.closeStoryMenu = () => { wrap.classList.remove('open'); cap.classList.remove('show'); };
         zoneD.updateStoryLang = refreshLang;
         zoneD.setChapter = goChapter;
         zoneD.storyDispose = () => {
@@ -8320,7 +8322,7 @@
           skyLanternMesh.visible = skyLanternFlameMesh.visible = false;
           for (let i = 0; i < childSparklers.length; i++) { childSparklers[i].glow.visible = childSparklers[i].core.visible = false; }
           for (let i = 0; i < swallows.length; i++) swallows[i].group.visible = isBuilding && buildTime >= 18.2;
-          if (!tributeShow.active) {
+          if (!tributeShow.active && !midnightShow.active) {
             openingShow.active = false;
             chainEvents.length = 0; megaChainTimer = 0;
             textSky.clear(); shapeSky.clear(); clearShellPool();
@@ -8329,6 +8331,7 @@
             mortars.forEach((m) => { m.age = 9; m.flash.visible = m.smoke.visible = false; });
             cityMortars.forEach((m) => { m.age = 9; m.flash.visible = m.smoke.visible = false; });
             if (typeof mountainMortars !== 'undefined') mountainMortars.forEach((m) => { m.age = 9; m.flash.visible = m.smoke.visible = false; });
+            if (typeof eastSeaMortars !== 'undefined') eastSeaMortars.forEach((m) => { m.age = 9; m.flash.visible = m.smoke.visible = false; });
             cityHeroMortar.age = 9; cityHeroMortar.flash.visible = cityHeroMortar.smoke.visible = false;
             centerHeroMortar.age = 9; centerHeroMortar.flash.visible = centerHeroMortar.smoke.visible = false;
             titanLiftTimer = 0;
@@ -8385,7 +8388,7 @@
       function dismissHint() { if (!hintDismissed) { hintDismissed = true; uiPatch({ dismissHint: true }); } }
       function triggerCelebrationBurst() {
         if (isDarkMode) {
-          if (megaChainTimer <= 0 && !openingShow.active && !tributeShow.active) {
+          if (megaChainTimer <= 0 && !openingShow.active && !tributeShow.active && !midnightShow.active) {
             launchHeroMegaChain(WORLD_CX, 64, -22, null, false);
           } else {
             const st = ['superHanabi', 'kamuro', 'shiniri', 'senrin', 'colorShift'][Math.floor(rand() * 5)];
@@ -8403,6 +8406,7 @@
       addTrackedListener(renderer.domElement, 'pointerdown', (e) => {
         if (!hasStarted) return;
         dismissHint(); cinematicActive = false; tributeShow.camOwning = false;
+        if (midnightShow.active && midnightShow.t >= 5.5) midnightShow.camOwning = false;
         storyCam.active = false;
         if (storyCam.holdChapter) storyCam.userOrbitedChapter = true;
         activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -9455,6 +9459,17 @@
       mountainHeroMortar.flash.visible = mountainHeroMortar.smoke.visible = false;
       scene.add(mountainHeroMortar.flash, mountainHeroMortar.smoke);
 
+      // East Sea Archipelago (Hoàng Sa & Trường Sa) Launch Pads for 4-Region Pride Salvos!
+      const eastSeaMortars = [
+        { x: HS_X, y: 8.6, z: HS_Z },
+        { x: TS_X, y: 9.8, z: TS_Z }
+      ].map((pad) => {
+        const flash = makeGlowSprite(0xff5a5f, 5.4, 0.96), smoke = makeGlowSprite(0xb8bcc8, 3.6, 0.36);
+        flash.position.set(pad.x, pad.y + 0.6, pad.z); smoke.position.copy(flash.position); flash.visible = smoke.visible = false;
+        scene.add(flash, smoke);
+        return { x: pad.x, y: pad.y + 0.4, z: pad.z, flash, smoke, age: 9 };
+      });
+
       // Taipei 101 / Marina Bay Style Rooftop Fountain & Waterfall Pyrotechnic Cascade!
       function emitRooftopCascade(pad, cols) {
         const c0 = cols[0] || 0xffd166, c1 = cols[1 % cols.length] || 0x38bdf8, c2 = cols[2 % cols.length] || 0xffffff;
@@ -10258,6 +10273,557 @@
         }
       }
 
+      // ===== MIDNIGHT NEW YEAR GRAND GALA (Solar & Lunar Eve: 15s Countdown + 5-Min 5-Act Symphony!) =====
+      const MIDNIGHT_COUNTDOWN_DUR = 15.0;
+      const MIDNIGHT_TOTAL_DUR = 315.0;
+      const MIDNIGHT_PALETTES = [
+        [0xffd666, 0xfff5d6, 0xff4f7b],
+        [0xff3b5c, 0xffd166, 0xffffff],
+        [0x38bdf8, 0xfff5d6, 0xff85c0],
+        [0x3ef095, 0xffd76a, 0x67e8f9],
+        [0xffc64d, 0xff8811, 0xfff8dc],
+        [0xc084fc, 0xff85c0, 0xffe066]
+      ];
+      const MIDNIGHT_STYLES = ['superHanabi', 'kamuro', 'shiniri', 'senrin', 'colorShift', 'palm', 'ring', 'crossette'];
+      const midnightShow = {
+        active: false,
+        kind: 'solar',
+        year: 2027,
+        canChi: 'Đinh Mùi',
+        zhCanChi: '丁未',
+        t: 0,
+        lastCd: 16,
+        camOwning: false,
+        startRadius: 0, startPhi: 1.04, startTheta: 0.22,
+        startTargetX: WORLD_CX, startTargetY: 17.5, startTargetZ: WORLD_CZ,
+        endTheta: 0.22,
+        waveTimer: 0,
+        fanTimer: 0,
+        titanTimer: 0,
+        rooftopTimer: 0,
+        eastSeaTimer: 0,
+        shapeTimer: 0,
+        lanternTimer: 0,
+        sweepCount: 0,
+        shapeIdx: 0,
+        flagsDone: {},
+        onEnd: null,
+        onTick: null
+      };
+
+      function boostSkyLanterns(cnt = 14) {
+        const lim = Math.min(cnt, SKY_LANTERN_COUNT);
+        for (let i = 0; i < lim; i++) {
+          const sl = skyLanterns[Math.floor(rand() * SKY_LANTERN_COUNT)];
+          const regionPick = rand();
+          if (regionPick < 0.42) {
+            sl.x = randRange(-42, 42); sl.z = randRange(-36, 28);
+          } else if (regionPick < 0.76) {
+            sl.x = CITY_X + randRange(-40, 42); sl.z = CITY_Z + randRange(-36, 30);
+          } else {
+            sl.x = MTN_X + randRange(-34, 34); sl.z = MTN_Z + randRange(-26, 22);
+          }
+          sl.y = randRange(4, 16);
+          sl.boost = randRange(1.4, 2.3);
+        }
+      }
+
+      function emitAllRooftopWaterfalls(pal) {
+        const p = pal || MIDNIGHT_PALETTES[Math.floor(rand() * MIDNIGHT_PALETTES.length)];
+        if (modernState.rooftopPads && modernState.rooftopPads.length) {
+          for (let i = 0; i < modernState.rooftopPads.length; i++) emitRooftopCascade(modernState.rooftopPads[i], p);
+        }
+        if (mountainState.rooftopPads && mountainState.rooftopPads.length) {
+          for (let i = 0; i < mountainState.rooftopPads.length; i++) emitRooftopCascade(mountainState.rooftopPads[i], p);
+        }
+      }
+
+      function emitMidnightEastSeaPride(strong = false) {
+        eastSeaState.beaconBoost = strong ? 2.8 : 2.1;
+        launch(HS_X, strong ? 48 : 42, HS_Z, () => {
+          emitSuperHanabiCore(HS_X, strong ? 48 : 42, HS_Z, [0xff2e55, 0xffd166, 0xffffff], [0xffd166, 0xff3b5c, 0xfff5d6, 0x67e8f9], strong ? 0.96 : 0.82, strong);
+        }, 1.25, strong, strong ? 1.15 : 0.95, eastSeaMortars[0]);
+        chainEvents.push({
+          at: chainTime + 0.24,
+          fn: () => launch(TS_X, strong ? 52 : 44, TS_Z, () => {
+            emitSuperHanabiCore(TS_X, strong ? 52 : 44, TS_Z, [0xffd166, 0xff2e55, 0xfff5d6], [0xff2e55, 0xffd166, 0xffffff, 0x38bdf8], strong ? 0.98 : 0.84, strong);
+          }, 1.25, strong, strong ? 1.15 : 0.95, eastSeaMortars[1])
+        });
+      }
+
+      function emitMidnightTripleTitan(palA, palB, palC) {
+        titanLiftTimer = Math.max(titanLiftTimer, 11.0);
+        megaChainTimer = Math.max(megaChainTimer, 11.0);
+        const a = palA || [0xffd873, 0xfff5d6, 0xff5a7a];
+        const b = palB || [0x67e8f9, 0xfff5d6, 0xff5ea3];
+        const c = palC || [0xffd166, 0xfff5d6, 0x3ef095];
+        const cityH = cityHeroMortar, mtnH = mountainHeroMortar;
+        launch(18, 60, -30, () => {
+          emitSuperHanabiCore(18, 60, -30, a, [0xff4f9a, 0x5ce8ff, 0xb388ff, 0x4effa8, 0xffe066], 1.05, true);
+        }, 1.85, true, 1.25, centerHeroMortar);
+        launch(cityH.x, 100, cityH.z, () => {
+          emitSuperHanabiCore(cityH.x, 100, cityH.z, b, [0xffd873, 0x3ef095, 0xb388ff, 0xff4f9a, 0xffffff], 1.06, true);
+          if (modernState.rooftopPads.length) {
+            modernState.rooftopPads.forEach((pad, pi) => emitRooftopCascade(pad, MIDNIGHT_PALETTES[pi % MIDNIGHT_PALETTES.length]));
+          }
+        }, 1.9, true, 1.25, cityH);
+        launch(mtnH.x, 92, mtnH.z, () => {
+          emitSuperHanabiCore(mtnH.x, 92, mtnH.z, c, [0xffd166, 0x3ef095, 0xff7aa2, 0x67e8f9], 1.04, true);
+          if (mountainState.rooftopPads.length) {
+            mountainState.rooftopPads.forEach((pad, pi) => emitRooftopCascade(pad, MIDNIGHT_PALETTES[(pi + 2) % MIDNIGHT_PALETTES.length]));
+          }
+        }, 1.88, true, 1.22, mtnH);
+      }
+
+      function emitMidnightCrossFan(dir = 1, pal = null, style = 'kamuro') {
+        const pts = isMobile
+          ? [[-46, 48, -18], [4, 52, -22], [74, 56, 36], [134, 72, -16], [186, 78, -22], [74, 84, MTN_Z - 14]]
+          : [[-56, 48, -18], [-12, 54, -24], [34, 50, -16], [74, 54, 42], [116, 70, -12], [160, 82, -22], [202, 76, -14], [74, 86, MTN_Z - 18]];
+        if (dir < 0) pts.reverse();
+        const basePal = pal || MIDNIGHT_PALETTES[Math.floor(rand() * MIDNIGHT_PALETTES.length)];
+        for (let i = 0; i < pts.length; i++) {
+          const [px, py, pz] = pts[i];
+          const wp = pal ? basePal : MIDNIGHT_PALETTES[(i + midnightShow.sweepCount) % MIDNIGHT_PALETTES.length];
+          const st = style === 'mix' ? MIDNIGHT_STYLES[(i + midnightShow.sweepCount) % MIDNIGHT_STYLES.length] : style;
+          chainEvents.push({
+            at: chainTime + i * 0.16,
+            fn: () => burstShell(px, py, pz, wp, st, i === 0 || i === pts.length - 1 ? 0.96 : 0.70)
+          });
+        }
+        midnightShow.sweepCount++;
+      }
+
+      function emitMidnightGoldenCurtain(yBase = 68, spreadHalf = 135, count = null) {
+        const n = count || (isMobile ? 5 : 8);
+        for (let i = 0; i < n; i++) {
+          const u = n <= 1 ? 0.5 : i / (n - 1);
+          const wx = WORLD_CX + lerp(-spreadHalf, spreadHalf, u);
+          const wy = yBase + Math.sin(u * Math.PI) * 18 + randRange(-4, 4);
+          const wz = WORLD_CZ + randRange(-26, 20);
+          chainEvents.push({
+            at: chainTime + i * 0.12,
+            fn: () => burstShell(wx, wy, wz, [0xffd86b, 0xfff6d6, 0xffaa2b], i % 2 === 0 ? 'kamuro' : 'willow', i % 2 === 0 ? 0.95 : 0.68)
+          });
+        }
+        triggerFlash(isDarkMode ? 0.24 : 0.08, 220);
+      }
+
+      function getMidnightGreeting(slot) {
+        const y = midnightShow.year || 2027;
+        const isLunar = midnightShow.kind === 'lunar';
+        if (slot === 0) {
+          if (currentLang === 'zh-CN') return isLunar ? `${y} 新春快乐` : `${y} 新年快乐`;
+          if (currentLang === 'en') return `Happy New Year ${y}`;
+          return isLunar ? `Chúc Mừng Năm Mới ${y}` : `Happy New Year ${y}`;
+        }
+        if (currentLang === 'zh-CN') return isLunar ? `${midnightShow.zhCanChi || ''} 平安喜乐` : `万事顺意 ${y}`;
+        if (currentLang === 'en') return isLunar ? `Welcome ${y}` : `Cheers to ${y}`;
+        return isLunar ? `Xuân ${midnightShow.canChi || ''} ${y}` : `Chào ${y}!`;
+      }
+
+      function snapWorldAssembledForMidnight() {
+        clearIntroTimers();
+        hasStarted = true;
+        isBuilding = true;
+        buildTime = BUILD_DONE_AT + 1.5;
+        allAsmSettled = true;
+        cinematicActive = false;
+        bloomUni.value = 12.0;
+        cosmicDust.visible = false;
+        cosmicDustUni.uActive.value = 0;
+        cosmicDustUni.uProgress.value = 1;
+        if (extra) extra.visible = true;
+        if (modernState.dynamicGrp) modernState.dynamicGrp.visible = true;
+        if (mountainState.dynamicGrp) mountainState.dynamicGrp.visible = true;
+        if (eastSeaState.dynamicGrp) eastSeaState.dynamicGrp.visible = true;
+        for (let i = 0; i < miniIslands.length; i++) { miniIslands[i].group.visible = true; miniIslands[i].group.scale.setScalar(1); }
+        for (let i = 0; i < eastSeaState.lacBirds.length; i++) eastSeaState.lacBirds[i].g.visible = true;
+        for (let i = 0; i < zoneD.egrets.length; i++) zoneD.egrets[i].g.visible = true;
+        petalMesh.visible = petalMode > 0;
+        if (heroBoatObj.sigWrap) { heroBoatObj.sigWrap.visible = true; boatSigShown = true; }
+        if (zoneD.setStoryVisible) zoneD.setStoryVisible(true);
+        if (zoneD.closeStoryMenu) zoneD.closeStoryMenu();
+        if (zoneD.countryFireflyMesh) zoneD.countryFireflyMesh.visible = isDarkMode;
+        for (let i = 0; i < asmGroups.length; i++) {
+          const it = asmGroups[i];
+          it.obj.visible = true; it.obj.position.y = it.baseY; it.obj.scale.set(1, 1, 1); it.obj.rotation.y = it.origRy; it.settled = true;
+        }
+        for (let b = 0; b < instAsmBatches.length; b++) {
+          const batch = instAsmBatches[b];
+          const items = batch.items;
+          for (let i = 0; i < items.length; i++) {
+            const it = items[i];
+            if (!it.settled) {
+              tmpDummy.position.set(it.x, it.y, it.z); tmpDummy.rotation.set(it.rx, it.ry, it.rz); tmpDummy.scale.set(it.sx, it.sy, it.sz);
+              tmpDummy.updateMatrix(); batch.mesh.setMatrixAt(i, tmpDummy.matrix); it.settled = true;
+            }
+          }
+          batch.mesh.instanceMatrix.needsUpdate = true;
+          batch.allSettled = true;
+        }
+        for (let i = 0; i < lanternPositions.length; i++) {
+          const lp = lanternPositions[i];
+          tmpDummy.position.set(lp.x, lp.y, lp.z); tmpDummy.rotation.set(0, 0, 0); tmpDummy.scale.set(0.95, 1.24, 0.95);
+          tmpDummy.updateMatrix(); lanternBulbs.setMatrixAt(i, tmpDummy.matrix);
+          lanternHalos[i].visible = isDarkMode; lanternHalos[i].position.set(lp.x, lp.y, lp.z);
+        }
+        lanternBulbs.instanceMatrix.needsUpdate = true;
+        flagMesh.visible = true; flagMesh.position.y = 31.2; flagMesh.scale.set(1, 1, 1);
+        if (modernState.cityFlagMesh && modernState.cityFlagAnchor) {
+          modernState.cityFlagMesh.visible = true; modernState.cityFlagMesh.position.y = modernState.cityFlagAnchor.yTop; modernState.cityFlagMesh.scale.set(1.18, 1.18, 1.18);
+        }
+        if (mountainState.flagMesh && mountainState.flagAnchor) {
+          mountainState.flagMesh.visible = true; mountainState.flagMesh.position.y = mountainState.flagAnchor.yTop; mountainState.flagMesh.scale.set(1.12, 1.12, 1.12);
+        }
+        if (eastSeaState.hsFlagMesh) { eastSeaState.hsFlagMesh.visible = true; eastSeaState.hsFlagMesh.position.y = 10.1; eastSeaState.hsFlagMesh.scale.set(0.62, 0.62, 0.62); }
+        if (eastSeaState.tsFlagMesh) { eastSeaState.tsFlagMesh.visible = true; eastSeaState.tsFlagMesh.position.y = 12.6; eastSeaState.tsFlagMesh.scale.set(0.72, 0.72, 0.72); }
+        if (renderer.shadowMap.enabled && !shadowsFrozen) {
+          renderer.shadowMap.needsUpdate = true; shadowsFrozen = true;
+        }
+      }
+
+      function stopMidnightGala() {
+        const cb = midnightShow.onEnd;
+        midnightShow.active = false;
+        midnightShow.camOwning = false;
+        midnightShow.onEnd = null;
+        midnightShow.onTick = null;
+        openingShow.done = true;
+        openingShow.ambientTimer = 0;
+        if (typeof cb === 'function') { try { cb(); } catch (_) {} }
+      }
+
+      function startMidnightGala(kind = 'solar', opts = {}) {
+        if (disposed) return;
+        const offsetSec = clamp(Number(opts.offsetSec) || 0, 0, MIDNIGHT_TOTAL_DUR - 10);
+        // Cancel every competing mode & force Night Mode
+        resetShow();
+        openingShow.active = false; openingShow.done = true;
+        tributeShow.active = false; tributeShow.camOwning = false;
+        storyCam.active = false; storyCam.holdChapter = false; storyCam.userOrbitedChapter = false;
+        snapWorldAssembledForMidnight();
+        applyTheme(true);
+        uiPatch({ showBrand: true, showCountdown: true, showHint: false, introState: 'exit' });
+
+        sfxOn = true;
+        unlockAudio();
+        if (hasMusic && !userMuted) startMusic();
+
+        midnightShow.active = true;
+        midnightShow.kind = kind === 'lunar' ? 'lunar' : 'solar';
+        midnightShow.year = Number(opts.year) || (new Date().getFullYear());
+        midnightShow.canChi = opts.canChi || 'Đinh Mùi';
+        midnightShow.zhCanChi = opts.zhCanChi || '丁未';
+        midnightShow.t = offsetSec;
+        midnightShow.lastCd = offsetSec > 0 ? Math.max(-1, Math.ceil(MIDNIGHT_COUNTDOWN_DUR - offsetSec) + 1) : 16;
+        midnightShow.camOwning = true;
+        midnightShow.startRadius = camRadius;
+        midnightShow.startPhi = camPhi;
+        midnightShow.startTheta = camTheta;
+        midnightShow.startTargetX = targetCenter.x;
+        midnightShow.startTargetY = targetCenter.y;
+        midnightShow.startTargetZ = targetCenter.z;
+        let dTheta = 0.22 - (camTheta % (Math.PI * 2));
+        if (dTheta > Math.PI) dTheta -= Math.PI * 2;
+        if (dTheta < -Math.PI) dTheta += Math.PI * 2;
+        midnightShow.endTheta = camTheta + dTheta;
+        midnightShow.waveTimer = 0;
+        midnightShow.fanTimer = 0;
+        midnightShow.titanTimer = 0;
+        midnightShow.rooftopTimer = 0;
+        midnightShow.eastSeaTimer = 0;
+        midnightShow.shapeTimer = 0;
+        midnightShow.lanternTimer = 0;
+        midnightShow.sweepCount = 0;
+        midnightShow.shapeIdx = 0;
+        midnightShow.flagsDone = {};
+        midnightShow.onEnd = typeof opts.onEnd === 'function' ? opts.onEnd : null;
+        midnightShow.onTick = typeof opts.onTick === 'function' ? opts.onTick : null;
+
+        boostSkyLanterns(SKY_LANTERN_COUNT);
+        if (midnightShow.onTick) {
+          try { midnightShow.onTick(midnightShow.t, Math.max(0, Math.ceil(MIDNIGHT_COUNTDOWN_DUR - midnightShow.t)), midnightShow.kind); } catch (_) {}
+        }
+        // If jumping mid-show (e.g. page opened after 00:00:25 or preview via ?t=...), immediately kick off an impressive salvo!
+        if (offsetSec >= MIDNIGHT_COUNTDOWN_DUR) {
+          midnightShow.flagsDone.zero = true;
+          emitMidnightTripleTitan();
+          if (offsetSec >= 18) midnightShow.flagsDone.greet1 = true;
+          if (offsetSec >= 40) midnightShow.flagsDone.greet2 = true;
+        }
+      }
+
+      function updateMidnightShow(dt) {
+        if (!midnightShow.active) return;
+        midnightShow.t += dt;
+        const t = midnightShow.t;
+        const cdLeft = Math.max(0, Math.ceil(MIDNIGHT_COUNTDOWN_DUR - t));
+        if (midnightShow.onTick) {
+          try { midnightShow.onTick(t, cdLeft, midnightShow.kind); } catch (_) {}
+        }
+
+        // PRE-ACT (0 - 15s): Wide panorama zoom-out & colossal 15 -> 0 sky countdown!
+        if (t < MIDNIGHT_COUNTDOWN_DUR) {
+          const n = Math.max(0, Math.min(15, Math.ceil(MIDNIGHT_COUNTDOWN_DUR - t)));
+          if (n < midnightShow.lastCd) {
+            midnightShow.lastCd = n;
+            const col = n <= 5 ? 0xffd23f : hues[n % hues.length];
+            textShot(textShape(String(n)), 0, 94, [col, 0xfff5d4, n <= 3 ? 0xff3b5c : col], 0.62, 1.04, 0.72, false);
+            if (n === 15) {
+              boostSkyLanterns(20);
+              emitAllRooftopWaterfalls([0xffd166, 0xfff5d6, 0xff5a7a]);
+            }
+            if (n >= 11 && n % 2 === 1) {
+              burstShell(-42, 52, -18, MIDNIGHT_PALETTES[n % MIDNIGHT_PALETTES.length], 'ring', 0.85);
+              burstShell(CITY_X + 36, 76, CITY_Z - 18, MIDNIGHT_PALETTES[(n + 2) % MIDNIGHT_PALETTES.length], 'shiniri', 0.85);
+            } else if (n >= 6 && n <= 10) {
+              const st = n % 2 === 0 ? 'kamuro' : 'colorShift';
+              burstShell(-46, 54, -18, MIDNIGHT_PALETTES[n % MIDNIGHT_PALETTES.length], st, 0.92);
+              burstShell(CITY_X + 36, 80, CITY_Z - 18, MIDNIGHT_PALETTES[(n + 1) % MIDNIGHT_PALETTES.length], st, 0.92);
+              burstShell(MTN_X, 82, MTN_Z - 20, MIDNIGHT_PALETTES[(n + 3) % MIDNIGHT_PALETTES.length], 'shiniri', 0.88);
+              if (n % 2 === 0) emitAllRooftopWaterfalls(MIDNIGHT_PALETTES[n % MIDNIGHT_PALETTES.length]);
+            } else if (n >= 1 && n <= 5) {
+              triggerFlash(isDarkMode ? (0.14 + (6 - n) * 0.03) : 0.05, 160);
+              eastSeaState.beaconBoost = 1.6 + (6 - n) * 0.25;
+              emitSuperHanabiCore(-42, 54, -18, MIDNIGHT_PALETTES[n % MIDNIGHT_PALETTES.length], [0xffd873, 0xfff5d6, 0xff4f7b], 0.88, false);
+              emitSuperHanabiCore(CITY_X + 36, 80, CITY_Z - 18, MIDNIGHT_PALETTES[(n + 2) % MIDNIGHT_PALETTES.length], [0x67e8f9, 0xfff5d6, 0xff85c0], 0.90, false);
+              if (n <= 3) emitAllRooftopWaterfalls([0xffd166, 0xff3b5c, 0xffffff]);
+            }
+          }
+          return;
+        }
+
+        // ZERO-HOUR IGNITION (t >= 15.0s)!
+        if (!midnightShow.flagsDone.zero) {
+          midnightShow.flagsDone.zero = true;
+          textShot(textShape('0'), 0, 94, [0xffd666, 0xffffff, 0xff3b5c], 0.82, 1.4, 0.55, false);
+          triggerFlash(isDarkMode ? 0.36 : 0.12, 280);
+          camShakePower = Math.min(0.65, camShakePower + 0.38);
+          emitMidnightTripleTitan();
+          emitMidnightEastSeaPride(true);
+          emitAllRooftopWaterfalls([0xffd666, 0xff3b5c, 0xffffff]);
+          boostSkyLanterns(SKY_LANTERN_COUNT);
+        }
+
+        // Act timers
+        midnightShow.waveTimer -= dt;
+        midnightShow.fanTimer -= dt;
+        midnightShow.titanTimer -= dt;
+        midnightShow.rooftopTimer -= dt;
+        midnightShow.eastSeaTimer -= dt;
+        midnightShow.shapeTimer -= dt;
+        midnightShow.lanternTimer -= dt;
+
+        // ACT 1 (15s - 60s): Khai Mạc Giao Thừa & Midnight Greetings
+        if (t < 60.0) {
+          if (t >= 16.4 && !midnightShow.flagsDone.greet1) {
+            midnightShow.flagsDone.greet1 = true;
+            textShot(textShape(getMidnightGreeting(0)), 0, 96, hues, 6.2, 8.6, 0.95, true);
+            if (midnightShow.kind === 'lunar' && midnightShow.year === 2027) {
+              shapeShot(goatShape(false, 1.56), -78, 76, [0xffde6a, 0xffaa2b, 0xfff8dc], 4.2, 6.2, 1.0);
+              shapeShot(goatShape(false, 1.56), 78, 84, [0xffde6a, 0xffaa2b, 0xfff8dc], 4.2, 6.2, 1.0);
+            } else {
+              shapeShot(doubleHeart(false, 1.55), -78, 76, [0xff85c0, 0xff3b6b, 0xfff0f5], 4.2, 6.2, 1.0);
+              shapeShot(star(false, 1.62), 78, 84, [0xffde6a, 0xfff8dc, 0xffaa2b], 4.2, 6.2, 1.0);
+            }
+          }
+          if (t >= 37.5 && !midnightShow.flagsDone.greet2) {
+            midnightShow.flagsDone.greet2 = true;
+            textShot(textShape(getMidnightGreeting(1)), 0, 96, [0xffd86b, 0xfff5d6, 0xff4f7b, 0x38bdf8], 5.6, 7.8, 0.95, true);
+            emitMidnightGoldenCurtain(76, 130, isMobile ? 5 : 8);
+          }
+          if (midnightShow.waveTimer <= 0) {
+            midnightShow.waveTimer = isMobile ? 2.1 : 1.65;
+            const st = MIDNIGHT_STYLES[Math.floor(rand() * MIDNIGHT_STYLES.length)];
+            const pal = MIDNIGHT_PALETTES[Math.floor(rand() * MIDNIGHT_PALETTES.length)];
+            const pick = rand();
+            if (pick < 0.36) spawnFireworkBurst(randRange(-52, 42), randRange(44, 62), randRange(-26, 12), pal, 70, st, 0.92);
+            else if (pick < 0.72) spawnFireworkBurst(CITY_X + randRange(-40, 44), randRange(70, 98), CITY_Z + randRange(-24, 16), pal, 70, st, 0.92);
+            else spawnFireworkBurst(MTN_X + randRange(-36, 36), randRange(66, 94), MTN_Z + randRange(-24, 10), pal, 70, st, 0.92);
+          }
+          if (midnightShow.titanTimer <= 0) {
+            midnightShow.titanTimer = 14.5;
+            emitMidnightTripleTitan();
+          }
+          if (midnightShow.rooftopTimer <= 0) {
+            midnightShow.rooftopTimer = 7.5;
+            emitAllRooftopWaterfalls();
+          }
+          if (midnightShow.eastSeaTimer <= 0) {
+            midnightShow.eastSeaTimer = 16.0;
+            emitMidnightEastSeaPride(false);
+          }
+        }
+        // ACT 2 (60s - 125s): Japanese Hanabi Masterclass (Liên Hoàn Curtains, Kamuro, Shin-iri, Senrin)
+        else if (t < 125.0) {
+          if (midnightShow.fanTimer <= 0) {
+            midnightShow.fanTimer = isMobile ? 5.0 : 4.2;
+            const dir = midnightShow.sweepCount % 2 === 0 ? 1 : -1;
+            emitMidnightCrossFan(dir, null, midnightShow.sweepCount % 3 === 0 ? 'kamuro' : 'mix');
+          }
+          if (midnightShow.waveTimer <= 0) {
+            midnightShow.waveTimer = isMobile ? 1.85 : 1.4;
+            const jpStyles = ['kamuro', 'shiniri', 'senrin', 'crossette', 'ring', 'palm', 'colorShift'];
+            const st = jpStyles[Math.floor(rand() * jpStyles.length)];
+            const pal = MIDNIGHT_PALETTES[Math.floor(rand() * MIDNIGHT_PALETTES.length)];
+            spawnFireworkBurst(randRange(-52, 200), randRange(50, 94), randRange(-40, 22), pal, 72, st, 0.92);
+          }
+          if (midnightShow.titanTimer <= 0) {
+            midnightShow.titanTimer = 15.0;
+            const r = midnightShow.sweepCount % 3;
+            if (r === 0) emitMidnightTripleTitan([0xffd86b, 0xfff5d6, 0xffaa2b], [0xffd86b, 0xffffff, 0xff5a7a], [0xffaa2b, 0xfff5d6, 0xffd166]);
+            else emitMidnightGoldenCurtain(70, 140, isMobile ? 5 : 8);
+          }
+          if (midnightShow.rooftopTimer <= 0) {
+            midnightShow.rooftopTimer = 8.0;
+            emitAllRooftopWaterfalls();
+          }
+          if (midnightShow.lanternTimer <= 0) {
+            midnightShow.lanternTimer = 12.0;
+            boostSkyLanterns(12);
+          }
+        }
+        // ACT 3 (125s - 190s): Vũ Khúc 4 Miền & Biển Đảo (Countryside -> City -> Highlands -> Hoàng Sa / Trường Sa)
+        else if (t < 190.0) {
+          const sub = Math.floor((t - 125.0) / 16.25);
+          if (sub === 0) {
+            // Đảo Quê Hương: Golden Mai & Peach Blossom Hanabi
+            if (midnightShow.waveTimer <= 0) {
+              midnightShow.waveTimer = isMobile ? 1.55 : 1.15;
+              const pal = rand() > 0.5 ? [0xffd86b, 0xffaa2b, 0xfff5d6] : [0xff85b3, 0xffe5ec, 0xffd166];
+              burstShell(randRange(-48, 48), randRange(44, 68), randRange(-32, 22), pal, rand() > 0.4 ? 'kamuro' : 'senrin', 0.9);
+            }
+          } else if (sub === 1) {
+            // Phố Thị Hiện Đại: Neon Cyber & Continuous Rooftop Waterfalls
+            if (midnightShow.waveTimer <= 0) {
+              midnightShow.waveTimer = isMobile ? 1.55 : 1.15;
+              const pal = rand() > 0.5 ? [0x38bdf8, 0xffffff, 0xff5ea3] : [0xc084fc, 0x67e8f9, 0xffe066];
+              burstShell(CITY_X + randRange(-48, 48), randRange(70, 102), CITY_Z + randRange(-32, 24), pal, rand() > 0.5 ? 'shiniri' : 'ring', 0.92);
+            }
+            if (midnightShow.rooftopTimer <= 0) {
+              midnightShow.rooftopTimer = 4.2;
+              if (modernState.rooftopPads.length) modernState.rooftopPads.forEach((pad, pi) => emitRooftopCascade(pad, MIDNIGHT_PALETTES[pi % MIDNIGHT_PALETTES.length]));
+            }
+          } else if (sub === 2) {
+            // Miền Núi Fansipan: Emerald Jade & Sunrise Gold
+            if (midnightShow.waveTimer <= 0) {
+              midnightShow.waveTimer = isMobile ? 1.55 : 1.15;
+              const pal = rand() > 0.5 ? [0x3ef095, 0xffd166, 0xffffff] : [0xff9f1c, 0xffd166, 0x2ec4b6];
+              burstShell(MTN_X + randRange(-44, 44), randRange(66, 98), MTN_Z + randRange(-26, 20), pal, rand() > 0.5 ? 'palm' : 'superHanabi', 0.92);
+            }
+            if (midnightShow.rooftopTimer <= 0) {
+              midnightShow.rooftopTimer = 4.2;
+              if (mountainState.rooftopPads.length) mountainState.rooftopPads.forEach((pad, pi) => emitRooftopCascade(pad, [0xffd166, 0x3ef095, 0xffffff]));
+            }
+          } else {
+            // Biển Đảo Hoàng Sa - Trường Sa Pride Finale!
+            if (midnightShow.eastSeaTimer <= 0) {
+              midnightShow.eastSeaTimer = 4.8;
+              emitMidnightEastSeaPride(true);
+            }
+            if (midnightShow.fanTimer <= 0) {
+              midnightShow.fanTimer = 5.4;
+              emitMidnightCrossFan(1, [0xff2e55, 0xffd166, 0xffffff], 'superHanabi');
+            }
+            if (midnightShow.waveTimer <= 0) {
+              midnightShow.waveTimer = isMobile ? 1.9 : 1.4;
+              burstShell(WORLD_CX + randRange(-70, 70), randRange(54, 88), randRange(-20, 68), [0xff3b5c, 0xffd166, 0xffffff], 'shiniri', 0.9);
+            }
+          }
+        }
+        // ACT 4 (190s - 255s): Mưa Hoa Trời & Đèn Đăng (Sky Shapes + Lanterns + Color-Shift Symphony)
+        else if (t < 255.0) {
+          if (midnightShow.lanternTimer <= 0) {
+            midnightShow.lanternTimer = 7.5;
+            boostSkyLanterns(18);
+          }
+          if (midnightShow.shapeTimer <= 0) {
+            midnightShow.shapeTimer = 8.0;
+            const si = midnightShow.shapeIdx++ % 5;
+            const sx = (si % 2 === 0 ? -1 : 1) * 32;
+            if (si === 0) shapeShot(sakura(false, 1.72), 0, 78, [0xffa6c9, 0xffe066, 0xfff0f5], 4.2, 6.2, 1.0);
+            else if (si === 1) shapeShot(rose(false, 1.70), sx, 76, [0xff3b6b, 0xffc2d1, 0x22c55e], 4.2, 6.2, 1.0);
+            else if (si === 2) shapeShot(doubleHeart(false, 1.72), 0, 80, [0xff3b78, 0xffd466, 0xfff0f5], 4.2, 6.2, 1.0);
+            else if (si === 3) shapeShot(star(false, 1.74), sx, 82, [0xffe066, 0xffffff, 0xffb3c6], 4.0, 5.8, 1.0);
+            else shapeShot(midnightShow.kind === 'lunar' && midnightShow.year === 2027 ? goatShape(false, 1.66) : heart(false, 1.76), 0, 78, [0xffde6a, 0xffaa2b, 0xfff8dc], 4.2, 6.2, 1.0);
+          }
+          if (midnightShow.waveTimer <= 0) {
+            midnightShow.waveTimer = isMobile ? 1.85 : 1.38;
+            const pal = MIDNIGHT_PALETTES[Math.floor(rand() * MIDNIGHT_PALETTES.length)];
+            burstShell(randRange(-54, 202), randRange(46, 92), randRange(-40, 20), pal, rand() > 0.5 ? 'colorShift' : 'peony', 0.88);
+          }
+          if (midnightShow.rooftopTimer <= 0) {
+            midnightShow.rooftopTimer = 9.0;
+            emitAllRooftopWaterfalls();
+          }
+        }
+        // ACT 5 (255s - 315s): 60-SECOND SIÊU ĐẠI KẾT (Unforgettable Escalating Golden Finale!)
+        else if (t < MIDNIGHT_TOTAL_DUR) {
+          if (t < 276.0) {
+            if (midnightShow.fanTimer <= 0) {
+              midnightShow.fanTimer = isMobile ? 3.2 : 2.5;
+              emitMidnightCrossFan(midnightShow.sweepCount % 2 === 0 ? 1 : -1, null, 'mix');
+            }
+            if (midnightShow.titanTimer <= 0) {
+              midnightShow.titanTimer = 9.5;
+              emitMidnightTripleTitan();
+            }
+            if (midnightShow.rooftopTimer <= 0) {
+              midnightShow.rooftopTimer = 5.0;
+              emitAllRooftopWaterfalls();
+            }
+          } else if (t < 296.0) {
+            // Non-stop Golden Kamuro Wall & Triple-Region Barrage!
+            if (midnightShow.fanTimer <= 0) {
+              midnightShow.fanTimer = isMobile ? 3.2 : 2.6;
+              emitMidnightGoldenCurtain(72 + (midnightShow.sweepCount % 2) * 14, 146, isMobile ? 6 : 9);
+            }
+            if (midnightShow.waveTimer <= 0) {
+              midnightShow.waveTimer = isMobile ? 1.15 : 0.82;
+              const pal = MIDNIGHT_PALETTES[Math.floor(rand() * MIDNIGHT_PALETTES.length)];
+              burstShell(randRange(-56, 204), randRange(50, 96), randRange(-36, 28), pal, rand() > 0.5 ? 'shiniri' : 'senrin', 0.92);
+            }
+            if (midnightShow.eastSeaTimer <= 0) {
+              midnightShow.eastSeaTimer = 7.0;
+              emitMidnightEastSeaPride(true);
+            }
+            if (midnightShow.rooftopTimer <= 0) {
+              midnightShow.rooftopTimer = 3.8;
+              emitAllRooftopWaterfalls([0xffd86b, 0xfff5d6, 0xffaa2b]);
+            }
+          } else if (t < 308.0) {
+            // PEAK CRESCENDO! Stacked Triple-Titan + Closing Sky Greeting!
+            if (!midnightShow.flagsDone.closeGreet) {
+              midnightShow.flagsDone.closeGreet = true;
+              textShot(textShape(getMidnightGreeting(0)), 0, 98, [0xffd86b, 0xffffff, 0xff4f7b, 0x38bdf8], 8.0, 11.5, 0.95, true);
+              emitMidnightTripleTitan([0xffd86b, 0xffffff, 0xff3b5c], [0x67e8f9, 0xffffff, 0xffd86b], [0xffd166, 0x3ef095, 0xffffff]);
+              emitMidnightEastSeaPride(true);
+              emitAllRooftopWaterfalls([0xffd86b, 0xffffff, 0xff4f7b]);
+              boostSkyLanterns(SKY_LANTERN_COUNT);
+            }
+            if (midnightShow.titanTimer <= 0) {
+              midnightShow.titanTimer = 4.6;
+              emitMidnightGoldenCurtain(78, 150, isMobile ? 6 : 9);
+              emitAllRooftopWaterfalls([0xffd86b, 0xfff5d6, 0xffaa2b]);
+              triggerFlash(isDarkMode ? 0.28 : 0.08, 220);
+            }
+            if (midnightShow.waveTimer <= 0) {
+              midnightShow.waveTimer = isMobile ? 1.05 : 0.72;
+              burstShell(randRange(-56, 204), randRange(52, 98), randRange(-26, 20), [0xffd86b, 0xfff8dc, 0xffaa2b], 'kamuro', 0.95);
+            }
+          } else {
+            // 308-315s: Gentle shimmering golden fallout & drifting lanterns!
+            if (!midnightShow.flagsDone.fallout) {
+              midnightShow.flagsDone.fallout = true;
+              emitMidnightGoldenCurtain(82, 130, isMobile ? 5 : 7);
+              boostSkyLanterns(SKY_LANTERN_COUNT);
+            }
+          }
+        } else {
+          stopMidnightGala();
+        }
+      }
+
       function showUpdate(time, dt) {
         heroBoatObj.wakeL.visible = heroBoatObj.wakeR.visible = false;
         chainTime += dt;
@@ -10271,7 +10837,9 @@
           }
         }
 
-        if (isDarkMode && isBuilding && buildTime >= BUILD_DONE_AT && !tributeShow.active) {
+        if (midnightShow.active) {
+          updateMidnightShow(dt);
+        } else if (isDarkMode && isBuilding && buildTime >= BUILD_DONE_AT && !tributeShow.active) {
           if (!openingShow.active && !openingShow.done) startOpeningShow();
           if (openingShow.active) {
             openingShow.t += dt;
@@ -10304,7 +10872,7 @@
           }
         }
 
-        if (tributeShow.active) {
+        if (tributeShow.active && !midnightShow.active) {
           tributeShow.t += dt;
           while (tributeShow.idx < tributeShow.events.length && tributeShow.events[tributeShow.idx].t <= tributeShow.t) {
             tributeShow.events[tributeShow.idx++].fn();
@@ -10357,6 +10925,7 @@
         for (let i = 0; i < mortars.length; i++) updateMortarFlash(mortars[i]);
         for (let i = 0; i < cityMortars.length; i++) updateMortarFlash(cityMortars[i]);
         for (let i = 0; i < mountainMortars.length; i++) updateMortarFlash(mountainMortars[i]);
+        for (let i = 0; i < eastSeaMortars.length; i++) updateMortarFlash(eastSeaMortars[i]);
         [centerHeroMortar, cityHeroMortar, mountainHeroMortar].forEach((hm) => {
           hm.age += dt;
           hm.flash.visible = hm.age < 0.24;
@@ -10376,6 +10945,7 @@
       function resetShow() {
         openingShow.active = false; openingShow.done = false; openingShow.t = 0; openingShow.idx = 0; openingShow.ambientTimer = 0;
         tributeShow.active = false; tributeShow.t = 0; tributeShow.idx = 0; tributeShow.camOwning = false; tributeShow.holdZoomTimer = 0;
+        midnightShow.active = false; midnightShow.camOwning = false; midnightShow.t = 0;
         chainEvents.length = 0; megaChainTimer = 0; titanLiftTimer = 0;
         textSky.clear(); shapeSky.clear(); clearShellPool();
         skyFlashPool.forEach((f) => { f.age = 9; f.sp.visible = false; });
@@ -10384,6 +10954,7 @@
         mortars.forEach((m) => { m.age = 9; m.flash.visible = m.smoke.visible = false; });
         cityMortars.forEach((m) => { m.age = 9; m.flash.visible = m.smoke.visible = false; });
         mountainMortars.forEach((m) => { m.age = 9; m.flash.visible = m.smoke.visible = false; });
+        eastSeaMortars.forEach((m) => { m.age = 9; m.flash.visible = m.smoke.visible = false; });
         cityHeroMortar.age = 9; cityHeroMortar.flash.visible = cityHeroMortar.smoke.visible = false;
         centerHeroMortar.age = 9; centerHeroMortar.flash.visible = centerHeroMortar.smoke.visible = false;
         mountainHeroMortar.age = 9; mountainHeroMortar.flash.visible = mountainHeroMortar.smoke.visible = false;
@@ -10408,6 +10979,7 @@
       addTrackedListener(renderer.domElement, 'wheel', (e) => {
         if (!hasStarted) return;
         dismissHint(); cinematicActive = false; tributeShow.camOwning = false;
+        if (midnightShow.active && midnightShow.t >= 5.5) midnightShow.camOwning = false;
         storyCam.active = false;
         if (storyCam.holdChapter) storyCam.userOrbitedChapter = true;
         targetRadius = clamp(targetRadius + e.deltaY * 0.09, 18, 1600);
@@ -10561,7 +11133,26 @@
         bloomUni.value = asmT;
 
         // SILKY C2 SMOOTHERSTEP CAMERA CURVES (full 24s 3-world vista sweep + zero-jitter Story Tour sway!)
-        if (tributeShow.camOwning && tributeShow.active) {
+        if (midnightShow.camOwning && midnightShow.active) {
+          const mp = clamp(midnightShow.t / 4.8, 0, 1);
+          const em = smootherstep(mp);
+          const wideR = clamp(baseFitRadius * 1.24, 58, 1600);
+          camRadius = lerp(midnightShow.startRadius, wideR, em);
+          targetRadius = camRadius;
+          camPhi = lerp(midnightShow.startPhi, 1.08, em);
+          targetPhi = camPhi;
+          if (mp < 1) {
+            camTheta = lerp(midnightShow.startTheta, midnightShow.endTheta, em);
+            targetCenter.set(
+              lerp(midnightShow.startTargetX, WORLD_CX, em),
+              lerp(midnightShow.startTargetY, 28.0, em),
+              lerp(midnightShow.startTargetZ, WORLD_CZ, em)
+            );
+          } else {
+            camTheta += 0.030 * smoothDt;
+            targetCenter.set(WORLD_CX, 28.0 + Math.sin(midnightShow.t * 0.09) * 2.2, WORLD_CZ);
+          }
+        } else if (tributeShow.camOwning && tributeShow.active) {
           const gp = clamp(tributeShow.t / 3.8, 0, 1);
           const eg = smootherstep(gp);
           camRadius = lerp(tributeShow.startRadius, clamp(baseFitRadius * 1.02, 48, 1600), eg);
@@ -10607,7 +11198,7 @@
             thetaVel *= Math.pow(0.04, smoothDt);
             camPhi += (targetPhi - camPhi) * Math.min(1, smoothDt * 6.2);
             camRadius += (targetRadius - camRadius) * Math.min(1, smoothDt * 5.4);
-            if (!tributeShow.active && !storyCam.holdChapter) {
+            if (!tributeShow.active && !midnightShow.active && !storyCam.holdChapter) {
               const restTy = titanLiftTimer > 0 ? 31.0 : 17.5;
               targetCenter.x += (WORLD_CX - targetCenter.x) * Math.min(1, smoothDt * 1.5);
               targetCenter.y += (restTy - targetCenter.y) * Math.min(1, smoothDt * 1.35);
@@ -10630,7 +11221,7 @@
         skyBackdropGroup.position.copy(camera.position);
 
         // Secret Easter Egg Detector: ONCE per page load on manual zoom-in on "Thanh Tiền" Hero Boat (~0.60s hold)
-        if (!zoomTributeUsed && isBuilding && buildTime >= BUILD_DONE_AT && !tributeShow.active && !isDragging && !storyCam.active && !storyCam.holdChapter) {
+        if (!zoomTributeUsed && isBuilding && buildTime >= BUILD_DONE_AT && !tributeShow.active && !midnightShow.active && !isDragging && !storyCam.active && !storyCam.holdChapter) {
           if (camRadius < baseFitRadius * 0.56) {
             boatNdc.set(HERO_BOAT_BASE_X, 1.5, riverZ(HERO_BOAT_BASE_X) - 3.45).project(camera);
             if (Math.abs(boatNdc.x) < 0.50 && Math.abs(boatNdc.y) < 0.50) {
@@ -11005,7 +11596,7 @@
           skyLanternFlameMesh.instanceMatrix.needsUpdate = true;
         } else { lotusMesh.visible = lotusFlameMesh.visible = false; skyLanternMesh.visible = skyLanternFlameMesh.visible = false; }
         // Gently soften moon halo when sky text shows so fireworks & letters pop cleanly
-        if (tetMoonHalo) tetMoonHalo.material.opacity += (((openingShow.active || tributeShow.active) ? 0.14 : 0.26) - tetMoonHalo.material.opacity) * Math.min(1, dt * 2.0);
+        if (tetMoonHalo) tetMoonHalo.material.opacity += (((openingShow.active || tributeShow.active || midnightShow.active) ? 0.11 : 0.26) - tetMoonHalo.material.opacity) * Math.min(1, dt * 2.0);
 
         if (!isDarkMode) {
           springSun.rotation.y += 0.04 * dt;
@@ -11076,10 +11667,13 @@
         setTheme(dark) {
           if (disposed) return;
           applyTheme(!!dark);
-          if (isDarkMode && isBuilding && buildTime >= BUILD_DONE_AT && !openingShow.done && !openingShow.active && !tributeShow.active) {
+          if (isDarkMode && isBuilding && buildTime >= BUILD_DONE_AT && !openingShow.done && !openingShow.active && !tributeShow.active && !midnightShow.active) {
             startOpeningShow();
           }
         },
+        startMidnightGala(kind, opts) { if (!disposed) startMidnightGala(kind, opts); },
+        stopMidnightGala() { if (!disposed && midnightShow.active) stopMidnightGala(); },
+        isMidnightActive() { return !!midnightShow.active; },
         setLang(lang) { if (!disposed) { currentLang = lang || 'vi'; if (zoneD.updateStoryLang) zoneD.updateStoryLang(); } },
         triggerCelebration() {
           if (disposed) return;

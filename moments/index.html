@@ -1715,9 +1715,12 @@
       }
 
       let lastCycleKey = '';
+      let midnightGalaActive = false;
       function updateCountdownOrQuote() {
         if (!activeSceneDef) return;
         const now = new Date();
+        checkMidnightGala(now);
+        if (midnightGalaActive) return;
         const st = activeSceneDef.category === 'event' ? getEventWindowStatus(activeSceneDef, now) : null;
         if (activeSceneDef.cycleType === 'solar-lunar' && st) {
           const cycleKey = `${st.phase}-${st.year}`;
@@ -1915,6 +1918,7 @@
         const def = findScene(sceneId);
         if (!def) return;
         const myToken = ++loadToken;
+        if (!opts.preserveMidnight) midnightGalaActive = false;
         loadingPill.classList.add('show');
 
         // 1. Dispose previous scene completely (geometries, materials, textures, audio, rAF, timers)
@@ -2155,6 +2159,7 @@
 
       replayBtn.addEventListener('click', (e) => {
         e.stopPropagation();
+        midnightGalaActive = false;
         if (!hasStarted) {
           hasStarted = true;
           startOverlay.classList.add('hidden');
@@ -2259,10 +2264,166 @@
         }
       });
 
+      // =========================================================================
+      // AUTO MIDNIGHT NEW YEAR GALA (Solar Jan 1 & Lunar Mung 1: 15s + 5-min Show)
+      // =========================================================================
+      const MIDNIGHT_TOTAL_SEC = 315;
+      const firedMidnightKeys = new Set();
+      let midnightLaunching = false;
+      let lastMidnightChipText = '';
+
+      function formatMidnightChip(t, cdLeft, kind) {
+        const rem = Math.max(0, Math.ceil(MIDNIGHT_TOTAL_SEC - t));
+        const mm = String(Math.floor(rem / 60)).padStart(2, '0');
+        const ss = String(rem % 60).padStart(2, '0');
+        if (t < 15.0) {
+          if (currentLang === 'en') return `🎆 Midnight - ${cdLeft}s`;
+          if (currentLang === 'zh-CN') return `🎆 跨年倒计时 ${cdLeft}s`;
+          return `🎆 Giao thừa - Đếm ngược ${cdLeft}s`;
+        }
+        if (currentLang === 'en') return `🎆 ${kind === 'lunar' ? 'Lunar New Year' : 'New Year'} Fireworks - ${mm}:${ss}`;
+        if (currentLang === 'zh-CN') return `🎆 ${kind === 'lunar' ? '新春' : '跨年'}烟花 - ${mm}:${ss}`;
+        return `🎆 Pháo hoa Giao thừa - ${mm}:${ss}`;
+      }
+
+      function detectMidnightEve(now) {
+        const y = now.getFullYear();
+        const m = now.getMonth() + 1;
+        const d = now.getDate();
+        const elapsedSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+        if (elapsedSec < 0 || elapsedSec >= MIDNIGHT_TOTAL_SEC) return null;
+        const iso = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        // Solar New Year (Jan 1, 00:00:00 - 00:05:14)
+        if (m === 1 && d === 1) {
+          return { kind: 'solar', year: y, canChi: '', zhCanChi: '', elapsedSec, key: `${iso}-solar` };
+        }
+        // Lunar New Year (Mung 1 Tet Am, 00:00:00 - 00:05:14)
+        const lunar = LUNAR_NEW_YEAR_TABLE[y];
+        if (lunar && lunar.date === iso) {
+          return { kind: 'lunar', year: y, canChi: lunar.canChi || '', zhCanChi: lunar.zh || '', elapsedSec, key: `${iso}-lunar` };
+        }
+        return null;
+      }
+
+      function readMidnightPreviewQuery() {
+        try {
+          const sp = new URLSearchParams(window.location.search);
+          const eve = (sp.get('eve') || '').trim().toLowerCase();
+          if (eve !== 'solar' && eve !== 'lunar') return null;
+          const rawT = Number(sp.get('t'));
+          const offsetSec = Number.isFinite(rawT) && rawT >= 0 ? Math.min(MIDNIGHT_TOTAL_SEC - 10, rawT) : 0;
+          const y = 2027;
+          const lunar = LUNAR_NEW_YEAR_TABLE[y] || { canChi: 'Đinh Mùi', zh: '丁未' };
+          return {
+            kind: eve,
+            year: y,
+            canChi: eve === 'lunar' ? lunar.canChi : '',
+            zhCanChi: eve === 'lunar' ? lunar.zh : '',
+            offsetSec,
+            manual: true
+          };
+        } catch (_) {
+          return null;
+        }
+      }
+
+      async function launchMidnightOverride(kind = 'solar', opts = {}) {
+        if (midnightLaunching) return;
+        midnightLaunching = true;
+        const safeKind = kind === 'lunar' ? 'lunar' : 'solar';
+        const now = new Date();
+        const year = Number(opts.year) || now.getFullYear();
+        const lunar = LUNAR_NEW_YEAR_TABLE[year] || LUNAR_NEW_YEAR_TABLE[2027] || { canChi: 'Đinh Mùi', zh: '丁未' };
+        const offsetSec = Math.max(0, Math.min(MIDNIGHT_TOTAL_SEC - 10, Number(opts.offsetSec) || 0));
+
+        try {
+          closeSwitcher();
+          closeVolPopover();
+          // Always ensure Night Mode & dismiss Welcome overlay / intro!
+          isDarkMode = true;
+          document.documentElement.setAttribute('data-theme', 'dark');
+          themeIcon.innerHTML = ICON_SUN;
+          midnightGalaActive = true;
+          hasStarted = true;
+          startOverlay.classList.add('hidden');
+          introOverlay.classList.remove('show', 'exit');
+          brandPill.classList.add('visible');
+          countdownChip.classList.add('visible');
+          hintPill.classList.remove('visible', 'fade-out');
+
+          // Switch to tet-2027 if currently on another scene (e.g. christmas)
+          if (!activeSceneDef || activeSceneDef.id !== 'tet-2027' || !activeSceneApi || typeof activeSceneApi.startMidnightGala !== 'function') {
+            await switchScene('tet-2027', { updateUrl: false, preserveMidnight: true });
+          }
+          if (!activeSceneApi || typeof activeSceneApi.startMidnightGala !== 'function') {
+            midnightGalaActive = false;
+            return;
+          }
+          // Keep Welcome hidden after switchScene finishes mounting
+          hasStarted = true;
+          startOverlay.classList.add('hidden');
+          introOverlay.classList.remove('show', 'exit');
+          brandPill.classList.add('visible');
+          countdownChip.classList.add('visible');
+          if (userVol <= 0.01) applyUserVolume(lastNonZeroVol, false);
+
+          lastMidnightChipText = '';
+          activeSceneApi.startMidnightGala(safeKind, {
+            year,
+            canChi: opts.canChi || lunar.canChi || '',
+            zhCanChi: opts.zhCanChi || lunar.zh || '',
+            offsetSec,
+            onTick: (t, cdLeft, k) => {
+              if (!midnightGalaActive) return;
+              const txt = formatMidnightChip(t, cdLeft, k);
+              if (txt !== lastMidnightChipText) {
+                lastMidnightChipText = txt;
+                countdownChip.textContent = txt;
+              }
+            },
+            onEnd: () => {
+              midnightGalaActive = false;
+              lastMidnightChipText = '';
+              updateSceneCopy();
+            }
+          });
+        } finally {
+          midnightLaunching = false;
+        }
+      }
+
+      function checkMidnightGala(now) {
+        if (midnightGalaActive || midnightLaunching) return;
+        const hit = detectMidnightEve(now || new Date());
+        if (!hit || firedMidnightKeys.has(hit.key)) return;
+        firedMidnightKeys.add(hit.key);
+        const offsetSec = hit.elapsedSec <= 25 ? 0 : Math.min(280, hit.elapsedSec);
+        launchMidnightOverride(hit.kind, {
+          year: hit.year,
+          canChi: hit.canChi,
+          zhCanChi: hit.zhCanChi,
+          offsetSec
+        });
+      }
+
+      window.__triggerMidnightShow = (kind = 'solar', offsetSec = 0) => {
+        const y = Number(new Date().getFullYear()) || 2027;
+        const useYear = (kind === 'lunar' && !LUNAR_NEW_YEAR_TABLE[y]) ? 2027 : y;
+        return launchMidnightOverride(kind, { year: useYear, offsetSec, manual: true });
+      };
+
       // Boot sequence
       applyThemeAttr(isDarkMode);
       setInterval(updateCountdownOrQuote, 1000);
-      switchScene(resolveInitialSceneId(), { updateUrl: false });
+      (async () => {
+        await switchScene(resolveInitialSceneId(), { updateUrl: false });
+        const preview = readMidnightPreviewQuery();
+        if (preview) {
+          launchMidnightOverride(preview.kind, preview);
+        } else {
+          checkMidnightGala(new Date());
+        }
+      })();
     })();
   </script>
   <script src="../assets/tomorrow-shell.js" defer></script>
